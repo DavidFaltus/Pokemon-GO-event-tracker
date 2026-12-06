@@ -12,7 +12,9 @@
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "generate:pokedex": "ts-node src/scripts/generatePokedexCatalog.ts",
     "generate:pokedex-descriptions": "ts-node src/scripts/generatePokedexDescriptions.ts",
-    "generate:pokedle": "ts-node src/scripts/generatePokedleData.ts"
+    "generate:pokedle": "ts-node src/scripts/generatePokedleData.ts",
+    "sync:contests": "ts-node src/scripts/syncContestsFromProd.ts",
+    "test:vision": "ts-node src/scripts/testRealVisionOcr.ts"
   },
   "keywords": [],
   "author": "",

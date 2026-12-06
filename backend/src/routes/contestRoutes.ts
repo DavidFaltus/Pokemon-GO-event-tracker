@@ -6,15 +6,18 @@ import {
   deleteContest,
   deleteContestEntry,
   drawContestWinners,
+  ensureLocalContestsSeededFromProd,
   getPublicContestsData,
   getPublicTrainerEntryStatus,
   issueContestAdminToken,
   isValidContestAdminToken,
   loadContestStore,
   revokeContestAdminToken,
+  submitBingoContestEntry,
   submitInventoryComboEntry,
   submitStatsDeltaBaseline,
   submitStatsDeltaFinal,
+  syncContestsFromProduction,
   updateContestEntryStatus,
   updateContestHubSettings,
   upsertContest,
@@ -171,6 +174,30 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
     }
   });
 
+  // Public: Template 3 — submit honor-system Bingo card
+  router.post('/:id/bingo', rateLimit(10 * 60 * 1000, 120), async (req, res) => {
+    try {
+      const entry = await submitBingoContestEntry(req.params.id, req.body || {});
+      res.status(201).json({
+        success: true,
+        entry: {
+          id: entry.id,
+          contestId: entry.contestId,
+          trainerName: entry.trainerName,
+          status: entry.status,
+          statusReason: entry.statusReason,
+          bingoSubmission: entry.bingoSubmission,
+          createdAt: entry.createdAt,
+        },
+        message: entry.statusReason || 'Splněno Bingo!',
+      });
+    } catch (err: any) {
+      const msg = err?.message || 'Nepodařilo se odeslat Bingo kartu.';
+      const status = msg.includes('nebyla nalezena') ? 404 : 400;
+      res.status(status).json({ error: msg });
+    }
+  });
+
   // Admin auth: login with username & password
   router.post('/admin/login', rateLimit(60 * 1000, 15), (req, res) => {
     const { username, password } = req.body || {};
@@ -204,6 +231,7 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
   // Admin: get complete state (settings, all contests incl. drafts, all entries, OCR quota)
   router.get('/admin/state', requireContestAuth, async (_req, res) => {
     try {
+      await ensureLocalContestsSeededFromProd();
       const [state, ocrUsage] = await Promise.all([
         loadContestStore({ forceCloud: true }),
         getOcrMonthlyUsage(),
@@ -215,6 +243,24 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
       });
     } catch (err: any) {
       res.status(500).json({ error: err?.message || 'Nepodařilo se načíst administraci soutěží.' });
+    }
+  });
+
+  // Admin: safely sync live public contests from production into local cache (local-only, never runs with GCS)
+  router.post('/admin/sync-from-prod', requireContestAuth, async (req, res) => {
+    try {
+      const result = await syncContestsFromProduction({
+        overwriteLocal: Boolean(req.body?.overwriteLocal),
+      });
+      res.json({
+        success: true,
+        ...result,
+      });
+    } catch (err: any) {
+      const msg = err?.message || 'Nepodařilo se synchronizovat soutěže z produkce.';
+      const isGcsGuard =
+        err?.code === 'GCS_GUARD_BLOCKED' || msg.includes('lokálním režimu bez GCS');
+      res.status(isGcsGuard ? 400 : 502).json({ error: msg });
     }
   });
 

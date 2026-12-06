@@ -26,6 +26,9 @@ import {
   XCircle,
   Hourglass,
   Search,
+  Grid3X3,
+  Check,
+  RotateCcw,
 } from 'lucide-react';
 import { apiFetch } from '../config';
 import {
@@ -33,6 +36,9 @@ import {
   type ContestHubSettings,
   type PublicContestsResponse,
   type ContestEntryStatus,
+  type BingoConfig,
+  type BingoTile,
+  type BingoSubmissionMeta,
   cleanMetricLabel,
   getContestMotifImageUrl,
 } from '../types/contest';
@@ -46,6 +52,22 @@ const DEFAULT_SETTINGS: ContestHubSettings = {
 };
 
 const SUBMITTED_STORAGE_KEY = 'pogo_soutez_submitted_v2';
+const BINGO_PROGRESS_STORAGE_PREFIX = 'pogo_contest_bingo_progress_v1_';
+
+interface BingoLocalProgress {
+  tileOrder: string[];
+  checkedIndices: number[];
+}
+
+interface BingoEvaluation {
+  completedLines: number;
+  completedLineTypes: string[];
+  winningCellIndices: Set<number>;
+  isWin: boolean;
+  totalChecked: number;
+  totalTiles: number;
+  requiredLines: number;
+}
 
 interface SavedSubmissionRecord {
   trainerName: string;
@@ -57,6 +79,225 @@ interface SavedSubmissionRecord {
   metMetrics?: string[];
   failedMetrics?: string[];
   matchedSequence?: string[];
+  bingoSubmission?: BingoSubmissionMeta;
+}
+
+function getBingoCenterIndex(config: BingoConfig): number | null {
+  if (config.freeCenter && config.gridSize % 2 === 1) {
+    return Math.floor((config.gridSize * config.gridSize) / 2);
+  }
+  return null;
+}
+
+function shuffleBingoTileOrder(tiles: BingoTile[], centerIdx: number | null): string[] {
+  const ids = tiles.map((t) => t.id);
+  if (centerIdx !== null && centerIdx >= 0 && centerIdx < ids.length) {
+    const centerId = ids[centerIdx];
+    const others = ids.filter((_, idx) => idx !== centerIdx);
+    for (let i = others.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [others[i], others[j]] = [others[j], others[i]];
+    }
+    others.splice(centerIdx, 0, centerId);
+    return others;
+  }
+  const shuffled = [...ids];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+function normalizeCheckedIndices(
+  indices: unknown,
+  total: number,
+  centerIdx: number | null
+): number[] {
+  const set = new Set<number>();
+  if (Array.isArray(indices)) {
+    for (const val of indices) {
+      if (typeof val === 'number' && Number.isInteger(val) && val >= 0 && val < total) {
+        set.add(val);
+      }
+    }
+  }
+  if (centerIdx !== null && centerIdx >= 0 && centerIdx < total) {
+    set.add(centerIdx);
+  }
+  return Array.from(set).sort((a, b) => a - b);
+}
+
+function saveBingoProgress(contestId: string, progress: BingoLocalProgress) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(
+      `${BINGO_PROGRESS_STORAGE_PREFIX}${contestId}`,
+      JSON.stringify(progress)
+    );
+  } catch {}
+}
+
+function readOrInitBingoProgress(contestId: string, config: BingoConfig): BingoLocalProgress {
+  const total = config.gridSize * config.gridSize;
+  const canonicalTiles = (config.tiles || []).slice(0, total);
+  const canonicalIds = canonicalTiles.map((t) => t.id);
+  const canonicalSet = new Set(canonicalIds);
+  const centerIdx = getBingoCenterIndex(config);
+
+  let parsed: Partial<BingoLocalProgress> | null = null;
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(`${BINGO_PROGRESS_STORAGE_PREFIX}${contestId}`);
+      if (raw) parsed = JSON.parse(raw);
+    } catch {
+      parsed = null;
+    }
+  }
+
+  const savedOrder = Array.isArray(parsed?.tileOrder)
+    ? parsed.tileOrder.filter((id): id is string => typeof id === 'string')
+    : [];
+  const savedSet = new Set(savedOrder);
+  const hasSameTileIds =
+    savedOrder.length === canonicalIds.length &&
+    savedSet.size === canonicalIds.length &&
+    canonicalIds.every((id) => savedSet.has(id));
+
+  let tileOrder: string[];
+  let checkedIndices: number[];
+  let needsSave = false;
+
+  if (!config.shufflePerTrainer) {
+    tileOrder = canonicalIds;
+    if (hasSameTileIds) {
+      const exactSameOrder = savedOrder.every((id, idx) => id === canonicalIds[idx]);
+      if (exactSameOrder) {
+        checkedIndices = normalizeCheckedIndices(parsed?.checkedIndices, total, centerIdx);
+      } else {
+        // Reconcile checked tile IDs to canonical order
+        const checkedTileIds = new Set(
+          normalizeCheckedIndices(parsed?.checkedIndices, total, null).map((idx) => savedOrder[idx])
+        );
+        const remapped = canonicalIds
+          .map((id, idx) => (checkedTileIds.has(id) ? idx : -1))
+          .filter((idx) => idx >= 0);
+        checkedIndices = normalizeCheckedIndices(remapped, total, centerIdx);
+        needsSave = true;
+      }
+    } else {
+      checkedIndices = normalizeCheckedIndices([], total, centerIdx);
+      needsSave = true;
+    }
+  } else {
+    const centerMatches =
+      centerIdx === null ||
+      (centerIdx < canonicalIds.length && savedOrder[centerIdx] === canonicalIds[centerIdx]);
+    if (hasSameTileIds && centerMatches) {
+      tileOrder = savedOrder;
+      checkedIndices = normalizeCheckedIndices(parsed?.checkedIndices, total, centerIdx);
+    } else {
+      tileOrder = shuffleBingoTileOrder(canonicalTiles, centerIdx);
+      checkedIndices = normalizeCheckedIndices([], total, centerIdx);
+      needsSave = true;
+    }
+  }
+
+  const result: BingoLocalProgress = { tileOrder, checkedIndices };
+  if (needsSave || !parsed) {
+    saveBingoProgress(contestId, result);
+  }
+  return result;
+}
+
+function evaluateBingoBoard(config: BingoConfig, checkedIndices: number[]): BingoEvaluation {
+  const n = config.gridSize;
+  const total = n * n;
+  const centerIdx = getBingoCenterIndex(config);
+  const checkedSet = new Set(normalizeCheckedIndices(checkedIndices, total, centerIdx));
+  const completedLineTypes: string[] = [];
+  const winningCellIndices = new Set<number>();
+
+  // Rows
+  for (let r = 0; r < n; r++) {
+    const rowIndices: number[] = [];
+    let full = true;
+    for (let c = 0; c < n; c++) {
+      const idx = r * n + c;
+      rowIndices.push(idx);
+      if (!checkedSet.has(idx)) full = false;
+    }
+    if (full) {
+      completedLineTypes.push(`row-${r + 1}`);
+      rowIndices.forEach((i) => winningCellIndices.add(i));
+    }
+  }
+
+  // Columns
+  for (let c = 0; c < n; c++) {
+    const colIndices: number[] = [];
+    let full = true;
+    for (let r = 0; r < n; r++) {
+      const idx = r * n + c;
+      colIndices.push(idx);
+      if (!checkedSet.has(idx)) full = false;
+    }
+    if (full) {
+      completedLineTypes.push(`col-${c + 1}`);
+      colIndices.forEach((i) => winningCellIndices.add(i));
+    }
+  }
+
+  // Main diagonal
+  const mainDiag: number[] = [];
+  let mainDiagFull = true;
+  for (let i = 0; i < n; i++) {
+    const idx = i * n + i;
+    mainDiag.push(idx);
+    if (!checkedSet.has(idx)) mainDiagFull = false;
+  }
+  if (mainDiagFull) {
+    completedLineTypes.push('diag-main');
+    mainDiag.forEach((i) => winningCellIndices.add(i));
+  }
+
+  // Anti-diagonal
+  const antiDiag: number[] = [];
+  let antiDiagFull = true;
+  for (let i = 0; i < n; i++) {
+    const idx = i * n + (n - 1 - i);
+    antiDiag.push(idx);
+    if (!checkedSet.has(idx)) antiDiagFull = false;
+  }
+  if (antiDiagFull) {
+    completedLineTypes.push('diag-anti');
+    antiDiag.forEach((i) => winningCellIndices.add(i));
+  }
+
+  const maxLines = n * 2 + 2;
+  const requiredLines = Math.max(1, Math.min(maxLines, config.requiredLines || 1));
+  const isWin =
+    config.winMode === 'blackout'
+      ? checkedSet.size >= total
+      : completedLineTypes.length >= requiredLines;
+
+  return {
+    completedLines: completedLineTypes.length,
+    completedLineTypes,
+    winningCellIndices,
+    isWin,
+    totalChecked: checkedSet.size,
+    totalTiles: total,
+    requiredLines,
+  };
+}
+
+function formatBingoWinCondition(config: BingoConfig): string {
+  if (config.winMode === 'blackout') return 'Celá karta (Blackout)';
+  const req = Math.max(1, config.requiredLines || 1);
+  if (req === 1) return '1 řada / sloupec / diagonála';
+  if (req >= 2 && req <= 4) return `${req} řady`;
+  return `${req} řad`;
 }
 
 function readSubmittedRecords(): Record<string, SavedSubmissionRecord> {
@@ -239,6 +480,7 @@ export const ContestHubView: React.FC = () => {
   const [submittedMap, setSubmittedMap] = useState<Record<string, SavedSubmissionRecord>>({});
   const [openFormId, setOpenFormId] = useState<string | null>(null);
   const [forms, setForms] = useState<Record<string, EntryFormState>>({});
+  const [bingoProgressMap, setBingoProgressMap] = useState<Record<string, BingoLocalProgress>>({});
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
@@ -270,6 +512,29 @@ export const ContestHubView: React.FC = () => {
     setSubmittedMap(readSubmittedRecords());
     fetchContests();
   }, [fetchContests]);
+
+  useEffect(() => {
+    const bingoContests = contests.filter((c) => c.contestType === 'bingo' && c.bingoConfig);
+    if (bingoContests.length === 0) return;
+    setBingoProgressMap((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      for (const c of bingoContests) {
+        if (!c.bingoConfig) continue;
+        const init = readOrInitBingoProgress(c.id, c.bingoConfig);
+        const existing = prev[c.id];
+        if (
+          !existing ||
+          existing.tileOrder.join(',') !== init.tileOrder.join(',') ||
+          existing.checkedIndices.join(',') !== init.checkedIndices.join(',')
+        ) {
+          next[c.id] = init;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [contests]);
 
   const currentContests = useMemo(
     () => contests.filter((c) => c.status === 'active' || c.status === 'upcoming'),
@@ -525,6 +790,112 @@ export const ContestHubView: React.FC = () => {
     updateForm(contest.id, { submitting: false, error: null });
   };
 
+  // Template 3: Bingo interactive board handlers
+  const handleToggleBingoTile = (contest: ContestItem, index: number) => {
+    if (!contest.bingoConfig) return;
+    if (submittedMap[contest.id]) return;
+    const centerIdx = getBingoCenterIndex(contest.bingoConfig);
+    if (centerIdx !== null && index === centerIdx) return;
+
+    setBingoProgressMap((prev) => {
+      const current =
+        prev[contest.id] || readOrInitBingoProgress(contest.id, contest.bingoConfig!);
+      const nextSet = new Set(current.checkedIndices);
+      if (nextSet.has(index)) {
+        nextSet.delete(index);
+      } else {
+        nextSet.add(index);
+      }
+      if (centerIdx !== null) nextSet.add(centerIdx);
+      const nextProgress: BingoLocalProgress = {
+        tileOrder: current.tileOrder,
+        checkedIndices: Array.from(nextSet).sort((a, b) => a - b),
+      };
+      saveBingoProgress(contest.id, nextProgress);
+      return { ...prev, [contest.id]: nextProgress };
+    });
+  };
+
+  const handleResetBingoProgress = (contest: ContestItem) => {
+    if (!contest.bingoConfig) return;
+    if (submittedMap[contest.id]) return;
+    const centerIdx = getBingoCenterIndex(contest.bingoConfig);
+
+    setBingoProgressMap((prev) => {
+      const current =
+        prev[contest.id] || readOrInitBingoProgress(contest.id, contest.bingoConfig!);
+      const nextProgress: BingoLocalProgress = {
+        tileOrder: current.tileOrder,
+        checkedIndices: centerIdx !== null ? [centerIdx] : [],
+      };
+      saveBingoProgress(contest.id, nextProgress);
+      return { ...prev, [contest.id]: nextProgress };
+    });
+  };
+
+  const handleBingoSubmit = async (e: React.FormEvent, contest: ContestItem) => {
+    e.preventDefault();
+    if (!contest.bingoConfig) return;
+    const form = getForm(contest.id);
+    const progress =
+      bingoProgressMap[contest.id] || readOrInitBingoProgress(contest.id, contest.bingoConfig);
+    const evaluation = evaluateBingoBoard(contest.bingoConfig, progress.checkedIndices);
+
+    if (!evaluation.isWin) {
+      updateForm(contest.id, {
+        error: 'Nejdřív splň výherní podmínku na své Bingo kartě.',
+      });
+      return;
+    }
+
+    updateForm(contest.id, { submitting: true, error: null });
+    try {
+      const res = await apiFetch(`/api/contests/${encodeURIComponent(contest.id)}/bingo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trainerName: form.trainerName,
+          trainerCode: form.trainerCode || undefined,
+          contact: form.contact || undefined,
+          tileOrder: progress.tileOrder,
+          checkedIndices: progress.checkedIndices,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Odeslání Binga se nezdařilo.');
+
+      const tilesById = new Map(contest.bingoConfig.tiles.map((t) => [t.id, t.label]));
+      const submittedMeta: BingoSubmissionMeta = data.entry?.bingoSubmission || {
+        tileOrder: progress.tileOrder,
+        checkedIndices: progress.checkedIndices,
+        completedLines: evaluation.completedLines,
+        completedLineTypes: evaluation.completedLineTypes,
+        checkedLabels: progress.checkedIndices.map((i) => tilesById.get(progress.tileOrder[i]) || ''),
+        totalChecked: evaluation.totalChecked,
+        totalTiles: evaluation.totalTiles,
+      };
+
+      saveSubmittedRecord(contest.id, {
+        trainerName: data.entry?.trainerName || form.trainerName.trim(),
+        status: data.entry?.status || 'approved',
+        statusReason:
+          data.entry?.statusReason ||
+          `Bingo potvrzeno! Splněno ${submittedMeta.totalChecked}/${submittedMeta.totalTiles} políček a ${submittedMeta.completedLines} řad.`,
+        bingoSubmission: submittedMeta,
+      });
+      setSubmittedMap(readSubmittedRecords());
+      await fetchContests();
+    } catch (err: any) {
+      updateForm(contest.id, {
+        submitting: false,
+        error: err?.message || 'Chyba při odesílání Binga.',
+      });
+      return;
+    }
+
+    updateForm(contest.id, { submitting: false, error: null });
+  };
+
   const displayedContests = activeTab === 'current' ? currentContests : archivedContests;
 
   return (
@@ -735,6 +1106,13 @@ export const ContestHubView: React.FC = () => {
                       </span>
                     )}
 
+                    {contest.contestType === 'bingo' && (
+                      <span className="contest-game-badge bingo">
+                        <Grid3X3 size={12} />
+                        <span>Bingo soutěž</span>
+                      </span>
+                    )}
+
                     {contest.contestType === 'game_placeholder' && (
                       <span className="contest-game-badge">
                         <Gamepad2 size={12} />
@@ -824,6 +1202,17 @@ export const ContestHubView: React.FC = () => {
                                     Ověřená řada: {savedRecord.matchedSequence.join(' → ')}
                                   </span>
                                 )}
+                              {savedRecord.bingoSubmission && (
+                                <div className="contest-bingo-summary-pills">
+                                  <span className="bingo-summary-pill">
+                                    Splněno políček: {savedRecord.bingoSubmission.totalChecked}/
+                                    {savedRecord.bingoSubmission.totalTiles}
+                                  </span>
+                                  <span className="bingo-summary-pill gold">
+                                    Dokončené řady: {savedRecord.bingoSubmission.completedLines}
+                                  </span>
+                                </div>
+                              )}
                               {savedRecord.deltas && enabledStatsMetrics.length > 0 && (
                                 <div className="contest-delta-summary-pills">
                                   {enabledStatsMetrics.map((m) => {
@@ -1206,9 +1595,259 @@ export const ContestHubView: React.FC = () => {
                           )
                         )}
 
+                      {/* Template 3: INTERACTIVE BINGO BOARD */}
+                      {contest.contestType === 'bingo' &&
+                        contest.bingoConfig &&
+                        (() => {
+                          const bingoConfig = contest.bingoConfig;
+                          const isSubmitted = Boolean(savedRecord);
+                          if (!isSubmitted && invNotStarted) {
+                            return (
+                              <div className="contest-locked-window-box">
+                                <Clock size={16} />
+                                <span>
+                                  Bingo soutěž se otevře {formatCzDate(contest.startDate)} (za{' '}
+                                  {formatDurationCz(startMs - nowMs)}).
+                                </span>
+                              </div>
+                            );
+                          }
+                          if (!isSubmitted && invEnded) {
+                            return (
+                              <div className="contest-locked-window-box ended">
+                                <Clock size={16} />
+                                <span>Čas pro odevzdání Bingo karty již vypršel.</span>
+                              </div>
+                            );
+                          }
+
+                          const progress =
+                            isSubmitted && savedRecord?.bingoSubmission
+                              ? {
+                                  tileOrder: savedRecord.bingoSubmission.tileOrder,
+                                  checkedIndices: savedRecord.bingoSubmission.checkedIndices,
+                                }
+                              : bingoProgressMap[contest.id] ||
+                                readOrInitBingoProgress(contest.id, bingoConfig);
+
+                          const centerIdx = getBingoCenterIndex(bingoConfig);
+                          const evaluation = evaluateBingoBoard(
+                            bingoConfig,
+                            progress.checkedIndices
+                          );
+                          const checkedSet = new Set(progress.checkedIndices);
+                          if (centerIdx !== null) checkedSet.add(centerIdx);
+                          const tilesById = new Map(bingoConfig.tiles.map((t) => [t.id, t]));
+                          const minCheckedCount = centerIdx !== null ? 1 : 0;
+                          const remainingLines = Math.max(
+                            0,
+                            evaluation.requiredLines - evaluation.completedLines
+                          );
+
+                          return (
+                            <div
+                              className={`contest-bingo-wrapper ${isSubmitted ? 'is-locked' : ''} ${
+                                evaluation.isWin ? 'is-bingo-won' : ''
+                              }`}
+                            >
+                              <div className="contest-bingo-status-bar">
+                                <div className="contest-bingo-status-text">
+                                  <span className="contest-bingo-progress-metric">
+                                    Splněno políček:{' '}
+                                    <strong>
+                                      {evaluation.totalChecked}/{evaluation.totalTiles}
+                                    </strong>
+                                    {bingoConfig.winMode !== 'blackout' && (
+                                      <>
+                                        {' '}
+                                        • Řady:{' '}
+                                        <strong>
+                                          {evaluation.completedLines}/{evaluation.requiredLines}
+                                        </strong>
+                                      </>
+                                    )}
+                                  </span>
+                                  {isSubmitted ? (
+                                    <span className="contest-bingo-win-pill locked">
+                                      <Lock size={12} />
+                                      <span>Odeslaná karta (uzamčeno)</span>
+                                    </span>
+                                  ) : evaluation.isWin ? (
+                                    <span className="contest-bingo-win-pill">
+                                      🎉 BINGO! Můžeš odeslat přihlášku!
+                                    </span>
+                                  ) : null}
+                                </div>
+
+                                {!isSubmitted && (
+                                  <button
+                                    type="button"
+                                    className="contest-bingo-reset-btn"
+                                    onClick={() => handleResetBingoProgress(contest)}
+                                    disabled={evaluation.totalChecked <= minCheckedCount}
+                                    title="Vymazat odškrtnutá políčka (kromě FREE)"
+                                  >
+                                    <RotateCcw size={13} />
+                                    <span>Resetovat odškrtnutí</span>
+                                  </button>
+                                )}
+                              </div>
+
+                              <div
+                                className={`contest-bingo-grid size-${bingoConfig.gridSize}`}
+                                role="grid"
+                                aria-label={`Bingo karta ${bingoConfig.gridSize}×${bingoConfig.gridSize}`}
+                              >
+                                {progress.tileOrder.map((tileId, idx) => {
+                                  const isFree = centerIdx !== null && idx === centerIdx;
+                                  const isChecked = isFree || checkedSet.has(idx);
+                                  const isWinningCell =
+                                    evaluation.winningCellIndices.has(idx) ||
+                                    (bingoConfig.winMode === 'blackout' && evaluation.isWin);
+                                  const tileLabel = isFree
+                                    ? 'FREE ★'
+                                    : tilesById.get(tileId)?.label || `Úkol #${idx + 1}`;
+
+                                  return (
+                                    <button
+                                      key={`${tileId}-${idx}`}
+                                      type="button"
+                                      className={`contest-bingo-cell ${
+                                        isChecked ? 'is-checked' : ''
+                                      } ${isFree ? 'is-free' : ''} ${
+                                        isWinningCell ? 'is-winning-line' : ''
+                                      } ${isSubmitted ? 'is-locked' : ''}`}
+                                      onClick={() => handleToggleBingoTile(contest, idx)}
+                                      disabled={isFree || isSubmitted}
+                                      aria-pressed={isChecked}
+                                      data-bingo-index={idx}
+                                      data-bingo-free={isFree ? 'true' : 'false'}
+                                      data-bingo-winning={isWinningCell ? 'true' : 'false'}
+                                      title={tileLabel}
+                                    >
+                                      {isChecked && !isFree && (
+                                        <span
+                                          className="contest-bingo-check-badge"
+                                          aria-hidden="true"
+                                        >
+                                          <Check size={10} strokeWidth={3} />
+                                        </span>
+                                      )}
+                                      <span className="contest-bingo-cell-text">{tileLabel}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              {!isSubmitted && (
+                                <form
+                                  className="contest-entry-form contest-bingo-form"
+                                  onSubmit={(e) => handleBingoSubmit(e, contest)}
+                                >
+                                  <div className="contest-form-title">
+                                    Odevzdání – Bingo soutěž
+                                  </div>
+
+                                  <div className="contest-bingo-form-row">
+                                    <div className="contest-field">
+                                      <label htmlFor={`bingo-trainer-${contest.id}`}>
+                                        Trenérské jméno v Pokémon GO *
+                                      </label>
+                                      <input
+                                        id={`bingo-trainer-${contest.id}`}
+                                        type="text"
+                                        required
+                                        maxLength={40}
+                                        placeholder="Např. AshKetchumCZ"
+                                        value={form.trainerName}
+                                        onChange={(e) =>
+                                          updateForm(contest.id, { trainerName: e.target.value })
+                                        }
+                                      />
+                                    </div>
+
+                                    <div className="contest-field">
+                                      <label htmlFor={`bingo-code-${contest.id}`}>
+                                        Kód trenéra
+                                      </label>
+                                      <input
+                                        id={`bingo-code-${contest.id}`}
+                                        type="text"
+                                        maxLength={16}
+                                        placeholder="1234 5678 9012"
+                                        value={form.trainerCode}
+                                        onChange={(e) =>
+                                          updateForm(contest.id, { trainerCode: e.target.value })
+                                        }
+                                      />
+                                    </div>
+                                  </div>
+
+                                  {(contest.requireContact || contest.contactPrompt) && (
+                                    <div className="contest-field">
+                                      <label htmlFor={`bingo-contact-${contest.id}`}>
+                                        {contest.contactPrompt || 'Kontakt – Discord / Messenger'}
+                                        {contest.requireContact ? ' *' : ''}
+                                      </label>
+                                      <input
+                                        id={`bingo-contact-${contest.id}`}
+                                        type="text"
+                                        required={Boolean(contest.requireContact)}
+                                        maxLength={120}
+                                        placeholder="Např. @nick na Discordu"
+                                        value={form.contact}
+                                        onChange={(e) =>
+                                          updateForm(contest.id, { contact: e.target.value })
+                                        }
+                                      />
+                                    </div>
+                                  )}
+
+                                  {!evaluation.isWin && (
+                                    <p className="contest-bingo-submit-hint">
+                                      {bingoConfig.winMode === 'blackout'
+                                        ? `Pro odeslání odškrtni všechna políčka (zbývá ${
+                                            evaluation.totalTiles - evaluation.totalChecked
+                                          }).`
+                                        : `Pro odeslání splň ještě ${remainingLines} ${
+                                            remainingLines === 1
+                                              ? 'řadu, sloupec nebo diagonálu'
+                                              : remainingLines <= 4
+                                                ? 'řady'
+                                                : 'řad'
+                                          }.`}
+                                    </p>
+                                  )}
+
+                                  {form.error && (
+                                    <div className="contest-form-error">
+                                      <AlertCircle size={15} />
+                                      <span>{form.error}</span>
+                                    </div>
+                                  )}
+
+                                  <button
+                                    type="submit"
+                                    className={`contest-primary-cta ${
+                                      evaluation.isWin ? 'contest-bingo-ready-cta' : ''
+                                    }`}
+                                    disabled={form.submitting || !evaluation.isWin}
+                                  >
+                                    <Trophy size={16} />
+                                    <span>
+                                      {form.submitting ? 'Odesílám Bingo...' : 'Odeslat Bingo'}
+                                    </span>
+                                  </button>
+                                </form>
+                              )}
+                            </div>
+                          );
+                        })()}
+
                       {/* Classic Registration Form */}
                       {contest.contestType !== 'inventory_combo' &&
                         contest.contestType !== 'stats_delta' &&
+                        contest.contestType !== 'bingo' &&
                         !savedRecord && (
                           !isFormOpen ? (
                             <button
@@ -1428,6 +2067,31 @@ export const ContestHubView: React.FC = () => {
                           )}
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {/* Template 3 Summary Strip: Bingo Config */}
+                  {contest.contestType === 'bingo' && contest.bingoConfig && (
+                    <div className="contest-info-box template-spec-box bingo-spec-box">
+                      <div className="contest-info-box-title">
+                        <Grid3X3 size={15} />
+                        <span>Zadání Bingo soutěže</span>
+                      </div>
+                      <div className="contest-spec-pills">
+                        <span className="contest-spec-pill accent">
+                          Mřížka {contest.bingoConfig.gridSize}×{contest.bingoConfig.gridSize}
+                        </span>
+                        <span className="contest-spec-pill cyan">
+                          {formatBingoWinCondition(contest.bingoConfig)}
+                        </span>
+                        {contest.bingoConfig.freeCenter &&
+                          contest.bingoConfig.gridSize % 2 === 1 && (
+                            <span className="contest-spec-pill gold">Střed zdarma (FREE)</span>
+                          )}
+                        {contest.bingoConfig.shufflePerTrainer && (
+                          <span className="contest-spec-pill">Unikátní karta pro každého</span>
+                        )}
+                      </div>
                     </div>
                   )}
 
