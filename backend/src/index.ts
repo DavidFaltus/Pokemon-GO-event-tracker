@@ -354,6 +354,9 @@ function saveScraperMeta(meta: ScraperMeta) {
   }
 }
 
+const SCRAPE_INTERVAL_HOURS = Math.max(1, Math.min(24, Number(process.env.SCRAPE_INTERVAL_HOURS) || 12));
+const SCRAPE_INTERVAL_MS = SCRAPE_INTERVAL_HOURS * 60 * 60 * 1000;
+
 // ==========================================
 // Scheduled Scraper
 // ==========================================
@@ -469,7 +472,7 @@ async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = '
     }).catch(err => console.warn('[Scheduler] Fallback snapshot write skipped:', err.message));
 
     // ── 6. Save updated metadata ────────────────────────────────────
-    const nextScrapeAt = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
+    const nextScrapeAt = new Date(Date.now() + SCRAPE_INTERVAL_MS).toISOString();
     saveScraperMeta({
       lastScrapedAt: new Date().toISOString(),
       nextScrapeAt,
@@ -1495,6 +1498,46 @@ app.post('/api/admin/scrape', requireAuth, (req, res) => {
   res.json({ success: true, message: 'Scraper byl úspěšně spuštěn na pozadí' });
 });
 
+// Cloud Scheduler trigger endpoint (awaits completion so Cloud Run keeps CPU allocated)
+function isAuthorizedCronRequest(req: express.Request): boolean {
+  if (isAdminRequest(req)) return true;
+  const expectedSecret = (process.env.CRON_SECRET || '').trim();
+  if (!expectedSecret) return false;
+  const headerSecret = String(req.headers['x-cron-secret'] || '').trim();
+  const authHeader = String(req.headers.authorization || '').trim();
+  const bearerSecret = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const provided = headerSecret || bearerSecret;
+  if (!provided || provided.length !== expectedSecret.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expectedSecret));
+}
+
+app.post('/api/cron/scrape', async (req, res) => {
+  if (!isAuthorizedCronRequest(req)) {
+    return res.status(401).json({ error: 'Unauthorized cron trigger' });
+  }
+  if (scraperRunning && req.query.force !== 'true') {
+    return res.json({
+      success: true,
+      skipped: true,
+      message: 'Scraper already running'
+    });
+  }
+  if (req.query.force === 'true') {
+    scraperRunning = false;
+  }
+  try {
+    await runScheduledScraper('cron');
+    return res.json({
+      success: true,
+      skipped: false,
+      meta: loadScraperMeta()
+    });
+  } catch (err: any) {
+    console.error('[Cloud Scheduler scrape] Error:', err);
+    return res.status(500).json({ error: err?.message || 'Scheduled scrape failed' });
+  }
+});
+
 // Get rankings data with ETag and SWR caching (public)
 app.get(['/api/rankings', '/api/rankings.json'], (_req, res) => {
   try {
@@ -2206,13 +2249,14 @@ app.get('*', async (req, res, next) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🚀 Server running on port ${PORT} (0.0.0.0:${PORT})`);
 
-  // Schedule scraper every 3 hours (at minute 0: 00:00, 03:00, 06:00, ...)
-  cron.schedule('0 */3 * * *', () => {
+  // Schedule fallback scraper every SCRAPE_INTERVAL_HOURS (default 12h; Cloud Scheduler is primary on Cloud Run)
+  const cronExpr = SCRAPE_INTERVAL_HOURS >= 24 ? '0 0 * * *' : `0 */${SCRAPE_INTERVAL_HOURS} * * *`;
+  cron.schedule(cronExpr, () => {
     console.log('[Cron] ⏰ Triggered scheduled scrape');
     runScheduledScraper('cron').catch(err => console.error('[Cron] Error:', err));
   });
 
-  console.log('[Cron] Scheduled: every 3 hours');
+  console.log(`[Cron] Scheduled: every ${SCRAPE_INTERVAL_HOURS} hours (${cronExpr})`);
 
   // Schedule PvPoke Gamemaster check once daily at 04:00 AM
   cron.schedule('0 4 * * *', async () => {
@@ -2230,17 +2274,16 @@ app.listen(PORT, '0.0.0.0', () => {
 
   console.log('[Cron] Scheduled: PvPoke rankings check daily at 04:00');
 
-  // Run initial scrape on startup if cache is stale (older than 3h) or missing
+  // Run initial scrape on startup if cache is stale (older than SCRAPE_INTERVAL_HOURS) or missing
   const meta = loadScraperMeta();
   const lastScrapedMs = meta.lastScrapedAt ? Date.parse(meta.lastScrapedAt) : 0;
   const cacheAgeMs = Date.now() - lastScrapedMs;
-  const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
 
-  if (cacheAgeMs > THREE_HOURS_MS) {
+  if (cacheAgeMs > SCRAPE_INTERVAL_MS) {
     console.log(`[Startup] Cache is ${Math.round(cacheAgeMs / 60000)}min old — running initial scrape...`);
     runScheduledScraper('startup').catch(err => console.error('[Startup] Scrape error:', err));
   } else {
-    const minsUntilNext = Math.round((THREE_HOURS_MS - cacheAgeMs) / 60000);
+    const minsUntilNext = Math.round((SCRAPE_INTERVAL_MS - cacheAgeMs) / 60000);
     console.log(`[Startup] Cache is fresh (${Math.round(cacheAgeMs / 60000)}min old). Next scrape in ~${minsUntilNext}min`);
   }
 });
