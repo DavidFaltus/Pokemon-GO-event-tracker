@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import axios from 'axios';
 import { dataStore } from '../dataStore';
 import {
   type InventoryComboConfig,
@@ -14,6 +15,7 @@ export type ContestType =
   | 'registration'
   | 'inventory_combo'
   | 'stats_delta'
+  | 'bingo'
   | 'game_placeholder';
 
 export type ContestEntryStatus = 'approved' | 'pending_review' | 'rejected';
@@ -53,6 +55,33 @@ export interface StatsDeltaConfig {
   metrics: StatsMetricConfig[];
 }
 
+export type BingoGridSize = 3 | 4 | 5;
+export type BingoWinMode = 'lines' | 'blackout';
+
+export interface BingoTile {
+  id: string;
+  label: string;
+}
+
+export interface BingoConfig {
+  gridSize: BingoGridSize;
+  freeCenter: boolean;
+  winMode: BingoWinMode;
+  requiredLines: number;
+  shufflePerTrainer: boolean;
+  tiles: BingoTile[];
+}
+
+export interface BingoSubmissionMeta {
+  tileOrder: string[];
+  checkedIndices: number[];
+  completedLines: number;
+  completedLineTypes: string[];
+  checkedLabels: string[];
+  totalChecked: number;
+  totalTiles: number;
+}
+
 export interface ContestItem {
   id: string;
   slug: string;
@@ -79,6 +108,7 @@ export interface ContestItem {
   showQualifiedList?: boolean;
   inventoryComboConfig?: InventoryComboConfig;
   statsDeltaConfig?: StatsDeltaConfig;
+  bingoConfig?: BingoConfig;
   createdAt: string;
   updatedAt: string;
 }
@@ -117,6 +147,8 @@ export interface ContestEntry {
   deltas?: Record<string, number>;
   metMetrics?: string[];
   failedMetrics?: string[];
+  // Bingo fields (honor-system interactive card)
+  bingoSubmission?: BingoSubmissionMeta;
 }
 
 export interface ContestHubSettings {
@@ -135,6 +167,12 @@ export interface ContestStoreState {
 }
 
 export const CONTESTS_STORE_KEY = 'contests_store';
+export const DEFAULT_PROD_CONTESTS_BASE_URL =
+  'https://pogo-tracker-backend-1084389140873.europe-west3.run.app';
+
+const AUTO_PROD_SYNC_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes
+let lastAutoProdSyncAttemptAt = 0;
+let inFlightAutoProdSync: Promise<void> | null = null;
 
 // Default fallback credentials (overridable via CONTEST_ADMIN_USERS or CONTEST_ADMIN_USERNAME + CONTEST_ADMIN_PASSWORD)
 const DEFAULT_CONTEST_USERNAME = 'admin';
@@ -535,6 +573,197 @@ function sanitizeStatsDeltaConfig(raw: any): StatsDeltaConfig {
   };
 }
 
+export function sanitizeBingoConfig(raw: any): BingoConfig {
+  const rawSize = Number(raw?.gridSize);
+  const gridSize: BingoGridSize = rawSize === 4 ? 4 : rawSize === 5 ? 5 : 3;
+  const freeCenter = gridSize === 4 ? false : Boolean(raw?.freeCenter);
+  const winMode: BingoWinMode = raw?.winMode === 'blackout' ? 'blackout' : 'lines';
+  const maxLines = gridSize * 2 + 2;
+  const parsedReqLines = Math.round(Number(raw?.requiredLines) || 1);
+  const requiredLines = Math.max(1, Math.min(maxLines, parsedReqLines));
+  const shufflePerTrainer = Boolean(raw?.shufflePerTrainer);
+
+  const totalTiles = gridSize * gridSize;
+  const centerIdx = Math.floor(totalTiles / 2);
+  const rawTiles: any[] = Array.isArray(raw?.tiles) ? raw.tiles : [];
+
+  const tiles: BingoTile[] = Array.from({ length: totalTiles }, (_, idx) => {
+    const rawLabel = sanitizeString(rawTiles[idx]?.label, 100);
+    const label =
+      rawLabel || (freeCenter && idx === centerIdx ? 'FREE' : `Úkol #${idx + 1}`);
+    return {
+      id: `tile-${idx + 1}`,
+      label,
+    };
+  });
+
+  return {
+    gridSize,
+    freeCenter,
+    winMode,
+    requiredLines,
+    shufflePerTrainer,
+    tiles,
+  };
+}
+
+export function evaluateBingoBoard(
+  config: BingoConfig,
+  checkedIndices: number[],
+  tileOrder?: string[]
+): {
+  validOrder: boolean;
+  qualified: boolean;
+  submission: BingoSubmissionMeta;
+  reason: string;
+} {
+  const gridSize = config.gridSize;
+  const totalTiles = gridSize * gridSize;
+  const centerIdx = Math.floor(totalTiles / 2);
+  const effectiveFreeCenter = gridSize !== 4 && Boolean(config.freeCenter);
+
+  const canonicalOrder = config.tiles.map((t) => t.id);
+  const tileMap = new Map<string, BingoTile>(config.tiles.map((t) => [t.id, t]));
+
+  let validOrder = canonicalOrder.length === totalTiles && tileMap.size === totalTiles;
+  let effectiveOrder: string[] = [...canonicalOrder];
+
+  if (validOrder && config.shufflePerTrainer && tileOrder !== undefined) {
+    if (
+      !Array.isArray(tileOrder) ||
+      tileOrder.length !== totalTiles ||
+      new Set(tileOrder).size !== totalTiles ||
+      !tileOrder.every((id) => typeof id === 'string' && tileMap.has(id))
+    ) {
+      validOrder = false;
+    } else {
+      effectiveOrder = [...tileOrder];
+    }
+  }
+
+  const checkedSet = new Set<number>();
+  if (Array.isArray(checkedIndices)) {
+    for (const rawIdx of checkedIndices) {
+      const idx = Number(rawIdx);
+      if (Number.isInteger(idx) && idx >= 0 && idx < totalTiles) {
+        checkedSet.add(idx);
+      }
+    }
+  }
+  if (effectiveFreeCenter) {
+    checkedSet.add(centerIdx);
+  }
+
+  const sortedCheckedIndices = Array.from(checkedSet).sort((a, b) => a - b);
+  const checkedLabels = sortedCheckedIndices.map((idx) => {
+    const tileId = effectiveOrder[idx];
+    const tile = tileId ? tileMap.get(tileId) : undefined;
+    if (tile?.label) return tile.label;
+    return effectiveFreeCenter && idx === centerIdx ? 'FREE' : `Úkol #${idx + 1}`;
+  });
+
+  const completedLineTypes: string[] = [];
+
+  // Rows
+  for (let r = 0; r < gridSize; r++) {
+    let complete = true;
+    for (let c = 0; c < gridSize; c++) {
+      if (!checkedSet.has(r * gridSize + c)) {
+        complete = false;
+        break;
+      }
+    }
+    if (complete) {
+      completedLineTypes.push(`Řádek ${r + 1}`);
+    }
+  }
+
+  // Columns
+  for (let c = 0; c < gridSize; c++) {
+    let complete = true;
+    for (let r = 0; r < gridSize; r++) {
+      if (!checkedSet.has(r * gridSize + c)) {
+        complete = false;
+        break;
+      }
+    }
+    if (complete) {
+      completedLineTypes.push(`Sloupec ${c + 1}`);
+    }
+  }
+
+  // Main diagonal (top-left to bottom-right)
+  let mainDiagComplete = true;
+  for (let i = 0; i < gridSize; i++) {
+    if (!checkedSet.has(i * gridSize + i)) {
+      mainDiagComplete = false;
+      break;
+    }
+  }
+  if (mainDiagComplete) {
+    completedLineTypes.push('Diagonála ↘');
+  }
+
+  // Anti-diagonal (top-right to bottom-left)
+  let antiDiagComplete = true;
+  for (let i = 0; i < gridSize; i++) {
+    if (!checkedSet.has(i * gridSize + (gridSize - 1 - i))) {
+      antiDiagComplete = false;
+      break;
+    }
+  }
+  if (antiDiagComplete) {
+    completedLineTypes.push('Diagonála ↙');
+  }
+
+  const completedLines = completedLineTypes.length;
+  const submission: BingoSubmissionMeta = {
+    tileOrder: effectiveOrder,
+    checkedIndices: sortedCheckedIndices,
+    completedLines,
+    completedLineTypes,
+    checkedLabels,
+    totalChecked: sortedCheckedIndices.length,
+    totalTiles,
+  };
+
+  if (!validOrder) {
+    return {
+      validOrder: false,
+      qualified: false,
+      submission,
+      reason: 'Neplatné rozložení Bingo karty.',
+    };
+  }
+
+  if (config.winMode === 'blackout') {
+    const qualified = sortedCheckedIndices.length === totalTiles;
+    const missing = totalTiles - sortedCheckedIndices.length;
+    return {
+      validOrder: true,
+      qualified,
+      submission,
+      reason: qualified
+        ? `Splněno Blackout Bingo! (${sortedCheckedIndices.length}/${totalTiles} políček)`
+        : `Pro splnění Blackout Binga chybí ještě ${missing} z ${totalTiles} políček.`,
+    };
+  }
+
+  const reqLines = Math.max(1, config.requiredLines || 1);
+  const qualified = completedLines >= reqLines;
+  const lineNounNom = completedLines === 1 ? 'řada' : completedLines <= 4 ? 'řady' : 'řad';
+  const lineNounAcc = reqLines === 1 ? 'řadu' : reqLines <= 4 ? 'řady' : 'řad';
+
+  return {
+    validOrder: true,
+    qualified,
+    submission,
+    reason: qualified
+      ? `Splněno Bingo! (${completedLines} ${lineNounNom}, ${sortedCheckedIndices.length}/${totalTiles} políček)`
+      : `Pro splnění Binga potřebuješ alespoň ${reqLines} ${lineNounAcc} (aktuálně splněno: ${completedLines}).`,
+  };
+}
+
 function normalizeEntry(e: any): ContestEntry {
   const validStatuses: ContestEntryStatus[] = ['approved', 'pending_review', 'rejected'];
   return {
@@ -602,6 +831,7 @@ export async function getPublicContestsData(): Promise<{
     participants?: PublicContestParticipant[];
   })[];
 }> {
+  await ensureLocalContestsSeededFromProd();
   const state = await loadContestStore({ forceCloud: false });
   const entryCounts = new Map<string, number>();
   const qualifiedMap = new Map<string, string[]>();
@@ -707,6 +937,7 @@ export async function upsertContest(
     'registration',
     'inventory_combo',
     'stats_delta',
+    'bingo',
     'game_placeholder',
   ];
   const contestType: ContestType = validTypes.includes(input.contestType as ContestType)
@@ -721,7 +952,9 @@ export async function upsertContest(
   }
 
   const registrationEnabled =
-    contestType === 'inventory_combo' || contestType === 'stats_delta'
+    contestType === 'inventory_combo' ||
+    contestType === 'stats_delta' ||
+    contestType === 'bingo'
       ? true
       : Boolean(input.registrationEnabled);
 
@@ -758,6 +991,10 @@ export async function upsertContest(
       contestType === 'stats_delta'
         ? sanitizeStatsDeltaConfig(input.statsDeltaConfig ?? existing?.statsDeltaConfig)
         : undefined,
+    bingoConfig:
+      contestType === 'bingo'
+        ? sanitizeBingoConfig(input.bingoConfig ?? existing?.bingoConfig)
+        : undefined,
     createdAt: existing?.createdAt || nowIso,
     updatedAt: nowIso,
   };
@@ -766,6 +1003,18 @@ export async function upsertContest(
     state.contests[existingIdx] = contest;
   } else {
     state.contests.unshift(contest);
+  }
+
+  // Automatically purge stored screenshots when a contest is archived ('finished')
+  // while preserving all entry metadata (trainerName, status, ocrResult, winners, etc.).
+  if (contest.status === 'finished') {
+    state.entries = state.entries.map((entry) => {
+      if (entry.contestId !== contest.id || !('screenshotUrl' in entry)) {
+        return entry;
+      }
+      const { screenshotUrl: _purgedScreenshotUrl, ...rest } = entry;
+      return rest;
+    });
   }
 
   await saveContestStore(state);
@@ -1182,6 +1431,97 @@ export async function submitStatsDeltaFinal(
   return updatedEntry;
 }
 
+/**
+ * Template 3: Honor-system interactive Bingo contest — auto-approves qualified cards into raffle.
+ */
+export async function submitBingoContestEntry(
+  contestId: string,
+  payload: {
+    trainerName?: string;
+    trainerCode?: string;
+    contact?: string;
+    tileOrder?: string[];
+    checkedIndices?: number[];
+  }
+): Promise<ContestEntry> {
+  const state = await loadContestStore({ forceCloud: true });
+  const contest = state.contests.find((c) => c.id === contestId);
+  if (!contest) {
+    throw new Error('Soutěž nebyla nalezena.');
+  }
+  if (contest.contestType !== 'bingo' || !contest.bingoConfig) {
+    throw new Error('Tato soutěž není typu Bingo.');
+  }
+  if (contest.status !== 'active') {
+    throw new Error('Tato soutěž momentálně neprobíhá.');
+  }
+
+  const now = Date.now();
+  if (contest.startDate) {
+    const startMs = Date.parse(contest.startDate);
+    if (!isNaN(startMs) && now < startMs) {
+      throw new Error('Odesílání Bingo karet ještě nebylo otevřeno.');
+    }
+  }
+  if (contest.endDate) {
+    const endMs = Date.parse(contest.endDate);
+    if (!isNaN(endMs) && now > endMs) {
+      throw new Error('Čas pro odevzdání Bingo karty již vypršel.');
+    }
+  }
+
+  const trainerName = sanitizeString(payload.trainerName, 40);
+  if (trainerName.length < 2) {
+    throw new Error('Zadej prosím své trenérské jméno o délce alespoň 2 znaky.');
+  }
+
+  const contact = sanitizeString(payload.contact, 120);
+  if (contest.requireContact && !contact) {
+    throw new Error('Vyplň prosím kontakt pro předání výhry.');
+  }
+
+  const normalizedName = trainerName.toLowerCase();
+  const duplicate = state.entries.find(
+    (e) => e.contestId === contestId && e.trainerName.trim().toLowerCase() === normalizedName
+  );
+  if (duplicate) {
+    throw new Error(`Trenér „${trainerName}“ už do této Bingo soutěže kartu odeslal.`);
+  }
+
+  const evaluation = evaluateBingoBoard(
+    contest.bingoConfig,
+    Array.isArray(payload.checkedIndices) ? payload.checkedIndices : [],
+    payload.tileOrder
+  );
+
+  if (!evaluation.validOrder) {
+    throw new Error('Neplatné rozložení Bingo karty.');
+  }
+  if (!evaluation.qualified) {
+    throw new Error(evaluation.reason);
+  }
+
+  const rawCode = sanitizeString(payload.trainerCode, 24).replace(/\D/g, '');
+  const formattedCode =
+    rawCode.length === 12 ? rawCode.replace(/(\d{4})(?=\d)/g, '$1 ').trim() : undefined;
+
+  const entry: ContestEntry = {
+    id: `entry-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    contestId,
+    trainerName,
+    trainerCode: formattedCode,
+    contact: contact || undefined,
+    createdAt: new Date().toISOString(),
+    status: 'approved',
+    statusReason: evaluation.reason,
+    bingoSubmission: evaluation.submission,
+  };
+
+  state.entries.unshift(entry);
+  await saveContestStore(state);
+  return entry;
+}
+
 export async function getPublicTrainerEntryStatus(
   contestId: string,
   trainerName: string
@@ -1197,6 +1537,7 @@ export async function getPublicTrainerEntryStatus(
   metMetrics?: string[];
   failedMetrics?: string[];
   ocrMatchedSequence?: string[];
+  bingoSubmission?: BingoSubmissionMeta;
 } | null> {
   const cleanName = sanitizeString(trainerName, 40).toLowerCase();
   if (!cleanName) return { found: false };
@@ -1222,6 +1563,7 @@ export async function getPublicTrainerEntryStatus(
     metMetrics: entry.metMetrics,
     failedMetrics: entry.failedMetrics,
     ocrMatchedSequence: entry.ocrResult?.matchedSequence,
+    bingoSubmission: entry.bingoSubmission,
   };
 }
 
@@ -1351,4 +1693,201 @@ export async function drawContestWinners(
     totalEligible: eligible.length,
     contest,
   };
+}
+
+export interface SyncContestsFromProdOptions {
+  overwriteLocal?: boolean;
+  prodBaseUrl?: string;
+  fetcher?: (url: string) => Promise<any>;
+  ignoreGcsGuard?: boolean;
+}
+
+export interface SyncContestsFromProdResult {
+  syncedCount: number;
+  addedCount: number;
+  updatedCount: number;
+  totalContests: number;
+  sourceUrl: string;
+  syncedTitles: string[];
+}
+
+function resolveProdContestsUrl(overrideBaseUrl?: string): string {
+  const rawBase = (
+    overrideBaseUrl ||
+    process.env.PROD_CONTESTS_API_URL ||
+    DEFAULT_PROD_CONTESTS_BASE_URL
+  )
+    .trim()
+    .replace(/\/+$/, '');
+  return rawBase.endsWith('/api/contests') ? rawBase : `${rawBase}/api/contests`;
+}
+
+function isDefaultContestSettings(settings: ContestHubSettings): boolean {
+  return (
+    settings.groupName === DEFAULT_CONTEST_SETTINGS.groupName &&
+    settings.hubTitle === DEFAULT_CONTEST_SETTINGS.hubTitle &&
+    settings.hubSubtitle === DEFAULT_CONTEST_SETTINGS.hubSubtitle &&
+    (settings.announcement || '') === (DEFAULT_CONTEST_SETTINGS.announcement || '') &&
+    (settings.communityUrl || '') === (DEFAULT_CONTEST_SETTINGS.communityUrl || '') &&
+    (settings.communityLabel || '') === (DEFAULT_CONTEST_SETTINGS.communityLabel || '')
+  );
+}
+
+/**
+ * Safely downloads live public contests from production into the local cache.
+ * Refuses to run when GCS is enabled so production cloud state can never be overwritten.
+ */
+export async function syncContestsFromProduction(
+  options?: SyncContestsFromProdOptions
+): Promise<SyncContestsFromProdResult> {
+  if (!options?.ignoreGcsGuard && dataStore.gcsStatus().enabled) {
+    const guardError: Error & { code?: string } = new Error(
+      'Synchronizace z produkce je dostupná pouze v lokálním režimu bez GCS (aby nedošlo k přepsání ostrých dat).'
+    );
+    guardError.code = 'GCS_GUARD_BLOCKED';
+    throw guardError;
+  }
+
+  const sourceUrl = resolveProdContestsUrl(options?.prodBaseUrl);
+
+  let payload: any;
+  if (options?.fetcher) {
+    const res = await options.fetcher(sourceUrl);
+    payload =
+      res && typeof res === 'object' && !Array.isArray(res.contests) && res.data ? res.data : res;
+  } else {
+    const res = await axios.get(sourceUrl, { timeout: 10_000 });
+    payload = res.data;
+  }
+
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.contests)) {
+    throw new Error('Produkční API nevrátilo platný seznam soutěží.');
+  }
+
+  const state = await loadContestStore({ forceCloud: false });
+
+  if (
+    payload.settings &&
+    typeof payload.settings === 'object' &&
+    (options?.overwriteLocal || isDefaultContestSettings(state.settings))
+  ) {
+    state.settings = {
+      ...DEFAULT_CONTEST_SETTINGS,
+      groupName:
+        sanitizeString(payload.settings.groupName, 80) || DEFAULT_CONTEST_SETTINGS.groupName,
+      hubTitle:
+        sanitizeString(payload.settings.hubTitle, 100) || DEFAULT_CONTEST_SETTINGS.hubTitle,
+      hubSubtitle: sanitizeString(payload.settings.hubSubtitle, 350),
+      announcement: sanitizeString(payload.settings.announcement, 400),
+      communityUrl: sanitizeUrl(payload.settings.communityUrl),
+      communityLabel: sanitizeString(payload.settings.communityLabel, 60),
+    };
+  }
+
+  const prodContests: ContestItem[] = payload.contests
+    .filter(
+      (raw: any) =>
+        raw && typeof raw === 'object' && typeof raw.id === 'string' && typeof raw.title === 'string'
+    )
+    .map((raw: any) => {
+      const {
+        entryCount: _entryCount,
+        qualifiedCount: _qualifiedCount,
+        qualifiedTrainers: _qualifiedTrainers,
+        participants: _participants,
+        ...cleanContest
+      } = raw;
+      return normalizeContestItem(cleanContest);
+    });
+
+  let addedCount = 0;
+  let updatedCount = 0;
+
+  if (options?.overwriteLocal) {
+    const existingList = state.contests;
+    for (const prodContest of prodContests) {
+      const matched = existingList.some(
+        (c) =>
+          c.id === prodContest.id || (Boolean(prodContest.slug) && c.slug === prodContest.slug)
+      );
+      if (matched) updatedCount++;
+      else addedCount++;
+    }
+    state.contests = [...prodContests];
+  } else {
+    for (const prodContest of prodContests) {
+      const matchIdx = state.contests.findIndex(
+        (c) =>
+          c.id === prodContest.id || (Boolean(prodContest.slug) && c.slug === prodContest.slug)
+      );
+      if (matchIdx >= 0) {
+        state.contests[matchIdx] = prodContest;
+        updatedCount++;
+      } else {
+        state.contests.push(prodContest);
+        addedCount++;
+      }
+    }
+  }
+
+  await saveContestStore(state);
+
+  return {
+    syncedCount: prodContests.length,
+    addedCount,
+    updatedCount,
+    totalContests: state.contests.length,
+    sourceUrl,
+    syncedTitles: prodContests.map((c) => c.title),
+  };
+}
+
+/**
+ * Automatically seeds an empty local contest store from production on localhost.
+ * Skipped when GCS is enabled, during automated tests, or when disabled via env.
+ */
+export async function ensureLocalContestsSeededFromProd(): Promise<void> {
+  if (
+    dataStore.gcsStatus().enabled ||
+    process.env.NODE_ENV === 'test' ||
+    Boolean(process.env.VITEST) ||
+    process.env.DISABLE_AUTO_PROD_SYNC === 'true'
+  ) {
+    return;
+  }
+
+  if (inFlightAutoProdSync) {
+    return inFlightAutoProdSync;
+  }
+
+  const now = Date.now();
+  if (
+    lastAutoProdSyncAttemptAt > 0 &&
+    now - lastAutoProdSyncAttemptAt < AUTO_PROD_SYNC_COOLDOWN_MS
+  ) {
+    return;
+  }
+
+  inFlightAutoProdSync = (async () => {
+    try {
+      const currentState = await loadContestStore({ forceCloud: false });
+      if (currentState.contests.length > 0) {
+        return;
+      }
+
+      lastAutoProdSyncAttemptAt = Date.now();
+      const result = await syncContestsFromProduction({ overwriteLocal: false });
+      console.log(
+        `[Contests] Lokální cache byla prázdná — automaticky staženo ${result.syncedCount} soutěží z produkce (${result.sourceUrl}).`
+      );
+    } catch (err: any) {
+      console.warn(
+        `[Contests] Automatická synchronizace soutěží z produkce se nezdařila (offline?): ${err?.message || err}`
+      );
+    } finally {
+      inFlightAutoProdSync = null;
+    }
+  })();
+
+  return inFlightAutoProdSync;
 }

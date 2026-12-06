@@ -9,6 +9,10 @@ export const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || (!isCapacitor
   ? 'http://localhost:4000'
   : CLOUD_RUN_BACKEND_URL);
 
+export function isLocalBackendTarget(): boolean {
+  return API_BASE_URL.includes('localhost') || API_BASE_URL.includes('127.0.0.1');
+}
+
 const SCRAPED_DUCK_FALLBACKS: Record<string, string[]> = {
   '/api/raids': [
     'https://cdn.jsdelivr.net/gh/bigfoott/ScrapedDuck@data/raids.min.json',
@@ -40,8 +44,8 @@ const SCRAPED_DUCK_FALLBACKS: Record<string, string[]> = {
 /**
  * Robust API fetch with multi-level automatic fallback:
  * 1. Primary endpoint (e.g. http://localhost:4000 or process.env)
- * 2. Cloud Run production backend (if primary failed)
- * 3. ScrapedDuck CDN mirrors (if backend is unreachable)
+ * 2. Cloud Run production backend (ONLY for safe read-only GET/HEAD public endpoints after primary network error or 5xx)
+ * 3. ScrapedDuck CDN mirrors (for read-only ScrapedDuck paths when backend is unreachable)
  */
 export async function apiFetch(pathOrUrl: string, options?: RequestInit): Promise<Response> {
   const isFullUrl = pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://');
@@ -52,6 +56,13 @@ export async function apiFetch(pathOrUrl: string, options?: RequestInit): Promis
   const queryString = pathOrUrl.includes('?') ? `?${pathOrUrl.split('?')[1]}` : '';
   const primaryUrl = isFullUrl ? pathOrUrl : `${API_BASE_URL}${cleanPath}${queryString}`;
 
+  const method = (options?.method || 'GET').toUpperCase();
+  const isReadMethod = method === 'GET' || method === 'HEAD';
+  const isAdminPath = cleanPath.startsWith('/api/contests/admin') || cleanPath.startsWith('/api/admin');
+  const allowCloudRunFallback = API_BASE_URL !== CLOUD_RUN_BACKEND_URL && isReadMethod && !isAdminPath;
+  const cdnMirrors = isReadMethod && !isAdminPath ? SCRAPED_DUCK_FALLBACKS[cleanPath] : undefined;
+  const hasCdnFallback = Boolean(cdnMirrors && cdnMirrors.length > 0);
+
   let lastResponse: Response | null = null;
   let lastError: unknown = null;
 
@@ -59,14 +70,20 @@ export async function apiFetch(pathOrUrl: string, options?: RequestInit): Promis
   try {
     const res = await fetch(primaryUrl, options);
     if (res.ok) return res;
+    // 4xx responses (400/401/403/404/409/422/429) are real app responses — NEVER fall back
+    if (res.status >= 400 && res.status < 500) return res;
+    // Never fall back mutating requests or admin routes to production Cloud Run
+    if (!allowCloudRunFallback && !hasCdnFallback) return res;
     lastResponse = res;
-    // If not OK (e.g. 404/500/502) and we have fallbacks, proceed to fallbacks
   } catch (primaryErr) {
+    if (!allowCloudRunFallback && !hasCdnFallback) {
+      throw primaryErr;
+    }
     lastError = primaryErr;
   }
 
-  // 2. Try Cloud Run production backend (if different from primary)
-  if (API_BASE_URL !== CLOUD_RUN_BACKEND_URL) {
+  // 2. Try Cloud Run production backend (ONLY when safe read-only public endpoint on non-Cloud-Run primary)
+  if (allowCloudRunFallback) {
     try {
       const fallbackUrl = `${CLOUD_RUN_BACKEND_URL}${cleanPath}${queryString}`;
       const res = await fetch(fallbackUrl, options);
@@ -77,9 +94,7 @@ export async function apiFetch(pathOrUrl: string, options?: RequestInit): Promis
     }
   }
 
-  // 3. Try ScrapedDuck CDN mirrors (for read endpoints)
-  const isReadMethod = !options?.method || options.method.toUpperCase() === 'GET';
-  const cdnMirrors = isReadMethod ? SCRAPED_DUCK_FALLBACKS[cleanPath] : undefined;
+  // 3. Try ScrapedDuck CDN mirrors (for read-only ScrapedDuck endpoints)
   if (cdnMirrors && cdnMirrors.length > 0) {
     for (const cdnUrl of cdnMirrors) {
       try {
@@ -92,7 +107,7 @@ export async function apiFetch(pathOrUrl: string, options?: RequestInit): Promis
     }
   }
 
-  // If any endpoint returned an HTTP response (e.g. 400 validation error or 404), return it
+  // If any endpoint returned an HTTP response, return it
   if (lastResponse) {
     return lastResponse;
   }

@@ -30,13 +30,18 @@ import {
   Award,
   RefreshCw,
   Cloud,
+  CloudDownload,
   ScanLine,
   BarChart3,
   XCircle,
   Hourglass,
   X,
+  Grid3X3,
+  Shuffle,
+  Star,
+  Wand2,
 } from 'lucide-react';
-import { apiFetch } from '../config';
+import { apiFetch, API_BASE_URL, isLocalBackendTarget } from '../config';
 import { POKEDEX_CATALOG } from '../data/pokedexCatalog';
 import {
   type ContestItem,
@@ -49,6 +54,13 @@ import {
   type InventoryComboRuleMode,
   type AdminContestsStateResponse,
   type OcrMonthlyUsage,
+  type BingoConfig,
+  type BingoGridSize,
+  type BingoPresetKey,
+  type BingoTile,
+  type BingoWinMode,
+  BINGO_PRESETS,
+  createDefaultBingoTiles,
   DEFAULT_STATS_METRICS,
   cleanMetricLabel,
   getContestMotifImageUrl,
@@ -72,10 +84,126 @@ function isoToDatetimeLocal(iso?: string): string {
   return toLocalDatetimeInput(d);
 }
 
-function createTemplateContest(template: 'registration' | 'inventory_combo' | 'stats_delta'): Partial<ContestItem> {
+function createDefaultBingoConfig(
+  gridSize: BingoGridSize = 3,
+  presetKey: BingoPresetKey = 'classic'
+): BingoConfig {
+  return {
+    gridSize,
+    freeCenter: gridSize !== 4,
+    winMode: 'lines',
+    requiredLines: 1,
+    shufflePerTrainer: false,
+    tiles: createDefaultBingoTiles(gridSize, presetKey),
+  };
+}
+
+function resizeBingoTiles(
+  prevTiles: BingoTile[] | undefined,
+  newSize: BingoGridSize,
+  presetKey: BingoPresetKey = 'classic'
+): BingoTile[] {
+  const defaults = createDefaultBingoTiles(newSize, presetKey);
+  if (!prevTiles || prevTiles.length === 0) return defaults;
+  return defaults.map((defTile, idx) => {
+    const existing = prevTiles[idx];
+    if (existing && existing.label.trim().length > 0) {
+      return {
+        id: existing.id || defTile.id,
+        label: existing.label,
+      };
+    }
+    return defTile;
+  });
+}
+
+function getBingoLineCountLabel(lines: number): string {
+  if (lines === 1) return '1 řada';
+  if (lines >= 2 && lines <= 4) return `${lines} řady`;
+  return `${lines} řad`;
+}
+
+function formatBingoLineType(rawType: string): string {
+  const normalized = (rawType || '').trim().toLowerCase();
+  const rowMatch = normalized.match(/^row[-_ ]?(\d+)$/);
+  if (rowMatch) return `Řada ${rowMatch[1]}`;
+  const colMatch = normalized.match(/^col(?:umn)?[-_ ]?(\d+)$/);
+  if (colMatch) return `Sloupec ${colMatch[1]}`;
+  if (
+    normalized === 'diag-main' ||
+    normalized === 'diag_main' ||
+    normalized === 'diag-1' ||
+    normalized === 'diag_1' ||
+    normalized === 'diagonal-main'
+  ) {
+    return 'Diagonála ↘';
+  }
+  if (
+    normalized === 'diag-anti' ||
+    normalized === 'diag_anti' ||
+    normalized === 'diag-2' ||
+    normalized === 'diag_2' ||
+    normalized === 'diagonal-anti'
+  ) {
+    return 'Diagonála ↙';
+  }
+  if (normalized === 'blackout') return 'Blackout';
+  return rawType;
+}
+
+function computeBingoWinningIndices(gridSize: number, checkedIndices: number[]): Set<number> {
+  const checked = new Set(checkedIndices);
+  const winning = new Set<number>();
+  if (gridSize < 2) return winning;
+
+  for (let r = 0; r < gridSize; r++) {
+    const row = Array.from({ length: gridSize }, (_, c) => r * gridSize + c);
+    if (row.every((i) => checked.has(i))) row.forEach((i) => winning.add(i));
+  }
+  for (let c = 0; c < gridSize; c++) {
+    const col = Array.from({ length: gridSize }, (_, r) => r * gridSize + c);
+    if (col.every((i) => checked.has(i))) col.forEach((i) => winning.add(i));
+  }
+  const diag1 = Array.from({ length: gridSize }, (_, i) => i * gridSize + i);
+  if (diag1.every((i) => checked.has(i))) diag1.forEach((i) => winning.add(i));
+
+  const diag2 = Array.from({ length: gridSize }, (_, i) => i * gridSize + (gridSize - 1 - i));
+  if (diag2.every((i) => checked.has(i))) diag2.forEach((i) => winning.add(i));
+
+  return winning;
+}
+
+function createTemplateContest(
+  template: 'registration' | 'inventory_combo' | 'stats_delta' | 'bingo'
+): Partial<ContestItem> {
   const now = new Date();
   const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
   const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+  if (template === 'bingo') {
+    return {
+      title: 'Pokémon GO Bingo',
+      subtitle: 'Plň úkoly na své Bingo kartě, slož výherní linii a zapoj se do slosování',
+      description:
+        'Odškrtávej splněné úkoly přímo na interaktivní Bingo kartě. Jakmile dokončíš požadovaný počet řad, sloupců či diagonál (nebo celou kartu), odešli své Bingo a automaticky se zařadíš do komunitního slosování.',
+      rules: [
+        'Hraje se fair play – odškrtávej pouze úkoly splněné během trvání soutěže.',
+        'Tvůj postup na kartě se ukládá automaticky v prohlížeči.',
+        'Každý trenér může odeslat jednu dokončenou Bingo kartu.',
+      ],
+      prizes: ['1. místo: ', '2. místo: '],
+      status: 'draft',
+      contestType: 'bingo',
+      startDate: toLocalDatetimeInput(now),
+      endDate: toLocalDatetimeInput(nextWeek),
+      registrationEnabled: true,
+      showQualifiedList: false,
+      motif: { mode: 'pokemon', pokemonDexId: 175, pokemonName: 'Togepi', shiny: false },
+      bingoConfig: createDefaultBingoConfig(3, 'classic'),
+      winners: [],
+      pinned: false,
+    };
+  }
 
   if (template === 'inventory_combo') {
     return {
@@ -217,6 +345,7 @@ export const ContestAdminView: React.FC = () => {
   // Dashboard state
   const [activeTab, setActiveTab] = useState<AdminTab>('contests');
   const [loadingState, setLoadingState] = useState<boolean>(false);
+  const [syncingFromProd, setSyncingFromProd] = useState<boolean>(false);
   const [settings, setSettings] = useState<ContestHubSettings>({
     groupName: 'Lokální Pokémon GO komunita',
     hubTitle: 'Komunitní soutěže',
@@ -416,6 +545,37 @@ export const ContestAdminView: React.FC = () => {
     }
   };
 
+  const handleSyncFromProd = async () => {
+    setSyncingFromProd(true);
+    try {
+      const res = await apiFetch('/api/contests/admin/sync-from-prod', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ overwriteLocal: false }),
+      });
+      const data: {
+        success?: boolean;
+        syncedCount?: number;
+        addedCount?: number;
+        updatedCount?: number;
+        totalContests?: number;
+        error?: string;
+      } = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Synchronizace z produkce se nezdařila.');
+      }
+      await loadAdminState();
+      showToast(
+        'success',
+        `Synchronizováno z produkce: ${data.syncedCount ?? 0} soutěží (+${data.addedCount ?? 0} nových, ${data.updatedCount ?? 0} aktualizovaných). Lokální koncepty zůstaly zachovány.`
+      );
+    } catch (err: any) {
+      showToast('error', err?.message || 'Chyba při synchronizaci z produkce.');
+    } finally {
+      setSyncingFromProd(false);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await apiFetch('/api/contests/admin/logout', {
@@ -462,10 +622,18 @@ export const ContestAdminView: React.FC = () => {
             minMetricsRequired: 2,
             metrics,
           },
+      bingoConfig: contest.bingoConfig
+        ? {
+            ...contest.bingoConfig,
+            tiles: contest.bingoConfig.tiles.map((t) => ({ ...t })),
+          }
+        : createDefaultBingoConfig(3, 'classic'),
     });
   };
 
-  const startNewTemplate = (template: 'registration' | 'inventory_combo' | 'stats_delta') => {
+  const startNewTemplate = (
+    template: 'registration' | 'inventory_combo' | 'stats_delta' | 'bingo'
+  ) => {
     setSelectedId('new');
     const created = createTemplateContest(template);
     const metrics = created.statsDeltaConfig?.metrics || DEFAULT_STATS_METRICS;
@@ -501,6 +669,29 @@ export const ContestAdminView: React.FC = () => {
             }
           : undefined;
 
+      const bingoCfg: BingoConfig | undefined =
+        draft.contestType === 'bingo'
+          ? (() => {
+              const cur = draft.bingoConfig || createDefaultBingoConfig(3, 'classic');
+              const maxLines = cur.gridSize * 2 + 2;
+              const safeFreeCenter = cur.gridSize === 4 ? false : Boolean(cur.freeCenter);
+              const safeTiles = resizeBingoTiles(cur.tiles, cur.gridSize, 'classic').map(
+                (t, idx) => ({
+                  id: t.id || `tile-${idx + 1}`,
+                  label: t.label.trim() || `Úkol #${idx + 1}`,
+                })
+              );
+              return {
+                gridSize: cur.gridSize,
+                freeCenter: safeFreeCenter,
+                winMode: cur.winMode || 'lines',
+                requiredLines: Math.max(1, Math.min(maxLines, cur.requiredLines || 1)),
+                shufflePerTrainer: Boolean(cur.shufflePerTrainer),
+                tiles: safeTiles,
+              };
+            })()
+          : undefined;
+
       const payload = {
         ...draft,
         rules: (draft.rules || []).map((r) => r.trim()).filter(Boolean),
@@ -510,6 +701,7 @@ export const ContestAdminView: React.FC = () => {
         inventoryComboConfig:
           draft.contestType === 'inventory_combo' ? draft.inventoryComboConfig : undefined,
         statsDeltaConfig: statsCfg,
+        bingoConfig: bingoCfg,
       };
       const isNew = selectedId === 'new' || !draft.id;
       const url = isNew
@@ -777,7 +969,10 @@ export const ContestAdminView: React.FC = () => {
     const rows = contestEntries.map((e) => [
       e.trainerName,
       e.status,
-      e.statusReason || e.answer || '',
+      e.statusReason ||
+        (e.bingoSubmission
+          ? `Bingo: ${getBingoLineCountLabel(e.bingoSubmission.completedLines)} (${e.bingoSubmission.totalChecked}/${e.bingoSubmission.totalTiles} polí)`
+          : e.answer || ''),
       e.contact || '',
       new Date(e.createdAt).toLocaleString('cs-CZ'),
     ]);
@@ -842,9 +1037,17 @@ export const ContestAdminView: React.FC = () => {
           e.trainerName.toLowerCase().includes(q) ||
           (e.answer && e.answer.toLowerCase().includes(q)) ||
           (e.statusReason && e.statusReason.toLowerCase().includes(q)) ||
-          (e.contact && e.contact.toLowerCase().includes(q))
+          (e.contact && e.contact.toLowerCase().includes(q)) ||
+          (e.bingoSubmission &&
+            e.bingoSubmission.checkedLabels.some((lbl) => lbl.toLowerCase().includes(q)))
       );
   }, [contestAllEntries, entryStatusFilter, entrySearch]);
+
+  const isLocalBackend = isLocalBackendTarget();
+  const envBadgeLabel = isLocalBackend ? 'LOCALHOST' : 'PRODUKCE';
+  const envBadgeTooltip = isLocalBackend
+    ? `Připojeno k lokálnímu backendu: ${API_BASE_URL} — změny neovlivňují ostrý web`
+    : 'Připojeno k ostrému backendu Cloud Run';
 
   if (authChecking) {
     return (
@@ -864,10 +1067,23 @@ export const ContestAdminView: React.FC = () => {
           <div className="cadmin-login-icon-badge">
             <Lock size={28} />
           </div>
+          <span
+            className={`cadmin-env-badge ${isLocalBackend ? 'local' : 'prod'}`}
+            title={envBadgeTooltip}
+          >
+            <span className="cadmin-env-dot" aria-hidden="true" />
+            <span>{envBadgeLabel}</span>
+          </span>
           <h2>Administrace soutěží</h2>
           <p className="cadmin-login-sub">
             Přihlášení do soukromé správy lokálních soutěží <code>/cs/soutez/admin</code>
           </p>
+          {isLocalBackend && (
+            <p className="cadmin-login-env-hint">
+              Lokální režim používá přihlašovací údaje z <code>backend/.env</code> (nebo výchozí{' '}
+              <code>admin</code> / <code>admin123</code>).
+            </p>
+          )}
 
           <form className="cadmin-login-form" onSubmit={handleLogin}>
             <div className="cadmin-input-group">
@@ -941,6 +1157,13 @@ export const ContestAdminView: React.FC = () => {
             <div className="cadmin-title-row">
               <h1>Správa soutěží</h1>
               <span className="cadmin-user-pill">@{loggedInUser}</span>
+              <span
+                className={`cadmin-env-badge ${isLocalBackend ? 'local' : 'prod'}`}
+                title={envBadgeTooltip}
+              >
+                <span className="cadmin-env-dot" aria-hidden="true" />
+                <span>{envBadgeLabel}</span>
+              </span>
               {ocrUsage && (
                 <span className="cadmin-ocr-pill" title="Měsíční využití Google Cloud Vision API – limit 950 za měsíc">
                   <ScanLine size={12} />
@@ -976,6 +1199,22 @@ export const ContestAdminView: React.FC = () => {
             <RefreshCw size={15} className={loadingState ? 'cadmin-spin' : ''} />
             <span>Obnovit</span>
           </button>
+          {!gcsStatus?.enabled && (
+            <button
+              type="button"
+              className="cadmin-btn sync-prod"
+              onClick={handleSyncFromProd}
+              disabled={syncingFromProd || loadingState}
+              title="Bezpečně stáhne veřejné soutěže z ostrého webu do lokální cache (neovlivní ostrá data)"
+            >
+              {syncingFromProd ? (
+                <RefreshCw size={15} className="cadmin-spin" />
+              ) : (
+                <CloudDownload size={15} />
+              )}
+              <span>{syncingFromProd ? 'Stahuji...' : 'Stáhnout z produkce'}</span>
+            </button>
+          )}
           <button type="button" className="cadmin-btn danger-outline" onClick={handleLogout}>
             <LogOut size={15} />
             <span>Odhlásit</span>
@@ -1049,6 +1288,14 @@ export const ContestAdminView: React.FC = () => {
               </button>
               <button
                 type="button"
+                className="cadmin-btn bingo full"
+                onClick={() => startNewTemplate('bingo')}
+              >
+                <Grid3X3 size={15} />
+                <span>+ Bingo soutěž</span>
+              </button>
+              <button
+                type="button"
                 className="cadmin-btn secondary full"
                 onClick={() => startNewTemplate('registration')}
               >
@@ -1112,6 +1359,11 @@ export const ContestAdminView: React.FC = () => {
                         {c.contestType === 'stats_delta' && (
                           <span className="cadmin-type-tag stats">Statistiky</span>
                         )}
+                        {c.contestType === 'bingo' && (
+                          <span className="cadmin-type-tag bingo">
+                            Bingo{c.bingoConfig?.gridSize ? ` ${c.bingoConfig.gridSize}×${c.bingoConfig.gridSize}` : ''}
+                          </span>
+                        )}
                         <span className="cadmin-count-tag">
                           <Users size={11} /> {approvedC}/{totalC}
                         </span>
@@ -1137,7 +1389,8 @@ export const ContestAdminView: React.FC = () => {
                 <h3>Vyber soutěž k úpravě nebo založ ze šablony</h3>
                 <p>
                   Můžeš založit <strong>Inventářovou štafetu</strong>,{' '}
-                  <strong>Výzvu statistik trenéra</strong> nebo klasickou soutěž.
+                  <strong>Výzvu statistik trenéra</strong>, <strong>Bingo soutěž</strong> nebo
+                  klasickou soutěž.
                 </p>
                 <div className="cadmin-placeholder-btns">
                   <button
@@ -1155,6 +1408,14 @@ export const ContestAdminView: React.FC = () => {
                   >
                     <BarChart3 size={16} />
                     <span>Šablona: Statistiky trenéra</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="cadmin-btn bingo"
+                    onClick={() => startNewTemplate('bingo')}
+                  >
+                    <Grid3X3 size={16} />
+                    <span>Šablona: Bingo soutěž</span>
                   </button>
                 </div>
               </div>
@@ -1236,7 +1497,9 @@ export const ContestAdminView: React.FC = () => {
                           ...p,
                           contestType: nextType,
                           registrationEnabled:
-                            nextType === 'inventory_combo' || nextType === 'stats_delta'
+                            nextType === 'inventory_combo' ||
+                            nextType === 'stats_delta' ||
+                            nextType === 'bingo'
                               ? true
                               : p.registrationEnabled,
                           inventoryComboConfig:
@@ -1257,11 +1520,16 @@ export const ContestAdminView: React.FC = () => {
                                   metrics: DEFAULT_STATS_METRICS.map((m) => ({ ...m })),
                                 }
                               : p.statsDeltaConfig,
+                          bingoConfig:
+                            nextType === 'bingo'
+                              ? p.bingoConfig || createDefaultBingoConfig(3, 'classic')
+                              : p.bingoConfig,
                         }));
                       }}
                     >
                       <option value="inventory_combo">Šablona 1: Inventářová štafeta</option>
                       <option value="stats_delta">Šablona 2: Statistiky trenéra</option>
+                      <option value="bingo">Šablona 3: Bingo soutěž</option>
                       <option value="registration">Klasická soutěž / přihláška</option>
                       <option value="info">Pouze informační oznámení</option>
                     </select>
@@ -1658,6 +1926,299 @@ export const ContestAdminView: React.FC = () => {
                   </div>
                 )}
 
+                {/* ── TEMPLATE 3 CONFIG: BINGO ─────────────────────────────────── */}
+                {draft.contestType === 'bingo' && (() => {
+                  const bingoCfg = draft.bingoConfig || createDefaultBingoConfig(3, 'classic');
+                  const gridSize = bingoCfg.gridSize;
+                  const totalCells = gridSize * gridSize;
+                  const maxLines = gridSize * 2 + 2;
+                  const centerIdx = gridSize % 2 === 1 ? Math.floor(totalCells / 2) : -1;
+                  const isFreeCenterActive = gridSize !== 4 && Boolean(bingoCfg.freeCenter);
+                  const tiles =
+                    bingoCfg.tiles.length === totalCells
+                      ? bingoCfg.tiles
+                      : resizeBingoTiles(bingoCfg.tiles, gridSize, 'classic');
+
+                  const updateBingo = (updater: (cur: BingoConfig) => BingoConfig) => {
+                    setDraft((p) => {
+                      const current = p.bingoConfig || createDefaultBingoConfig(3, 'classic');
+                      return {
+                        ...p,
+                        bingoConfig: updater(current),
+                      };
+                    });
+                  };
+
+                  const handleGridSizeChange = (nextSize: BingoGridSize) => {
+                    updateBingo((cur) => {
+                      const nextMaxLines = nextSize * 2 + 2;
+                      return {
+                        ...cur,
+                        gridSize: nextSize,
+                        freeCenter: nextSize === 4 ? false : cur.freeCenter,
+                        requiredLines: Math.max(1, Math.min(nextMaxLines, cur.requiredLines || 1)),
+                        tiles: resizeBingoTiles(cur.tiles, nextSize, 'classic'),
+                      };
+                    });
+                  };
+
+                  const handleLoadPreset = (presetKey: BingoPresetKey) => {
+                    updateBingo((cur) => ({
+                      ...cur,
+                      tiles: createDefaultBingoTiles(cur.gridSize, presetKey),
+                    }));
+                    showToast(
+                      'success',
+                      `Načtena předloha „${BINGO_PRESETS[presetKey].name}“ (${gridSize}×${gridSize}).`
+                    );
+                  };
+
+                  return (
+                    <div className="cadmin-section-box template-box bingo-box">
+                      <div className="cadmin-section-header-row">
+                        <div className="cadmin-section-title">
+                          <Grid3X3 size={16} />
+                          <span>Konfigurace: Bingo soutěž</span>
+                        </div>
+                        <span className="cadmin-bingo-dim-pill">
+                          {gridSize}×{gridSize} · {totalCells} políček
+                        </span>
+                      </div>
+
+                      {/* Grid Size Selector Pills */}
+                      <div className="cadmin-bingo-row">
+                        <span className="cadmin-sub-label">Velikost Bingo mřížky</span>
+                        <div className="cadmin-bingo-pill-group">
+                          {(
+                            [
+                              { size: 3 as BingoGridSize, label: '3×3 (9 polí)' },
+                              { size: 4 as BingoGridSize, label: '4×4 (16 polí)' },
+                              { size: 5 as BingoGridSize, label: '5×5 (25 polí)' },
+                            ]
+                          ).map(({ size, label }) => (
+                            <button
+                              key={size}
+                              type="button"
+                              className={`cadmin-bingo-pill ${gridSize === size ? 'active' : ''}`}
+                              onClick={() => handleGridSizeChange(size)}
+                            >
+                              <Grid3X3 size={13} />
+                              <span>{label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Win Mode + Required Lines */}
+                      <div className="cadmin-grid-2">
+                        <div className="cadmin-bingo-row">
+                          <span className="cadmin-sub-label">Výherní podmínka</span>
+                          <div className="cadmin-bingo-pill-group">
+                            {(
+                              [
+                                { mode: 'lines' as BingoWinMode, label: 'Řady / sloupce / diagonály' },
+                                { mode: 'blackout' as BingoWinMode, label: 'Celá karta (Blackout)' },
+                              ]
+                            ).map(({ mode, label }) => (
+                              <button
+                                key={mode}
+                                type="button"
+                                className={`cadmin-bingo-pill ${bingoCfg.winMode === mode ? 'active' : ''}`}
+                                onClick={() =>
+                                  updateBingo((cur) => ({
+                                    ...cur,
+                                    winMode: mode,
+                                  }))
+                                }
+                              >
+                                <span>{label}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {bingoCfg.winMode === 'lines' ? (
+                          <div className="cadmin-bingo-row">
+                            <span className="cadmin-sub-label">
+                              Počet požadovaných linií (1–{maxLines})
+                            </span>
+                            <div className="cadmin-bingo-lines-picker">
+                              {Array.from({ length: maxLines }, (_, idx) => idx + 1).map((num) => (
+                                <button
+                                  key={num}
+                                  type="button"
+                                  className={`cadmin-bingo-num-pill ${
+                                    bingoCfg.requiredLines === num ? 'active' : ''
+                                  }`}
+                                  onClick={() =>
+                                    updateBingo((cur) => ({
+                                      ...cur,
+                                      requiredLines: num,
+                                    }))
+                                  }
+                                >
+                                  {num}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="cadmin-bingo-blackout-note">
+                            <Sparkles size={14} />
+                            <span>
+                              Trenér musí splnit a odškrtnout všech <strong>{totalCells} polí</strong>{' '}
+                              na kartě.
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Toggles: Free Center & Shuffle */}
+                      <div className="cadmin-bingo-toggles">
+                        <div className="cadmin-bingo-toggle-item">
+                          <label
+                            className={`cadmin-checkbox ${gridSize === 4 ? 'disabled' : ''}`}
+                          >
+                            <input
+                              type="checkbox"
+                              disabled={gridSize === 4}
+                              checked={isFreeCenterActive}
+                              onChange={(e) =>
+                                updateBingo((cur) => ({
+                                  ...cur,
+                                  freeCenter: gridSize === 4 ? false : e.target.checked,
+                                }))
+                              }
+                            />
+                            <Star size={14} className="cadmin-bingo-star-icon" />
+                            <span>Středové pole zdarma (FREE)</span>
+                          </label>
+                          {gridSize === 4 && (
+                            <span className="cadmin-bingo-helper-note">
+                              Mřížka 4×4 nemá středové pole – FREE je dostupné pro 3×3 a 5×5.
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="cadmin-bingo-toggle-item">
+                          <label className="cadmin-checkbox">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(bingoCfg.shufflePerTrainer)}
+                              onChange={(e) =>
+                                updateBingo((cur) => ({
+                                  ...cur,
+                                  shufflePerTrainer: e.target.checked,
+                                }))
+                              }
+                            />
+                            <Shuffle size={14} className="cadmin-bingo-shuffle-icon" />
+                            <span>Zamíchat kartu pro každého trenéra</span>
+                          </label>
+                          <span className="cadmin-bingo-helper-note">
+                            Každý hráč dostane unikátní pořadí úkolů (středové FREE zůstává uprostřed).
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* 1-click Preset Loader */}
+                      <div className="cadmin-bingo-presets">
+                        <span className="cadmin-sub-label">
+                          <Wand2 size={13} /> Rychlé předlohy úkolů (přepíše všechna pole):
+                        </span>
+                        <div className="cadmin-bingo-preset-btns">
+                          {(
+                            [
+                              { key: 'classic' as BingoPresetKey, label: 'Klasické PoGo' },
+                              { key: 'community_day' as BingoPresetKey, label: 'Community Day' },
+                              { key: 'raid_day' as BingoPresetKey, label: 'Raid & Gym' },
+                            ]
+                          ).map(({ key, label }) => (
+                            <button
+                              key={key}
+                              type="button"
+                              className="cadmin-bingo-preset-btn"
+                              title={BINGO_PRESETS[key].description}
+                              onClick={() => handleLoadPreset(key)}
+                            >
+                              <Sparkles size={13} />
+                              <span>{label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Interactive Visual Grid Editor */}
+                      <div className="cadmin-bingo-grid-section">
+                        <div className="cadmin-section-header-row">
+                          <span className="cadmin-sub-label">
+                            Editor políček Bingo karty ({gridSize}×{gridSize}):
+                          </span>
+                          <span className="cadmin-bingo-helper-note">
+                            Klikni do libovolného políčka a uprav text úkolu
+                          </span>
+                        </div>
+                        <div className="cadmin-bingo-grid-scroll">
+                          <div
+                            className={`cadmin-bingo-editor-grid size-${gridSize}`}
+                            style={{
+                              gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,
+                            }}
+                          >
+                            {tiles.map((tile, idx) => {
+                              const isCenterFree = isFreeCenterActive && idx === centerIdx;
+                              return (
+                                <div
+                                  key={tile.id || idx}
+                                  className={`cadmin-bingo-tile-cell ${isCenterFree ? 'is-free' : ''}`}
+                                >
+                                  <div className="cadmin-bingo-tile-head">
+                                    <span className="cadmin-bingo-tile-index">#{idx + 1}</span>
+                                    {isCenterFree && (
+                                      <span className="cadmin-bingo-free-badge">
+                                        <Star size={10} /> FREE
+                                      </span>
+                                    )}
+                                  </div>
+                                  {isCenterFree ? (
+                                    <div className="cadmin-bingo-free-placeholder">
+                                      <strong>FREE ★</strong>
+                                      <span>Automaticky splněné středové pole</span>
+                                    </div>
+                                  ) : (
+                                    <textarea
+                                      rows={gridSize === 5 ? 3 : 2}
+                                      maxLength={120}
+                                      className="cadmin-bingo-tile-input"
+                                      placeholder={`Úkol #${idx + 1}...`}
+                                      value={tile.label}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        updateBingo((cur) => {
+                                          const base =
+                                            cur.tiles.length === totalCells
+                                              ? [...cur.tiles]
+                                              : resizeBingoTiles(cur.tiles, cur.gridSize, 'classic');
+                                          base[idx] = {
+                                            ...base[idx],
+                                            id: base[idx]?.id || `tile-${idx + 1}`,
+                                            label: val,
+                                          };
+                                          return { ...cur, tiles: base };
+                                        });
+                                      }}
+                                    />
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* Motif Selector */}
                 <div className="cadmin-section-box">
                   <div className="cadmin-section-title">
@@ -1926,7 +2487,8 @@ export const ContestAdminView: React.FC = () => {
                 <div className="cadmin-section-box">
                   <div className="cadmin-section-title">Kontakt &amp; Externí odkaz</div>
                   {draft.contestType !== 'inventory_combo' &&
-                    draft.contestType !== 'stats_delta' && (
+                    draft.contestType !== 'stats_delta' &&
+                    draft.contestType !== 'bingo' && (
                       <label className="cadmin-checkbox">
                         <input
                           type="checkbox"
@@ -2251,7 +2813,7 @@ export const ContestAdminView: React.FC = () => {
                         <tr>
                           <th>Trenér</th>
                           <th>Stav</th>
-                          <th>Detail ověření / Statistiky</th>
+                          <th>Detail ověření / Statistiky / Bingo</th>
                           <th>Akce</th>
                         </tr>
                       </thead>
@@ -2356,6 +2918,120 @@ export const ContestAdminView: React.FC = () => {
                                       })}
                                   </div>
                                 )}
+
+                                {/* Bingo submission details */}
+                                {entry.bingoSubmission && (() => {
+                                  const sub = entry.bingoSubmission;
+                                  const totalT =
+                                    sub.totalTiles ||
+                                    sub.tileOrder.length ||
+                                    selectedRaffleContest.bingoConfig?.tiles.length ||
+                                    9;
+                                  const inferredSize = Math.round(Math.sqrt(totalT));
+                                  const miniGridSize =
+                                    inferredSize === 3 || inferredSize === 4 || inferredSize === 5
+                                      ? inferredSize
+                                      : selectedRaffleContest.bingoConfig?.gridSize || 3;
+                                  const checkedSet = new Set(sub.checkedIndices || []);
+                                  const winningSet = computeBingoWinningIndices(
+                                    miniGridSize,
+                                    sub.checkedIndices || []
+                                  );
+                                  const hasFreeCenter =
+                                    miniGridSize % 2 === 1 &&
+                                    Boolean(selectedRaffleContest.bingoConfig?.freeCenter);
+                                  const centerIndex = hasFreeCenter
+                                    ? Math.floor((miniGridSize * miniGridSize) / 2)
+                                    : -1;
+                                  const tileMap = new Map(
+                                    (selectedRaffleContest.bingoConfig?.tiles || []).map((t) => [
+                                      t.id,
+                                      t.label,
+                                    ])
+                                  );
+                                  const isBlackout =
+                                    selectedRaffleContest.bingoConfig?.winMode === 'blackout' ||
+                                    sub.totalChecked >= miniGridSize * miniGridSize;
+
+                                  return (
+                                    <div className="cadmin-bingo-entry-card">
+                                      <div className="cadmin-bingo-entry-top">
+                                        {/* Visual mini-grid */}
+                                        <div
+                                          className="cadmin-bingo-mini-grid"
+                                          style={{
+                                            gridTemplateColumns: `repeat(${miniGridSize}, 1fr)`,
+                                          }}
+                                          title={`Bingo karta ${miniGridSize}×${miniGridSize}`}
+                                        >
+                                          {Array.from(
+                                            { length: miniGridSize * miniGridSize },
+                                            (_, cellIdx) => {
+                                              const isChecked = checkedSet.has(cellIdx);
+                                              const isWin = winningSet.has(cellIdx);
+                                              const isFree = cellIdx === centerIndex;
+                                              const tileId = sub.tileOrder?.[cellIdx];
+                                              const tileLabel = isFree
+                                                ? 'FREE ★'
+                                                : (tileId && tileMap.get(tileId)) ||
+                                                  `Pole #${cellIdx + 1}`;
+                                              return (
+                                                <span
+                                                  key={cellIdx}
+                                                  className={`cadmin-bingo-mini-cell ${
+                                                    isWin
+                                                      ? 'win'
+                                                      : isChecked
+                                                        ? 'checked'
+                                                        : ''
+                                                  } ${isFree ? 'free' : ''}`}
+                                                  title={`${tileLabel} (${isChecked ? 'splněno' : 'nesplněno'})`}
+                                                >
+                                                  {isFree ? '★' : isChecked ? '✓' : ''}
+                                                </span>
+                                              );
+                                            }
+                                          )}
+                                        </div>
+
+                                        {/* Badges & line types */}
+                                        <div className="cadmin-bingo-entry-meta">
+                                          <div className="cadmin-bingo-entry-badges">
+                                            <span className="cadmin-bingo-lines-badge">
+                                              <Grid3X3 size={12} />
+                                              <span>
+                                                {isBlackout && sub.totalChecked >= miniGridSize * miniGridSize
+                                                  ? `Blackout • ${sub.totalChecked}/${sub.totalTiles || miniGridSize * miniGridSize} polí`
+                                                  : `${getBingoLineCountLabel(sub.completedLines)} • ${sub.totalChecked}/${sub.totalTiles || miniGridSize * miniGridSize} polí`}
+                                              </span>
+                                            </span>
+                                            {(sub.completedLineTypes || []).map((lt, ltIdx) => (
+                                              <span
+                                                key={`${lt}-${ltIdx}`}
+                                                className="cadmin-bingo-linetype-chip"
+                                              >
+                                                {formatBingoLineType(lt)}
+                                              </span>
+                                            ))}
+                                          </div>
+
+                                          {sub.checkedLabels && sub.checkedLabels.length > 0 && (
+                                            <div className="cadmin-bingo-checked-labels">
+                                              {sub.checkedLabels.map((lbl, lIdx) => (
+                                                <span
+                                                  key={lIdx}
+                                                  className="cadmin-bingo-label-chip"
+                                                >
+                                                  ✓ {lbl}
+                                                </span>
+                                              ))}
+                                            </div>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
                               </div>
                             </td>
                             <td>

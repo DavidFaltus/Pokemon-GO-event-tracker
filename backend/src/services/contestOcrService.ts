@@ -127,8 +127,20 @@ export function loadPokedexDictionary(): {
     }
   }
 
-  // Always include Nidoran variants & popular staples as safety net
-  const extras = ['Nidoran', 'Pikachu', 'Bulbasaur', 'Charmander', 'Squirtle', 'Caterpie', 'Eevee', 'Pidgey', 'Oddish', 'Gengar'];
+  // Always include Nidoran variants, accented Flabébé & popular staples as safety net
+  const extras = [
+    'Nidoran',
+    'Flabébé',
+    'Pikachu',
+    'Bulbasaur',
+    'Charmander',
+    'Squirtle',
+    'Caterpie',
+    'Eevee',
+    'Pidgey',
+    'Oddish',
+    'Gengar',
+  ];
   for (const name of extras) {
     const k = normalizeAlpha(name);
     if (!map.has(k)) map.set(k, name);
@@ -158,11 +170,14 @@ function levenshtein(a: string, b: string): number {
 
 const UI_NOISE_WORDS = new Set([
   'pokemon',
+  'egg',
   'eggs',
+  'tag',
   'tags',
   'search',
   'recent',
   'favorite',
+  'favorites',
   'number',
   'combat',
   'power',
@@ -180,11 +195,51 @@ const UI_NOISE_WORDS = new Set([
   'lucky',
   'purified',
   'evolve',
+  'evolutionary',
+  'line',
   'can',
   'see',
   'more',
   'show',
   'less',
+  'dynamax',
+  'gigantamax',
+  'mega',
+  'costume',
+  'hatched',
+  'traded',
+  'buddy',
+  'defender',
+  'candy',
+  'stardust',
+  // Common Pokémon GO Item Bag / Shop / Profile / Type / OS notification words that could fuzzy-match Pokédex names
+  'golden',
+  'silver',
+  'steel',
+  'minut',
+  'minute',
+  'minutes',
+  'berry',
+  'berries',
+  'potion',
+  'revive',
+  'incubator',
+  'incubators',
+  'pokecoins',
+  'coins',
+  'trainer',
+  'profile',
+  'medals',
+  'storage',
+  'upgrade',
+  'remote',
+  'premium',
+  'raid',
+  'pass',
+  'item',
+  'items',
+  'shop',
+  'journal',
 ]);
 
 function matchTokenToPokedex(token: string): string | null {
@@ -250,6 +305,10 @@ async function incrementVisionUsage(): Promise<number> {
   return nextCount;
 }
 
+const DEFAULT_GCP_QUOTA_PROJECT = 'pokego-event-tracker-2026';
+const LOCAL_ADC_TOKEN_TTL_MS = 30 * 60 * 1000; // 30 minutes
+let cachedLocalAdcToken: { token: string; expiresAt: number } | null = null;
+
 async function getGcpMetadataAccessToken(): Promise<string | null> {
   // Only query GCP metadata server when running on Google Cloud Run / GCE
   if (!process.env.K_SERVICE && !process.env.GOOGLE_CLOUD_PROJECT) {
@@ -267,6 +326,59 @@ async function getGcpMetadataAccessToken(): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+async function getLocalAdcAccessToken(): Promise<string | null> {
+  // Skip local GCP ADC during unit tests so tests stay 100% offline and deterministic
+  if (process.env.VITEST || process.env.NODE_ENV === 'test') {
+    return null;
+  }
+
+  const now = Date.now();
+  if (cachedLocalAdcToken && cachedLocalAdcToken.expiresAt > now) {
+    return cachedLocalAdcToken.token;
+  }
+
+  try {
+    const { GoogleAuth } = await import('google-auth-library');
+    const auth = new GoogleAuth({
+      scopes: ['https://www.googleapis.com/auth/cloud-vision'],
+    });
+    const client = await auth.getClient();
+    const tokenRes = await client.getAccessToken();
+    const token = typeof tokenRes === 'string' ? tokenRes : tokenRes?.token || null;
+    if (token) {
+      cachedLocalAdcToken = { token, expiresAt: now + LOCAL_ADC_TOKEN_TTL_MS };
+      return token;
+    }
+  } catch {
+    // Fall through to gcloud CLI fallback
+  }
+
+  try {
+    const { execFileSync } = await import('child_process');
+    const args = ['auth', 'application-default', 'print-access-token'];
+    const out =
+      process.platform === 'win32'
+        ? execFileSync('cmd.exe', ['/d', '/s', '/c', 'gcloud.cmd', ...args], {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+            timeout: 10000,
+          }).trim()
+        : execFileSync('gcloud', args, {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+            timeout: 10000,
+          }).trim();
+    if (out) {
+      cachedLocalAdcToken = { token: out, expiresAt: now + LOCAL_ADC_TOKEN_TTL_MS };
+      return out;
+    }
+  } catch {
+    // Local ADC unavailable; caller falls back to Tesseract.js
+  }
+
+  return null;
 }
 
 function sortWordsInGridOrder(words: OcrWordBox[]): string[] {
@@ -304,7 +416,16 @@ async function runGoogleCloudVisionOcr(
   base64Content: string
 ): Promise<{ rawText: string; orderedLines: string[]; words: OcrWordBox[] } | null> {
   const apiKey = process.env.GOOGLE_CLOUD_VISION_API_KEY?.trim();
-  const accessToken = apiKey ? null : await getGcpMetadataAccessToken();
+  let accessToken: string | null = null;
+  let usedLocalAdc = false;
+
+  if (!apiKey) {
+    accessToken = await getGcpMetadataAccessToken();
+    if (!accessToken) {
+      accessToken = await getLocalAdcAccessToken();
+      usedLocalAdc = Boolean(accessToken);
+    }
+  }
 
   if (!apiKey && !accessToken) {
     return null;
@@ -318,19 +439,34 @@ async function runGoogleCloudVisionOcr(
   if (accessToken) {
     headers.Authorization = `Bearer ${accessToken}`;
   }
+  if (usedLocalAdc) {
+    headers['x-goog-user-project'] =
+      process.env.GOOGLE_CLOUD_VISION_QUOTA_PROJECT?.trim() ||
+      process.env.GOOGLE_CLOUD_PROJECT?.trim() ||
+      process.env.GCS_PROJECT_ID?.trim() ||
+      DEFAULT_GCP_QUOTA_PROJECT;
+  }
 
-  const response = await axios.post(
-    endpoint,
-    {
-      requests: [
-        {
-          image: { content: base64Content },
-          features: [{ type: 'TEXT_DETECTION' }],
-        },
-      ],
-    },
-    { headers, timeout: 12000 }
-  );
+  let response;
+  try {
+    response = await axios.post(
+      endpoint,
+      {
+        requests: [
+          {
+            image: { content: base64Content },
+            features: [{ type: 'TEXT_DETECTION' }],
+          },
+        ],
+      },
+      { headers, timeout: 12000 }
+    );
+  } catch (err) {
+    if (usedLocalAdc) {
+      cachedLocalAdcToken = null;
+    }
+    throw err;
+  }
 
   const first = response.data?.responses?.[0];
   if (first?.error) {
@@ -364,10 +500,74 @@ async function runGoogleCloudVisionOcr(
   return { rawText, orderedLines, words };
 }
 
+function extractTesseractWordBoxes(data: any): OcrWordBox[] {
+  const words: OcrWordBox[] = [];
+  for (const block of data?.blocks || []) {
+    for (const para of block?.paragraphs || []) {
+      for (const line of para?.lines || []) {
+        for (const w of line?.words || []) {
+          const text = String(w?.text || '').trim();
+          const bbox = w?.bbox;
+          if (!text || !bbox) continue;
+          words.push({
+            text,
+            x: bbox.x0 ?? 0,
+            y: bbox.y0 ?? 0,
+            width: Math.max(1, (bbox.x1 ?? 0) - (bbox.x0 ?? 0)),
+            height: Math.max(1, (bbox.y1 ?? 0) - (bbox.y0 ?? 0)),
+          });
+        }
+      }
+    }
+  }
+  return words;
+}
+
 async function runTesseractFallbackOcr(
   imageBuffer: Buffer
-): Promise<{ rawText: string; orderedLines: string[] }> {
+): Promise<{ rawText: string; orderedLines: string[]; words?: OcrWordBox[] }> {
   const tesseract = await import('tesseract.js');
+
+  if (typeof tesseract.createWorker === 'function') {
+    const worker = await tesseract.createWorker('eng');
+    try {
+      // PSM 11 (SPARSE_TEXT) dramatically improves reading PoGo UI grids & search bar pills (e.g. age0)
+      await worker.setParameters({ tessedit_pageseg_mode: '11' as any });
+      const res1 = await worker.recognize(imageBuffer, {}, { blocks: true });
+      let rawText = res1?.data?.text || '';
+      const words = extractTesseractWordBoxes(res1?.data);
+      let orderedLines =
+        words.length > 0
+          ? sortWordsInGridOrder(words)
+          : rawText
+              .split(/\r?\n/)
+              .map((l) => l.trim())
+              .filter(Boolean);
+
+      // If sparse-text pass didn't spot age0, run a quick PSM 6 pass on the same worker to catch search-bar edge cases
+      if (!detectAge0Filter(rawText, orderedLines)) {
+        await worker.setParameters({ tessedit_pageseg_mode: '6' as any });
+        const res2 = await worker.recognize(imageBuffer);
+        const pass2Text = res2?.data?.text || '';
+        const pass2Lines = pass2Text
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (detectAge0Filter(pass2Text, pass2Lines)) {
+          const matchingLine = pass2Lines.find((l) => detectAge0Filter(l, [l]));
+          if (matchingLine) {
+            orderedLines = [matchingLine, ...orderedLines];
+          }
+          rawText = `${pass2Text}\n${rawText}`;
+        }
+      }
+
+      return { rawText, orderedLines, words: words.length > 0 ? words : undefined };
+    } finally {
+      await worker.terminate();
+    }
+  }
+
   const result = await tesseract.recognize(imageBuffer, 'eng');
   const rawText = result?.data?.text || '';
   const orderedLines = rawText
@@ -424,6 +624,7 @@ export async function extractTextFromScreenshot(dataUrl: string): Promise<OcrExt
       provider: 'tesseract',
       rawText: tessRes.rawText,
       orderedLines: tessRes.orderedLines,
+      words: tessRes.words,
       visionCallsThisMonth: usage.visionCalls,
       visionMonthlyLimit: VISION_MONTHLY_FREE_CAP,
     };
@@ -441,17 +642,36 @@ export async function extractTextFromScreenshot(dataUrl: string): Promise<OcrExt
 }
 
 /**
+ * Matches realistic OCR renderings of Pokémon GO's `age0` search filter while
+ * strictly rejecting false positives like `age1`, `age10`, `age01`, `stage0`, `page0`, or bare `age`.
+ */
+const AGE0_FILTER_REGEX =
+  /(?:^|[^a-zA-Z0-9])(?:[qQoO09])?(?:[aAáÁàÀâÂäÄãÃåÅ][gGqQ96][eEéÉèÈêÊëË]|[aAáÁàÀâÂäÄãÃåÅ][gG]3)[ \t]*(?:[0oODQØø°\u041E\u043E\u25CB]|\(\)|\[\])(?:[ \t]*-[ \t]*\d+)?(?=$|[^a-zA-Z0-9]|[xX](?=$|[^a-zA-Z0-9]))/;
+
+export function detectAge0Filter(rawText: string, orderedLines: string[]): boolean {
+  const linesText = (orderedLines || []).join('\n');
+  const combined = `${linesText}\n${rawText || ''}`.normalize('NFC');
+  return AGE0_FILTER_REGEX.test(combined);
+}
+
+/**
  * Extracts valid Pokédex Pokémon names from ordered OCR lines in visual grid order.
  */
 export function extractPokemonNamesFromLines(orderedLines: string[]): string[] {
   const detected: string[] = [];
 
   for (const line of orderedLines) {
+    // Skip the search-bar line containing `age0` so compound search queries like `age0,cryogonal`
+    // cannot spoof or duplicate a Pokémon that isn't actually present in the inventory grid.
+    if (AGE0_FILTER_REGEX.test(line.normalize('NFC'))) {
+      continue;
+    }
+
     // Strip CP labels like "CP 1234" or "CP1234" or standalone numbers
     const cleanedLine = line.replace(/\bCP\s*\d+\b/gi, ' ').replace(/\b\d+\b/g, ' ');
     const rawTokens = cleanedLine
       .split(/[\s|,;/\\•·]+/)
-      .map((t) => t.replace(/^[^a-zA-ZÀ-ž]+|[^a-zA-ZÀ-ž0-9'.:-]+$/g, '').trim())
+      .map((t) => t.replace(/^[^a-zA-ZÀ-ž0-9]+|[^a-zA-ZÀ-ž0-9'.:-]+$/g, '').trim())
       .filter(Boolean);
 
     let i = 0;
@@ -475,13 +695,6 @@ export function extractPokemonNamesFromLines(orderedLines: string[]): string[] {
   }
 
   return detected;
-}
-
-export function detectAge0Filter(rawText: string, orderedLines: string[]): boolean {
-  const topLines = orderedLines.slice(0, 6).join(' ');
-  const combined = `${topLines}\n${rawText}`;
-  // Match age0, age 0, age0-0, age0-1 (common OCR variations like ageO / age0)
-  return /\bage\s*[0oO](?:\s*-\s*\d+)?\b/i.test(combined);
 }
 
 function getInitialLetter(pokemonName: string): string {
@@ -570,21 +783,9 @@ export function evaluateInventoryComboFromOcr(
     };
   }
 
-  // Check optional age0 requirement
-  if (config.requireAge0 && !age0Detected) {
-    return {
-      status: 'rejected',
-      reason:
-        'Na screenshotu nebyl rozpoznán požadovaný filtr „age0“ ve vyhledávací liště inventáře.',
-      provider: ocr.provider,
-      detectedPokemon,
-      age0Detected,
-      rawTextSnippet,
-      checkedAt,
-    };
-  }
-
-  // Evaluate sequence rule in BOTH directions (forward L->R and reverse chronological R->L)
+  // Evaluate sequence / Pokémon combo rule FIRST in BOTH directions (forward L->R and reverse chronological R->L).
+  // If the Pokémon combo matches but required `age0` was not recognized by OCR, send to `pending_review`
+  // instead of auto-rejecting, so an admin can inspect the search bar manually.
   const reversed = [...detectedPokemon].reverse();
 
   if (config.ruleMode === 'alphabetical') {
@@ -593,13 +794,27 @@ export function evaluateInventoryComboFromOcr(
     const rev = fwd ? null : findAlphabeticalSubsequence(reversed, len);
     const matched = fwd || rev;
     if (matched) {
+      const matchedDirection: 'forward' | 'reverse' = fwd ? 'forward' : 'reverse';
+      if (config.requireAge0 && !age0Detected) {
+        return {
+          status: 'pending_review',
+          reason: `Abecední postupka (${matched.join(' → ')}) splněna, ale OCR nerozpoznalo požadovaný filtr „age0“ – odesláno k ruční kontrole adminem.`,
+          provider: ocr.provider,
+          detectedPokemon,
+          matchedSequence: matched,
+          matchedDirection,
+          age0Detected: false,
+          rawTextSnippet,
+          checkedAt,
+        };
+      }
       return {
         status: 'approved',
         reason: `Splněno! Nalezena abecední postupka: ${matched.join(' → ')}.`,
         provider: ocr.provider,
         detectedPokemon,
         matchedSequence: matched,
-        matchedDirection: fwd ? 'forward' : 'reverse',
+        matchedDirection,
         age0Detected,
         rawTextSnippet,
         checkedAt,
@@ -607,7 +822,10 @@ export function evaluateInventoryComboFromOcr(
     }
     return {
       status: 'rejected',
-      reason: `V rozpoznaných Pokémonech nebyla nalezena souvislá abecední postupka délky ${len}. Rozpoznáno: ${detectedPokemon.slice(0, 9).join(', ')}.`,
+      reason:
+        config.requireAge0 && !age0Detected
+          ? `V rozpoznaných Pokémonech nebyla nalezena souvislá abecední postupka délky ${len} a nebyl rozpoznán ani požadovaný filtr „age0“. Rozpoznáno: ${detectedPokemon.slice(0, 9).join(', ')}.`
+          : `V rozpoznaných Pokémonech nebyla nalezena souvislá abecední postupka délky ${len}. Rozpoznáno: ${detectedPokemon.slice(0, 9).join(', ')}.`,
       provider: ocr.provider,
       detectedPokemon,
       age0Detected,
@@ -633,13 +851,27 @@ export function evaluateInventoryComboFromOcr(
     const rev = fwd ? null : findWordCipherSubsequence(reversed, word);
     const matched = fwd || rev;
     if (matched) {
+      const matchedDirection: 'forward' | 'reverse' = fwd ? 'forward' : 'reverse';
+      if (config.requireAge0 && !age0Detected) {
+        return {
+          status: 'pending_review',
+          reason: `Šifra „${word}“ (${matched.join(' → ')}) splněna, ale OCR nerozpoznalo požadovaný filtr „age0“ – odesláno k ruční kontrole adminem.`,
+          provider: ocr.provider,
+          detectedPokemon,
+          matchedSequence: matched,
+          matchedDirection,
+          age0Detected: false,
+          rawTextSnippet,
+          checkedAt,
+        };
+      }
       return {
         status: 'approved',
         reason: `Splněno! Šifra „${word}“ ověřena: ${matched.join(' → ')}.`,
         provider: ocr.provider,
         detectedPokemon,
         matchedSequence: matched,
-        matchedDirection: fwd ? 'forward' : 'reverse',
+        matchedDirection,
         age0Detected,
         rawTextSnippet,
         checkedAt,
@@ -647,7 +879,10 @@ export function evaluateInventoryComboFromOcr(
     }
     return {
       status: 'rejected',
-      reason: `V rozpoznaných Pokémonech nebyla nalezena souvislá řada tvořící slovo „${word}“. Rozpoznáno: ${detectedPokemon.slice(0, 9).join(', ')}.`,
+      reason:
+        config.requireAge0 && !age0Detected
+          ? `V rozpoznaných Pokémonech nebyla nalezena souvislá řada tvořící slovo „${word}“ a nebyl rozpoznán ani požadovaný filtr „age0“. Rozpoznáno: ${detectedPokemon.slice(0, 9).join(', ')}.`
+          : `V rozpoznaných Pokémonech nebyla nalezena souvislá řada tvořící slovo „${word}“. Rozpoznáno: ${detectedPokemon.slice(0, 9).join(', ')}.`,
       provider: ocr.provider,
       detectedPokemon,
       age0Detected,
@@ -658,6 +893,17 @@ export function evaluateInventoryComboFromOcr(
 
   // Mode: specific_pokemon
   const required = (config.requiredPokemon || []).map((p) => p.trim()).filter(Boolean);
+  if (required.length === 0) {
+    return {
+      status: 'pending_review',
+      reason: 'V soutěži nejsou nastaveni požadovaní Pokémoni – čeká na kontrolu adminem.',
+      provider: ocr.provider,
+      detectedPokemon,
+      age0Detected,
+      rawTextSnippet,
+      checkedAt,
+    };
+  }
   const detectedNormSet = new Set(detectedPokemon.map((p) => normalizeAlpha(p)));
   const matchedList: string[] = [];
   const missingList: string[] = [];
@@ -671,7 +917,19 @@ export function evaluateInventoryComboFromOcr(
     }
   }
 
-  if (missingList.length === 0 && required.length > 0) {
+  if (missingList.length === 0) {
+    if (config.requireAge0 && !age0Detected) {
+      return {
+        status: 'pending_review',
+        reason: `Všichni požadovaní Pokémoni nalezeni (${matchedList.join(', ')}), ale OCR nerozpoznalo požadovaný filtr „age0“ – odesláno k ruční kontrole adminem.`,
+        provider: ocr.provider,
+        detectedPokemon,
+        matchedSequence: matchedList,
+        age0Detected: false,
+        rawTextSnippet,
+        checkedAt,
+      };
+    }
     return {
       status: 'approved',
       reason: `Splněno! Všichni požadovaní Pokémoni nalezeni: ${matchedList.join(', ')}.`,
@@ -686,7 +944,10 @@ export function evaluateInventoryComboFromOcr(
 
   return {
     status: 'rejected',
-    reason: `Na screenshotu chybí požadovaní Pokémoni: ${missingList.join(', ')}.`,
+    reason:
+      config.requireAge0 && !age0Detected
+        ? `Na screenshotu chybí požadovaní Pokémoni: ${missingList.join(', ')} a nebyl rozpoznán ani požadovaný filtr „age0“.`
+        : `Na screenshotu chybí požadovaní Pokémoni: ${missingList.join(', ')}.`,
     provider: ocr.provider,
     detectedPokemon,
     age0Detected,
