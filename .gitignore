@@ -47,3 +47,8 @@ scratch/
 client_secret_*.json
 NO_PROBLEM_TEST/
 
+# Ignore all Markdown files except root README.md
+*.md
+!/README.md
+
+
