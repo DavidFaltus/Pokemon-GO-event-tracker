@@ -1,4 +1,5 @@
 import { EventData, SpecialEventDetails, ScrapedRaidBoss, RocketMember } from './types';
+import { CANONICAL_RAID_TIER_ORDER, sortRaidBossesDescending } from './ingest/enrichmentPipelines';
 
 export type Language = 'cs' | 'en' | 'ja' | 'ru';
 
@@ -457,24 +458,29 @@ export async function generateBotHtml(
   if (!raids || raids.length === 0) {
     raidsHtml = `<p class="empty-state">${t.noRaids}</p>`;
   } else {
+    const sortedRaids = sortRaidBossesDescending(raids);
     const bossesByTier: Record<string, ScrapedRaidBoss[]> = {};
-    raids.forEach((boss: ScrapedRaidBoss) => {
+    sortedRaids.forEach((boss: ScrapedRaidBoss) => {
       const tier = boss.tier || 'Other';
       if (!bossesByTier[tier]) bossesByTier[tier] = [];
       bossesByTier[tier].push(boss);
     });
 
     const tierNames: Record<string, string> = {
+      '6': lang === 'cs' ? '6-Star / Mega Legendární Raidy' : '6-Star / Mega Legendary Raids',
+      'super-mega': lang === 'cs' ? 'Super Mega Raidy (6★)' : 'Super Mega Raids (6★)',
+      'primal': lang === 'cs' ? 'Primal Raidy (6★)' : 'Primal Raids (6★)',
       '5': lang === 'cs' ? '5-Star Raidy' : '5-Star Raids',
-      'mega': lang === 'cs' ? 'Mega & Primal Raidy' : 'Mega & Primal Raids',
-      '3': lang === 'cs' ? '3-Star Raidy' : '3-Star Raids',
-      '1': lang === 'cs' ? '1-Star Raidy' : '1-Star Raids',
       'shadow-5': lang === 'cs' ? 'Shadow 5-Star Raidy' : 'Shadow 5-Star Raids',
+      '4': lang === 'cs' ? '4-Star Raidy' : '4-Star Raids',
+      'mega': lang === 'cs' ? 'Mega Raidy (4★)' : 'Mega Raids (4★)',
+      '3': lang === 'cs' ? '3-Star Raidy' : '3-Star Raids',
       'shadow-3': lang === 'cs' ? 'Shadow 3-Star Raidy' : 'Shadow 3-Star Raids',
+      '1': lang === 'cs' ? '1-Star Raidy' : '1-Star Raids',
       'shadow-1': lang === 'cs' ? 'Shadow 1-Star Raidy' : 'Shadow 1-Star Raids'
     };
 
-    const orderedTiers = ['mega', '5', 'shadow-5', '3', 'shadow-3', '1', 'shadow-1'];
+    const orderedTiers = [...CANONICAL_RAID_TIER_ORDER];
     
     orderedTiers.forEach(tier => {
       const bosses = bossesByTier[tier];

@@ -9,8 +9,7 @@ export interface PokelidPrefectureItem {
   hasFullCoverage: boolean; // 100% municipal coverage
   rewardPokemon: string;
   backgroundTheme: { cs: string; en: string; ja: string; ru: string };
-  locationCardUrl?: string;
-  manholeImageUrl?: string;
+  officialPageUrl?: string;
 }
 
 export interface SpecialBackgroundItem {
@@ -31,8 +30,7 @@ export interface SpecialBackgroundItem {
 export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   {
     "id": "hokkaido",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_hokkaido.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/63d1b0ab4923f1c3cd03a928dd57d7b5_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/hokkaido.html",
     "prefecture": {
       "cs": "Hokkaidó (北海道)",
       "en": "Hokkaido",
@@ -70,7 +68,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "aomori",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/1723f48f98735fe88693db2547152835_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/aomori.html",
     "prefecture": {
       "cs": "Aomori (青森県)",
       "en": "Aomori",
@@ -108,8 +106,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "iwate",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_iwate.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/950280bab6a52375f60a30456007e6e9_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/iwate.html",
     "prefecture": {
       "cs": "Iwate (岩手県)",
       "en": "Iwate",
@@ -147,8 +144,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "miyagi",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_miyagi.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/0dfe96c54ef7f6271d17c9ea3fb43e65_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/miyagi.html",
     "prefecture": {
       "cs": "Mijagi (宮城県)",
       "en": "Miyagi",
@@ -186,7 +182,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "akita",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/e2e2f0492f0c7751a975073c6ec29d61_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/akita.html",
     "prefecture": {
       "cs": "Akita (秋田県)",
       "en": "Akita",
@@ -224,7 +220,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "yamagata",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/682832fc77641227f5f45a0ba883c392_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/yamagata.html",
     "prefecture": {
       "cs": "Jamagata (山形県)",
       "en": "Yamagata",
@@ -262,8 +258,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "fukushima",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_fukushima.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/80d89bd52e1edb0d93f1a0cdc06d4757_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/fukushima.html",
     "prefecture": {
       "cs": "Fukušima (福島県)",
       "en": "Fukushima",
@@ -301,7 +296,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "ibaraki",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/223f1b131033a42ab2891fecab366ef0_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/ibaraki.html",
     "prefecture": {
       "cs": "Ibaraki (茨城県)",
       "en": "Ibaraki",
@@ -339,7 +334,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "tochigi",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/614ba5f80e044574e4f5fa79677fa37f_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/tochigi.html",
     "prefecture": {
       "cs": "Točigi (栃木県)",
       "en": "Tochigi",
@@ -377,7 +372,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "saitama",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/aeaf1d2fff879ae33fca2eb1ba4a69e8_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/saitama.html",
     "prefecture": {
       "cs": "Saitama (埼玉県)",
       "en": "Saitama",
@@ -415,7 +410,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "chiba",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/23d6d594e7a3c463148f8a6122377134_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/chiba.html",
     "prefecture": {
       "cs": "Čiba (千葉県)",
       "en": "Chiba",
@@ -453,7 +448,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "tokyo",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/174a9314ce4371b180c70d3f43232c4e_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/tokyo.html",
     "prefecture": {
       "cs": "Tokio (東京都)",
       "en": "Tokyo",
@@ -491,7 +486,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "kanagawa",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/ac4ed4c5f7ff0704cd3e3bc890c7a217_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/kanagawa.html",
     "prefecture": {
       "cs": "Kanagawa (神奈川県)",
       "en": "Kanagawa",
@@ -529,7 +524,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "niigata",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/1779749989a248a4d80438774bd31c5c_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/niigata.html",
     "prefecture": {
       "cs": "Niigata (新潟県)",
       "en": "Niigata",
@@ -567,7 +562,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "toyama",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/6c44395065c204322fb25c9d622810f6_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/toyama.html",
     "prefecture": {
       "cs": "Tojama (富山県)",
       "en": "Toyama",
@@ -605,7 +600,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "ishikawa",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/ebbdbee7f35498be1af93b5dc2f8e6c2_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/ishikawa.html",
     "prefecture": {
       "cs": "Išikawa (石川県)",
       "en": "Ishikawa",
@@ -643,8 +638,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "fukui",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_fukui.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/a4b9ed8fd6f982a51e508d614e8bc9c7_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/fukui.html",
     "prefecture": {
       "cs": "Fukui (福井県)",
       "en": "Fukui",
@@ -682,7 +676,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "nagano",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/7fe9b42164a7f9fbaeb73ef90a2790ea_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/nagano.html",
     "prefecture": {
       "cs": "Nagano (長野県)",
       "en": "Nagano",
@@ -720,7 +714,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "gifu",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/1a58002d4c3745b11517f8eeae645f82_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/gifu.html",
     "prefecture": {
       "cs": "Gifu (岐阜県)",
       "en": "Gifu",
@@ -758,7 +752,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "shizuoka",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/54b23fd2424c86f488e780a6dd137276_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/shizuoka.html",
     "prefecture": {
       "cs": "Šizuoka (静岡県)",
       "en": "Shizuoka",
@@ -796,7 +790,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "aichi",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/b8558e0a74714d9f0519a90cbffb2bd8_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/aichi.html",
     "prefecture": {
       "cs": "Aiči (愛知県)",
       "en": "Aichi",
@@ -834,8 +828,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "mie",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_mie.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/7f1168d3590ddc36c4964cd276776c02_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/mie.html",
     "prefecture": {
       "cs": "Mie (三重県)",
       "en": "Mie",
@@ -873,7 +866,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "shiga",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/723d14bb4afb1187b258976aa5094e0a_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/shiga.html",
     "prefecture": {
       "cs": "Šiga (滋賀県)",
       "en": "Shiga",
@@ -911,7 +904,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "kyoto",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/47baa8ef80858e014f938cb01f16ab7b_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/kyoto.html",
     "prefecture": {
       "cs": "Kjóto (京都府)",
       "en": "Kyoto",
@@ -949,7 +942,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "osaka",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/c5b049a0ebabbe4653c901d1d7d285a5_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/osaka.html",
     "prefecture": {
       "cs": "Ósaka (大阪府)",
       "en": "Osaka",
@@ -987,7 +980,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "hyogo",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/8e5813792f66a65c189ff519bafd76e8_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/hyogo.html",
     "prefecture": {
       "cs": "Hjógo (兵庫県)",
       "en": "Hyogo",
@@ -1025,7 +1018,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "nara",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/cf516896b4b7eb0cad8e8e3eeebbc99f_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/nara.html",
     "prefecture": {
       "cs": "Nara (奈良県)",
       "en": "Nara",
@@ -1063,7 +1056,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "wakayama",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/0647823671ac088cf1c2812389b1b5c9_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/wakayama.html",
     "prefecture": {
       "cs": "Wakajama (和歌山県)",
       "en": "Wakayama",
@@ -1101,8 +1094,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "tottori",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_tottori.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/4ed2700dca6b81175e2041b6015883ad_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/tottori.html",
     "prefecture": {
       "cs": "Tottori (鳥取県)",
       "en": "Tottori",
@@ -1140,7 +1132,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "shimane",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/b9231fe3c20c2f21aa3b59fa2e15d2c9_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/shimane.html",
     "prefecture": {
       "cs": "Šimane (島根県)",
       "en": "Shimane",
@@ -1178,7 +1170,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "okayama",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/57b32929e283717a3c17bf5694ee5331_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/okayama.html",
     "prefecture": {
       "cs": "Okajama (岡山県)",
       "en": "Okayama",
@@ -1216,7 +1208,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "yamaguchi",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/1bf730cea4b0376a673d2aedefc19ce6_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/yamaguchi.html",
     "prefecture": {
       "cs": "Jamaguči (山口県)",
       "en": "Yamaguchi",
@@ -1254,7 +1246,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "tokushima",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/b7feef9605334785b629220d93968bd0_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/tokushima.html",
     "prefecture": {
       "cs": "Tokušima (徳島県)",
       "en": "Tokushima",
@@ -1292,8 +1284,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "kagawa",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_kagawa.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/1ec34abda217efe011cff081f744466e_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/kagawa.html",
     "prefecture": {
       "cs": "Kagawa (香川県)",
       "en": "Kagawa",
@@ -1331,7 +1322,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "ehime",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/5cfd8d62b32230e7062a428e6a8d5314_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/ehime.html",
     "prefecture": {
       "cs": "Ehime (愛媛県)",
       "en": "Ehime",
@@ -1369,8 +1360,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "kochi",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_kochi.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/3dda90802522e2534fe7342352ec6681_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/kochi.html",
     "prefecture": {
       "cs": "Kóči (高知県)",
       "en": "Kochi",
@@ -1408,7 +1398,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "fukuoka",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/9f18ef1fb249c26b80202eabfd32d469_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/fukuoka.html",
     "prefecture": {
       "cs": "Fukuoka (福岡県)",
       "en": "Fukuoka",
@@ -1446,7 +1436,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "saga",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/64eddebc32fe29d163ab826aea4181c1_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/saga.html",
     "prefecture": {
       "cs": "Saga (佐賀県)",
       "en": "Saga",
@@ -1484,8 +1474,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "nagasaki",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_nagasaki.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/273a40e9db77b08bc4a8aadd8d8f5d6d_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/nagasaki.html",
     "prefecture": {
       "cs": "Nagasaki (長崎県)",
       "en": "Nagasaki",
@@ -1523,8 +1512,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "miyazaki",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_miyazaki.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/aa92f7d136b868b5252b1fc6994ce947_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/miyazaki.html",
     "prefecture": {
       "cs": "Mijazaki (宮崎県)",
       "en": "Miyazaki",
@@ -1562,8 +1550,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "kagoshima",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_kagoshima.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/5953fdc915091e1bfb6a059b8de5a086_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/kagoshima.html",
     "prefecture": {
       "cs": "Kagošima (鹿児島県)",
       "en": "Kagoshima",
@@ -1601,8 +1588,7 @@ export const POKELID_PREFECTURES: PokelidPrefectureItem[] = [
   },
   {
     "id": "okinawa",
-    "locationCardUrl": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/LocationCards/lc_pokelid_okinawa.png",
-    "manholeImageUrl": "https://local.pokemon.jp/img/p/manhole/6ea8d929a518be32eb78754371390526_l.png",
+    "officialPageUrl": "https://local.pokemon.jp/en/manhole/okinawa.html",
     "prefecture": {
       "cs": "Okinawa (沖縄県)",
       "en": "Okinawa",

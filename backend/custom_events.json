@@ -1,15 +1,32 @@
 [
   {
     "eventID": "custom_1783675104402",
-    "name": "",
-    "eventType": "",
-    "heading": "",
-    "link": "",
-    "image": "",
-    "start": "",
-    "end": "",
-    "isDeleted": true,
-    "isCustom": false
+    "name": "custom_1783675104402",
+    "eventType": "event",
+    "heading": "Event",
+    "link": "https://pokemongo.com/en/news",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
+    "start": null,
+    "end": null,
+    "localizedName": {
+      "cs": "custom_1783675104402",
+      "en": "custom_1783675104402",
+      "ja": "custom_1783675104402（Event）",
+      "ru": "custom_1783675104402 (Event)"
+    },
+    "editorialSummary": {
+      "cs": "Událost custom_1783675104402 (dle aktuálního harmonogramu) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "custom_1783675104402 (upcoming schedule) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "custom_1783675104402（upcoming schedule）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие custom_1783675104402 (upcoming schedule) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com"
   },
   {
     "eventID": "ozone-ascent-2026",
@@ -17,9 +34,28 @@
     "eventType": "event",
     "heading": "Event",
     "link": "https://pokemongo.com/news/ozone-ascent-2026",
-    "image": "https://cdn.leekduck.com/assets/img/events/article-images/2026/2026-07-25-ozone-ascent-2026/ozone-ascent-2026.jpg",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-07-25T08:00:00.000Z",
     "end": "2026-07-26T18:00:00.000Z",
+    "localizedName": {
+      "cs": "Ozone Ascent",
+      "en": "Ozone Ascent",
+      "ja": "Ozone Ascent（Event）",
+      "ru": "Ozone Ascent (Event)"
+    },
+    "editorialSummary": {
+      "cs": "Událost Ozone Ascent (od 2026-07-25 do 2026-07-26) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "Ozone Ascent (2026-07-25 to 2026-07-26) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "Ozone Ascent（2026-07-25 to 2026-07-26）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие Ozone Ascent (2026-07-25 to 2026-07-26) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "generic": {
         "hasSpawns": false,
@@ -34,9 +70,7 @@
       "bonuses": [
         "Field Research guarantees you Meteorite and One encounter with Rayquaza"
       ]
-    },
-    "isDeleted": false,
-    "isCustom": false
+    }
   },
   {
     "eventID": "fire-and-ice-hatch-day-2026",
@@ -44,9 +78,28 @@
     "eventType": "event",
     "heading": "Event",
     "link": "https://pokemongo.com/news/fire-and-ice-hatch-day-2026",
-    "image": "https://cdn.leekduck.com/assets/img/events/article-images/2026/2026-08-08-fire-and-ice-hatch-day-2026/fire-and-ice-hatch-day-2026.jpg",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-08-08T08:00:00.000Z",
     "end": "2026-08-08T14:00:00.000Z",
+    "localizedName": {
+      "cs": "Fire and Ice Hatch Day",
+      "en": "Fire and Ice Hatch Day",
+      "ja": "Fire and Ice Hatch Day（Event）",
+      "ru": "Fire and Ice Hatch Day (Event)"
+    },
+    "editorialSummary": {
+      "cs": "Událost Fire and Ice Hatch Day (od 2026-08-08 do 2026-08-08) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "Fire and Ice Hatch Day (2026-08-08 to 2026-08-08) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "Fire and Ice Hatch Day（2026-08-08 to 2026-08-08）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие Fire and Ice Hatch Day (2026-08-08 to 2026-08-08) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "eventID": "fire-and-ice-hatch-day-2026",
       "officialLink": "https://pokemongolive.com/en/news/fire-and-ice-hatch-day-2026",
@@ -81,11 +134,7 @@
         }
       ],
       "rawDescription": "Event"
-    },
-    "isDeleted": false,
-    "isCustom": false,
-    "officialLink": "https://pokemongo.com/news/fire-and-ice-hatch-day-2026",
-    "secondaryLink": ""
+    }
   },
   {
     "eventID": "pokemon-go-fest-2026-global-sunday-raid-makeup",
@@ -93,9 +142,28 @@
     "eventType": "pokemon-go-fest",
     "heading": "Pokémon GO Fest",
     "link": "https://pokemongo.com/news/gofest2026-global-update",
-    "image": "https://cdn.leekduck.com/assets/img/events/article-images/2026/2026-07-26-pokemon-go-fest-2026-global-sunday-raid-makeup/pokemon-go-fest-2026-global-sunday-raid-makeup.jpg",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-07-26T09:00:00.000Z",
     "end": "2026-07-26T18:00:00.000Z",
+    "localizedName": {
+      "cs": "GO Fest 2026 Sunday Raid Makeup",
+      "en": "GO Fest 2026 Sunday Raid Makeup",
+      "ja": "GO Fest 2026 Sunday Raid Makeup（Pokémon GO Fest）",
+      "ru": "GO Fest 2026 Sunday Raid Makeup (Pokémon GO Fest)"
+    },
+    "editorialSummary": {
+      "cs": "Událost GO Fest 2026 Sunday Raid Makeup (od 2026-07-26 do 2026-07-26) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "GO Fest 2026 Sunday Raid Makeup (2026-07-26 to 2026-07-26) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "GO Fest 2026 Sunday Raid Makeup（2026-07-26 to 2026-07-26）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие GO Fest 2026 Sunday Raid Makeup (2026-07-26 to 2026-07-26) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "eventID": "pokemon-go-fest-2026-global-sunday-raid-makeup",
       "officialLink": "https://pokemongolive.com/en/news/gofest2026-global-update",
@@ -150,9 +218,7 @@
           "icon": "🍬"
         }
       ]
-    },
-    "isDeleted": false,
-    "isCustom": false
+    }
   },
   {
     "eventID": "summer-marathon-2026",
@@ -160,11 +226,28 @@
     "eventType": "event",
     "heading": "Event",
     "link": "https://pokemongo.com/news/summer-marathon-2026",
-    "officialLink": "https://pokemongo.com/news/summer-marathon-2026",
-    "secondaryLink": "",
-    "image": "https://cdn.leekduck.com/assets/img/events/article-images/2026/2026-08-04-summer-marathon-2026/summer-marathon-2026.jpg",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-08-04T06:00:00.000Z",
     "end": "2026-08-10T16:00:00.000Z",
+    "localizedName": {
+      "cs": "Summer Marathon: Arctic Embers",
+      "en": "Summer Marathon: Arctic Embers",
+      "ja": "Summer Marathon: Arctic Embers（Event）",
+      "ru": "Summer Marathon: Arctic Embers (Event)"
+    },
+    "editorialSummary": {
+      "cs": "Událost Summer Marathon: Arctic Embers (od 2026-08-04 do 2026-08-10) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "Summer Marathon: Arctic Embers (2026-08-04 to 2026-08-10) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "Summer Marathon: Arctic Embers（2026-08-04 to 2026-08-10）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие Summer Marathon: Arctic Embers (2026-08-04 to 2026-08-10) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "eventID": "summer-marathon-2026",
       "officialLink": "https://pokemongolive.com/en/news/summer-marathon-2026",
@@ -205,7 +288,7 @@
             "en": "???"
           },
           "reward": "Ponyta",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pokemon_icon_077_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
           "isShinyAvailable": true
         },
         {
@@ -214,7 +297,7 @@
             "en": "???"
           },
           "reward": "Slugma",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pokemon_icon_218_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
           "isShinyAvailable": true
         },
         {
@@ -223,7 +306,7 @@
             "en": "???"
           },
           "reward": "Snover",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pokemon_icon_459_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
           "isShinyAvailable": true
         },
         {
@@ -232,14 +315,12 @@
             "en": "???"
           },
           "reward": "Vanillite",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pokemon_icon_582_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
           "isShinyAvailable": true
         }
       ],
       "rawDescription": "Event"
-    },
-    "isDeleted": false,
-    "isCustom": false
+    }
   },
   {
     "eventID": "starmie-super-mega-raid-day-2026",
@@ -247,11 +328,28 @@
     "eventType": "raid-day",
     "heading": "Raid Day",
     "link": "https://pokemongo.com/news/starmie-super-mega-raid-day-2026",
-    "officialLink": "https://pokemongo.com/news/starmie-super-mega-raid-day-2026",
-    "secondaryLink": "",
-    "image": "https://cdn.leekduck.com/assets/img/events/article-images/2026/2026-08-22-starmie-super-mega-raid-day-2026/starmie-super-mega-raid-day-2026.jpg",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-08-22T07:00:00.000Z",
     "end": "2026-08-22T13:00:00.000Z",
+    "localizedName": {
+      "cs": "Starmie Super Mega Raid Day",
+      "en": "Starmie Super Mega Raid Day",
+      "ja": "Starmie Super Mega Raid Day（Raid Day）",
+      "ru": "Starmie Super Mega Raid Day (Raid Day)"
+    },
+    "editorialSummary": {
+      "cs": "Událost Starmie Super Mega Raid Day (od 2026-08-22 do 2026-08-22) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "Starmie Super Mega Raid Day (2026-08-22 to 2026-08-22) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "Starmie Super Mega Raid Day（2026-08-22 to 2026-08-22）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие Starmie Super Mega Raid Day (2026-08-22 to 2026-08-22) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "eventID": "starmie-super-mega-raid-day-2026",
       "officialLink": "https://pokemongolive.com/en/news/starmie-super-mega-raid-day-2026",
@@ -328,9 +426,7 @@
         }
       ],
       "rawDescription": "Raid Day"
-    },
-    "isDeleted": false,
-    "isCustom": false
+    }
   },
   {
     "eventID": "raidhour20260805",
@@ -338,12 +434,28 @@
     "eventType": "raid-hour",
     "heading": "Raid Hour",
     "link": "https://pokemongolive.com/post/uxie-mesprit-and-azelf-raid-hour-2026/",
-    "officialLink": "https://pokemongolive.com/post/uxie-mesprit-and-azelf-raid-hour-2026/",
-    "secondaryLink": "",
-    "image": "https://cdn.leekduck.com/assets/img/events/raidhour.jpg",
-    "icon": "",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-08-05T10:00:00.000Z",
     "end": "2026-08-05T11:00:00.000Z",
+    "localizedName": {
+      "cs": "Uxie, Mesprit, and Azelf Raid Hour",
+      "en": "Uxie, Mesprit, and Azelf Raid Hour",
+      "ja": "Uxie, Mesprit, and Azelf Raid Hour（Raid Hour）",
+      "ru": "Uxie, Mesprit, and Azelf Raid Hour (Raid Hour)"
+    },
+    "editorialSummary": {
+      "cs": "Událost Uxie, Mesprit, and Azelf Raid Hour (od 2026-08-05 do 2026-08-05) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "Uxie, Mesprit, and Azelf Raid Hour (2026-08-05 to 2026-08-05) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "Uxie, Mesprit, and Azelf Raid Hour（2026-08-05 to 2026-08-05）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие Uxie, Mesprit, and Azelf Raid Hour (2026-08-05 to 2026-08-05) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "generic": {
         "hasSpawns": false,
@@ -366,7 +478,7 @@
         ]
       },
       "rawDescription": "Raid Hour",
-      "iconUrl": "",
+      "iconUrl": "https://pokemongo.com/en/news",
       "raids": [
         {
           "name": "Azelf",
@@ -395,9 +507,7 @@
           "canBeShiny": true
         }
       ]
-    },
-    "isDeleted": false,
-    "isCustom": false
+    }
   },
   {
     "eventID": "raidhour20260826",
@@ -405,12 +515,28 @@
     "eventType": "raid-hour",
     "heading": "Raid Hour",
     "link": "https://pokemongolive.com/post/regirock-regice-and-registeel-raid-hour-2026/",
-    "officialLink": "https://pokemongolive.com/post/regirock-regice-and-registeel-raid-hour-2026/",
-    "secondaryLink": "",
-    "image": "https://cdn.leekduck.com/assets/img/events/raidhour.jpg",
-    "icon": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-08-26T16:00:00.000Z",
     "end": "2026-08-26T17:00:00.000Z",
+    "localizedName": {
+      "cs": "Regirock, Regice, and Registeel Raid Hour",
+      "en": "Regirock, Regice, and Registeel Raid Hour",
+      "ja": "Regirock, Regice, and Registeel Raid Hour（Raid Hour）",
+      "ru": "Regirock, Regice, and Registeel Raid Hour (Raid Hour)"
+    },
+    "editorialSummary": {
+      "cs": "Událost Regirock, Regice, and Registeel Raid Hour (od 2026-08-26 do 2026-08-26) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "Regirock, Regice, and Registeel Raid Hour (2026-08-26 to 2026-08-26) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "Regirock, Regice, and Registeel Raid Hour（2026-08-26 to 2026-08-26）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие Regirock, Regice, and Registeel Raid Hour (2026-08-26 to 2026-08-26) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "generic": {
         "hasSpawns": false,
@@ -462,9 +588,7 @@
       ],
       "rawDescription": "Raid Hour",
       "iconUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png"
-    },
-    "isDeleted": false,
-    "isCustom": false
+    }
   },
   {
     "eventID": "raidhour20260902",
@@ -472,12 +596,28 @@
     "eventType": "raid-hour",
     "heading": "Raid Hour",
     "link": "https://pokemongolive.com/post/regirock-regice-and-registeel-raid-hour-2026/",
-    "officialLink": "https://pokemongolive.com/post/regirock-regice-and-registeel-raid-hour-2026/",
-    "secondaryLink": "",
-    "image": "https://cdn.leekduck.com/assets/img/events/raidhour.jpg",
-    "icon": "",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-09-02T16:00:00.000Z",
     "end": "2026-09-02T17:00:00.000Z",
+    "localizedName": {
+      "cs": "Regirock, Regice, and Registeel Raid Hour",
+      "en": "Regirock, Regice, and Registeel Raid Hour",
+      "ja": "Regirock, Regice, and Registeel Raid Hour（Raid Hour）",
+      "ru": "Regirock, Regice, and Registeel Raid Hour (Raid Hour)"
+    },
+    "editorialSummary": {
+      "cs": "Událost Regirock, Regice, and Registeel Raid Hour (od 2026-09-02 do 2026-09-02) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "Regirock, Regice, and Registeel Raid Hour (2026-09-02 to 2026-09-02) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "Regirock, Regice, and Registeel Raid Hour（2026-09-02 to 2026-09-02）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие Regirock, Regice, and Registeel Raid Hour (2026-09-02 to 2026-09-02) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "generic": {
         "hasSpawns": false,
@@ -528,10 +668,8 @@
         }
       ],
       "rawDescription": "Raid Hour",
-      "iconUrl": ""
-    },
-    "isDeleted": false,
-    "isCustom": false
+      "iconUrl": "https://pokemongo.com/en/news"
+    }
   },
   {
     "eventID": "pokemon-go-fest-2026-mega-finale",
@@ -539,12 +677,28 @@
     "eventType": "pokemon-go-fest",
     "heading": "Pokémon GO Fest",
     "link": "https://pokemongo.com/en/gofest/megafinale",
-    "officialLink": "https://pokemongo.com/en/gofest/megafinale",
-    "secondaryLink": "",
-    "image": "https://cdn.leekduck.com/assets/img/events/article-images/2026/2026-09-05-pokemon-go-fest-2026-mega-finale/pokemon-go-fest-2026-mega-finale.jpg",
-    "icon": "",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-09-05T08:00:00.000Z",
     "end": "2026-09-06T16:00:00.000Z",
+    "localizedName": {
+      "cs": "Pokémon GO Fest 2026: Mega Finale",
+      "en": "Pokémon GO Fest 2026: Mega Finale",
+      "ja": "Pokémon GO Fest 2026: Mega Finale（Pokémon GO Fest）",
+      "ru": "Pokémon GO Fest 2026: Mega Finale (Pokémon GO Fest)"
+    },
+    "editorialSummary": {
+      "cs": "Událost Pokémon GO Fest 2026: Mega Finale (od 2026-09-05 do 2026-09-06) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "Pokémon GO Fest 2026: Mega Finale (2026-09-05 to 2026-09-06) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "Pokémon GO Fest 2026: Mega Finale（2026-09-05 to 2026-09-06）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие Pokémon GO Fest 2026: Mega Finale (2026-09-05 to 2026-09-06) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "eventID": "pokemon-go-fest-2026-mega-finale",
       "officialLink": "https://pokemongo.com/find-your-community",
@@ -582,397 +736,397 @@
       "spawns": [
         {
           "name": "Chespin",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_650_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/650.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Fennekin",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_653_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/653.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Froakie",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_656_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/656.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Weedle",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_013_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/13.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Bellsprout",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_069_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/69.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Scyther",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_123_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/123.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Pinsir",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_127_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/127.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Roselia",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_315_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/315.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Snover",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_459_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/459.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Venipede",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_543_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/543.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Skiddo",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm672.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/672.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Abra",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_063_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/63.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Slowpoke",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_079_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/79.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Staryu",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_120_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/120.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Ralts",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_280_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/280.png",
           "isShinyAvailable": true,
           "isHighPriority": true
         },
         {
           "name": "Meditite",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_307_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/307.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Espurr",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_677_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/677.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Binacle",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_688_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/688.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Clauncher",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_692_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/692.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Gastly",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_092_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/92.png",
           "isShinyAvailable": true,
           "isHighPriority": true
         },
         {
           "name": "Houndour",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_228_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/228.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Shuppet",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_353_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/353.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Zorua",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm570.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/570.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Litwick",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_607_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/607.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Inkay",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_686_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/686.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Phantump",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm708.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/708.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Pumpkaboo (Medium)",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm710.fAVERAGE.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/710.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Pikachu",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_025_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Mareep",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_179_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/179.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Electrike",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_309_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/309.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Emolga",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_587_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/587.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Tynamo",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_602_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/602.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Stunfisk",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_618_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/618.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Helioptile",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm694.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/694.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Dedenne",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_702_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/702.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Onix",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_095_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/95.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Skarmory",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_227_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/227.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Aron",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_304_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/304.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Snorunt",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_361_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/361.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Beldum",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_374_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/374.png",
           "isShinyAvailable": true,
           "isHighPriority": true
         },
         {
           "name": "Drilbur",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_529_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/529.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Amaura",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm698.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/698.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Bergmite",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm712.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/712.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Machop",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_066_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/66.png",
           "isShinyAvailable": true,
           "isHighPriority": true
         },
         {
           "name": "Carvanha",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_318_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/318.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Numel",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_322_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/322.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Buneary",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_427_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/427.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Sandile",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_551_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/551.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Scraggy",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_559_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/559.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Pancham",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_674_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/674.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Falinks",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm870.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/870.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Magikarp",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_129_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/129.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Aerodactyl",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_142_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/142.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Dratini",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_147_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/147.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Swablu",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_333_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/333.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Bagon",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_371_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/371.png",
           "isShinyAvailable": true,
           "isHighPriority": true
         },
         {
           "name": "Fletchling",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_661_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/661.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Tyrunt",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm696.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/696.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Noibat",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_714_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/714.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Clefairy",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_035_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/35.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Sableye",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_302_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/302.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Mawile",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_303_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/303.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Audino",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_531_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/531.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Furfrou (Natural)",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm676.fNATURAL.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/676.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Spritzee",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_682_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/682.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Carbink",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm703.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/703.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         }
@@ -985,10 +1139,8 @@
         "NianticOfficial"
       ],
       "rawDescription": "Pokémon GO Fest",
-      "iconUrl": ""
-    },
-    "isDeleted": false,
-    "isCustom": false
+      "iconUrl": "https://pokemongo.com/en/news"
+    }
   },
   {
     "eventID": "august-communityday2026",
@@ -996,12 +1148,28 @@
     "eventType": "community-day",
     "heading": "Community Day",
     "link": "https://pokemongolive.com/news/communityday-august-2026-nickit",
-    "officialLink": "https://pokemongolive.com/news/communityday-august-2026-nickit",
-    "secondaryLink": "",
-    "image": "https://cdn.leekduck.com/assets/img/events/article-images/2026/2026-08-16-august-communityday2026/nickit-august-cd-2026.jpg",
-    "icon": "",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-08-16T12:00:00.000Z",
     "end": "2026-08-16T15:00:00.000Z",
+    "localizedName": {
+      "cs": "Nickit Community Day",
+      "en": "Nickit Community Day",
+      "ja": "Nickit Community Day（Community Day）",
+      "ru": "Nickit Community Day (Community Day)"
+    },
+    "editorialSummary": {
+      "cs": "Událost Nickit Community Day (od 2026-08-16 do 2026-08-16) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "Nickit Community Day (2026-08-16 to 2026-08-16) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "Nickit Community Day（2026-08-16 to 2026-08-16）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие Nickit Community Day (2026-08-16 to 2026-08-16) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "eventID": "august-communityday2026",
       "officialLink": "https://pokemongolive.com/news/communityday-august-2026-nickit",
@@ -1067,7 +1235,7 @@
       "spawns": [
         {
           "name": "Nickit",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm827.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/827.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         }
@@ -1080,7 +1248,7 @@
             "en": "Catch 3 Nickit"
           },
           "reward": "NickitGreat Ball ×5Ultra Ball ×2Pinap Berry ×2Stardust ×500",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm827.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
           "isShinyAvailable": true
         },
         {
@@ -1089,7 +1257,7 @@
             "en": "Catch 5 Pokemon while in a Party"
           },
           "reward": "Nickit",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm827.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
           "isShinyAvailable": true
         },
         {
@@ -1098,7 +1266,7 @@
             "en": "Catch 50 Pokemon"
           },
           "reward": "Nickit",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm827.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
           "isShinyAvailable": true
         }
       ],
@@ -1108,10 +1276,8 @@
         "NianticOfficial"
       ],
       "rawDescription": "Community Day",
-      "iconUrl": ""
-    },
-    "isDeleted": false,
-    "isCustom": false
+      "iconUrl": "https://pokemongo.com/en/news"
+    }
   },
   {
     "eventID": "water-festival-2026",
@@ -1119,12 +1285,28 @@
     "eventType": "event",
     "heading": "Event",
     "link": "https://pokemongo.com/store",
-    "officialLink": "",
-    "secondaryLink": "",
-    "image": "https://cdn.leekduck.com/assets/img/events/article-images/2026/2026-08-18-water-festival-2026/water-festival-2026.jpg?v2",
-    "icon": "",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
     "start": "2026-08-18T08:00:00.000Z",
     "end": "2026-08-24T18:00:00.000Z",
+    "localizedName": {
+      "cs": "Ultra Unlock: Water Festival",
+      "en": "Ultra Unlock: Water Festival",
+      "ja": "Ultra Unlock: Water Festival（Event）",
+      "ru": "Ultra Unlock: Water Festival (Event)"
+    },
+    "editorialSummary": {
+      "cs": "Událost Ultra Unlock: Water Festival (od 2026-08-18 do 2026-08-24) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.\n\nSledujte aktivní bonusy (viz přehled události) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.",
+      "en": "Ultra Unlock: Water Festival (2026-08-18 to 2026-08-24) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.\n\nPrioritize the active event bonuses (see event breakdown) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.",
+      "ja": "Ultra Unlock: Water Festival（2026-08-18 to 2026-08-24）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。\n\nイベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。",
+      "ru": "Событие Ultra Unlock: Water Festival (2026-08-18 to 2026-08-24) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.\n\nЗаранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события."
+    },
+    "localizedBonuses": {
+      "cs": [],
+      "en": [],
+      "ja": [],
+      "ru": []
+    },
+    "source": "pokemongo.com",
     "extraData": {
       "eventID": "water-festival-2026",
       "officialLink": "https://pokemongo.com/store",
@@ -1203,7 +1385,7 @@
       "debuts": [
         {
           "name": "Cramorant",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/poke_capture_0845_000_mf_n_00000000_f_n.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/845.png",
           "description": {
             "cs": "The following Pokémon first discovered in the Galar region will make their Pokémon GO debuts! Cramorant, the Gulp Pokémon, will make its Pokémon GO debut in Eggs, the GO Pass, and GO Battle League reward encounters. Cramorant will be able to change form in battle, unleashing new possibilities for you and your battle team.* Arrokuda, the Rush Pokémon, and Barraskewda, the Skewer Pokémon, will make their Pokémon GO debuts in Field Research task rewards and via the GO Pass and Rainy Lure Modules.",
             "en": "The following Pokémon first discovered in the Galar region will make their Pokémon GO debuts! Cramorant, the Gulp Pokémon, will make its Pokémon GO debut in Eggs, the GO Pass, and GO Battle League reward encounters. Cramorant will be able to change form in battle, unleashing new possibilities for you and your battle team.* Arrokuda, the Rush Pokémon, and Barraskewda, the Skewer Pokémon, will make their Pokémon GO debuts in Field Research task rewards and via the GO Pass and Rainy Lure Modules."
@@ -1211,7 +1393,7 @@
         },
         {
           "name": "Arrokuda",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/poke_capture_0846_000_mf_n_00000000_f_n.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/846.png",
           "description": {
             "cs": "The following Pokémon first discovered in the Galar region will make their Pokémon GO debuts! Cramorant, the Gulp Pokémon, will make its Pokémon GO debut in Eggs, the GO Pass, and GO Battle League reward encounters. Cramorant will be able to change form in battle, unleashing new possibilities for you and your battle team.* Arrokuda, the Rush Pokémon, and Barraskewda, the Skewer Pokémon, will make their Pokémon GO debuts in Field Research task rewards and via the GO Pass and Rainy Lure Modules.",
             "en": "The following Pokémon first discovered in the Galar region will make their Pokémon GO debuts! Cramorant, the Gulp Pokémon, will make its Pokémon GO debut in Eggs, the GO Pass, and GO Battle League reward encounters. Cramorant will be able to change form in battle, unleashing new possibilities for you and your battle team.* Arrokuda, the Rush Pokémon, and Barraskewda, the Skewer Pokémon, will make their Pokémon GO debuts in Field Research task rewards and via the GO Pass and Rainy Lure Modules."
@@ -1219,7 +1401,7 @@
         },
         {
           "name": "Barraskewda",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/poke_capture_0847_000_mf_n_00000000_f_n.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/847.png",
           "description": {
             "cs": "The following Pokémon first discovered in the Galar region will make their Pokémon GO debuts! Cramorant, the Gulp Pokémon, will make its Pokémon GO debut in Eggs, the GO Pass, and GO Battle League reward encounters. Cramorant will be able to change form in battle, unleashing new possibilities for you and your battle team.* Arrokuda, the Rush Pokémon, and Barraskewda, the Skewer Pokémon, will make their Pokémon GO debuts in Field Research task rewards and via the GO Pass and Rainy Lure Modules.",
             "en": "The following Pokémon first discovered in the Galar region will make their Pokémon GO debuts! Cramorant, the Gulp Pokémon, will make its Pokémon GO debut in Eggs, the GO Pass, and GO Battle League reward encounters. Cramorant will be able to change form in battle, unleashing new possibilities for you and your battle team.* Arrokuda, the Rush Pokémon, and Barraskewda, the Skewer Pokémon, will make their Pokémon GO debuts in Field Research task rewards and via the GO Pass and Rainy Lure Modules."
@@ -1229,43 +1411,43 @@
       "spawns": [
         {
           "name": "Psyduck",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_054_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/54.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Goldeen",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_118_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/118.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Mareanie",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm747.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/747.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Wimpod",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm767.icon.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/767.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Feebas",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_349_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/349.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Clamperl",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_366_00.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/366.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         },
         {
           "name": "Wiglett",
-          "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/poke_capture_0960_000_mf_n_00000000_f_n.png",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/960.png",
           "isShinyAvailable": true,
           "isHighPriority": false
         }
@@ -1278,9 +1460,7 @@
         "NianticOfficial"
       ],
       "rawDescription": "Event",
-      "iconUrl": ""
-    },
-    "isDeleted": false,
-    "isCustom": false
+      "iconUrl": "https://pokemongo.com/en/news"
+    }
   }
 ]

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cap" x1="16" y1="8" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="20" y1="18" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="14" width="32" height="36" rx="14" fill="url(#glass)" stroke="#c084fc" stroke-width="2.5"/>
+  <ellipse cx="32" cy="33" rx="9" ry="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="29" cy="30" r="2.2" fill="#f59e0b"/>
+  <circle cx="35" cy="36" r="1.8" fill="#f59e0b"/>
+  <rect x="18" y="8" width="28" height="9" rx="4.5" fill="url(#cap)"/>
+  <rect x="14" y="47" width="36" height="9" rx="4.5" fill="url(#cap)"/>
+  <circle cx="32" cy="51.5" r="2.5" fill="#38bdf8"/>
+</svg>

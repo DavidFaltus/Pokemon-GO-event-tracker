@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07070c"/>
+      <stop offset="50%" stop-color="#1e0b2e"/>
+      <stop offset="100%" stop-color="#2a0a1a"/>
+    </linearGradient>
+    <radialGradient id="mist" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#c026d3" stop-opacity="0.42"/>
+      <stop offset="60%" stop-color="#7e22ce" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#060709" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="emblem" x1="270" y1="90" x2="375" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" rx="20" fill="url(#bg)"/>
+  <rect width="640" height="320" rx="20" fill="url(#mist)"/>
+  <path d="M0 245 Q160 190 320 235 T640 215 L640 320 L0 320 Z" fill="#a855f7" opacity="0.12"/>
+  <polygon points="320,66 402,113 402,207 320,254 238,207 238,113" fill="#14111f" fill-opacity="0.86" stroke="url(#emblem)" stroke-width="3.5"/>
+  <path d="M294 208V112h34c18 0 30 10 30 27 0 13-7 22-19 25l23 44h-22l-20-40h-7v40h-19zm19-57h14c7 0 12-4 12-11s-5-11-12-11h-14v22z" fill="url(#emblem)"/>
+</svg>

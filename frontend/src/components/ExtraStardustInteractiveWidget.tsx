@@ -18,13 +18,12 @@ import {
 } from 'lucide-react';
 import { getPokemonIconUrl, handlePokemonImageError } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
+import { STARDUST_TIERS, type WeatherKey } from '../data/pokemonSpecialTraits';
 import './ExtraStardustInteractiveWidget.css';
 
 interface ExtraStardustInteractiveWidgetProps {
   lang: Language;
 }
-
-type WeatherKey = 'all' | 'partly-cloudy' | 'rainy' | 'snow' | 'windy' | 'fog' | 'cloudy' | 'sunny';
 
 const WEATHER_LABELS: Record<WeatherKey, { icon: string; label: Record<Language, string> }> = {
   'all': {
@@ -60,96 +59,6 @@ const WEATHER_LABELS: Record<WeatherKey, { icon: string; label: Record<Language,
     label: { cs: 'Slunečno', en: 'Sunny / Clear', ja: '晴天', ru: 'Солнечно / Ясно' }
   }
 };
-
-const STARDUST_TIERS = [
-  {
-    base: 2100,
-    weatherBoost: 2625,
-    starPiece: 3150,
-    both: 3938,
-    accentClass: 'tier-2100',
-    pokemon: [
-      { name: 'Audino', weather: ['partly-cloudy'] as WeatherKey[] }
-    ]
-  },
-  {
-    base: 1200,
-    weatherBoost: 1500,
-    starPiece: 1800,
-    both: 2250,
-    accentClass: 'tier-1200',
-    pokemon: [
-      { name: 'Cloyster', weather: ['rainy', 'snow'] as WeatherKey[] }
-    ]
-  },
-  {
-    base: 1000,
-    weatherBoost: 1250,
-    starPiece: 1500,
-    both: 1875,
-    accentClass: 'tier-1000',
-    pokemon: [
-      { name: 'Shellder', weather: ['rainy'] as WeatherKey[] },
-      { name: 'Chimecho', weather: ['windy'] as WeatherKey[] }
-    ]
-  },
-  {
-    base: 950,
-    weatherBoost: 1188,
-    starPiece: 1425,
-    both: 1781,
-    accentClass: 'tier-950',
-    pokemon: [
-      { name: 'Alolan Persian', weather: ['fog'] as WeatherKey[] },
-      { name: 'Starmie', weather: ['rainy', 'windy'] as WeatherKey[] },
-      { name: 'Vespiquen', weather: ['rainy', 'windy'] as WeatherKey[] },
-      { name: 'Garbodor', weather: ['cloudy'] as WeatherKey[] }
-    ]
-  },
-  {
-    base: 750,
-    weatherBoost: 938,
-    starPiece: 1125,
-    both: 1406,
-    accentClass: 'tier-750',
-    pokemon: [
-      { name: 'Alolan Meowth', weather: ['fog'] as WeatherKey[] },
-      { name: 'Staryu', weather: ['rainy'] as WeatherKey[] },
-      { name: 'Sableye', weather: ['fog'] as WeatherKey[] },
-      { name: 'Combee', weather: ['rainy', 'windy'] as WeatherKey[] },
-      { name: 'Trubbish', weather: ['cloudy'] as WeatherKey[] }
-    ]
-  },
-  {
-    base: 700,
-    weatherBoost: 875,
-    starPiece: 1050,
-    both: 1312,
-    accentClass: 'tier-700',
-    pokemon: [
-      { name: 'Parasect', weather: ['sunny', 'rainy'] as WeatherKey[] },
-      { name: 'Persian', weather: ['partly-cloudy'] as WeatherKey[] },
-      { name: 'Breloom', weather: ['sunny', 'cloudy'] as WeatherKey[] },
-      { name: 'Amoonguss', weather: ['sunny', 'cloudy'] as WeatherKey[] },
-      { name: 'Shiinotic', weather: ['sunny', 'cloudy'] as WeatherKey[] }
-    ]
-  },
-  {
-    base: 500,
-    weatherBoost: 625,
-    starPiece: 750,
-    both: 938,
-    accentClass: 'tier-500',
-    pokemon: [
-      { name: 'Paras', weather: ['sunny', 'rainy'] as WeatherKey[] },
-      { name: 'Meowth', weather: ['partly-cloudy'] as WeatherKey[] },
-      { name: 'Delibird', weather: ['snow', 'windy'] as WeatherKey[] },
-      { name: 'Shroomish', weather: ['sunny'] as WeatherKey[] },
-      { name: 'Foongus', weather: ['sunny', 'cloudy'] as WeatherKey[] },
-      { name: 'Morelull', weather: ['sunny', 'cloudy'] as WeatherKey[] }
-    ]
-  }
-];
 
 export const ExtraStardustInteractiveWidget: React.FC<ExtraStardustInteractiveWidgetProps> = ({ lang }) => {
   const [selectedWeather, setSelectedWeather] = useState<WeatherKey>('all');

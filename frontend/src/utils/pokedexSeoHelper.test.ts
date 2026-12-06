@@ -115,4 +115,22 @@ describe('pokedexSeoHelper', () => {
     const blackKyurem = getPokemonByIdOrSlug('black-kyurem');
     expect(blackKyurem?.name).toBe('Black Kyurem');
   });
+
+  it('produces genuinely differentiated role-adapted tactical commentary across archetypes', () => {
+    const mewtwo = getPokedexEntryBySlug('mewtwo')!;
+    const caterpie = getPokedexEntryBySlug('caterpie')!;
+    const gengar = getPokedexEntryBySlug('gengar')!;
+    const terapagos = getPokedexEntryBySlug('terapagos')!;
+
+    const mEn = generatePokedexEditorialAnalysis(mewtwo, 'en');
+    const cEn = generatePokedexEditorialAnalysis(caterpie, 'en');
+    const gEn = generatePokedexEditorialAnalysis(gengar, 'en');
+    const tEn = generatePokedexEditorialAnalysis(terapagos, 'en');
+
+    // Distinct archetype headings (not identical fill-in-the-blank Mad-Libs)
+    expect(mEn.paragraphs[0].heading).not.toBe(cEn.paragraphs[0].heading.replace('Caterpie', 'Mewtwo'));
+    expect(cEn.paragraphs[0].heading).toContain('Evolution Planning');
+    expect(tEn.paragraphs[0].heading).toContain('Pre-Release');
+    expect(gEn.paragraphs[1].heading).toContain('Max Battles');
+  });
 });

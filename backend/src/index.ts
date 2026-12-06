@@ -7,6 +7,7 @@ import cron from 'node-cron';
 import axios from 'axios';
 import crypto from 'crypto';
 import {
+  isClobberedSynthesizedDetails,
   scrapeEvents,
   scrapeEventDetails,
 } from './scraper';
@@ -61,6 +62,19 @@ import {
 import { checkAndSyncPvPokeGamemaster } from './services/pvpokeGamemasterService';
 import { generateRankings } from './scripts/generateRankings';
 import { createContestRouter } from './routes/contestRoutes';
+import { createRotationRouter } from './routes/rotationRoutes';
+import { populateSpecialEventDetailsImages, resolveCleanPokemonSprite } from './ingest/pokemonStatsEngine';
+import { sortRaidBossesDescending } from './ingest/enrichmentPipelines';
+import { isOfficialArticleUrl, isOfficialPokemonGoUrl, OFFICIAL_NEWS_LISTING_URL } from './ingest/officialNewsIngest';
+import {
+  buildEventDetailsSnapshotMap,
+  extractScheduledMaxBattles,
+  normalizeSpecialEventDetailsQuality,
+  sanitizeEventForPublic,
+  syncEventQualityAndMaxBattles,
+  writeFallbackSnapshots
+} from './services/rotationManagerService';
+import type { MaxBattleBoss } from './types';
 
 // Simple in-memory rate limiter
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -135,6 +149,27 @@ app.use('/api', rateLimit(60 * 1000, 300));
 
 // Dedicated local community contests API (/api/contests/*)
 app.use('/api/contests', createContestRouter(rateLimit));
+
+// Rotation Manager Admin CRUD & Phase 5 Crowdsourcing API (/api/admin/rotations/* & /api/rotations/report)
+app.use(
+  '/api',
+  createRotationRouter({
+    requireAuth,
+    rateLimit,
+    onRotationChanged: category => {
+      if (category === 'raids') {
+        deleteFromCache('raid_bosses');
+        deleteFromCache('events_list');
+      } else if (category === 'rocket') deleteFromCache('rocket_lineups');
+      else if (category === 'eggs') deleteFromCache('egg_pool');
+      else if (category === 'research') deleteFromCache('field_research');
+      else if (category === 'monthly-schedule') {
+        deleteFromCache('events_list');
+        deleteFromCache('max_battles');
+      }
+    }
+  })
+);
 
 // Serve sitemaps (index and sub-sitemaps) directly with fast streaming
 app.get(['/sitemap.xml', '/sitemap-:sub.xml'], (req, res) => {
@@ -326,16 +361,14 @@ function saveScraperMeta(meta: ScraperMeta) {
 let scraperRunning = false;
 
 /**
- * Main scheduled scraper.
+ * Main scheduled official news & rotation ingest job.
  * Runs every 3 hours automatically, or on demand via admin endpoint.
  *
  * Strategy:
- *  1. Fetch event list from ScrapedDuck
+ *  1. Poll Official Pokémon GO News (`pokemongo.com/en/news`) with ETag + SHA-256 deduplication
  *  2. Detect new events by comparing with previous run
- *  3. For each active/upcoming event, scrape Niantic details if:
- *     - it's a new event, OR
- *     - its detail cache is older than 6 hours
- *  4. Save metadata (lastScrapedAt, newEventIDs, etc.)
+ *  3. Refresh active/upcoming event details when new or stale
+ *  4. Refresh rotation caches & emit static fallback snapshots
  */
 async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = 'cron') {
   if (scraperRunning) {
@@ -366,22 +399,29 @@ async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = '
 
     // ── 3. Determine which events need detail scraping ──────────────
     const now = Date.now();
-    const DETAIL_CACHE_TTL = 6 * 60 * 60 * 1000; // 6 hours
-    const SKIP_IF_ENDED_BEFORE = now - 2 * 24 * 60 * 60 * 1000; // skip if ended >2 days ago
+    const DETAIL_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours (backed by ETag + SHA-256 cache)
+    const SKIP_IF_ENDED_BEFORE = now - 24 * 60 * 60 * 1000; // skip if ended >24h ago
+    const SYNTHESIZED_ID_RE =
+      /^(spotlight-|raid-hour-|max-monday-|raid-rotation-|gbl-|save-the-date-|season-|monthly-event-|choose-your-path-)/;
 
     const eventsToScrape = events.filter((event: any) => {
-      // Skip events that ended long ago
-      if (event.end && new Date(event.end).getTime() < SKIP_IF_ENDED_BEFORE) return false;
-      // If triggered manually by admin, force re-scrape active/upcoming events
-      if (triggeredBy === 'admin') return true;
-      // Always scrape new events
+      // Never re-scrape expanded/synthesized schedule cards (no dedicated individual article)
+      if (!event?.eventID || SYNTHESIZED_ID_RE.test(event.eventID)) return false;
+      if (!isOfficialArticleUrl(event.link)) return false;
+
+      // Skip events that already ended >24h ago (null-safe)
+      if (event.end) {
+        const endMs = Date.parse(event.end);
+        if (!Number.isNaN(endMs) && endMs < SKIP_IF_ENDED_BEFORE) return false;
+      }
+      // Always scrape newly detected events
       if (newEventIDs.includes(event.eventID)) return true;
-      // Re-scrape if detail cache is stale
+      // Re-scrape only if detail cache is missing or expired (>24h)
       const cached = getFromCache(`details_${event.eventID}`, DETAIL_CACHE_TTL);
       return cached === null;
     });
 
-    console.log(`[Scheduler] Scraping details: ${eventsToScrape.length} / ${events.length} events`);
+    console.log(`[Scheduler] Scraping details: ${eventsToScrape.length} / ${events.length} events (skipped ${events.length - eventsToScrape.length} cached/synthesized)`);
 
     // ── 4. Scrape details sequentially ─────────────────────────────
     let successCount = 0;
@@ -389,8 +429,8 @@ async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = '
 
     for (const event of eventsToScrape) {
       try {
-        const forceRescrape = (triggeredBy === 'admin');
-        const details = await scrapeEventDetails(event.eventID, event.link, event.name, forceRescrape);
+        // Never force-bypass SHA-256 / ETag cache even on admin trigger (saves Gemini quota on unchanged articles)
+        const details = await scrapeEventDetails(event.eventID, event.link, event.name, false);
         if (details) {
           setToCache(`details_${event.eventID}`, details, DETAIL_CACHE_TTL);
           successCount++;
@@ -403,17 +443,30 @@ async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = '
         console.error(`[Scheduler] ❌ Failed: ${event.eventID} — ${err.message}`);
       }
 
-      // Polite delay between Puppeteer requests
+      // Polite delay between official news requests
       if (eventsToScrape.indexOf(event) < eventsToScrape.length - 1) {
-        await new Promise(resolve => setTimeout(resolve, 2500));
+        await new Promise(resolve => setTimeout(resolve, 1500));
       }
     }
 
-    // ── 5. Refresh raid bosses, egg pools, research, and rocket lineups ──
-    await getRaidBossesList(true).catch(err => console.error('[Scheduler] Error updating raid bosses:', err));
-    await getEggPoolList(true).catch(err => console.error('[Scheduler] Error updating egg pool:', err));
-    await getFieldResearchList(true).catch(err => console.error('[Scheduler] Error updating field research:', err));
-    await getRocketLineupsList(true).catch(err => console.error('[Scheduler] Error updating rocket lineups:', err));
+    // ── 5. Refresh raid bosses, egg pools, research, rocket lineups, and max battles ──
+    const [raids, eggs, research, rocket, maxBattles] = await Promise.all([
+      getRaidBossesList(true).catch(err => { console.error('[Scheduler] Error updating raid bosses:', err); return undefined; }),
+      getEggPoolList(true).catch(err => { console.error('[Scheduler] Error updating egg pool:', err); return undefined; }),
+      getFieldResearchList(true).catch(err => { console.error('[Scheduler] Error updating field research:', err); return undefined; }),
+      getRocketLineupsList(true).catch(err => { console.error('[Scheduler] Error updating rocket lineups:', err); return undefined; }),
+      getMaxBattlesList(true).catch(err => { console.error('[Scheduler] Error updating max battles:', err); return undefined; })
+    ]);
+
+    // Emit updated static fallback JSON snapshots
+    await writeFallbackSnapshots({
+      events: events.length > 0 ? events : undefined,
+      raids: raids && raids.length > 0 ? raids : undefined,
+      maxBattles: maxBattles && maxBattles.length > 0 ? maxBattles : undefined,
+      eggs: eggs && eggs.length > 0 ? eggs : undefined,
+      research: research && research.length > 0 ? research : undefined,
+      rocket: rocket || undefined
+    }).catch(err => console.warn('[Scheduler] Fallback snapshot write skipped:', err.message));
 
     // ── 6. Save updated metadata ────────────────────────────────────
     const nextScrapeAt = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
@@ -479,6 +532,19 @@ function isValidAdminToken(token: string): boolean {
   return false;
 }
 
+function isAdminRequest(req: express.Request): boolean {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return false;
+  }
+  const token = authHeader.slice(7).trim();
+  return isValidAdminToken(token);
+}
+
+function canBypassCache(req: express.Request): boolean {
+  return req.query.nocache === 'true' && isAdminRequest(req);
+}
+
 function requireAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -536,88 +602,7 @@ app.get('/api/scraper/status', (req, res) => {
   });
 });
 
-// Helper to fetch merged scraped and custom events
-function getOfficialFallbackLink(eventID: string, name: string, start?: string): string {
-  const cleanId = eventID.toLowerCase();
-  const cleanName = name.toLowerCase();
-  
-  if (cleanId.includes("go-fest-2026") || cleanName.includes("go fest 2026")) {
-    return "https://gofest.pokemongolive.com/";
-  }
-  if (cleanId.includes("road-of-legends-2026") || cleanName.includes("road of legends")) {
-    return "https://pokemongolive.com/post/road-of-legends-2026-global/";
-  }
-  if (cleanId.includes("flying-taxi-taken-over-2026") || cleanName.includes("taken over") || cleanName.includes("taken-over")) {
-    return "https://pokemongolive.com/post/flying-taxi-taken-over-2026/";
-  }
-  if (cleanId.includes("flying-taxi-2026") || cleanName.includes("flying taxi")) {
-    return "https://pokemongolive.com/post/flying-taxi-squawkabilly-debut/";
-  }
-  if (cleanId.includes("rocket-takeover-june-2026") || cleanName.includes("shadow landorus") || cleanName.includes("team go rocket takeover")) {
-    return "https://pokemongolive.com/post/flying-taxi-squawkabilly-debut/";
-  }
-  if (cleanId.includes("go-pass-june-2026") || cleanName.includes("go pass")) {
-    return "https://pokemongolive.com/seasons/forever-forward";
-  }
-  if (cleanId.includes("season-23-forever-forward") || cleanName.includes("forever forward")) {
-    return "https://pokemongolive.com/seasons/forever-forward";
-  }
-
-  // Community Days
-  if (cleanId.includes("community-day") || cleanId.includes("communityday")) {
-    let pokeName = "";
-    if (cleanName.includes("frigibax")) pokeName = "frigibax";
-    else if (cleanName.includes("bagon")) pokeName = "bagon";
-    else if (cleanName.includes("beldum")) pokeName = "beldum";
-    else if (cleanName.includes("goomy")) pokeName = "goomy";
-    else if (cleanName.includes("litten")) pokeName = "litten";
-    else if (cleanName.includes("rowlet")) pokeName = "rowlet";
-    else if (cleanName.includes("popplio")) pokeName = "popplio";
-    else if (cleanName.includes("bellsprout")) pokeName = "bellsprout";
-    else if (cleanName.includes("chansey")) pokeName = "chansey";
-
-    let year = "2026";
-    if (start) {
-      const matchYear = start.match(/^(\d{4})/);
-      if (matchYear) year = matchYear[1];
-    }
-
-    let month = "june";
-    if (start) {
-      const dateObj = new Date(start);
-      if (!isNaN(dateObj.getTime())) {
-        const monthsEng = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-        month = monthsEng[dateObj.getMonth()];
-      }
-    }
-
-    if (pokeName) {
-      return `https://pokemongolive.com/post/${pokeName}-community-day-${month}-${year}/`;
-    }
-  }
-
-  // General heuristic
-  let slug = cleanName
-    .replace(/[^\w\s-]/g, '')
-    .trim()
-    .replace(/[-\s]+/g, '-');
-  
-  slug = slug
-    .replace(/-june-\d{4}$/, '')
-    .replace(/-july-\d{4}$/, '')
-    .replace(/-august-\d{4}$/, '')
-    .replace(/-september-\d{4}$/, '');
-
-  let year = "2026";
-  if (start) {
-    const matchYear = start.match(/^(\d{4})/);
-    if (matchYear) year = matchYear[1];
-  }
-
-  return `https://pokemongolive.com/post/${slug}-${year}/`;
-}
-
-// Helper to fetch merged scraped and custom events
+// Helper to fetch merged official and custom events (with verified official links & null-safe sorting)
 async function getEnrichedEventsList(forceNoCache: boolean = false): Promise<any[]> {
   const cacheKey = 'events_list';
   let scrapedData = forceNoCache ? null : getFromCache<any[]>(cacheKey, 12 * 60 * 60 * 1000);
@@ -629,11 +614,11 @@ async function getEnrichedEventsList(forceNoCache: boolean = false): Promise<any
         setToCache(cacheKey, scrapedData, 12 * 60 * 60 * 1000);
       }
     } catch (error: any) {
-      console.error('[getEnrichedEventsList] Scraping events error:', error.message);
+      console.error('[getEnrichedEventsList] Fetching events error:', error.message);
     }
   }
 
-  // Resilient fallback: If live scraping failed, use stale cache from memory or disk
+  // Resilient fallback: If live fetch failed, use stale cache from memory or disk
   if (!scrapedData || scrapedData.length === 0) {
     const staleData = getStaleCache<any[]>(cacheKey);
     if (staleData && staleData.length > 0) {
@@ -677,18 +662,28 @@ async function getEnrichedEventsList(forceNoCache: boolean = false): Promise<any
   const enrichedEvents = mergedEvents.map((event: any) => {
     const detailsCache = getFromCache<any>(`details_${event.eventID}`, 24 * 60 * 60 * 1000) || getStaleCache<any>(`details_${event.eventID}`);
     let finalLink = event.link;
-    if (detailsCache && detailsCache.officialLink) {
+    if (detailsCache && isOfficialPokemonGoUrl(detailsCache.officialLink)) {
       finalLink = detailsCache.officialLink;
-    } else if (finalLink && finalLink.includes('leekduck.com')) {
-      finalLink = getOfficialFallbackLink(event.eventID, event.name, event.start);
+    } else if (!isOfficialPokemonGoUrl(finalLink)) {
+      finalLink = OFFICIAL_NEWS_LISTING_URL;
     }
-    return {
-      ...event,
-      link: finalLink
-    };
+    return syncEventQualityAndMaxBattles(
+      sanitizeEventForPublic({
+        ...event,
+        link: finalLink
+      }),
+      detailsCache
+    );
   });
 
-  enrichedEvents.sort((a: any, b: any) => new Date(a.start).getTime() - new Date(b.start).getTime());
+  // Null-safe chronological sort (events with null/unannounced start dates placed at the end)
+  enrichedEvents.sort((a: any, b: any) => {
+    const aMs = a.start ? Date.parse(a.start) : Number.MAX_SAFE_INTEGER;
+    const bMs = b.start ? Date.parse(b.start) : Number.MAX_SAFE_INTEGER;
+    const safeA = Number.isNaN(aMs) ? Number.MAX_SAFE_INTEGER : aMs;
+    const safeB = Number.isNaN(bMs) ? Number.MAX_SAFE_INTEGER : bMs;
+    return safeA - safeB;
+  });
   return enrichedEvents;
 }
 
@@ -696,7 +691,7 @@ async function getEnrichedEventsList(forceNoCache: boolean = false): Promise<any
 async function getRaidBossesList(forceNoCache: boolean = false): Promise<any[]> {
   const cacheKey = 'raid_bosses';
   const cachedData = forceNoCache ? null : getFromCache<any>(cacheKey, 1 * 60 * 60 * 1000); // 1 hour TTL for fresh lineup updates
-  if (cachedData && cachedData.length > 0) return cachedData;
+  if (cachedData && cachedData.length > 0) return sortRaidBossesDescending(cachedData);
 
   let data: any[] = [];
   try {
@@ -734,7 +729,7 @@ async function getRaidBossesList(forceNoCache: boolean = false): Promise<any[]> 
         data.push({
           name: custom.name,
           tier: custom.tier,
-          image: custom.image || `https://img.pokemondb.net/sprites/home/normal/${custom.name.toLowerCase().replace(/\s+/g, '-')}.png`,
+          image: resolveCleanPokemonSprite(custom.name, { providedUrl: custom.image }),
           canBeShiny: custom.canBeShiny ?? true,
           cpRange: custom.cpRange,
           boostedCpRange: custom.boostedCpRange,
@@ -746,10 +741,32 @@ async function getRaidBossesList(forceNoCache: boolean = false): Promise<any[]> 
     }
   }
 
+  data = sortRaidBossesDescending(data);
+
   if (data && data.length > 0) {
     setToCache(cacheKey, data, 1 * 60 * 60 * 1000);
   }
   return data;
+}
+
+// Helper to extract scheduled Dynamax & Gigantamax Max Battles
+async function getMaxBattlesList(forceNoCache: boolean = false): Promise<MaxBattleBoss[]> {
+  const cacheKey = 'max_battles';
+  const cachedData = forceNoCache ? null : getFromCache<MaxBattleBoss[]>(cacheKey, 1 * 60 * 60 * 1000);
+  if (cachedData && Array.isArray(cachedData) && cachedData.length > 0) return cachedData;
+
+  try {
+    const events = await getEnrichedEventsList(false).catch(() => []);
+    const detailsMap = await buildEventDetailsSnapshotMap(events).catch(() => ({}));
+    const maxBattles = extractScheduledMaxBattles(events, detailsMap);
+    if (maxBattles.length > 0) {
+      setToCache(cacheKey, maxBattles, 1 * 60 * 60 * 1000);
+    }
+    return maxBattles;
+  } catch (err: any) {
+    console.warn(`[getMaxBattlesList] Failed: ${err.message}. Using last known cache.`);
+    return getStaleCache<MaxBattleBoss[]>(cacheKey) || [];
+  }
 }
 
 // Helper to fetch rocket lineups
@@ -841,10 +858,10 @@ function parseAgentLanguage(langQuery: any): AgentLanguage {
   return 'cs';
 }
 
-// Get Events (Merged Scraped + Custom)
+// Get Events (Merged Official + Custom) — nocache=true strictly gated behind admin token
 app.get('/api/events', async (req, res) => {
   try {
-    const forceNoCache = req.query.nocache === 'true';
+    const forceNoCache = canBypassCache(req);
     const data = await getEnrichedEventsList(forceNoCache);
     if (req.headers.accept?.includes('text/markdown') || req.query.format === 'md') {
       const lang = parseAgentLanguage(req.query.lang);
@@ -880,7 +897,7 @@ app.get('/api/events/:id', async (req, res) => {
   }
 });
 
-// Get Event Details
+// Get Event Details — nocache=true strictly gated behind admin token
 app.get('/api/events/:id/details', async (req, res) => {
   const eventId = req.params.id;
   const link = req.query.link as string;
@@ -897,47 +914,51 @@ app.get('/api/events/:id/details', async (req, res) => {
   }
 
   const cacheKey = `details_${eventId}`;
-  const forceNoCache = req.query.nocache === 'true';
-  const cachedData = forceNoCache ? null : getFromCache<any>(cacheKey, 24 * 60 * 60 * 1000);
+  const forceNoCache = canBypassCache(req);
+  const rawCached = forceNoCache ? null : getFromCache<any>(cacheKey, 24 * 60 * 60 * 1000);
+  const cachedData = rawCached && !isClobberedSynthesizedDetails(eventId, rawCached) ? rawCached : null;
 
   if (cachedData) {
-    return res.json(cachedData);
+    return res.json(normalizeSpecialEventDetailsQuality(cachedData));
   }
 
-  // Cache miss or expired — attempt scrape
+  // Cache miss or expired — attempt official news ingest (or clean synthesis for schedule cards)
   try {
     const eventName = req.query.name as string || undefined;
-    const data = await scrapeEventDetails(eventId, link || '', eventName);
+    const data = await scrapeEventDetails(eventId, link || '', eventName, forceNoCache);
     if (data) {
-      setToCache(cacheKey, data, 24 * 60 * 60 * 1000);
-      return res.json(data);
+      const populated = normalizeSpecialEventDetailsQuality(data);
+      setToCache(cacheKey, populated, 24 * 60 * 60 * 1000);
+      return res.json(populated);
     }
   } catch (error: any) {
-    console.warn(`[details] Error scraping details for ${eventId}:`, error.message);
+    console.warn(`[details] Error fetching details for ${eventId}:`, error.message);
   }
 
   // Resilient Fallback: Return stale cache if available
-  const staleData = getStaleCache<any>(cacheKey);
+  const rawStale = getStaleCache<any>(cacheKey);
+  const staleData = rawStale && !isClobberedSynthesizedDetails(eventId, rawStale) ? rawStale : null;
   if (staleData) {
     console.log(`[details] Serving stale cached details for ${eventId} due to remote refusal/error`);
-    return res.json(staleData);
+    return res.json(normalizeSpecialEventDetailsQuality(staleData));
   }
 
   // Check persistent disk cache storage
   try {
     const allDetails = await loadEventDetailsCache();
-    if (allDetails && allDetails[eventId]?.details) {
-      return res.json(allDetails[eventId].details);
+    const diskEntry = allDetails?.[eventId]?.details;
+    if (diskEntry && !isClobberedSynthesizedDetails(eventId, diskEntry)) {
+      return res.json(normalizeSpecialEventDetailsQuality(diskEntry));
     }
   } catch {}
 
   return res.status(404).json({ error: 'Details not found' });
 });
 
-// Get Raid Bosses
+// Get Raid Bosses — nocache=true strictly gated behind admin token
 app.get('/api/raids', async (req, res) => {
   try {
-    const forceNoCache = req.query.nocache === 'true';
+    const forceNoCache = canBypassCache(req);
     const data = await getRaidBossesList(forceNoCache);
     if (req.headers.accept?.includes('text/markdown') || req.query.format === 'md') {
       const lang = parseAgentLanguage(req.query.lang);
@@ -947,15 +968,28 @@ app.get('/api/raids', async (req, res) => {
     res.json(data);
   } catch (error: any) {
     console.error('Error fetching raid bosses:', error.message);
-    const stale = getStaleCache<any[]>('raid_bosses') || [];
+    const stale = sortRaidBossesDescending(getStaleCache<any[]>('raid_bosses') || []);
     res.json(stale);
   }
 });
 
-// Get Rocket Lineups
+// Get Scheduled Dynamax & Gigantamax Max Battles — nocache=true strictly gated behind admin token
+app.get('/api/max-battles', async (req, res) => {
+  try {
+    const forceNoCache = canBypassCache(req);
+    const data = await getMaxBattlesList(forceNoCache);
+    res.json(data);
+  } catch (error: any) {
+    console.error('Error fetching max battles:', error.message);
+    const stale = getStaleCache<MaxBattleBoss[]>('max_battles') || [];
+    res.json(stale);
+  }
+});
+
+// Get Rocket Lineups — nocache=true strictly gated behind admin token
 app.get('/api/rocket', async (req, res) => {
   try {
-    const forceNoCache = req.query.nocache === 'true';
+    const forceNoCache = canBypassCache(req);
     const data = await getRocketLineupsList(forceNoCache);
     if (req.headers.accept?.includes('text/markdown') || req.query.format === 'md') {
       const lang = parseAgentLanguage(req.query.lang);
@@ -973,10 +1007,10 @@ app.get('/api/rocket', async (req, res) => {
   }
 });
 
-// Get Egg Pools
+// Get Egg Pools — nocache=true strictly gated behind admin token
 app.get('/api/eggs', async (req, res) => {
   try {
-    const forceNoCache = req.query.nocache === 'true';
+    const forceNoCache = canBypassCache(req);
     const data = await getEggPoolList(forceNoCache);
     if (req.headers.accept?.includes('text/markdown') || req.query.format === 'md') {
       const lang = parseAgentLanguage(req.query.lang);
@@ -991,10 +1025,10 @@ app.get('/api/eggs', async (req, res) => {
   }
 });
 
-// Get Field Research Tasks
+// Get Field Research Tasks — nocache=true strictly gated behind admin token
 app.get('/api/research', async (req, res) => {
   try {
-    const forceNoCache = req.query.nocache === 'true';
+    const forceNoCache = canBypassCache(req);
     const data = await getFieldResearchList(forceNoCache);
     if (req.headers.accept?.includes('text/markdown') || req.query.format === 'md') {
       const lang = parseAgentLanguage(req.query.lang);

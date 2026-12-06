@@ -117,47 +117,64 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
   const t = translations[lang];
 
   const syncTimezoneWithGps = () => {
-    if (!navigator.geolocation) {
-      setSyncStatus({
-        type: 'error',
-        text: lang === 'cs' ? 'Geolokace není tímto prohlížečem podporována.' : lang === 'ru' ? 'Геолокация не поддерживается этим браузером.' : 'Geolocation is not supported by this browser.'
-      });
-      return;
-    }
-
     setGpsSyncing(true);
     setSyncStatus(null);
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          const response = await fetch(`https://timeapi.io/api/Time/current/coordinate?latitude=${latitude}&longitude=${longitude}`);
-          if (!response.ok) throw new Error('Timezone API request failed');
-          const data = await response.json();
-          if (data && data.timeZone) {
-            const detectedTz = data.timeZone;
-            localStorage.setItem('pogo_tracker_timezone', detectedTz);
-            setTimezone(detectedTz);
-            setSyncStatus({
-              type: 'success',
-              text: `${t.gps_success}${detectedTz}`
-            });
-          } else {
-            throw new Error('No timezone in API response');
-          }
-        } catch (error) {
-          console.error("GPS Sync failed:", error);
-          setSyncStatus({
-            type: 'error',
-            text: t.gps_error
-          });
-        } finally {
-          setGpsSyncing(false);
+    const resolveLocalIntlTimezone = (): string | null => {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (tz && typeof tz === 'string' && tz.length > 0) {
+          return tz;
         }
+      } catch {
+        // Fallback below
+      }
+      return null;
+    };
+
+    const resolveLongitudeFallbackTz = (longitude: number): string => {
+      // Standard solar timezone approximation: 15° longitude per hour, clamped [-12, +14]
+      const offsetHours = Math.max(-12, Math.min(14, Math.round(longitude / 15)));
+      // Note: IANA Etc/GMT signs are intentionally inverted (UTC+2 == Etc/GMT-2)
+      if (offsetHours === 0) return 'UTC';
+      const etcSign = offsetHours > 0 ? '-' : '+';
+      return `Etc/GMT${etcSign}${Math.abs(offsetHours)}`;
+    };
+
+    const applyDetectedTimezone = (detectedTz: string) => {
+      try {
+        localStorage.setItem('pogo_tracker_timezone', detectedTz);
+      } catch {}
+      setTimezone(detectedTz);
+      setSyncStatus({
+        type: 'success',
+        text: `${t.gps_success}${detectedTz}`
+      });
+      setGpsSyncing(false);
+    };
+
+    // 100% client-side offline resolution: use browser IANA timezone first;
+    // optionally refine via GPS longitude fallback if Intl timezone is unavailable.
+    const intlTz = resolveLocalIntlTimezone();
+    if (intlTz) {
+      applyDetectedTimezone(intlTz);
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      const offsetMins = -new Date().getTimezoneOffset();
+      const offsetHrs = Math.round(offsetMins / 60);
+      applyDetectedTimezone(offsetHrs === 0 ? 'UTC' : `Etc/GMT${offsetHrs > 0 ? '-' : '+'}${Math.abs(offsetHrs)}`);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const fallbackTz = resolveLongitudeFallbackTz(position.coords.longitude);
+        applyDetectedTimezone(fallbackTz);
       },
       (error) => {
-        console.error("Geolocation failed:", error);
+        console.error('Geolocation failed:', error);
         setSyncStatus({
           type: 'error',
           text: t.gps_error
@@ -489,15 +506,13 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
                 {t.legal_disclaimer_text}
               </p>
               <p className="help-text" style={{ margin: '8px 0 0 0', fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
-                {t.legal_powered_by}{' '}
-                <a 
-                  href="https://leekduck.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  style={{ color: 'var(--accent-color)', fontWeight: 'bold', textDecoration: 'none' }}
-                >
-                  Leek Duck
-                </a>.
+                {lang === 'cs'
+                  ? 'Otevřená data: PokéAPI (BSD-3-Clause), PvPoke (MIT) a oficiální oznámení Pokémon GO.'
+                  : lang === 'ja'
+                  ? 'オープンデータ: PokéAPI (BSD-3-Clause)、PvPoke (MIT)、Pokémon GO 公式ニュース。'
+                  : lang === 'ru'
+                  ? 'Открытые данные: PokéAPI (BSD-3-Clause), PvPoke (MIT) и официальные новости Pokémon GO.'
+                  : 'Open data attributions: PokéAPI (BSD-3-Clause), PvPoke (MIT), and official Pokémon GO News.'}
               </p>
             </div>
 

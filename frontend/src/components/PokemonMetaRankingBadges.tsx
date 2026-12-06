@@ -4,7 +4,8 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import type { Language } from '../data/translations';
 import metaIndexData from '../data/pokedexMetaIndex.json';
-import { getTypeSvgUrl, TYPE_COLORS } from '../utils/typeBadgeHelper';
+import { TYPE_COLORS } from '../utils/typeBadgeHelper';
+import { TypeIcon } from './icons/TypeIcons';
 import { useTheme } from '../context/ThemeContext';
 import './PokemonMetaRankingBadges.css';
 
@@ -183,16 +184,10 @@ export const PokemonMetaRankingBadges: React.FC<PokemonMetaRankingBadgesProps> =
           },
           href: `/${lang}/rankings/attackers-${typeStr.toLowerCase()}`,
           icon: (
-            <img
-              src={getTypeSvgUrl(typeStr.toLowerCase(), isLight)}
-              alt={typeStr}
+            <TypeIcon
+              type={typeStr}
+              size={13}
               className="meta-badge-type-img"
-              onError={(e) => {
-                const target = e.currentTarget as HTMLImageElement;
-                if (!target.src.includes('duiker101')) {
-                  target.src = `https://raw.githubusercontent.com/duiker101/pokemon-type-svg-icons/master/icons/${typeStr.toLowerCase()}.svg`;
-                }
-              }}
             />
           )
         });

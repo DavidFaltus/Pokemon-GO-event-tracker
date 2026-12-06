@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import type { Language } from '@/data/translations';
+import { buildAlternates } from '@/utils/seoHelper';
 
 export const revalidate = 300;
 
@@ -20,14 +21,12 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const unwrappedParams = await params;
   const lang = unwrappedParams.lang || 'cs';
-  const canonicalUrl = `https://pogoevents.app/${lang}/guides/ditto-disguises-guide`;
 
   return {
     title: 'Ditto Disguises Guide | Pokémon GO Event Tracker',
     description: 'Current Ditto disguises and hunting guide.',
-    alternates: {
-      canonical: canonicalUrl,
-    },
+    robots: { index: false, follow: true },
+    alternates: buildAlternates(lang, '/guides/ditto-disguises-guide'),
   };
 }
 
@@ -36,4 +35,3 @@ export default async function DittoPage({ params }: PageProps) {
   const lang = unwrappedParams.lang || 'cs';
   redirect(`/${lang}/guides/ditto-disguises-guide`);
 }
-

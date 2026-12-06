@@ -1,7 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
-import axios from 'axios';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { dataStore } from './dataStore';
 import {
-  parseLeekDuckHtml,
   parseComplexEventHtml,
   generateEventHighlights,
   translateTextToCs,
@@ -15,14 +14,17 @@ import {
   scrapeRocketLineups
 } from './scraper';
 
-describe('Backend Scraper Utilities & Parsers', () => {
-  describe('parseLeekDuckHtml', () => {
+const OFFICIAL_ARTWORK_BASE =
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
+
+describe('Backend Scraper Utilities & Clean Rotation Parsers', () => {
+  describe('parseComplexEventHtml', () => {
     it('extracts official links, bonuses with correct icons, and pokemon lists from HTML', () => {
       const mockHtml = `
         <html>
           <body>
             <div class="event-info">
-              <a href="https://pokemongolive.com/post/beldum-community-day-2026">Official Niantic Post</a>
+              <a href="https://pokemongo.com/en/news/beldum-community-day-2026">Official Niantic Post</a>
               <div class="bonus-item">
                 <img src="/assets/img/bonus/stardust.png" alt="2x Stardust" />
                 <span class="bonus-text">2x Catch Stardust</span>
@@ -42,9 +44,9 @@ describe('Backend Scraper Utilities & Parsers', () => {
         </html>
       `;
 
-      const result = parseLeekDuckHtml(mockHtml);
+      const result = parseComplexEventHtml(mockHtml, 'beldum-community-day-2026');
 
-      expect(result.officialLink).toBe('https://pokemongolive.com/post/beldum-community-day-2026');
+      expect(result.officialLink).toBe('https://pokemongo.com/en/news/beldum-community-day-2026');
       expect(result.bonuses).toHaveLength(2);
       expect(result.bonuses?.[0].icon).toBe('✨');
       expect(result.bonuses?.[1].icon).toBe('⚡');
@@ -92,7 +94,6 @@ describe('Backend Scraper Utilities & Parsers', () => {
 
       const result = parseComplexEventHtml(complexHtml, 'test-complex-event');
 
-      // 1. Verify Featured Attacks
       expect(result.featuredAttacks).toBeDefined();
       expect(result.featuredAttacks?.length).toBe(2);
       expect(result.featuredAttacks?.[0].pokemonName).toBe('Metagross');
@@ -100,18 +101,15 @@ describe('Backend Scraper Utilities & Parsers', () => {
       expect(result.featuredAttacks?.[1].pokemonName).toBe('Salamence');
       expect(result.featuredAttacks?.[1].moveName).toBe('Outrage');
 
-      // 2. Verify Habitats
       expect(result.spawns).toBeDefined();
       const ralts = result.spawns?.find(s => s.name === 'Ralts');
       const larvitar = result.spawns?.find(s => s.name === 'Larvitar');
       expect(ralts?.habitat?.en).toBe('Meadow');
       expect(larvitar?.habitat?.en).toBe('Mountain');
 
-      // 3. Verify PokéStop Showcases
       expect(result.showcases).toBeDefined();
       expect(result.showcases?.some(s => s.pokemonName === 'Beldum')).toBe(true);
 
-      // 4. Verify Paid Ticket Bonuses
       expect(result.paidTicket).toBeDefined();
       expect(result.paidTicket?.bonuses?.length).toBeGreaterThan(0);
       expect(result.paidTicket?.bonuses?.[0].icon).toBe('🥚');
@@ -145,11 +143,12 @@ describe('Backend Scraper Utilities & Parsers', () => {
     });
   });
 
-  describe('matchEventToArticle', () => {
+  describe('matchEventToArticle & matchSlugToTitle', () => {
     it('matches event names to official news article titles accurately', () => {
       expect(matchEventToArticle('Beldum Community Day', 'Community Day: Beldum')).toBe(true);
       expect(matchEventToArticle('Xerneas Raid Hour', 'Raid Hour featuring Xerneas')).toBe(true);
       expect(matchEventToArticle('Unrelated Event', 'Max Monday: Dynamax Squirtle')).toBe(false);
+      expect(matchSlugToTitle('beldum-community-day-2026', 'Community Day: Beldum', 'https://pokemongo.com/en/news/beldum-community-day')).toBe(true);
     });
   });
 
@@ -196,13 +195,13 @@ describe('Backend Scraper Utilities & Parsers', () => {
   });
 
   describe('resolvePokemonAsset', () => {
-    it('generates accurate sprite URLs for standard, shiny, regional, and mega forms', () => {
-      expect(resolvePokemonAsset('Beldum')).toBe('https://img.pokemondb.net/sprites/home/normal/beldum.png');
-      expect(resolvePokemonAsset('Beldum', true)).toBe('https://img.pokemondb.net/sprites/home/shiny/beldum.png');
-      expect(resolvePokemonAsset('Alolan Raichu')).toBe('https://img.pokemondb.net/sprites/home/normal/raichu-alolan.png');
-      expect(resolvePokemonAsset('Hisuian Growlithe')).toBe('https://img.pokemondb.net/sprites/home/normal/growlithe-hisuian.png');
-      expect(resolvePokemonAsset('Mega Gengar')).toBe('https://img.pokemondb.net/sprites/home/normal/gengar-mega.png');
-      expect(resolvePokemonAsset('Shadow Metagross')).toBe('https://img.pokemondb.net/sprites/home/normal/metagross.png');
+    it('generates clean PokeAPI official-artwork URLs for standard, shiny, regional, mega, and shadow forms', () => {
+      expect(resolvePokemonAsset('Beldum')).toBe(`${OFFICIAL_ARTWORK_BASE}/374.png`);
+      expect(resolvePokemonAsset('Beldum', true)).toBe(`${OFFICIAL_ARTWORK_BASE}/shiny/374.png`);
+      expect(resolvePokemonAsset('Alolan Raichu')).toBe(`${OFFICIAL_ARTWORK_BASE}/10100.png`);
+      expect(resolvePokemonAsset('Hisuian Growlithe')).toBe(`${OFFICIAL_ARTWORK_BASE}/10229.png`);
+      expect(resolvePokemonAsset('Mega Gengar')).toBe(`${OFFICIAL_ARTWORK_BASE}/10038.png`);
+      expect(resolvePokemonAsset('Shadow Metagross')).toBe(`${OFFICIAL_ARTWORK_BASE}/376.png`);
     });
   });
 
@@ -251,68 +250,6 @@ describe('Backend Scraper Utilities & Parsers', () => {
       expect(parsed.bonuses?.some(b => b.icon === '🎈')).toBe(true);
       expect(parsed.debuts?.some(d => d.name === 'Shadow Reshiram')).toBe(true);
     });
-  });
-
-  describe('ScrapedDuck Live Data Feed Integration', () => {
-    it('scrapeEggPool fetches, enriches, and caches live egg pools', async () => {
-      const mockRawEggs = [
-        {
-          name: 'Pichu',
-          eggType: '2 km',
-          canBeShiny: true,
-          combatPower: { min: 240, max: 270 }
-        }
-      ];
-
-      vi.spyOn(axios, 'get').mockResolvedValueOnce({ status: 200, data: mockRawEggs });
-
-      const eggs = await scrapeEggPool();
-      expect(eggs.length).toBeGreaterThan(0);
-      expect(eggs[0].distance).toBe('2 km');
-      expect(eggs[0].eggs[0].name).toBe('Pichu');
-    });
-
-    it('scrapeFieldResearch fetches, enriches, and categorizes live research tasks', async () => {
-      const mockRawResearch = [
-        {
-          text: '<span>Catch 5 Grass-type Pokémon</span>',
-          type: 'catch',
-          rewards: [
-            { name: 'Bulbasaur', canBeShiny: true }
-          ]
-        }
-      ];
-
-      vi.spyOn(axios, 'get').mockResolvedValueOnce({ status: 200, data: mockRawResearch });
-
-      const tasks = await scrapeFieldResearch();
-      expect(tasks.length).toBeGreaterThan(0);
-      expect(tasks[0].task.en).toBe('Catch 5 Grass-type Pokémon');
-      expect(tasks[0].task.cs).toContain('Chyť');
-      expect(tasks[0].category).toBe('catch');
-    });
-
-    it('scrapeRaidBosses prioritizes ScrapedDuck feed before fallback to HTML scrapers', async () => {
-      const mockRawRaids = [
-        {
-          name: 'Rayquaza',
-          tier: '5-Star Raids',
-          canBeShiny: true,
-          types: [{ name: 'dragon' }, { name: 'flying' }],
-          combatPower: { normal: { min: 2100, max: 2191 } }
-        },
-        { name: 'Dialga', tier: '5-Star Raids', canBeShiny: true },
-        { name: 'Palkia', tier: '5-Star Raids', canBeShiny: true },
-        { name: 'Giratina', tier: '5-Star Raids', canBeShiny: true },
-        { name: 'Mega Charizard Y', tier: 'Mega Raids', canBeShiny: true }
-      ];
-
-      vi.spyOn(axios, 'get').mockResolvedValueOnce({ status: 200, data: mockRawRaids });
-
-      const bosses = await scrapeRaidBosses();
-      expect(bosses.length).toBeGreaterThanOrEqual(5);
-      expect(bosses.some(b => b.name === 'Rayquaza' && b.tier === '5')).toBe(true);
-    });
 
     it('parseComplexEventHtml extracts Catch Mastery throw bonuses and shiny boost', () => {
       const masteryHtml = `
@@ -345,5 +282,45 @@ describe('Backend Scraper Utilities & Parsers', () => {
       expect(result.mechanics?.sizeVariants?.some(s => s.sizeCategory === 'Super Size' && s.isBestForShowcase)).toBe(true);
     });
   });
-});
 
+  describe('Clean Rotation Manager Data Pipeline', () => {
+    const TEST_PREFIX = 'test_scraper_';
+    beforeEach(() => {
+      process.env.ROTATION_STORE_PREFIX = TEST_PREFIX;
+    });
+    afterEach(async () => {
+      for (const k of ['rotation_raids', 'rotation_rocket', 'rotation_eggs', 'rotation_research']) {
+        await dataStore.delete(`${TEST_PREFIX}${k}`);
+      }
+      delete process.env.ROTATION_STORE_PREFIX;
+    });
+
+    it('scrapeEggPool returns clean enriched egg pools with zero prohibited URLs', async () => {
+      const eggs = await scrapeEggPool();
+      expect(eggs.length).toBeGreaterThan(0);
+      expect(JSON.stringify(eggs)).not.toContain('leekduck');
+    });
+
+    it('scrapeFieldResearch returns clean enriched research tasks with Czech translations', async () => {
+      const tasks = await scrapeFieldResearch();
+      expect(tasks.length).toBeGreaterThan(0);
+      expect(tasks[0].task.cs).toBeTruthy();
+      expect(JSON.stringify(tasks)).not.toContain('leekduck');
+    });
+
+    it('scrapeRaidBosses returns clean raid bosses with counters and CP ranges', async () => {
+      const bosses = await scrapeRaidBosses();
+      expect(bosses.length).toBeGreaterThan(0);
+      expect(bosses.some(b => b.counters && b.counters.weaknesses.length > 0)).toBe(true);
+      expect(JSON.stringify(bosses)).not.toContain('leekduck');
+    });
+
+    it('scrapeRocketLineups returns clean Giovanni, leaders, and grunts', async () => {
+      const rocket = await scrapeRocketLineups();
+      expect(rocket.giovanni.name).toBe('Giovanni');
+      expect(rocket.leaders.length).toBeGreaterThan(0);
+      expect(rocket.grunts.length).toBeGreaterThan(0);
+      expect(JSON.stringify(rocket)).not.toContain('leekduck');
+    });
+  });
+});

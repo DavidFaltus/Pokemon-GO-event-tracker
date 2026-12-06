@@ -63,10 +63,10 @@ export default async function RankingsPage({ params }: PageProps) {
     '@graph': [
       {
         '@type': 'Dataset',
-        name: 'Pokémon GO PvE & PvP Rankings Database (DialgaDex ER & GamePress DPS)',
+        name: 'Pokémon GO PvE & PvP Rankings Database (PoGo Events ER & PvP Stat Product)',
         description: 'Comprehensive tier list and rankings of all Pokémon GO attackers, Mega evolutions, Shadow Pokémon, and PvP leagues.',
         url: canonicalUrl,
-        license: 'https://creativecommons.org/licenses/by-nc/4.0/',
+        license: `https://pogoevents.app/${lang}/terms`,
         creator: {
           '@type': 'Organization',
           name: 'PoGo Events Tracker',

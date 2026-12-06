@@ -355,10 +355,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                         <a
                           href={`/${lang}/events/${event.eventID}`}
                           className="bar-text"
-                          onClick={(ev) => ev.preventDefault()}
+                          onClick={(ev) => {
+                            if (!ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+                              ev.preventDefault();
+                            } else {
+                              ev.stopPropagation();
+                            }
+                          }}
                           style={{ color: 'inherit', textDecoration: 'none' }}
                         >
-                          {event.name}
+                          {event.localizedName?.[lang]?.trim() || event.name}
                         </a>
                       </div>
                     );
@@ -401,10 +407,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                               <a
                                 href={`/${lang}/events/${e.eventID}`}
                                 className="short-event-name"
-                                onClick={(ev) => ev.preventDefault()}
+                                onClick={(ev) => {
+                                  if (!ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+                                    ev.preventDefault();
+                                  } else {
+                                    ev.stopPropagation();
+                                  }
+                                }}
                                 style={{ color: 'inherit', textDecoration: 'none' }}
                               >
-                                {e.name}
+                                {e.localizedName?.[lang]?.trim() || e.name}
                               </a>
                             </div>
                           );

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { getSilhouetteZoomScale } from '../utils/pokedleEngine';
+import { getOfficialArtworkUrl, getHomeSpriteUrl, getDefaultSpriteUrl } from '../utils/imageResolver';
 
 interface PokedleSilhouetteCanvasProps {
   dexId: number;
@@ -34,9 +35,9 @@ export const PokedleSilhouetteCanvas: React.FC<PokedleSilhouetteCanvasProps> = (
     setLoadedImage(null);
 
     const urls = [
-      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${dexId}.png`,
-      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${dexId}.png`,
-      `https://img.pokemondb.net/sprites/home/normal/${slug.toLowerCase().replace(/[^a-z0-9-]/g, '')}.png`,
+      getOfficialArtworkUrl(dexId, false),
+      getHomeSpriteUrl(dexId, false),
+      getDefaultSpriteUrl(dexId, false),
     ];
 
     const tryLoad = (idx: number) => {

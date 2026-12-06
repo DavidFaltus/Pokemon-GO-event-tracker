@@ -25,35 +25,36 @@ describe('spriteResolver', () => {
   });
 
   describe('resolvePokemonSprite', () => {
-    it('returns descriptor for Necrozma', () => {
+    it('returns clean PokeAPI descriptor for Necrozma with zero unauthorized CDNs', () => {
       const res = resolvePokemonSprite('Necrozma');
       expect(res.canonicalName).toBe('necrozma');
       expect(res.isShiny).toBe(false);
-      expect(res.primaryUrl).toContain('pm800'); // Necrozma is 800
-      expect(res.fallbackUrls.length).toBeGreaterThan(0);
-      expect(res.fallbackUrls[res.fallbackUrls.length - 1]).toContain('poke-ball.png');
+      expect(res.primaryUrl).toContain('official-artwork/800.png');
+      expect(res.fallbackUrls.some((u) => u.includes('/home/800.png'))).toBe(true);
+      expect(res.fallbackUrls[res.fallbackUrls.length - 1]).toBe('/images/items/poke-ball.svg');
+      const allUrls = [res.primaryUrl, ...res.fallbackUrls].join(' ');
+      expect(allUrls).not.toMatch(/pokemondb|pokeminers|zechrales|leekduck|pokemon-go-api/i);
     });
 
     it('returns shiny URLs for shiny option', () => {
       const res = resolvePokemonSprite('Necrozma', { shiny: true });
       expect(res.isShiny).toBe(true);
-      expect(res.primaryUrl).toContain('pm800.s.icon.png');
-      expect(res.fallbackUrls.some(u => u.includes('shiny/necrozma.png'))).toBe(true);
+      expect(res.primaryUrl).toContain('official-artwork/shiny/800.png');
+      expect(res.fallbackUrls.some((u) => u.includes('home/shiny/800.png'))).toBe(true);
     });
 
     it('detects alolan form in URLs', () => {
       const res = resolvePokemonSprite('Alolan Raichu');
       expect(res.detectedForm).toBe('alolan');
-      // For special forms, primary is official-artwork 10100 and fallback is PokemonDB raichu-alola
       expect(res.primaryUrl).toContain('10100.png');
-      expect(res.fallbackUrls.some(u => u.includes('raichu-alola.png'))).toBe(true);
+      expect(res.fallbackUrls.some((u) => u.includes('home/10100.png'))).toBe(true);
     });
 
     it('generates mega form URLs', () => {
       const res = resolvePokemonSprite('Mega Gengar');
       expect(res.detectedForm).toBe('mega');
       expect(res.primaryUrl).toContain('10038.png');
-      expect(res.fallbackUrls.some(u => u.includes('gengar-mega.png'))).toBe(true);
+      expect(res.fallbackUrls.some((u) => u.includes('home/10038.png'))).toBe(true);
     });
 
     it('correctly resolves Dusk Mane and Dawn Wings Necrozma artworks', () => {
@@ -61,10 +62,10 @@ describe('spriteResolver', () => {
       const dawnWings = resolvePokemonSprite('Dawn Wings Necrozma');
 
       expect(duskMane.primaryUrl).toContain('10155.png');
-      expect(duskMane.fallbackUrls.some(u => u.includes('necrozma-dusk-mane.png'))).toBe(true);
+      expect(duskMane.fallbackUrls.some((u) => u.includes('home/10155.png'))).toBe(true);
 
       expect(dawnWings.primaryUrl).toContain('10156.png');
-      expect(dawnWings.fallbackUrls.some(u => u.includes('necrozma-dawn-wings.png'))).toBe(true);
+      expect(dawnWings.fallbackUrls.some((u) => u.includes('home/10156.png'))).toBe(true);
     });
 
     it('correctly resolves Primal Kyogre and Primal Groudon without swapped IDs', () => {
@@ -72,16 +73,16 @@ describe('spriteResolver', () => {
       const primalGroudon = resolvePokemonSprite('Primal Groudon');
 
       expect(primalKyogre.primaryUrl).toContain('10077.png');
-      expect(primalKyogre.fallbackUrls.some(u => u.includes('kyogre-primal.png'))).toBe(true);
+      expect(primalKyogre.fallbackUrls.some((u) => u.includes('home/10077.png'))).toBe(true);
 
       expect(primalGroudon.primaryUrl).toContain('10078.png');
-      expect(primalGroudon.fallbackUrls.some(u => u.includes('groudon-primal.png'))).toBe(true);
+      expect(primalGroudon.fallbackUrls.some((u) => u.includes('home/10078.png'))).toBe(true);
     });
 
-    it('ensures fallback URLs end with pokeball', () => {
+    it('ensures fallback URLs end with local SVG pokeball', () => {
       const res = resolvePokemonSprite('Pikachu');
       const lastFallback = res.fallbackUrls[res.fallbackUrls.length - 1];
-      expect(lastFallback).toContain('poke-ball.png');
+      expect(lastFallback).toBe('/images/items/poke-ball.svg');
     });
   });
 

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Metadata } from 'next';
 import { RaidView } from '@/components/RaidView';
 import { SectionEditorialGuide } from '@/components/SectionEditorialGuide';
@@ -5,6 +7,7 @@ import type { Language } from '@/data/translations';
 import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
 import { sanitizeExternalMediaForSsr } from '@/utils/imageResolver';
 import { API_BASE_URL } from '@/config';
+import { sortRaidBossesDescending, type MaxBattleBoss } from '@/utils/raidTierUtils';
 
 export const revalidate = 300;
 
@@ -54,15 +57,74 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+function readLocalRaidFallback() {
+  const candidates = [
+    path.resolve(process.cwd(), 'public', 'fallback', 'raids.json'),
+    path.resolve(process.cwd(), '..', 'backend', 'data', 'raids.json'),
+    path.resolve(process.cwd(), '..', 'backend', 'raids_cache.json'),
+    path.resolve(process.cwd(), 'backend', 'data', 'raids.json'),
+  ];
+  for (const filePath of candidates) {
+    try {
+      if (!fs.existsSync(filePath)) continue;
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      const list = Array.isArray(parsed) ? parsed : parsed?.raids || parsed?.bosses || parsed?.data;
+      if (Array.isArray(list) && list.length > 0) {
+        return sortRaidBossesDescending(sanitizeExternalMediaForSsr(list));
+      }
+    } catch {
+      // ignore invalid cache file
+    }
+  }
+  return undefined;
+}
+
 async function getInitialRaidBosses() {
   try {
     const res = await fetch(`${API_BASE_URL}/api/raids`, { next: { revalidate: 300 } });
     if (res.ok) {
       const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) return sanitizeExternalMediaForSsr(data);
+      if (Array.isArray(data) && data.length > 0) {
+        return sortRaidBossesDescending(sanitizeExternalMediaForSsr(data));
+      }
     }
-  } catch (err) {}
-  return undefined;
+  } catch {}
+  return readLocalRaidFallback();
+}
+
+function readLocalMaxBattlesFallback(): MaxBattleBoss[] {
+  const candidates = [
+    path.resolve(process.cwd(), 'public', 'fallback', 'max-battles.json'),
+    path.resolve(process.cwd(), '..', 'backend', 'data', 'max-battles.json'),
+    path.resolve(process.cwd(), 'backend', 'data', 'max-battles.json'),
+  ];
+  for (const filePath of candidates) {
+    try {
+      if (!fs.existsSync(filePath)) continue;
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      const list = Array.isArray(parsed) ? parsed : parsed?.maxBattles || parsed?.bosses || parsed?.data;
+      if (Array.isArray(list)) {
+        return sanitizeExternalMediaForSsr(list) as MaxBattleBoss[];
+      }
+    } catch {
+      // ignore invalid or missing fallback file
+    }
+  }
+  return [];
+}
+
+async function getInitialMaxBattles(): Promise<MaxBattleBoss[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/max-battles`, { next: { revalidate: 300 } });
+    if (res.ok) {
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : data?.maxBattles || data?.bosses || data?.data;
+      if (Array.isArray(list)) {
+        return sanitizeExternalMediaForSsr(list) as MaxBattleBoss[];
+      }
+    }
+  } catch {}
+  return readLocalMaxBattlesFallback();
 }
 
 export default async function RaidsPage({ params }: PageProps) {
@@ -70,7 +132,10 @@ export default async function RaidsPage({ params }: PageProps) {
   const validLanguages: Language[] = ['cs', 'en', 'ja', 'ru'];
   const lang: Language = validLanguages.includes(unwrappedParams.lang as Language) ? (unwrappedParams.lang as Language) : 'cs';
   const canonicalUrl = `https://pogoevents.app/${lang}/raids`;
-  const initialBosses = await getInitialRaidBosses();
+  const [initialBosses, initialMaxBosses] = await Promise.all([
+    getInitialRaidBosses(),
+    getInitialMaxBattles(),
+  ]);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -80,7 +145,7 @@ export default async function RaidsPage({ params }: PageProps) {
         name: 'Pokémon GO Active Raid Bosses & Counters Database',
         description: 'Live rotation of Tier 1, Tier 3, Tier 5 Legendary, Mega, and Shadow Raid Bosses in Pokémon GO with CP ranges and optimal counter lineups.',
         url: canonicalUrl,
-        license: 'https://creativecommons.org/licenses/by-nc/4.0/',
+        license: `https://pogoevents.app/${lang}/terms`,
         creator: {
           '@type': 'Organization',
           name: 'PoGo Events Tracker',
@@ -103,7 +168,7 @@ export default async function RaidsPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <RaidView lang={lang} initialBosses={initialBosses} />
+      <RaidView lang={lang} initialBosses={initialBosses} initialMaxBosses={initialMaxBosses} />
       <SectionEditorialGuide section="raids" lang={lang} />
     </>
   );

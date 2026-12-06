@@ -43,3 +43,7 @@ raid_bosses.json
 scratch/
 *.apk
 
+# Local secrets & temporary test copies
+client_secret_*.json
+NO_PROBLEM_TEST/
+

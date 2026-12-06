@@ -1,6 +1,27 @@
 import { useState, useEffect } from 'react';
 import type { SpecialEventDetails } from '../data/specialEvents';
-import { API_BASE_URL } from '../config';
+import { apiFetch } from '../config';
+
+let staticFallbackDetailsPromise: Promise<Record<string, SpecialEventDetails> | null> | null = null;
+
+async function loadStaticFallbackEventDetails(eventID: string): Promise<SpecialEventDetails | null> {
+  if (typeof window === 'undefined') return null;
+  try {
+    if (!staticFallbackDetailsPromise) {
+      staticFallbackDetailsPromise = fetch(`/fallback/event-details.json?t=${Math.floor(Date.now() / 60000)}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null);
+    }
+    const map = await staticFallbackDetailsPromise;
+    if (map && map[eventID]) {
+      const entry: any = map[eventID];
+      return (entry?.details || entry) as SpecialEventDetails;
+    }
+  } catch {
+    // ignore fallback fetch error
+  }
+  return null;
+}
 
 export function useDynamicEventDetails(eventID: string, link: string, isExpanded: boolean, name?: string) {
   const [details, setDetails] = useState<SpecialEventDetails | null>(null);
@@ -17,7 +38,8 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
         if (typeof window !== 'undefined') {
           localStorage.removeItem(cacheKey);
         }
-        setUpdateTick(prev => prev + 1);
+        staticFallbackDetailsPromise = null;
+        setUpdateTick((prev) => prev + 1);
       }
     };
 
@@ -32,10 +54,12 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
   }, [eventID]);
 
   useEffect(() => {
-    if (!isExpanded) return;
+    if (!isExpanded || !eventID) return;
+
+    let cancelled = false;
+    const cacheKey = `pogo_scraped_details_${eventID}`;
 
     // 1. Check local storage cache
-    const cacheKey = `pogo_scraped_details_${eventID}`;
     if (typeof window !== 'undefined') {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
@@ -43,43 +67,58 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
           setDetails(JSON.parse(cached));
           return;
         } catch (e) {
-          console.error("Failed to parse cached details", e);
+          console.error('Failed to parse cached details', e);
         }
       }
     }
 
-    // 2. Fetch from Backend API
+    // 2. Fetch from Backend API via apiFetch, falling back to /fallback/event-details.json
     const fetchDetails = async () => {
       setLoading(true);
       setError(null);
 
       try {
-        let url = `${API_BASE_URL}/api/events/${eventID}/details?link=${encodeURIComponent(link || '')}`;
+        let apiPath = `/api/events/${encodeURIComponent(eventID)}/details?link=${encodeURIComponent(link || '')}`;
         if (name) {
-          url += `&name=${encodeURIComponent(name)}`;
+          apiPath += `&name=${encodeURIComponent(name)}`;
         }
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Backend API request failed");
-        
-        const data = await res.json();
-        
-        if (data) {
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(cacheKey, JSON.stringify(data));
+        const res = await apiFetch(apiPath);
+        if (res.ok) {
+          const data = await res.json();
+          const resolved = data?.details || data;
+          if (!cancelled && resolved) {
+            if (typeof window !== 'undefined') {
+              localStorage.setItem(cacheKey, JSON.stringify(resolved));
+            }
+            setDetails(resolved);
+            return;
           }
-          setDetails(data);
+        }
+      } catch {
+        // Proceed to static fallback snapshot
+      }
+
+      const fallbackEntry = await loadStaticFallbackEventDetails(eventID);
+      if (!cancelled) {
+        if (fallbackEntry) {
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(cacheKey, JSON.stringify(fallbackEntry));
+          }
+          setDetails(fallbackEntry);
         } else {
+          setError('Failed to fetch event details');
           setDetails(null);
         }
-      } catch (err) {
-        setError("Failed to fetch event details");
-        setDetails(null);
-      } finally {
-        setLoading(false);
       }
     };
 
-    fetchDetails();
+    fetchDetails().finally(() => {
+      if (!cancelled) setLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [eventID, link, isExpanded, name, updateTick]);
 
   return { details, loading, error };

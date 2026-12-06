@@ -1,0 +1,3365 @@
+{
+  "version": "1.0.0",
+  "license": "Factual game mechanics parameters registry for PoGo Events Tracker (zero third-party scraped API dependency)",
+  "updatedAt": "2026-11-28",
+  "count": 373,
+  "moves": [
+    {
+      "id": "ACID",
+      "name": "Acid",
+      "type": "Poison",
+      "category": "fast",
+      "power": 11,
+      "energy": 10,
+      "durationMs": 1000
+    },
+    {
+      "id": "ACID_SPRAY",
+      "name": "Acid Spray",
+      "type": "Poison",
+      "category": "charged",
+      "power": 20,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "ACID_SPRAY_PLUS",
+      "name": "Acid Spray+",
+      "type": "Poison",
+      "category": "charged",
+      "power": 22,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "ACROBATICS",
+      "name": "Acrobatics",
+      "type": "Flying",
+      "category": "charged",
+      "power": 100,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "AEGISLASH_CHARGE_AIR_SLASH",
+      "name": "Air Slash",
+      "type": "Flying",
+      "category": "fast",
+      "power": 5,
+      "energy": 6,
+      "durationMs": 1500
+    },
+    {
+      "id": "AEGISLASH_CHARGE_PSYCHO_CUT",
+      "name": "Psycho Cut",
+      "type": "Psychic",
+      "category": "fast",
+      "power": 5,
+      "energy": 6,
+      "durationMs": 1000
+    },
+    {
+      "id": "AERIAL_ACE",
+      "name": "Aerial Ace",
+      "type": "Flying",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "AEROBLAST",
+      "name": "Aeroblast",
+      "type": "Flying",
+      "category": "charged",
+      "power": 180,
+      "energy": -100,
+      "durationMs": 3500
+    },
+    {
+      "id": "AEROBLAST_PLUS",
+      "name": "Aeroblast+",
+      "type": "Flying",
+      "category": "charged",
+      "power": 170,
+      "energy": -100,
+      "durationMs": 3400
+    },
+    {
+      "id": "AEROBLAST_PLUS_PLUS",
+      "name": "Aeroblast++",
+      "type": "Flying",
+      "category": "charged",
+      "power": 225,
+      "energy": -100,
+      "durationMs": 3400
+    },
+    {
+      "id": "AIR_CUTTER",
+      "name": "Air Cutter",
+      "type": "Flying",
+      "category": "charged",
+      "power": 55,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "AIR_SLASH",
+      "name": "Air Slash",
+      "type": "Flying",
+      "category": "fast",
+      "power": 12,
+      "energy": 8,
+      "durationMs": 1000
+    },
+    {
+      "id": "ANCIENT_POWER",
+      "name": "Ancient Power",
+      "type": "Rock",
+      "category": "charged",
+      "power": 70,
+      "energy": -33,
+      "durationMs": 3500
+    },
+    {
+      "id": "AQUA_JET",
+      "name": "Aqua Jet",
+      "type": "Water",
+      "category": "charged",
+      "power": 45,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "AQUA_STEP",
+      "name": "Aqua Step",
+      "type": "Water",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 3500
+    },
+    {
+      "id": "AQUA_TAIL",
+      "name": "Aqua Tail",
+      "type": "Water",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "ASTONISH",
+      "name": "Astonish",
+      "type": "Ghost",
+      "category": "fast",
+      "power": 7,
+      "energy": 13,
+      "durationMs": 1000
+    },
+    {
+      "id": "ASTRAL_BARRAGE",
+      "name": "Astral Barrage",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "AURA_SPHERE",
+      "name": "Aura Sphere",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "AURA_WHEEL_DARK",
+      "name": "Aura Wheel",
+      "type": "Dark",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "AURA_WHEEL_ELECTRIC",
+      "name": "Aura Wheel",
+      "type": "Electric",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "AURORA_BEAM",
+      "name": "Aurora Beam",
+      "type": "Ice",
+      "category": "charged",
+      "power": 80,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "AVALANCHE",
+      "name": "Avalanche",
+      "type": "Ice",
+      "category": "charged",
+      "power": 85,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "BEAK_BLAST",
+      "name": "Beak Blast",
+      "type": "Flying",
+      "category": "charged",
+      "power": 125,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "BEHEMOTH_BASH",
+      "name": "Behemoth Bash",
+      "type": "Steel",
+      "category": "charged",
+      "power": 125,
+      "energy": -50,
+      "durationMs": 1500
+    },
+    {
+      "id": "BEHEMOTH_BLADE",
+      "name": "Behemoth Blade",
+      "type": "Steel",
+      "category": "charged",
+      "power": 200,
+      "energy": -100,
+      "durationMs": 3500
+    },
+    {
+      "id": "BITE",
+      "name": "Bite",
+      "type": "Dark",
+      "category": "fast",
+      "power": 6,
+      "energy": 4,
+      "durationMs": 500
+    },
+    {
+      "id": "BLAST_BURN",
+      "name": "Blast Burn",
+      "type": "Fire",
+      "category": "charged",
+      "power": 120,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "BLAST_BURN_PLUS",
+      "name": "Blast Burn+",
+      "type": "Fire",
+      "category": "charged",
+      "power": 150,
+      "energy": -100,
+      "durationMs": 3300
+    },
+    {
+      "id": "BLAZE_KICK",
+      "name": "Blaze Kick",
+      "type": "Fire",
+      "category": "charged",
+      "power": 40,
+      "energy": -33,
+      "durationMs": 1000
+    },
+    {
+      "id": "BLEAKWIND_STORM",
+      "name": "Bleakwind Storm",
+      "type": "Flying",
+      "category": "charged",
+      "power": 150,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "BLIZZARD",
+      "name": "Blizzard",
+      "type": "Ice",
+      "category": "charged",
+      "power": 130,
+      "energy": -100,
+      "durationMs": 3000
+    },
+    {
+      "id": "BODY_SLAM",
+      "name": "Body Slam",
+      "type": "Normal",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "BONE_CLUB",
+      "name": "Bone Club",
+      "type": "Ground",
+      "category": "charged",
+      "power": 40,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "BOOMBURST",
+      "name": "Boomburst",
+      "type": "Normal",
+      "category": "charged",
+      "power": 150,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "BRAVE_BIRD",
+      "name": "Brave Bird",
+      "type": "Flying",
+      "category": "charged",
+      "power": 130,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "BRAVE_BIRD_PLUS",
+      "name": "Brave Bird+",
+      "type": "Flying",
+      "category": "charged",
+      "power": 150,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "BREAKING_SWIPE",
+      "name": "Breaking Swipe",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 45,
+      "energy": -33,
+      "durationMs": 1000
+    },
+    {
+      "id": "BRICK_BREAK",
+      "name": "Brick Break",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 40,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "BRICK_BREAK_PLUS",
+      "name": "Brick Break+",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 105,
+      "energy": -100,
+      "durationMs": 1600
+    },
+    {
+      "id": "BRINE",
+      "name": "Brine",
+      "type": "Water",
+      "category": "charged",
+      "power": 65,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "BRUTAL_SWING",
+      "name": "Brutal Swing",
+      "type": "Dark",
+      "category": "charged",
+      "power": 65,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "BUBBLE",
+      "name": "Bubble",
+      "type": "Water",
+      "category": "fast",
+      "power": 10,
+      "energy": 12,
+      "durationMs": 1000
+    },
+    {
+      "id": "BUBBLE_BEAM",
+      "name": "Bubble Beam",
+      "type": "Water",
+      "category": "charged",
+      "power": 45,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "BUG_BITE",
+      "name": "Bug Bite",
+      "type": "Bug",
+      "category": "fast",
+      "power": 5,
+      "energy": 6,
+      "durationMs": 500
+    },
+    {
+      "id": "BUG_BUZZ",
+      "name": "Bug Buzz",
+      "type": "Bug",
+      "category": "charged",
+      "power": 95,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "BULLDOZE",
+      "name": "Bulldoze",
+      "type": "Ground",
+      "category": "charged",
+      "power": 80,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "BULLET_PUNCH",
+      "name": "Bullet Punch",
+      "type": "Steel",
+      "category": "fast",
+      "power": 10,
+      "energy": 11,
+      "durationMs": 1000
+    },
+    {
+      "id": "BULLET_SEED",
+      "name": "Bullet Seed",
+      "type": "Grass",
+      "category": "fast",
+      "power": 7,
+      "energy": 13,
+      "durationMs": 1000
+    },
+    {
+      "id": "CLANGING_SCALES",
+      "name": "Clanging Scales",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 120,
+      "energy": -100,
+      "durationMs": 3500
+    },
+    {
+      "id": "CLOSE_COMBAT",
+      "name": "Close Combat",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 105,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "CONFUSION",
+      "name": "Confusion",
+      "type": "Psychic",
+      "category": "fast",
+      "power": 19,
+      "energy": 14,
+      "durationMs": 1500
+    },
+    {
+      "id": "COUNTER",
+      "name": "Counter",
+      "type": "Fighting",
+      "category": "fast",
+      "power": 13,
+      "energy": 9,
+      "durationMs": 1000
+    },
+    {
+      "id": "CRABHAMMER",
+      "name": "Crabhammer",
+      "type": "Water",
+      "category": "charged",
+      "power": 85,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "CROSS_CHOP",
+      "name": "Cross Chop",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 50,
+      "energy": -50,
+      "durationMs": 1500
+    },
+    {
+      "id": "CROSS_POISON",
+      "name": "Cross Poison",
+      "type": "Poison",
+      "category": "charged",
+      "power": 40,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "CRUNCH",
+      "name": "Crunch",
+      "type": "Dark",
+      "category": "charged",
+      "power": 65,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "CRUSH_GRIP",
+      "name": "Crush Grip",
+      "type": "Normal",
+      "category": "charged",
+      "power": 210,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "CUT",
+      "name": "Cut",
+      "type": "Normal",
+      "category": "fast",
+      "power": 5,
+      "energy": 5,
+      "durationMs": 500
+    },
+    {
+      "id": "DARK_PULSE",
+      "name": "Dark Pulse",
+      "type": "Dark",
+      "category": "charged",
+      "power": 80,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "DARK_PULSE_PLUS",
+      "name": "Dark Pulse+",
+      "type": "Dark",
+      "category": "charged",
+      "power": 120,
+      "energy": -100,
+      "durationMs": 3000
+    },
+    {
+      "id": "DARKEST_LARIAT",
+      "name": "Darkest Lariat",
+      "type": "Dark",
+      "category": "charged",
+      "power": 80,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "DAZZLING_GLEAM",
+      "name": "Dazzling Gleam",
+      "type": "Fairy",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "DIG",
+      "name": "Dig",
+      "type": "Ground",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 4500
+    },
+    {
+      "id": "DISARMING_VOICE",
+      "name": "Disarming Voice",
+      "type": "Fairy",
+      "category": "charged",
+      "power": 70,
+      "energy": -33,
+      "durationMs": 4000
+    },
+    {
+      "id": "DISCHARGE",
+      "name": "Discharge",
+      "type": "Electric",
+      "category": "charged",
+      "power": 65,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "DIVE",
+      "name": "Dive",
+      "type": "Water",
+      "category": "charged",
+      "power": 70,
+      "energy": -33,
+      "durationMs": 3300
+    },
+    {
+      "id": "DOOM_DESIRE",
+      "name": "Doom Desire",
+      "type": "Steel",
+      "category": "charged",
+      "power": 65,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "DOUBLE_IRON_BASH",
+      "name": "Double Iron Bash",
+      "type": "Steel",
+      "category": "charged",
+      "power": 70,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "DOUBLE_KICK",
+      "name": "Double Kick",
+      "type": "Fighting",
+      "category": "fast",
+      "power": 10,
+      "energy": 13,
+      "durationMs": 1000
+    },
+    {
+      "id": "DRACO_METEOR",
+      "name": "Draco Meteor",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 150,
+      "energy": -100,
+      "durationMs": 3500
+    },
+    {
+      "id": "DRACO_METEOR_PLUS",
+      "name": "Draco Meteor+",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 180,
+      "energy": -100,
+      "durationMs": 3600
+    },
+    {
+      "id": "DRAGON_ASCENT",
+      "name": "Dragon Ascent",
+      "type": "Flying",
+      "category": "charged",
+      "power": 140,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "DRAGON_BREATH",
+      "name": "Dragon Breath",
+      "type": "Dragon",
+      "category": "fast",
+      "power": 6,
+      "energy": 4,
+      "durationMs": 500
+    },
+    {
+      "id": "DRAGON_CLAW",
+      "name": "Dragon Claw",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 45,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "DRAGON_ENERGY",
+      "name": "Dragon Energy",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 155,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "DRAGON_PULSE",
+      "name": "Dragon Pulse",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "DRAGON_TAIL",
+      "name": "Dragon Tail",
+      "type": "Dragon",
+      "category": "fast",
+      "power": 14,
+      "energy": 8,
+      "durationMs": 1000
+    },
+    {
+      "id": "DRAIN_PUNCH",
+      "name": "Drain Punch",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "DRAINING_KISS",
+      "name": "Draining Kiss",
+      "type": "Fairy",
+      "category": "charged",
+      "power": 60,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "DRILL_PECK",
+      "name": "Drill Peck",
+      "type": "Flying",
+      "category": "charged",
+      "power": 70,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "DRILL_PECK_PLUS",
+      "name": "Drill Peck+",
+      "type": "Flying",
+      "category": "charged",
+      "power": 66,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "DRILL_RUN",
+      "name": "Drill Run",
+      "type": "Ground",
+      "category": "charged",
+      "power": 85,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "DRUM_BEATING",
+      "name": "Drum Beating",
+      "type": "Grass",
+      "category": "charged",
+      "power": 115,
+      "energy": -33,
+      "durationMs": 4500
+    },
+    {
+      "id": "DYNAMAX_CANNON",
+      "name": "Dynamax Cannon",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 215,
+      "energy": -100,
+      "durationMs": 1500
+    },
+    {
+      "id": "DYNAMIC_PUNCH",
+      "name": "Dynamic Punch",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 85,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "DYNAMIC_PUNCH_PLUS",
+      "name": "Dynamic Punch+",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 130,
+      "energy": -100,
+      "durationMs": 2700
+    },
+    {
+      "id": "EARTH_POWER",
+      "name": "Earth Power",
+      "type": "Ground",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "EARTHQUAKE",
+      "name": "Earthquake",
+      "type": "Ground",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 3500
+    },
+    {
+      "id": "EMBER",
+      "name": "Ember",
+      "type": "Fire",
+      "category": "fast",
+      "power": 10,
+      "energy": 10,
+      "durationMs": 1000
+    },
+    {
+      "id": "ENERGY_BALL",
+      "name": "Energy Ball",
+      "type": "Grass",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 4000
+    },
+    {
+      "id": "EXTRASENSORY",
+      "name": "Extrasensory",
+      "type": "Psychic",
+      "category": "fast",
+      "power": 11,
+      "energy": 11,
+      "durationMs": 1000
+    },
+    {
+      "id": "FAIRY_WIND",
+      "name": "Fairy Wind",
+      "type": "Fairy",
+      "category": "fast",
+      "power": 9,
+      "energy": 13,
+      "durationMs": 1000
+    },
+    {
+      "id": "FEATHER_DANCE",
+      "name": "Feather Dance",
+      "type": "Flying",
+      "category": "charged",
+      "power": 35,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "FEINT_ATTACK",
+      "name": "Feint Attack",
+      "type": "Dark",
+      "category": "fast",
+      "power": 11,
+      "energy": 10,
+      "durationMs": 1000
+    },
+    {
+      "id": "FELL_STINGER",
+      "name": "Fell Stinger",
+      "type": "Bug",
+      "category": "charged",
+      "power": 45,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "FELL_STINGER_PLUS",
+      "name": "Fell Stinger+",
+      "type": "Bug",
+      "category": "charged",
+      "power": 75,
+      "energy": -100,
+      "durationMs": 1500
+    },
+    {
+      "id": "FIRE_BLAST",
+      "name": "Fire Blast",
+      "type": "Fire",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 4000
+    },
+    {
+      "id": "FIRE_FANG",
+      "name": "Fire Fang",
+      "type": "Fire",
+      "category": "fast",
+      "power": 13,
+      "energy": 9,
+      "durationMs": 1000
+    },
+    {
+      "id": "FIRE_PUNCH",
+      "name": "Fire Punch",
+      "type": "Fire",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "FIRE_SPIN",
+      "name": "Fire Spin",
+      "type": "Fire",
+      "category": "fast",
+      "power": 13,
+      "energy": 9,
+      "durationMs": 1000
+    },
+    {
+      "id": "FLAME_BURST",
+      "name": "Flame Burst",
+      "type": "Fire",
+      "category": "charged",
+      "power": 70,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "FLAME_CHARGE",
+      "name": "Flame Charge",
+      "type": "Fire",
+      "category": "charged",
+      "power": 70,
+      "energy": -33,
+      "durationMs": 4000
+    },
+    {
+      "id": "FLAME_WHEEL",
+      "name": "Flame Wheel",
+      "type": "Fire",
+      "category": "charged",
+      "power": 55,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "FLAMETHROWER",
+      "name": "Flamethrower",
+      "type": "Fire",
+      "category": "charged",
+      "power": 65,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "FLASH_CANNON",
+      "name": "Flash Cannon",
+      "type": "Steel",
+      "category": "charged",
+      "power": 100,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "FLOWER_TRICK",
+      "name": "Flower Trick",
+      "type": "Grass",
+      "category": "charged",
+      "power": 75,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "FLY",
+      "name": "Fly",
+      "type": "Flying",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "FLYING_PRESS",
+      "name": "Flying Press",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 115,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "FOCUS_BLAST",
+      "name": "Focus Blast",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 3500
+    },
+    {
+      "id": "FORCE_PALM",
+      "name": "Force Palm",
+      "type": "Fighting",
+      "category": "fast",
+      "power": 10,
+      "energy": 16,
+      "durationMs": 1000
+    },
+    {
+      "id": "FOUL_PLAY",
+      "name": "Foul Play",
+      "type": "Dark",
+      "category": "charged",
+      "power": 70,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "FREEZE_SHOCK",
+      "name": "Freeze Shock",
+      "type": "Ice",
+      "category": "charged",
+      "power": 160,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "FRENZY_PLANT",
+      "name": "Frenzy Plant",
+      "type": "Grass",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "FRENZY_PLANT_PLUS",
+      "name": "Frenzy Plant+",
+      "type": "Grass",
+      "category": "charged",
+      "power": 135,
+      "energy": -100,
+      "durationMs": 2600
+    },
+    {
+      "id": "FROST_BREATH",
+      "name": "Frost Breath",
+      "type": "Ice",
+      "category": "fast",
+      "power": 11,
+      "energy": 9,
+      "durationMs": 1000
+    },
+    {
+      "id": "FRUSTRATION",
+      "name": "Frustration",
+      "type": "Normal",
+      "category": "charged",
+      "power": 10,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "FURY_CUTTER",
+      "name": "Fury Cutter",
+      "type": "Bug",
+      "category": "fast",
+      "power": 4,
+      "energy": 8,
+      "durationMs": 500
+    },
+    {
+      "id": "FUSION_BOLT",
+      "name": "Fusion Bolt",
+      "type": "Electric",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "FUSION_FLARE",
+      "name": "Fusion Flare",
+      "type": "Fire",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "FUTURE_SIGHT",
+      "name": "Future Sight",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 120,
+      "energy": -100,
+      "durationMs": 2700
+    },
+    {
+      "id": "FUTURE_SIGHT_PLUS",
+      "name": "Future Sight+",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 160,
+      "energy": -100,
+      "durationMs": 2700
+    },
+    {
+      "id": "FUTURESIGHT",
+      "name": "Future Sight",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 115,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "GEOMANCY",
+      "name": "Geomancy",
+      "type": "Fairy",
+      "category": "fast",
+      "power": 20,
+      "energy": 14,
+      "durationMs": 1500
+    },
+    {
+      "id": "GIGA_DRAIN",
+      "name": "Giga Drain",
+      "type": "Grass",
+      "category": "charged",
+      "power": 50,
+      "energy": -100,
+      "durationMs": 3900
+    },
+    {
+      "id": "GIGA_IMPACT",
+      "name": "Giga Impact",
+      "type": "Normal",
+      "category": "charged",
+      "power": 200,
+      "energy": -100,
+      "durationMs": 4500
+    },
+    {
+      "id": "GIGATON_HAMMER",
+      "name": "Gigaton Hammer",
+      "type": "Steel",
+      "category": "charged",
+      "power": 300,
+      "energy": -100,
+      "durationMs": 3000
+    },
+    {
+      "id": "GLACIAL_LANCE",
+      "name": "Glacial Lance",
+      "type": "Ice",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "GLACIATE",
+      "name": "Glaciate",
+      "type": "Ice",
+      "category": "charged",
+      "power": 160,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "GLAIVE_RUSH",
+      "name": "Glaive Rush",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 105,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "GRASS_KNOT",
+      "name": "Grass Knot",
+      "type": "Grass",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "GULP_MISSILE_ARROKUDA",
+      "name": "Gulp Missile (Arrokuda)",
+      "type": "Water",
+      "category": "charged",
+      "power": 17,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "GULP_MISSILE_PIKACHU",
+      "name": "Gulp Missile (Pikachu)",
+      "type": "Water",
+      "category": "charged",
+      "power": 17,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "GUNK_SHOT",
+      "name": "Gunk Shot",
+      "type": "Poison",
+      "category": "charged",
+      "power": 130,
+      "energy": -100,
+      "durationMs": 3000
+    },
+    {
+      "id": "GUST",
+      "name": "Gust",
+      "type": "Flying",
+      "category": "fast",
+      "power": 25,
+      "energy": 20,
+      "durationMs": 2000
+    },
+    {
+      "id": "GYRO_BALL",
+      "name": "Gyro Ball",
+      "type": "Steel",
+      "category": "charged",
+      "power": 85,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "HEART_STAMP",
+      "name": "Heart Stamp",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 40,
+      "energy": -33,
+      "durationMs": 1900
+    },
+    {
+      "id": "HEAT_WAVE",
+      "name": "Heat Wave",
+      "type": "Fire",
+      "category": "charged",
+      "power": 95,
+      "energy": -100,
+      "durationMs": 3000
+    },
+    {
+      "id": "HEAVY_SLAM",
+      "name": "Heavy Slam",
+      "type": "Steel",
+      "category": "charged",
+      "power": 70,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "HEX",
+      "name": "Hex",
+      "type": "Ghost",
+      "category": "fast",
+      "power": 8,
+      "energy": 13,
+      "durationMs": 1000
+    },
+    {
+      "id": "HIDDEN_POWER",
+      "name": "Hidden Power",
+      "type": "Normal",
+      "category": "fast",
+      "power": 15,
+      "energy": 15,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_BUG",
+      "name": "Hidden Power (Bug)",
+      "type": "Bug",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_DARK",
+      "name": "Hidden Power (Dark)",
+      "type": "Dark",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_DRAGON",
+      "name": "Hidden Power (Dragon)",
+      "type": "Dragon",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_ELECTRIC",
+      "name": "Hidden Power (Electric)",
+      "type": "Electric",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_FIGHTING",
+      "name": "Hidden Power (Fighting)",
+      "type": "Fighting",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_FIRE",
+      "name": "Hidden Power (Fire)",
+      "type": "Fire",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_FLYING",
+      "name": "Hidden Power (Flying)",
+      "type": "Flying",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_GHOST",
+      "name": "Hidden Power (Ghost)",
+      "type": "Ghost",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_GRASS",
+      "name": "Hidden Power (Grass)",
+      "type": "Grass",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_GROUND",
+      "name": "Hidden Power (Ground)",
+      "type": "Ground",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_ICE",
+      "name": "Hidden Power (Ice)",
+      "type": "Ice",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_NORMAL",
+      "name": "Hidden Power",
+      "type": "Normal",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_POISON",
+      "name": "Hidden Power (Poison)",
+      "type": "Poison",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_PSYCHIC",
+      "name": "Hidden Power (Psychic)",
+      "type": "Psychic",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_ROCK",
+      "name": "Hidden Power (Rock)",
+      "type": "Rock",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_STEEL",
+      "name": "Hidden Power (Steel)",
+      "type": "Steel",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIDDEN_POWER_WATER",
+      "name": "Hidden Power (Water)",
+      "type": "Water",
+      "category": "fast",
+      "power": 9,
+      "energy": 8,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIGH_HORSEPOWER",
+      "name": "High Horsepower",
+      "type": "Ground",
+      "category": "charged",
+      "power": 105,
+      "energy": -100,
+      "durationMs": 1500
+    },
+    {
+      "id": "HIGH_JUMP_KICK",
+      "name": "High Jump Kick",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 90,
+      "energy": -100,
+      "durationMs": 1500
+    },
+    {
+      "id": "HORN_ATTACK",
+      "name": "Horn Attack",
+      "type": "Normal",
+      "category": "charged",
+      "power": 45,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "HURRICANE",
+      "name": "Hurricane",
+      "type": "Flying",
+      "category": "charged",
+      "power": 105,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "HYDRO_CANNON",
+      "name": "Hydro Cannon",
+      "type": "Water",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "HYDRO_CANNON_PLUS",
+      "name": "Hydro Cannon+",
+      "type": "Water",
+      "category": "charged",
+      "power": 125,
+      "energy": -100,
+      "durationMs": 1900
+    },
+    {
+      "id": "HYDRO_PUMP",
+      "name": "Hydro Pump",
+      "type": "Water",
+      "category": "charged",
+      "power": 135,
+      "energy": -100,
+      "durationMs": 3500
+    },
+    {
+      "id": "HYDRO_PUMP_BLASTOISE",
+      "name": "Hydro Pump Blastoise",
+      "type": "Water",
+      "category": "charged",
+      "power": 122,
+      "energy": -100,
+      "durationMs": 3200
+    },
+    {
+      "id": "HYPER_BEAM",
+      "name": "Hyper Beam",
+      "type": "Normal",
+      "category": "charged",
+      "power": 150,
+      "energy": -100,
+      "durationMs": 4000
+    },
+    {
+      "id": "HYPER_FANG",
+      "name": "Hyper Fang",
+      "type": "Normal",
+      "category": "charged",
+      "power": 80,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "CHARGE_BEAM",
+      "name": "Charge Beam",
+      "type": "Electric",
+      "category": "fast",
+      "power": 7,
+      "energy": 14,
+      "durationMs": 1000
+    },
+    {
+      "id": "CHARM",
+      "name": "Charm",
+      "type": "Fairy",
+      "category": "fast",
+      "power": 20,
+      "energy": 11,
+      "durationMs": 1500
+    },
+    {
+      "id": "CHILLING_WATER",
+      "name": "Chilling Water",
+      "type": "Water",
+      "category": "charged",
+      "power": 65,
+      "energy": -33,
+      "durationMs": 3500
+    },
+    {
+      "id": "ICE_BEAM",
+      "name": "Ice Beam",
+      "type": "Ice",
+      "category": "charged",
+      "power": 95,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "ICE_BURN",
+      "name": "Ice Burn",
+      "type": "Ice",
+      "category": "charged",
+      "power": 160,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "ICE_FANG",
+      "name": "Ice Fang",
+      "type": "Ice",
+      "category": "fast",
+      "power": 12,
+      "energy": 20,
+      "durationMs": 1500
+    },
+    {
+      "id": "ICE_PUNCH",
+      "name": "Ice Punch",
+      "type": "Ice",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "ICE_SHARD",
+      "name": "Ice Shard",
+      "type": "Ice",
+      "category": "fast",
+      "power": 10,
+      "energy": 10,
+      "durationMs": 1000
+    },
+    {
+      "id": "ICICLE_SPEAR",
+      "name": "Icicle Spear",
+      "type": "Ice",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "ICY_WIND",
+      "name": "Icy Wind",
+      "type": "Ice",
+      "category": "charged",
+      "power": 65,
+      "energy": -33,
+      "durationMs": 3500
+    },
+    {
+      "id": "INCINERATE",
+      "name": "Incinerate",
+      "type": "Fire",
+      "category": "fast",
+      "power": 32,
+      "energy": 22,
+      "durationMs": 2500
+    },
+    {
+      "id": "INFESTATION",
+      "name": "Infestation",
+      "type": "Bug",
+      "category": "fast",
+      "power": 9,
+      "energy": 13,
+      "durationMs": 1000
+    },
+    {
+      "id": "IRON_HEAD",
+      "name": "Iron Head",
+      "type": "Steel",
+      "category": "charged",
+      "power": 60,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "IRON_TAIL",
+      "name": "Iron Tail",
+      "type": "Steel",
+      "category": "fast",
+      "power": 14,
+      "energy": 6,
+      "durationMs": 1000
+    },
+    {
+      "id": "KARATE_CHOP",
+      "name": "Karate Chop",
+      "type": "Fighting",
+      "category": "fast",
+      "power": 10,
+      "energy": 13,
+      "durationMs": 1000
+    },
+    {
+      "id": "KOWTOW_CLEAVE",
+      "name": "Kowtow Cleave",
+      "type": "Dark",
+      "category": "charged",
+      "power": 83,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "LAST_RESORT",
+      "name": "Last Resort",
+      "type": "Normal",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "LEAF_BLADE",
+      "name": "Leaf Blade",
+      "type": "Grass",
+      "category": "charged",
+      "power": 70,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "LEAF_STORM",
+      "name": "Leaf Storm",
+      "type": "Grass",
+      "category": "charged",
+      "power": 130,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "LEAF_TORNADO",
+      "name": "Leaf Tornado",
+      "type": "Grass",
+      "category": "charged",
+      "power": 45,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "LEAFAGE",
+      "name": "Leafage",
+      "type": "Grass",
+      "category": "fast",
+      "power": 6,
+      "energy": 4,
+      "durationMs": 500
+    },
+    {
+      "id": "LICK",
+      "name": "Lick",
+      "type": "Ghost",
+      "category": "fast",
+      "power": 5,
+      "energy": 6,
+      "durationMs": 500
+    },
+    {
+      "id": "LIQUIDATION",
+      "name": "Liquidation",
+      "type": "Water",
+      "category": "charged",
+      "power": 70,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "LIQUIDATION_PLUS",
+      "name": "Liquidation+",
+      "type": "Water",
+      "category": "charged",
+      "power": 61,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "LOCK_ON",
+      "name": "Lock-On",
+      "type": "Normal",
+      "category": "fast",
+      "power": 2,
+      "energy": 10,
+      "durationMs": 500
+    },
+    {
+      "id": "LOW_KICK",
+      "name": "Low Kick",
+      "type": "Fighting",
+      "category": "fast",
+      "power": 5,
+      "energy": 5,
+      "durationMs": 500
+    },
+    {
+      "id": "LOW_SWEEP",
+      "name": "Low Sweep",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 40,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "LUNGE",
+      "name": "Lunge",
+      "type": "Bug",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "LUSTER_PURGE",
+      "name": "Luster Purge",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 100,
+      "energy": -100,
+      "durationMs": 1500
+    },
+    {
+      "id": "MAGICAL_LEAF",
+      "name": "Magical Leaf",
+      "type": "Grass",
+      "category": "fast",
+      "power": 17,
+      "energy": 17,
+      "durationMs": 1500
+    },
+    {
+      "id": "MAGMA_STORM",
+      "name": "Magma Storm",
+      "type": "Fire",
+      "category": "charged",
+      "power": 75,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "MAGNET_BOMB",
+      "name": "Magnet Bomb",
+      "type": "Steel",
+      "category": "charged",
+      "power": 75,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "MEGA_DRAIN",
+      "name": "Mega Drain",
+      "type": "Grass",
+      "category": "charged",
+      "power": 28,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "MEGAHORN",
+      "name": "Megahorn",
+      "type": "Bug",
+      "category": "charged",
+      "power": 105,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "METAL_CLAW",
+      "name": "Metal Claw",
+      "type": "Steel",
+      "category": "fast",
+      "power": 6,
+      "energy": 5,
+      "durationMs": 500
+    },
+    {
+      "id": "METAL_SOUND",
+      "name": "Metal Sound",
+      "type": "Steel",
+      "category": "fast",
+      "power": 4,
+      "energy": 6,
+      "durationMs": 500
+    },
+    {
+      "id": "METEOR_BEAM",
+      "name": "Meteor Beam",
+      "type": "Rock",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "METEOR_MASH",
+      "name": "Meteor Mash",
+      "type": "Steel",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "MIND_BLOWN",
+      "name": "Mind Blown",
+      "type": "Fire",
+      "category": "charged",
+      "power": 130,
+      "energy": -33,
+      "durationMs": 4000
+    },
+    {
+      "id": "MIRROR_COAT",
+      "name": "Mirror Coat",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 60,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "MIRROR_SHOT",
+      "name": "Mirror Shot",
+      "type": "Steel",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "MIST_BALL",
+      "name": "Mist Ball",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 105,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "MOONBLAST",
+      "name": "Moonblast",
+      "type": "Fairy",
+      "category": "charged",
+      "power": 130,
+      "energy": -100,
+      "durationMs": 4000
+    },
+    {
+      "id": "MOONBLAST_PLUS",
+      "name": "Moonblast+",
+      "type": "Fairy",
+      "category": "charged",
+      "power": 88,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "MOONGEIST_BEAM",
+      "name": "Moongeist Beam",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 230,
+      "energy": -100,
+      "durationMs": 3200
+    },
+    {
+      "id": "MUD_BOMB",
+      "name": "Mud Bomb",
+      "type": "Ground",
+      "category": "charged",
+      "power": 60,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "MUD_SHOT",
+      "name": "Mud Shot",
+      "type": "Ground",
+      "category": "fast",
+      "power": 4,
+      "energy": 6,
+      "durationMs": 500
+    },
+    {
+      "id": "MUD_SLAP",
+      "name": "Mud-Slap",
+      "type": "Ground",
+      "category": "fast",
+      "power": 19,
+      "energy": 13,
+      "durationMs": 1500
+    },
+    {
+      "id": "MUDDY_WATER",
+      "name": "Muddy Water",
+      "type": "Water",
+      "category": "charged",
+      "power": 45,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "MYSTICAL_FIRE",
+      "name": "Mystical Fire",
+      "type": "Fire",
+      "category": "charged",
+      "power": 60,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "MYSTICAL_FIRE_PLUS",
+      "name": "Mystical Fire+",
+      "type": "Fire",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "NATURES_MADNESS",
+      "name": "Nature’s Madness",
+      "type": "Fairy",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "NIGHT_SHADE",
+      "name": "Night Shade",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 60,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "NIGHT_SHADE_PLUS",
+      "name": "Night Shade+",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 115,
+      "energy": -100,
+      "durationMs": 2600
+    },
+    {
+      "id": "NIGHT_SLASH",
+      "name": "Night Slash",
+      "type": "Dark",
+      "category": "charged",
+      "power": 45,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "OBLIVION_WING",
+      "name": "Oblivion Wing",
+      "type": "Flying",
+      "category": "charged",
+      "power": 85,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "OBSTRUCT",
+      "name": "Obstruct",
+      "type": "Dark",
+      "category": "charged",
+      "power": 20,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "OCTAZOOKA",
+      "name": "Octazooka",
+      "type": "Water",
+      "category": "charged",
+      "power": 55,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "OMINOUS_WIND",
+      "name": "Ominous Wind",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "OMINOUS_WIND_PLUS",
+      "name": "Ominous Wind+",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "ORIGIN_PULSE",
+      "name": "Origin Pulse",
+      "type": "Water",
+      "category": "charged",
+      "power": 120,
+      "energy": -100,
+      "durationMs": 1500
+    },
+    {
+      "id": "OUTRAGE",
+      "name": "Outrage",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 110,
+      "energy": -50,
+      "durationMs": 4000
+    },
+    {
+      "id": "OUTRAGE_PLUS",
+      "name": "Outrage+",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 150,
+      "energy": -100,
+      "durationMs": 3900
+    },
+    {
+      "id": "OVERHEAT",
+      "name": "Overheat",
+      "type": "Fire",
+      "category": "charged",
+      "power": 160,
+      "energy": -100,
+      "durationMs": 4000
+    },
+    {
+      "id": "PARABOLIC_CHARGE",
+      "name": "Parabolic Charge",
+      "type": "Electric",
+      "category": "charged",
+      "power": 70,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "PARTY_UP",
+      "name": "Party Up",
+      "type": "Normal",
+      "category": "charged",
+      "power": 65,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "PAYBACK",
+      "name": "Payback",
+      "type": "Dark",
+      "category": "charged",
+      "power": 95,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "PECK",
+      "name": "Peck",
+      "type": "Flying",
+      "category": "fast",
+      "power": 10,
+      "energy": 10,
+      "durationMs": 1000
+    },
+    {
+      "id": "PETAL_BLIZZARD",
+      "name": "Petal Blizzard",
+      "type": "Grass",
+      "category": "charged",
+      "power": 110,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "PLASMA_FISTS",
+      "name": "Plasma Fists",
+      "type": "Electric",
+      "category": "charged",
+      "power": 135,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "PLAY_ROUGH",
+      "name": "Play Rough",
+      "type": "Fairy",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "POISON_FANG",
+      "name": "Poison Fang",
+      "type": "Poison",
+      "category": "charged",
+      "power": 30,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "POISON_JAB",
+      "name": "Poison Jab",
+      "type": "Poison",
+      "category": "fast",
+      "power": 13,
+      "energy": 9,
+      "durationMs": 1000
+    },
+    {
+      "id": "POISON_STING",
+      "name": "Poison Sting",
+      "type": "Poison",
+      "category": "fast",
+      "power": 4,
+      "energy": 6,
+      "durationMs": 500
+    },
+    {
+      "id": "POLTERGEIST",
+      "name": "Poltergeist",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 3500
+    },
+    {
+      "id": "POUND",
+      "name": "Pound",
+      "type": "Normal",
+      "category": "fast",
+      "power": 6,
+      "energy": 5,
+      "durationMs": 500
+    },
+    {
+      "id": "POWDER_SNOW",
+      "name": "Powder Snow",
+      "type": "Ice",
+      "category": "fast",
+      "power": 6,
+      "energy": 15,
+      "durationMs": 1000
+    },
+    {
+      "id": "POWER_GEM",
+      "name": "Power Gem",
+      "type": "Rock",
+      "category": "charged",
+      "power": 80,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "POWER_UP_PUNCH",
+      "name": "Power-Up Punch",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "POWER_WHIP",
+      "name": "Power Whip",
+      "type": "Grass",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "PRECIPICE_BLADES",
+      "name": "Precipice Blades",
+      "type": "Ground",
+      "category": "charged",
+      "power": 120,
+      "energy": -100,
+      "durationMs": 1500
+    },
+    {
+      "id": "PRESENT",
+      "name": "Present",
+      "type": "Normal",
+      "category": "fast",
+      "power": 6,
+      "energy": 23,
+      "durationMs": 1500
+    },
+    {
+      "id": "PSY_WAVE",
+      "name": "Psywave",
+      "type": "Psychic",
+      "category": "fast",
+      "power": 4,
+      "energy": 7,
+      "durationMs": 500
+    },
+    {
+      "id": "PSYBEAM",
+      "name": "Psybeam",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 65,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "PSYBEAM_PLUS",
+      "name": "Psybeam+",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 66,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "PSYCHIC",
+      "name": "Psychic",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 95,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "PSYCHIC_FANGS",
+      "name": "Psychic Fangs",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 25,
+      "energy": -33,
+      "durationMs": 1000
+    },
+    {
+      "id": "PSYCHO_BOOST",
+      "name": "Psycho Boost",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 130,
+      "energy": -33,
+      "durationMs": 4000
+    },
+    {
+      "id": "PSYCHO_CUT",
+      "name": "Psycho Cut",
+      "type": "Psychic",
+      "category": "fast",
+      "power": 4,
+      "energy": 7,
+      "durationMs": 500
+    },
+    {
+      "id": "PSYSHOCK",
+      "name": "Psyshock",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 60,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "PSYSTRIKE",
+      "name": "Psystrike",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 95,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "PSYWAVE",
+      "name": "Psywave",
+      "type": "Psychic",
+      "category": "fast",
+      "power": 4,
+      "energy": 7,
+      "durationMs": 500
+    },
+    {
+      "id": "PYRO_BALL",
+      "name": "Pyro Ball",
+      "type": "Fire",
+      "category": "charged",
+      "power": 83,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "PYROBALL",
+      "name": "Pyro Ball",
+      "type": "Fire",
+      "category": "charged",
+      "power": 150,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "QUICK_ATTACK",
+      "name": "Quick Attack",
+      "type": "Normal",
+      "category": "fast",
+      "power": 10,
+      "energy": 13,
+      "durationMs": 1000
+    },
+    {
+      "id": "RAGE_FIST",
+      "name": "Rage Fist",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "RAZOR_LEAF",
+      "name": "Razor Leaf",
+      "type": "Grass",
+      "category": "fast",
+      "power": 13,
+      "energy": 7,
+      "durationMs": 1000
+    },
+    {
+      "id": "RAZOR_SHELL",
+      "name": "Razor Shell",
+      "type": "Water",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "REST",
+      "name": "Rest",
+      "type": "Normal",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "RETURN",
+      "name": "Return",
+      "type": "Normal",
+      "category": "charged",
+      "power": 35,
+      "energy": -33,
+      "durationMs": 700
+    },
+    {
+      "id": "ROAR_OF_TIME",
+      "name": "Roar of Time",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 160,
+      "energy": -100,
+      "durationMs": 3000
+    },
+    {
+      "id": "ROCK_BLAST",
+      "name": "Rock Blast",
+      "type": "Rock",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "ROCK_SLIDE",
+      "name": "Rock Slide",
+      "type": "Rock",
+      "category": "charged",
+      "power": 75,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "ROCK_SMASH",
+      "name": "Rock Smash",
+      "type": "Fighting",
+      "category": "fast",
+      "power": 17,
+      "energy": 12,
+      "durationMs": 1500
+    },
+    {
+      "id": "ROCK_THROW",
+      "name": "Rock Throw",
+      "type": "Rock",
+      "category": "fast",
+      "power": 13,
+      "energy": 8,
+      "durationMs": 1000
+    },
+    {
+      "id": "ROCK_TOMB",
+      "name": "Rock Tomb",
+      "type": "Rock",
+      "category": "charged",
+      "power": 65,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "ROCK_WRECKER",
+      "name": "Rock Wrecker",
+      "type": "Rock",
+      "category": "charged",
+      "power": 110,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "ROLLOUT",
+      "name": "Rollout",
+      "type": "Rock",
+      "category": "fast",
+      "power": 15,
+      "energy": 19,
+      "durationMs": 1500
+    },
+    {
+      "id": "SACRED_FIRE",
+      "name": "Sacred Fire",
+      "type": "Fire",
+      "category": "charged",
+      "power": 120,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "SACRED_FIRE_PLUS",
+      "name": "Sacred Fire+",
+      "type": "Fire",
+      "category": "charged",
+      "power": 145,
+      "energy": -100,
+      "durationMs": 2600
+    },
+    {
+      "id": "SACRED_FIRE_PLUS_PLUS",
+      "name": "Sacred Fire++",
+      "type": "Fire",
+      "category": "charged",
+      "power": 155,
+      "energy": -100,
+      "durationMs": 2600
+    },
+    {
+      "id": "SACRED_SWORD",
+      "name": "Sacred Sword",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 1000
+    },
+    {
+      "id": "SAND_ATTACK",
+      "name": "Sand Attack",
+      "type": "Ground",
+      "category": "fast",
+      "power": 4,
+      "energy": 7,
+      "durationMs": 500
+    },
+    {
+      "id": "SAND_TOMB",
+      "name": "Sand Tomb",
+      "type": "Ground",
+      "category": "charged",
+      "power": 60,
+      "energy": -33,
+      "durationMs": 4000
+    },
+    {
+      "id": "SANDSEAR_STORM",
+      "name": "Sandsear Storm",
+      "type": "Ground",
+      "category": "charged",
+      "power": 150,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "SCALD",
+      "name": "Scald",
+      "type": "Water",
+      "category": "charged",
+      "power": 75,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "SCORCHING_SANDS",
+      "name": "Scorching Sands",
+      "type": "Ground",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "SCRATCH",
+      "name": "Scratch",
+      "type": "Normal",
+      "category": "fast",
+      "power": 6,
+      "energy": 4,
+      "durationMs": 500
+    },
+    {
+      "id": "SECRET_SWORD",
+      "name": "Secret Sword",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 77,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "SEED_BOMB",
+      "name": "Seed Bomb",
+      "type": "Grass",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "SEED_BOMB_PLUS",
+      "name": "Seed Bomb+",
+      "type": "Grass",
+      "category": "charged",
+      "power": 66,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "SEED_FLARE",
+      "name": "Seed Flare",
+      "type": "Grass",
+      "category": "charged",
+      "power": 115,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "SHADOW_BALL",
+      "name": "Shadow Ball",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "SHADOW_BONE",
+      "name": "Shadow Bone",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 85,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "SHADOW_CLAW",
+      "name": "Shadow Claw",
+      "type": "Ghost",
+      "category": "fast",
+      "power": 6,
+      "energy": 4,
+      "durationMs": 500
+    },
+    {
+      "id": "SHADOW_FORCE",
+      "name": "Shadow Force",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "SHADOW_PUNCH",
+      "name": "Shadow Punch",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 35,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "SHADOW_SNEAK",
+      "name": "Shadow Sneak",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "SIGNAL_BEAM",
+      "name": "Signal Beam",
+      "type": "Bug",
+      "category": "charged",
+      "power": 75,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "SILVER_WIND",
+      "name": "Silver Wind",
+      "type": "Bug",
+      "category": "charged",
+      "power": 65,
+      "energy": -33,
+      "durationMs": 3500
+    },
+    {
+      "id": "SKULL_BASH",
+      "name": "Skull Bash",
+      "type": "Normal",
+      "category": "charged",
+      "power": 130,
+      "energy": -100,
+      "durationMs": 3000
+    },
+    {
+      "id": "SKY_ATTACK",
+      "name": "Sky Attack",
+      "type": "Flying",
+      "category": "charged",
+      "power": 80,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "SLUDGE",
+      "name": "Sludge",
+      "type": "Poison",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "SLUDGE_BOMB",
+      "name": "Sludge Bomb",
+      "type": "Poison",
+      "category": "charged",
+      "power": 85,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "SLUDGE_WAVE",
+      "name": "Sludge Wave",
+      "type": "Poison",
+      "category": "charged",
+      "power": 105,
+      "energy": -100,
+      "durationMs": 3000
+    },
+    {
+      "id": "SMACK_DOWN",
+      "name": "Smack Down",
+      "type": "Rock",
+      "category": "fast",
+      "power": 13,
+      "energy": 7,
+      "durationMs": 1000
+    },
+    {
+      "id": "SNARL",
+      "name": "Snarl",
+      "type": "Dark",
+      "category": "fast",
+      "power": 11,
+      "energy": 13,
+      "durationMs": 1000
+    },
+    {
+      "id": "SNIPE_SHOT",
+      "name": "Snipe Shot",
+      "type": "Water",
+      "category": "charged",
+      "power": 100,
+      "energy": -33,
+      "durationMs": 3500
+    },
+    {
+      "id": "SOAK",
+      "name": "Soak",
+      "type": "Water",
+      "category": "fast",
+      "power": 6,
+      "energy": 8,
+      "durationMs": 1000
+    },
+    {
+      "id": "SOLAR_BEAM",
+      "name": "Solar Beam",
+      "type": "Grass",
+      "category": "charged",
+      "power": 180,
+      "energy": -100,
+      "durationMs": 5000
+    },
+    {
+      "id": "SPACIAL_REND",
+      "name": "Spacial Rend",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 160,
+      "energy": -100,
+      "durationMs": 3000
+    },
+    {
+      "id": "SPARK",
+      "name": "Spark",
+      "type": "Electric",
+      "category": "fast",
+      "power": 4,
+      "energy": 6,
+      "durationMs": 500
+    },
+    {
+      "id": "SPARKLING_ARIA",
+      "name": "Sparkling Aria",
+      "type": "Water",
+      "category": "charged",
+      "power": 85,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "SPIRIT_SHACKLE",
+      "name": "Spirit Shackle",
+      "type": "Ghost",
+      "category": "charged",
+      "power": 70,
+      "energy": -33,
+      "durationMs": 2500
+    },
+    {
+      "id": "SPLASH",
+      "name": "Splash",
+      "type": "Water",
+      "category": "fast",
+      "power": 0,
+      "energy": 17,
+      "durationMs": 1500
+    },
+    {
+      "id": "SPRINGTIDE_STORM",
+      "name": "Springtide Storm (Speculative)",
+      "type": "Fairy",
+      "category": "charged",
+      "power": 66,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "STEEL_WING",
+      "name": "Steel Wing",
+      "type": "Steel",
+      "category": "fast",
+      "power": 14,
+      "energy": 8,
+      "durationMs": 1000
+    },
+    {
+      "id": "STOMP",
+      "name": "Stomp",
+      "type": "Normal",
+      "category": "charged",
+      "power": 50,
+      "energy": -50,
+      "durationMs": 1500
+    },
+    {
+      "id": "STONE_EDGE",
+      "name": "Stone Edge",
+      "type": "Rock",
+      "category": "charged",
+      "power": 105,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "STRUGGLE",
+      "name": "Struggle",
+      "type": "Normal",
+      "category": "charged",
+      "power": 35,
+      "energy": 0,
+      "durationMs": 2000
+    },
+    {
+      "id": "STRUGGLE_BUG",
+      "name": "Struggle Bug",
+      "type": "Bug",
+      "category": "fast",
+      "power": 15,
+      "energy": 15,
+      "durationMs": 1500
+    },
+    {
+      "id": "SUBMISSION",
+      "name": "Submission",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 55,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "SUCKER_PUNCH",
+      "name": "Sucker Punch",
+      "type": "Dark",
+      "category": "fast",
+      "power": 5,
+      "energy": 6,
+      "durationMs": 500
+    },
+    {
+      "id": "SUNSTEEL_STRIKE",
+      "name": "Sunsteel Strike",
+      "type": "Steel",
+      "category": "charged",
+      "power": 230,
+      "energy": -100,
+      "durationMs": 3000
+    },
+    {
+      "id": "SUPER_POWER",
+      "name": "Superpower",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 85,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "SURF",
+      "name": "Surf",
+      "type": "Water",
+      "category": "charged",
+      "power": 60,
+      "energy": -50,
+      "durationMs": 1500
+    },
+    {
+      "id": "SURF_PLUS",
+      "name": "Surf+",
+      "type": "Water",
+      "category": "charged",
+      "power": 61,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "SWIFT",
+      "name": "Swift",
+      "type": "Normal",
+      "category": "charged",
+      "power": 65,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "SYNCHRONOISE",
+      "name": "Synchronoise",
+      "type": "Psychic",
+      "category": "charged",
+      "power": 80,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "TACKLE",
+      "name": "Tackle",
+      "type": "Normal",
+      "category": "fast",
+      "power": 5,
+      "energy": 5,
+      "durationMs": 500
+    },
+    {
+      "id": "TAKE_DOWN",
+      "name": "Take Down",
+      "type": "Normal",
+      "category": "fast",
+      "power": 7,
+      "energy": 8,
+      "durationMs": 1000
+    },
+    {
+      "id": "TECHNO_BLAST_BURN",
+      "name": "Techno Blast",
+      "type": "Fire",
+      "category": "charged",
+      "power": 120,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "TECHNO_BLAST_DOUSE",
+      "name": "Techno Blast (Douse)",
+      "type": "Water",
+      "category": "charged",
+      "power": 132,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "TECHNO_BLAST_CHILL",
+      "name": "Techno Blast",
+      "type": "Ice",
+      "category": "charged",
+      "power": 120,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "TECHNO_BLAST_NORMAL",
+      "name": "Techno Blast (Normal)",
+      "type": "Normal",
+      "category": "charged",
+      "power": 132,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "TECHNO_BLAST_SHOCK",
+      "name": "Techno Blast",
+      "type": "Electric",
+      "category": "charged",
+      "power": 120,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "TECHNO_BLAST_WATER",
+      "name": "Techno Blast",
+      "type": "Water",
+      "category": "charged",
+      "power": 120,
+      "energy": -100,
+      "durationMs": 2000
+    },
+    {
+      "id": "THUNDER",
+      "name": "Thunder",
+      "type": "Electric",
+      "category": "charged",
+      "power": 100,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "THUNDER_CAGE",
+      "name": "Thunder Cage",
+      "type": "Electric",
+      "category": "charged",
+      "power": 220,
+      "energy": -100,
+      "durationMs": 3500
+    },
+    {
+      "id": "THUNDER_FANG",
+      "name": "Thunder Fang",
+      "type": "Electric",
+      "category": "fast",
+      "power": 10,
+      "energy": 13,
+      "durationMs": 1000
+    },
+    {
+      "id": "THUNDER_PUNCH",
+      "name": "Thunder Punch",
+      "type": "Electric",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "THUNDER_SHOCK",
+      "name": "Thunder Shock",
+      "type": "Electric",
+      "category": "fast",
+      "power": 4,
+      "energy": 7,
+      "durationMs": 500
+    },
+    {
+      "id": "THUNDERBOLT",
+      "name": "Thunderbolt",
+      "type": "Electric",
+      "category": "charged",
+      "power": 80,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "TORCH_SONG",
+      "name": "Torch Song",
+      "type": "Fire",
+      "category": "charged",
+      "power": 100,
+      "energy": -50,
+      "durationMs": 3500
+    },
+    {
+      "id": "TRAILBLAZE",
+      "name": "Trailblaze",
+      "type": "Grass",
+      "category": "charged",
+      "power": 65,
+      "energy": -50,
+      "durationMs": 2000
+    },
+    {
+      "id": "TRANSFORM",
+      "name": "Transform",
+      "type": "Normal",
+      "category": "fast",
+      "power": 0,
+      "energy": 0,
+      "durationMs": 2000
+    },
+    {
+      "id": "TRI_ATTACK",
+      "name": "Tri Attack",
+      "type": "Normal",
+      "category": "charged",
+      "power": 75,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "TRIPLE_AXEL",
+      "name": "Triple Axel",
+      "type": "Ice",
+      "category": "charged",
+      "power": 60,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "TWISTER",
+      "name": "Twister",
+      "type": "Dragon",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "UPPER_HAND",
+      "name": "Upper Hand",
+      "type": "Fighting",
+      "category": "charged",
+      "power": 50,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "V_CREATE",
+      "name": "V-create",
+      "type": "Fire",
+      "category": "charged",
+      "power": 105,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "VICE_GRIP",
+      "name": "Vise Grip",
+      "type": "Normal",
+      "category": "charged",
+      "power": 35,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "VINE_WHIP",
+      "name": "Vine Whip",
+      "type": "Grass",
+      "category": "fast",
+      "power": 6,
+      "energy": 5,
+      "durationMs": 500
+    },
+    {
+      "id": "VOLT_SWITCH",
+      "name": "Volt Switch",
+      "type": "Electric",
+      "category": "fast",
+      "power": 13,
+      "energy": 20,
+      "durationMs": 1500
+    },
+    {
+      "id": "VOLT_TACKLE",
+      "name": "Volt Tackle",
+      "type": "Electric",
+      "category": "charged",
+      "power": 90,
+      "energy": -33,
+      "durationMs": 3500
+    },
+    {
+      "id": "VOLT_TACKLE_PLUS",
+      "name": "Volt Tackle+",
+      "type": "Electric",
+      "category": "charged",
+      "power": 72,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "WATER_GUN",
+      "name": "Water Gun",
+      "type": "Water",
+      "category": "fast",
+      "power": 5,
+      "energy": 5,
+      "durationMs": 500
+    },
+    {
+      "id": "WATER_GUN_FAST_BLASTOISE",
+      "name": "Water Gun Fast Blastoise",
+      "type": "Water",
+      "category": "fast",
+      "power": 6,
+      "energy": 4,
+      "durationMs": 1000
+    },
+    {
+      "id": "WATER_PULSE",
+      "name": "Water Pulse",
+      "type": "Water",
+      "category": "charged",
+      "power": 65,
+      "energy": -50,
+      "durationMs": 3000
+    },
+    {
+      "id": "WATER_SHURIKEN",
+      "name": "Water Shuriken",
+      "type": "Water",
+      "category": "fast",
+      "power": 9,
+      "energy": 14,
+      "durationMs": 1000
+    },
+    {
+      "id": "WATERFALL",
+      "name": "Waterfall",
+      "type": "Water",
+      "category": "fast",
+      "power": 13,
+      "energy": 7,
+      "durationMs": 1000
+    },
+    {
+      "id": "WEATHER_BALL_FIRE",
+      "name": "Weather Ball",
+      "type": "Fire",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "WEATHER_BALL_ICE",
+      "name": "Weather Ball",
+      "type": "Ice",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "WEATHER_BALL_NORMAL",
+      "name": "Weather Ball (Normal)",
+      "type": "Normal",
+      "category": "charged",
+      "power": 66,
+      "energy": -33,
+      "durationMs": 2000
+    },
+    {
+      "id": "WEATHER_BALL_ROCK",
+      "name": "Weather Ball",
+      "type": "Rock",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "WEATHER_BALL_WATER",
+      "name": "Weather Ball",
+      "type": "Water",
+      "category": "charged",
+      "power": 55,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "WILD_CHARGE",
+      "name": "Wild Charge",
+      "type": "Electric",
+      "category": "charged",
+      "power": 90,
+      "energy": -50,
+      "durationMs": 2500
+    },
+    {
+      "id": "WILDBOLT_STORM",
+      "name": "Wildbolt Storm",
+      "type": "Electric",
+      "category": "charged",
+      "power": 150,
+      "energy": -100,
+      "durationMs": 2500
+    },
+    {
+      "id": "WING_ATTACK",
+      "name": "Wing Attack",
+      "type": "Flying",
+      "category": "fast",
+      "power": 10,
+      "energy": 11,
+      "durationMs": 1000
+    },
+    {
+      "id": "WRAP",
+      "name": "Wrap",
+      "type": "Normal",
+      "category": "charged",
+      "power": 60,
+      "energy": -33,
+      "durationMs": 3000
+    },
+    {
+      "id": "X_SCISSOR",
+      "name": "X-Scissor",
+      "type": "Bug",
+      "category": "charged",
+      "power": 45,
+      "energy": -33,
+      "durationMs": 1500
+    },
+    {
+      "id": "YAWN",
+      "name": "Yawn",
+      "type": "Normal",
+      "category": "fast",
+      "power": 0,
+      "energy": 13,
+      "durationMs": 1500
+    },
+    {
+      "id": "ZAP_CANNON",
+      "name": "Zap Cannon",
+      "type": "Electric",
+      "category": "charged",
+      "power": 140,
+      "energy": -100,
+      "durationMs": 3500
+    },
+    {
+      "id": "ZAP_CANNON_PLUS",
+      "name": "Zap Cannon+",
+      "type": "Electric",
+      "category": "charged",
+      "power": 175,
+      "energy": -100,
+      "durationMs": 3700
+    },
+    {
+      "id": "ZEN_HEADBUTT",
+      "name": "Zen Headbutt",
+      "type": "Psychic",
+      "category": "fast",
+      "power": 11,
+      "energy": 9,
+      "durationMs": 1000
+    }
+  ]
+}

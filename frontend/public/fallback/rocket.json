@@ -1,0 +1,732 @@
+{
+  "giovanni": {
+    "name": "Giovanni",
+    "avatar": "👑",
+    "reward": {
+      "name": "Reshiram",
+      "pveRating": "None",
+      "pvpRating": "None",
+      "worthGrinding": false,
+      "reason": "Shadow Reshiram je užitečný pokémon do hry.",
+      "hubRating": ""
+    },
+    "lineup": {
+      "slot1": [
+        {
+          "name": "Persian",
+          "types": [
+            "Normal"
+          ],
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/53.png"
+        }
+      ],
+      "slot2": [
+        {
+          "name": "Kangaskhan",
+          "types": [
+            "Normal"
+          ],
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/115.png"
+        },
+        {
+          "name": "Rhyperior",
+          "types": [
+            "Ground",
+            "Rock"
+          ],
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/464.png"
+        },
+        {
+          "name": "Machamp",
+          "types": [
+            "Fighting"
+          ],
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png"
+        }
+      ],
+      "slot3": [
+        {
+          "name": "Reshiram",
+          "types": [
+            "Dragon",
+            "Fire"
+          ],
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/643.png"
+        }
+      ]
+    },
+    "counters": {
+      "megaCounters": [
+        "Mega Rayquaza",
+        "Mega Garchomp",
+        "Primal Kyogre"
+      ],
+      "advancedCounters": [
+        "Kyogre (Waterfall/Surf)",
+        "Palkia (Dragon Tail/Spacial Rend)",
+        "Terrakion (Double Kick/Sacred Sword)",
+        "Zekrom (Dragon Breath/Outrage)"
+      ],
+      "budgetCounters": [
+        "Dragonite (Dragon Breath/Outrage)",
+        "Swampert (Water Gun/Hydro Cannon)",
+        "Garchomp (Dragon Tail/Outrage)",
+        "Machamp (Counter/Dynamic Punch)"
+      ]
+    }
+  },
+  "leaders": [
+    {
+      "name": "Cliff",
+      "avatar": "💪",
+      "reward": {
+        "name": "Axew",
+        "pveRating": "None",
+        "pvpRating": "None",
+        "worthGrinding": false,
+        "reason": "Shadow Axew je užitečný pokémon do hry.",
+        "hubRating": "A"
+      },
+      "lineup": {
+        "slot1": [
+          {
+            "name": "Axew",
+            "types": [
+              "Dragon"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/610.png"
+          }
+        ],
+        "slot2": [
+          {
+            "name": "Snorlax",
+            "types": [
+              "Normal"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png"
+          },
+          {
+            "name": "Golurk",
+            "types": [
+              "Ground",
+              "Ghost"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/623.png"
+          },
+          {
+            "name": "Galarian Weezing",
+            "types": [
+              "Poison",
+              "Fairy"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/110.png"
+          }
+        ],
+        "slot3": [
+          {
+            "name": "Tyranitar",
+            "types": [
+              "Rock",
+              "Dark"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/248.png"
+          },
+          {
+            "name": "Camerupt",
+            "types": [
+              "Fire",
+              "Ground"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/323.png"
+          },
+          {
+            "name": "Gallade",
+            "types": [
+              "Psychic",
+              "Fighting"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/475.png"
+          }
+        ]
+      },
+      "counters": {
+        "megaCounters": [
+          "Mega Gardevoir",
+          "Mega Rayquaza",
+          "Mega Salamence"
+        ],
+        "advancedCounters": [
+          "Mamoswine (Powder Snow/Avalanche)",
+          "Togekiss (Charm/Dazzling Gleam)",
+          "Sylveon (Charm/Moonblast)",
+          "Glaceon (Frost Breath/Avalanche)"
+        ],
+        "budgetCounters": [
+          "Gardevoir (Charm/Dazzling Gleam)",
+          "Clefable (Charm/Moonblast)",
+          "Dragonite (Dragon Breath/Dragon Claw)",
+          "Granbull (Charm/Play Rough)"
+        ]
+      }
+    },
+    {
+      "name": "Arlo",
+      "avatar": "👓",
+      "reward": {
+        "name": "Tyrunt",
+        "pveRating": "None",
+        "pvpRating": "None",
+        "worthGrinding": false,
+        "reason": "Shadow Tyrunt je užitečný pokémon do hry.",
+        "hubRating": ""
+      },
+      "lineup": {
+        "slot1": [
+          {
+            "name": "Tyrunt",
+            "types": [
+              "Rock",
+              "Dragon"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/696.png"
+          }
+        ],
+        "slot2": [
+          {
+            "name": "Steelix",
+            "types": [
+              "Steel",
+              "Ground"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/208.png"
+          },
+          {
+            "name": "Golurk",
+            "types": [
+              "Ground",
+              "Ghost"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/623.png"
+          },
+          {
+            "name": "Slowbro",
+            "types": [
+              "Water",
+              "Psychic"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/80.png"
+          }
+        ],
+        "slot3": [
+          {
+            "name": "Alakazam",
+            "types": [
+              "Psychic"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/65.png"
+          },
+          {
+            "name": "Charizard",
+            "types": [
+              "Fire",
+              "Flying"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
+          },
+          {
+            "name": "Scizor",
+            "types": [
+              "Bug",
+              "Steel"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/212.png"
+          }
+        ]
+      },
+      "counters": {
+        "megaCounters": [
+          "Mega Swampert",
+          "Mega Gengar",
+          "Mega Rayquaza"
+        ],
+        "advancedCounters": [
+          "Kyogre (Waterfall/Surf)",
+          "Mamoswine (Powder Snow/Avalanche)",
+          "Tyranitar (Smack Down/Stone Edge)",
+          "Garchomp (Dragon Tail/Outrage)"
+        ],
+        "budgetCounters": [
+          "Swampert (Water Gun/Hydro Cannon)",
+          "Glaceon (Frost Breath/Avalanche)",
+          "Dragonite (Dragon Breath/Outrage)",
+          "Machamp (Counter/Dynamic Punch)"
+        ]
+      }
+    },
+    {
+      "name": "Sierra",
+      "avatar": "🧣",
+      "reward": {
+        "name": "Amaura",
+        "pveRating": "None",
+        "pvpRating": "None",
+        "worthGrinding": false,
+        "reason": "Shadow Amaura je užitečný pokémon do hry.",
+        "hubRating": ""
+      },
+      "lineup": {
+        "slot1": [
+          {
+            "name": "Amaura",
+            "types": [
+              "Rock",
+              "Ice"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/698.png"
+          }
+        ],
+        "slot2": [
+          {
+            "name": "Blastoise",
+            "types": [
+              "Water"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png"
+          },
+          {
+            "name": "Flygon",
+            "types": [
+              "Ground",
+              "Dragon"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/330.png"
+          },
+          {
+            "name": "Ferrothorn",
+            "types": [
+              "Grass",
+              "Steel"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/598.png"
+          }
+        ],
+        "slot3": [
+          {
+            "name": "Milotic",
+            "types": [
+              "Water"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/350.png"
+          },
+          {
+            "name": "Houndoom",
+            "types": [
+              "Dark",
+              "Fire"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/229.png"
+          },
+          {
+            "name": "Steelix",
+            "types": [
+              "Steel",
+              "Ground"
+            ],
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/208.png"
+          }
+        ]
+      },
+      "counters": {
+        "megaCounters": [
+          "Mega Metagross",
+          "Mega Lucario",
+          "Primal Groudon"
+        ],
+        "advancedCounters": [
+          "Lucario (Counter/Aura Sphere)",
+          "Kartana (Razor Leaf/Leaf Blade)",
+          "Terrakion (Double Kick/Sacred Sword)",
+          "Conkeldurr (Counter/Dynamic Punch)"
+        ],
+        "budgetCounters": [
+          "Machamp (Counter/Dynamic Punch)",
+          "Hariyama (Counter/Dynamic Punch)",
+          "Breloom (Counter/Dynamic Punch)",
+          "Blaziken (Counter/Focus Blast)"
+        ]
+      }
+    }
+  ],
+  "grunts": [
+    {
+      "phraseCs": "Normální neznamená slabý!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Normal",
+      "difficulty": "Easy",
+      "worthFighting": false,
+      "shadowPokemon": [
+        "Teddiursa",
+        "Hoothoot",
+        "Porygon"
+      ],
+      "counters": [
+        "Lucario",
+        "Terrakion",
+        "Machamp"
+      ]
+    },
+    {
+      "phraseCs": "Víš, jak horký může být pokémoní dech?",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Fire",
+      "difficulty": "Easy",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Litwick",
+        "Ponyta",
+        "Torchic"
+      ],
+      "counters": [
+        "Kyogre",
+        "Rhyperior",
+        "Terrakion"
+      ]
+    },
+    {
+      "phraseCs": "Tyto vody jsou zrádné!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Water",
+      "difficulty": "Medium",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Mudkip",
+        "Tentacool",
+        "Krabby"
+      ],
+      "counters": [
+        "Kartana",
+        "Xurkitree",
+        "Zarude"
+      ]
+    },
+    {
+      "phraseCs": "Tyto vody jsou zrádné!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Water",
+      "difficulty": "Medium",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Magikarp",
+        "Feebas"
+      ],
+      "counters": [
+        "Kartana",
+        "Xurkitree",
+        "Zarude"
+      ]
+    },
+    {
+      "phraseCs": "Připrav se na pořádný šok!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Electric",
+      "difficulty": "Easy",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Voltorb",
+        "Shinx",
+        "Helioptile"
+      ],
+      "counters": [
+        "Groudon",
+        "Landorus",
+        "Garchomp"
+      ]
+    },
+    {
+      "phraseCs": "Checkni mé travní Pokémony!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Grass",
+      "difficulty": "Easy",
+      "worthFighting": false,
+      "shadowPokemon": [
+        "Phantump",
+        "Treecko",
+        "Tangela"
+      ],
+      "counters": [
+        "Charizard",
+        "Reshiram",
+        "Mamoswine"
+      ]
+    },
+    {
+      "phraseCs": "Zamrzneš na místě!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Ice",
+      "difficulty": "Medium",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Seel",
+        "Delibird",
+        "Spheal"
+      ],
+      "counters": [
+        "Metagross",
+        "Terrakion",
+        "Reshiram"
+      ]
+    },
+    {
+      "phraseCs": "Tahle vypracovaná postava není jen na ozdobu!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Fighting",
+      "difficulty": "Medium",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Timburr",
+        "Mankey",
+        "Machop"
+      ],
+      "counters": [
+        "Mewtwo",
+        "Togekiss",
+        "Gardevoir"
+      ]
+    },
+    {
+      "phraseCs": "Svinutý a připravený k úderu!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Poison",
+      "difficulty": "Easy",
+      "worthFighting": false,
+      "shadowPokemon": [
+        "Oddish",
+        "Zubat",
+        "Qwilfish"
+      ],
+      "counters": [
+        "Mewtwo",
+        "Groudon",
+        "Rhyperior"
+      ]
+    },
+    {
+      "phraseCs": "Zašlapu tě do země!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Ground",
+      "difficulty": "Easy",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Rhyhorn",
+        "Gligar",
+        "Trapinch"
+      ],
+      "counters": [
+        "Kyogre",
+        "Kartana",
+        "Mamoswine"
+      ]
+    },
+    {
+      "phraseCs": "Bojuj proti mým létajícím Pokémonům!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Flying",
+      "difficulty": "Easy",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Taillow",
+        "Rookidee",
+        "Swablu"
+      ],
+      "counters": [
+        "Rampardos",
+        "Rhyperior",
+        "Mamoswine"
+      ]
+    },
+    {
+      "phraseCs": "Bojíš se neviditelné psychické síly?",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Psychic",
+      "difficulty": "Easy",
+      "worthFighting": false,
+      "shadowPokemon": [
+        "Wobbuffet",
+        "Ralts",
+        "Drowzee"
+      ],
+      "counters": [
+        "Tyranitar",
+        "Hydreigon",
+        "Gengar"
+      ]
+    },
+    {
+      "phraseCs": "Vpřed, moji super hmyzí Pokémoni!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Bug",
+      "difficulty": "Easy",
+      "worthFighting": false,
+      "shadowPokemon": [
+        "Venonat",
+        "Weedle",
+        "Grubbin"
+      ],
+      "counters": [
+        "Reshiram",
+        "Charizard",
+        "Chandelure"
+      ]
+    },
+    {
+      "phraseCs": "Rozbalíme to!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Rock",
+      "difficulty": "Easy",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Onix",
+        "Kabuto",
+        "Cranidos"
+      ],
+      "counters": [
+        "Machamp",
+        "Lucario",
+        "Kyogre"
+      ]
+    },
+    {
+      "phraseCs": "Ke-he-he-he-he!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Ghost",
+      "difficulty": "Easy",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Duskull",
+        "Gastly",
+        "Yamask"
+      ],
+      "counters": [
+        "Hydreigon",
+        "Tyranitar",
+        "Darkrai"
+      ]
+    },
+    {
+      "phraseCs": "Boj je předem vyhraný!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Dragon",
+      "difficulty": "Hard",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Noibat",
+        "Deino",
+        "Dratini"
+      ],
+      "counters": [
+        "Mamoswine",
+        "Togekiss",
+        "Gardevoir"
+      ]
+    },
+    {
+      "phraseCs": "Kde je světlo, tam je i stín.",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Dark",
+      "difficulty": "Medium",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Carvanha",
+        "Poochyena",
+        "Alolan Rattata"
+      ],
+      "counters": [
+        "Terrakion",
+        "Machamp",
+        "Togekiss"
+      ]
+    },
+    {
+      "phraseCs": "Proti mé železné vůli nemáš šanci!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Steel",
+      "difficulty": "Medium",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Alolan Sandshrew",
+        "Aron",
+        "Beldum"
+      ],
+      "counters": [
+        "Reshiram",
+        "Terrakion",
+        "Groudon"
+      ]
+    },
+    {
+      "phraseCs": "Podívej se na mé roztomilé Pokémony!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Fairy",
+      "difficulty": "Medium",
+      "worthFighting": true,
+      "shadowPokemon": [
+        "Ralts",
+        "Snubbull",
+        "Alolan Vulpix"
+      ],
+      "counters": [
+        "Metagross",
+        "Nihilego",
+        "Roselia"
+      ]
+    },
+    {
+      "phraseCs": "Normální neznamená slabý!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Normal",
+      "difficulty": "Easy",
+      "worthFighting": false,
+      "shadowPokemon": [
+        "Bulbasaur",
+        "Charmander",
+        "Squirtle"
+      ],
+      "counters": [
+        "Lucario",
+        "Terrakion",
+        "Machamp"
+      ]
+    },
+    {
+      "phraseCs": "Normální neznamená slabý!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Normal",
+      "difficulty": "Easy",
+      "worthFighting": false,
+      "shadowPokemon": [
+        "Snorlax",
+        "Lapras"
+      ],
+      "counters": [
+        "Lucario",
+        "Terrakion",
+        "Machamp"
+      ]
+    },
+    {
+      "phraseCs": "Normální neznamená slabý!",
+      "phraseEn": "Don't bother, I've already won!",
+      "type": "Normal",
+      "difficulty": "Easy",
+      "worthFighting": false,
+      "shadowPokemon": [
+        "Bellsprout"
+      ],
+      "counters": [
+        "Lucario",
+        "Terrakion",
+        "Machamp"
+      ]
+    }
+  ]
+}

@@ -1,9 +1,7 @@
 import App from '@/App';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-
 import { LegalPageView } from '@/components/LegalPageView';
-import type { LegalPageType } from '@/data/legalData';
 
 export const revalidate = 3600;
 
@@ -28,7 +26,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const slugArray = unwrapped.slug || [];
   const first = slugArray[0]?.toLowerCase();
 
-  // Strict sanitization: reject multiple path segments or unrecognized paths
   if (slugArray.length !== 1 || !first || !VALID_ROOT_ROUTES.has(first)) {
     return {
       title: 'Page Not Found | Pokémon GO Event Tracker',
@@ -37,8 +34,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  const canonicalUrl = first === 'events' ? 'https://pogoevents.app/cs' : `https://pogoevents.app/cs/${first === 'privacy-policy' ? 'privacy' : first}`;
+  const canonicalUrl = first === 'events'
+    ? 'https://pogoevents.app/en'
+    : `https://pogoevents.app/en/${first === 'privacy-policy' ? 'privacy' : first}`;
+
   return {
+    robots: first === 'admin' ? { index: false, follow: false } : { index: false, follow: true },
     alternates: {
       canonical: canonicalUrl,
     },

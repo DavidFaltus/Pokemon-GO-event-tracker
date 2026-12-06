@@ -223,7 +223,7 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
             <div className="max-details-row">
               <div className="max-detail-item">
                 <EditableImage
-                  src={editor.getImageOverride('mpPackImg', mpCost === '800 MP' ? 'https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Items/mp_pack_mulit.png' : 'https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Items/mp_pack.png')}
+                  src={editor.getImageOverride('mpPackImg', '/images/items/max-particle.svg')}
                   alt="MP Pack"
                   onChange={(url) => editor.setImageOverride('mpPackImg', url)}
                   isEditing={editor.isEditing}

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "max-monday-2026-12-07-dynamax-deino--dynamax-deino",
+    "name": "Dynamax Deino",
+    "localizedName": {
+      "cs": "Dynamax Deino",
+      "en": "Dynamax Deino",
+      "ja": "ダイマックス Deino",
+      "ru": "Динамакс Дейно"
+    },
+    "maxType": "dynamax",
+    "tier": "1",
+    "mpCost": 250,
+    "canBeShiny": true,
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/633.png",
+    "types": [
+      "Dark",
+      "Dragon"
+    ],
+    "cpRange": {
+      "min": 560,
+      "max": 606
+    },
+    "start": "2026-12-07T06:00:00.000",
+    "end": "2026-12-07T21:00:00.000",
+    "eventID": "max-monday-2026-12-07-dynamax-deino",
+    "eventName": "Dynamax Deino during Max Monday",
+    "eventType": "max-mondays"
+  },
+  {
+    "id": "max-monday-2026-12-14-dynamax-eevee--dynamax-eevee",
+    "name": "Dynamax Eevee",
+    "localizedName": {
+      "cs": "Dynamax Eevee",
+      "en": "Dynamax Eevee",
+      "ja": "ダイマックス Eevee",
+      "ru": "Динамакс Иви"
+    },
+    "maxType": "dynamax",
+    "tier": "1",
+    "mpCost": 250,
+    "canBeShiny": true,
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png",
+    "types": [
+      "Normal"
+    ],
+    "cpRange": {
+      "min": 565,
+      "max": 612
+    },
+    "start": "2026-12-14T06:00:00.000",
+    "end": "2026-12-14T21:00:00.000",
+    "eventID": "max-monday-2026-12-14-dynamax-eevee",
+    "eventName": "Dynamax Eevee during Max Monday",
+    "eventType": "max-mondays"
+  },
+  {
+    "id": "max-monday-2026-12-21-dynamax-alolan-sandshrew--dynamax-alolan-sandshrew",
+    "name": "Dynamax Alolan Sandshrew",
+    "localizedName": {
+      "cs": "Dynamax Alolan Sandshrew",
+      "en": "Dynamax Alolan Sandshrew",
+      "ja": "ダイマックス Alolan Sandshrew",
+      "ru": "Динамакс Алола-Сэндшрю"
+    },
+    "maxType": "dynamax",
+    "tier": "1",
+    "mpCost": 250,
+    "canBeShiny": true,
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10101.png",
+    "types": [
+      "Ice",
+      "Steel"
+    ],
+    "cpRange": {
+      "min": 688,
+      "max": 739
+    },
+    "start": "2026-12-21T06:00:00.000",
+    "end": "2026-12-21T21:00:00.000",
+    "eventID": "max-monday-2026-12-21-dynamax-alolan-sandshrew",
+    "eventName": "Dynamax Alolan Sandshrew during Max Monday",
+    "eventType": "max-mondays"
+  },
+  {
+    "id": "max-monday-2026-12-28-dynamax-magikarp--dynamax-magikarp",
+    "name": "Dynamax Magikarp",
+    "localizedName": {
+      "cs": "Dynamax Magikarp",
+      "en": "Dynamax Magikarp",
+      "ja": "ダイマックス Magikarp",
+      "ru": "Динамакс Мэджикарп"
+    },
+    "maxType": "dynamax",
+    "tier": "1",
+    "mpCost": 250,
+    "canBeShiny": true,
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/129.png",
+    "types": [
+      "Water"
+    ],
+    "cpRange": {
+      "min": 132,
+      "max": 157
+    },
+    "start": "2026-12-28T06:00:00.000",
+    "end": "2026-12-28T21:00:00.000",
+    "eventID": "max-monday-2026-12-28-dynamax-magikarp",
+    "eventName": "Dynamax Magikarp during Max Monday",
+    "eventType": "max-mondays"
+  }
+]

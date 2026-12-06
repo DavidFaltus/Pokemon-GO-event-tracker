@@ -2,6 +2,7 @@
  * pokedexCatalog.ts — Complete Static Pokédex Database for Pokémon GO
  *
  * Generated automatically by backend/src/scripts/generatePokedexCatalog.ts
+ * Data sources: PvPoke Gamemaster (MIT License) + PokéAPI CSVs (BSD-3-Clause)
  */
 
 import pokedexDataJson from './pokedexCatalog.json';

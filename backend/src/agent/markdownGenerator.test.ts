@@ -83,6 +83,29 @@ describe('AI Agent Markdown Generator', () => {
     expect(md).toContain('**Tyranitar**');
   });
 
+  it('orders raid markdown tiers in canonical descending order (6/primal -> 5 -> shadow-5 -> 4/mega -> 3 -> 1)', () => {
+    const unordered: ScrapedRaidBoss[] = [
+      { name: 'Beldum', tier: '1', image: '', canBeShiny: true },
+      { name: 'Mega Slowbro', tier: 'mega', image: '', canBeShiny: true },
+      { name: 'Shadow Dialga', tier: 'shadow-5', image: '', canBeShiny: true },
+      { name: 'Regidrago', tier: '5', image: '', canBeShiny: false },
+      { name: 'Primal Kyogre', tier: 'primal', image: '', canBeShiny: true }
+    ];
+
+    const md = generateRaidsMarkdown(unordered, 'en');
+    const idxPrimal = md.indexOf('Primal Kyogre');
+    const idx5 = md.indexOf('Regidrago');
+    const idxShadow5 = md.indexOf('Shadow Dialga');
+    const idxMega = md.indexOf('Mega Slowbro');
+    const idx1 = md.indexOf('Beldum');
+
+    expect(idxPrimal).toBeGreaterThan(-1);
+    expect(idxPrimal).toBeLessThan(idx5);
+    expect(idx5).toBeLessThan(idxShadow5);
+    expect(idxShadow5).toBeLessThan(idxMega);
+    expect(idxMega).toBeLessThan(idx1);
+  });
+
   it('formats field research tasks by categories with rewards', () => {
     const mockTasks: EnrichedResearchTask[] = [
       {

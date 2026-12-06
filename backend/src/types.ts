@@ -1,3 +1,7 @@
+export type Language = 'cs' | 'en' | 'ja' | 'ru';
+
+export type LocalizedText = Record<Language, string>;
+
 export interface EventData {
   eventID: string;
   name: string;
@@ -5,8 +9,13 @@ export interface EventData {
   heading: string;
   link: string;
   image: string;
-  start: string;
-  end: string;
+  start: string | null;
+  end: string | null;
+  localizedName?: Record<Language, string>;
+  editorialSummary?: Record<Language, string>;
+  localizedBonuses?: Record<Language, string[]>;
+  contentHash?: string;
+  source?: string;
   extraData?: {
     raidbattles?: {
       bosses: {
@@ -15,6 +24,25 @@ export interface EventData {
         canBeShiny: boolean;
       }[];
     };
+    spotlight?: {
+      name: string;
+      image: string;
+      canBeShiny: boolean;
+      bonus: string;
+    };
+    maxbattles?: {
+      bosses: {
+        name: string;
+        image: string;
+        canBeShiny: boolean;
+      }[];
+    };
+    gbl?: {
+      leagues: string[];
+      stardustBonus4x: boolean;
+      dateLabel?: string;
+    };
+    [key: string]: any;
   };
 }
 
@@ -22,6 +50,8 @@ export interface SpecialEventBonus {
   text: {
     cs: string;
     en: string;
+    ja?: string;
+    ru?: string;
   };
   icon: string;
 }
@@ -32,6 +62,8 @@ export interface SpecialEventDebut {
   description: {
     cs: string;
     en: string;
+    ja?: string;
+    ru?: string;
   };
 }
 
@@ -43,6 +75,8 @@ export interface SpecialEventSpawn {
   habitat?: {
     cs: string;
     en: string;
+    ja?: string;
+    ru?: string;
   };
 }
 
@@ -59,6 +93,8 @@ export interface SpecialEventResearch {
   task: {
     cs: string;
     en: string;
+    ja?: string;
+    ru?: string;
   };
   reward: string;
   image: string;
@@ -72,6 +108,8 @@ export interface SpecialEventAttack {
   description?: {
     cs: string;
     en: string;
+    ja?: string;
+    ru?: string;
   };
 }
 
@@ -81,6 +119,8 @@ export interface SpecialEventShowcase {
   description?: {
     cs: string;
     en: string;
+    ja?: string;
+    ru?: string;
   };
 }
 
@@ -88,6 +128,8 @@ export interface SpecialEventPaidTicket {
   name?: {
     cs: string;
     en: string;
+    ja?: string;
+    ru?: string;
   };
   price?: string;
   bonuses?: SpecialEventBonus[];
@@ -140,6 +182,10 @@ export interface SpecialEventMechanics {
 export interface SpecialEventDetails {
   eventID: string;
   officialLink?: string;
+  localizedName?: Record<Language, string>;
+  editorialSummary?: Record<Language, string>;
+  localizedBonuses?: Record<Language, string[]>;
+  contentHash?: string;
   bonuses?: SpecialEventBonus[];
   debuts?: SpecialEventDebut[];
   spawns?: SpecialEventSpawn[];
@@ -180,13 +226,30 @@ export interface RaidCounters {
   pokebattlerUrl?: string;
 }
 
+export type RaidTier =
+  | '6'
+  | 'super-mega'
+  | 'primal'
+  | '5'
+  | 'shadow-5'
+  | '4'
+  | 'mega'
+  | '3'
+  | 'shadow-3'
+  | '1'
+  | 'shadow-1';
+
 export interface ScrapedRaidBoss {
   name: string;
-  tier: '1' | '3' | '5' | 'mega' | 'shadow-1' | 'shadow-3' | 'shadow-5';
+  tier: RaidTier;
   image: string;
   canBeShiny: boolean;
   cpRange?: string;
   boostedCpRange?: string;
+  minCp?: number;
+  maxCp?: number;
+  minBoostedCp?: number;
+  maxBoostedCp?: number;
   weatherBoosts?: string[];
   types?: string[];
   counters?: RaidCounters | null;
@@ -194,6 +257,24 @@ export interface ScrapedRaidBoss {
   difficultyTier?: 'solo' | 'duo' | 'trio' | 'group' | 'hard-group';
   difficultyNotes?: { cs: string; en: string };
   pokebattlerUrl?: string;
+}
+
+export interface MaxBattleBoss {
+  id: string;
+  name: string;
+  localizedName?: Record<Language, string>;
+  maxType: 'gigantamax' | 'dynamax';
+  tier: '6' | '5' | '3' | '1';
+  mpCost: number; // 800 for G-Max/5*, 400 for 3*, 250 for 1*
+  canBeShiny: boolean;
+  image: string;
+  types: string[];
+  cpRange?: { min: number; max: number };
+  start: string;
+  end: string;
+  eventID: string;
+  eventName: string;
+  eventType: 'max-battles' | 'max-mondays';
 }
 
 export interface RocketMember {
@@ -229,25 +310,35 @@ export interface GruntData {
   counters: string[];
 }
 
-export interface ScrapedDuckRaidItem {
+export interface RocketLineupsData {
+  giovanni: RocketMember;
+  leaders: RocketMember[];
+  grunts: GruntData[];
+}
+
+// ============================================================================
+// Clean Internal Raw Input Types (Rotation Manager & Enrichment Pipelines)
+// ============================================================================
+
+export interface RawRaidInput {
   name: string;
   tier: string;
-  canBeShiny: boolean;
-  types?: { name: string; image?: string }[];
+  canBeShiny?: boolean;
+  types?: Array<string | { name: string; image?: string }>;
   combatPower?: {
     normal?: { min: number; max: number };
     boosted?: { min: number; max: number };
   };
-  boostedWeather?: { name: string; image?: string }[];
-  image: string;
+  boostedWeather?: Array<string | { name: string; image?: string }>;
+  image?: string;
 }
 
-export interface ScrapedDuckEggItem {
+export interface RawEggInput {
   name: string;
   eggType: string;
   isAdventureSync?: boolean;
-  image: string;
-  canBeShiny: boolean;
+  image?: string;
+  canBeShiny?: boolean;
   combatPower?: { min: number; max: number };
   isRegional?: boolean;
   isGiftExchange?: boolean;
@@ -268,24 +359,24 @@ export interface EnrichedEgg {
 
 export interface EnrichedEggGroup {
   distance: string;
-  title: { cs: string; en: string };
+  title: { cs: string; en: string; ja?: string; ru?: string };
   eggs: EnrichedEgg[];
 }
 
-export interface ScrapedDuckResearchItem {
+export interface RawResearchInput {
   text: string;
   type?: string;
   rewards: {
     name: string;
-    image: string;
-    canBeShiny: boolean;
+    image?: string;
+    canBeShiny?: boolean;
     combatPower?: { min: number; max: number };
     amount?: number;
   }[];
 }
 
 export interface EnrichedResearchTask {
-  task: { cs: string; en: string };
+  task: { cs: string; en: string; ja?: string; ru?: string };
   category: 'catch' | 'throw' | 'raid' | 'buddy' | 'power_up' | 'spin' | 'misc';
   rewards: {
     name: string;
@@ -297,21 +388,80 @@ export interface EnrichedResearchTask {
   }[];
 }
 
-export interface ScrapedDuckRocketPokemon {
+export interface RawRocketPokemonInput {
   name: string;
-  image: string;
+  image?: string;
   types?: string[];
   isEncounter?: boolean;
   canBeShiny?: boolean;
 }
 
-export interface ScrapedDuckRocketItem {
+export interface RawRocketInput {
   name: string;
-  title: string;
-  type: string;
+  title?: string;
+  type?: string;
   quote?: string;
-  firstPokemon?: ScrapedDuckRocketPokemon[];
-  secondPokemon?: ScrapedDuckRocketPokemon[];
-  thirdPokemon?: ScrapedDuckRocketPokemon[];
+  firstPokemon?: RawRocketPokemonInput[];
+  secondPokemon?: RawRocketPokemonInput[];
+  thirdPokemon?: RawRocketPokemonInput[];
 }
 
+// ============================================================================
+// Rotation Manager & Crowdsourcing Hub Types
+// ============================================================================
+
+export type RotationCategory = 'raids' | 'rocket' | 'eggs' | 'research';
+
+export type RotationReportStatus = 'pending' | 'approved' | 'rejected';
+
+export interface RotationReport {
+  id: string;
+  category: RotationCategory;
+  summary: string;
+  details?: string;
+  trainerName?: string;
+  status: RotationReportStatus;
+  createdAt: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+}
+
+// ============================================================================
+// Monthly Recurring Schedule Types (Spotlight, Raid Hour, Max Monday, Raids)
+// ============================================================================
+
+export interface MonthlySpotlightHour {
+  date: string; // YYYY-MM-DD (Tuesday 18:00-19:00)
+  pokemon: string;
+  bonusEn: string;
+  canBeShiny?: boolean;
+}
+
+export interface MonthlyRaidHour {
+  date: string; // YYYY-MM-DD (Wednesday 18:00-19:00)
+  bosses: string[];
+  canBeShiny?: boolean;
+}
+
+export interface MonthlyMaxMonday {
+  date: string; // YYYY-MM-DD (Monday 18:00-19:00)
+  pokemon: string;
+  canBeShiny?: boolean;
+}
+
+export interface MonthlyRaidRotation {
+  start: string; // ISO string or YYYY-MM-DD
+  end: string;   // ISO string or YYYY-MM-DD
+  tier: '5' | 'mega' | 'shadow-5';
+  bosses: string[];
+  canBeShiny?: boolean;
+}
+
+export interface MonthlyScheduleData {
+  monthLabel?: string;
+  updatedAt?: string;
+  spotlightHours: MonthlySpotlightHour[];
+  raidHours: MonthlyRaidHour[];
+  maxMondays: MonthlyMaxMonday[];
+  raidRotations: MonthlyRaidRotation[];
+}

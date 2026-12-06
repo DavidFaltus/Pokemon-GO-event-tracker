@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="egg" x1="16" y1="8" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 8C21 8 14 24 14 38c0 10.5 8 18 18 18s18-7.5 18-18C50 24 43 8 32 8z" fill="url(#egg)" stroke="#38bdf8" stroke-width="3"/>
+  <path d="M32 22l2.6 5.6 6.2.8-4.5 4.2 1.1 6.1L32 35.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.2-.8L32 22z" fill="#facc15"/>
+</svg>

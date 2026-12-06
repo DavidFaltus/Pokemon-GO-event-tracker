@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -15,6 +15,27 @@ describe('PvPoke Gamemaster Service', () => {
   const shaFile = path.resolve(dataDir, '.gamemaster_sha');
   const cacheFile = path.resolve(dataDir, 'pvpoke_gamemaster_cache.json');
 
+  let originalSha: string | null = null;
+  let originalCache: Buffer | null = null;
+
+  beforeAll(() => {
+    if (fs.existsSync(shaFile)) originalSha = fs.readFileSync(shaFile, 'utf8');
+    if (fs.existsSync(cacheFile)) originalCache = fs.readFileSync(cacheFile);
+  });
+
+  afterAll(() => {
+    if (originalSha !== null) {
+      fs.writeFileSync(shaFile, originalSha, 'utf8');
+    } else if (fs.existsSync(shaFile)) {
+      fs.unlinkSync(shaFile);
+    }
+    if (originalCache !== null) {
+      fs.writeFileSync(cacheFile, originalCache);
+    } else if (fs.existsSync(cacheFile)) {
+      fs.unlinkSync(cacheFile);
+    }
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -29,13 +50,11 @@ describe('PvPoke Gamemaster Service', () => {
     const currentSha = 'test_sha_match';
     saveStoredCommitSha(currentSha);
 
-    // Ensure mock cache exists
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
     }
     fs.writeFileSync(cacheFile, JSON.stringify({ moves: [] }), 'utf8');
 
-    // Mock commit API returning same SHA
     vi.mocked(axios.get).mockResolvedValueOnce({
       data: [{ sha: currentSha }]
     });
@@ -43,7 +62,6 @@ describe('PvPoke Gamemaster Service', () => {
     const res = await checkAndSyncPvPokeGamemaster(false);
     expect(res.updated).toBe(false);
     expect(res.sha).toBe(currentSha);
-    // Should NOT call the raw gamemaster URL
     expect(axios.get).toHaveBeenCalledTimes(1);
   });
 });

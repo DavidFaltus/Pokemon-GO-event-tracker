@@ -30,7 +30,8 @@ import {
 } from 'lucide-react';
 import type { Language } from '../data/translations';
 import { apiFetch } from '../config';
-import { UnifiedTypeBadge, getTypeSvgUrl, TYPE_TRANSLATIONS, TYPE_COLORS } from '../utils/typeBadgeHelper';
+import { UnifiedTypeBadge, TYPE_TRANSLATIONS, TYPE_COLORS } from '../utils/typeBadgeHelper';
+import { TypeIcon } from './icons/TypeIcons';
 import { useTheme } from '../context/ThemeContext';
 import {
   POKEDLE_ALL,
@@ -1342,9 +1343,9 @@ export const PokedleView: React.FC<PokedleViewProps> = ({ lang }) => {
                               title={tLabel}
                               style={{ backgroundColor: cfg.bg, borderColor: cfg.border }}
                             >
-                              <img
-                                src={getTypeSvgUrl(tStr, isLightMode)}
-                                alt={tLabel}
+                              <TypeIcon
+                                type={tStr}
+                                size={14}
                                 className="pokedle-dropdown-type-svg"
                               />
                             </span>
@@ -1498,16 +1499,10 @@ export const PokedleView: React.FC<PokedleViewProps> = ({ lang }) => {
                         title={t1Label}
                         aria-label={t1Label}
                       >
-                        <img
-                          src={getTypeSvgUrl(g.t1, isLightMode)}
-                          alt={t1Label}
+                        <TypeIcon
+                          type={g.t1}
+                          size={20}
                           className="pokedle-grid-type-icon"
-                          onError={(e) => {
-                            const img = e.currentTarget;
-                            if (!img.src.includes('duiker101')) {
-                              img.src = `https://raw.githubusercontent.com/duiker101/pokemon-type-svg-icons/master/icons/${g.t1.toLowerCase()}.svg`;
-                            }
-                          }}
                         />
                       </div>
 
@@ -1517,16 +1512,10 @@ export const PokedleView: React.FC<PokedleViewProps> = ({ lang }) => {
                         aria-label={t2Label}
                       >
                         {g.t2 ? (
-                          <img
-                            src={getTypeSvgUrl(g.t2, isLightMode)}
-                            alt={t2Label}
+                          <TypeIcon
+                            type={g.t2}
+                            size={20}
                             className="pokedle-grid-type-icon"
-                            onError={(e) => {
-                              const img = e.currentTarget;
-                              if (!img.src.includes('duiker101') && g.t2) {
-                                img.src = `https://raw.githubusercontent.com/duiker101/pokemon-type-svg-icons/master/icons/${g.t2.toLowerCase()}.svg`;
-                              }
-                            }}
                           />
                         ) : (
                           <span className="pokedle-type-none-dash">—</span>

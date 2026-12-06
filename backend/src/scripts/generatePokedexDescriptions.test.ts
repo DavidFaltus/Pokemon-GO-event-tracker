@@ -1,64 +1,94 @@
 import { describe, it, expect } from 'vitest';
 import {
+  EDITORIAL_SOURCE,
   normalizeFlavorText,
-  resolvePogoKeyForVariant,
-  VARIANT_ID_TO_POGO_KEY,
+  generateOriginalSpeciesDescription,
+  generateOriginalVariantDescription,
+  type CatalogEntry,
+  type SpeciesFacts,
 } from './generatePokedexDescriptions';
 
-describe('generatePokedexDescriptions helpers', () => {
-  it('normalizes PokéAPI and game flavor text control characters', () => {
+const SAMPLE_CHARIZARD: CatalogEntry = {
+  dexId: 6,
+  slug: 'charizard',
+  generation: 1,
+  names: { cs: 'Charizard', en: 'Charizard', ja: 'リザードン', ru: 'Чаризард' },
+  types: ['Fire', 'Flying'],
+  stats: { attack: 223, defense: 173, stamina: 186 },
+  maxCp: { lv15: 1238, lv20: 1651, lv25: 2064, lv40: 2889, lv50: 3266 },
+  rarityClass: 'starter',
+  isReleasedInGo: true,
+  canBeShinyInGo: true,
+  hasDynamax: true,
+  hasGigantamax: true,
+  hasMega: true,
+  hasShadow: true,
+  hasRegionalVariants: false,
+  variants: [
+    { id: 'CHARIZARD_MEGA_X', category: 'mega', types: ['Fire', 'Dragon'], stats: { attack: 273, defense: 213, stamina: 186 }, maxCp: 4353 },
+    { id: 'CHARIZARD_GMAX', category: 'gigantamax', types: ['Fire', 'Flying'], gmaxMoveName: 'G-Max Wildfire', maxCp: 3266 },
+  ],
+  evolutions: [],
+  evolutionChainIds: [4, 5, 6],
+  quickMoves: [{ name: 'Fire Spin', type: 'Fire' }],
+  cinematicMoves: [{ name: 'Blast Burn', type: 'Fire', isElite: true }],
+};
+
+const SAMPLE_FACTS: SpeciesFacts = {
+  heightM: 1.7,
+  weightKg: 90.5,
+  genusEn: 'Flame Pokémon',
+  genusJa: 'かえんポケモン',
+  color: 'red',
+  habitat: 'mountain',
+  shape: 'wings',
+  evoStage: 3,
+};
+
+describe('generatePokedexDescriptions editorial engine', () => {
+  it('normalizes control characters and extra whitespace', () => {
     expect(normalizeFlavorText('Line one\fline two\r\n  inter\u00ad\nnational  ')).toBe(
       'Line one line two international'
     );
   });
 
-  it('resolves Mega, Primal, Gigantamax, Regional, and Fusion keys accurately', () => {
-    const mockEnMap = new Map<string, string>([
-      ['pokemon_desc_tmpevo_0006_0002', 'Mega Charizard X'],
-      ['pokemon_desc_tmpevo_0006_0003', 'Mega Charizard Y'],
-      ['pokemon_desc_tmpevo_0384_0001', 'Mega Rayquaza'],
-      ['pokemon_desc_tmpevo_0382_0001', 'Primal Kyogre'],
-      ['pokemon_desc_0006_0178_2', 'G-Max Charizard'],
-      ['pokemon_desc_0026_0050', 'Alolan Raichu'],
-      ['pokemon_desc_0800_2718', 'Dusk Mane Necrozma'],
-      ['pokemon_desc_0774_meteor', 'Minior Meteor'],
-      ['pokemon_desc_0774_exposed', 'Minior Core'],
-    ]);
-
-    expect(
-      resolvePogoKeyForVariant(6, { id: 'CHARIZARD_MEGA_X', category: 'mega' }, mockEnMap)
-    ).toBe('pokemon_desc_tmpevo_0006_0002');
-    expect(
-      resolvePogoKeyForVariant(6, { id: 'CHARIZARD_MEGA_Y', category: 'mega' }, mockEnMap)
-    ).toBe('pokemon_desc_tmpevo_0006_0003');
-    expect(
-      resolvePogoKeyForVariant(384, { id: 'RAYQUAZA_MEGA', category: 'mega' }, mockEnMap)
-    ).toBe('pokemon_desc_tmpevo_0384_0001');
-    expect(
-      resolvePogoKeyForVariant(382, { id: 'KYOGRE_PRIMAL', category: 'primal' }, mockEnMap)
-    ).toBe('pokemon_desc_tmpevo_0382_0001');
-    expect(
-      resolvePogoKeyForVariant(6, { id: 'CHARIZARD_GMAX', category: 'gigantamax' }, mockEnMap)
-    ).toBe('pokemon_desc_0006_0178_2');
-    expect(
-      resolvePogoKeyForVariant(26, { id: 'RAICHU_ALOLA', category: 'regional' }, mockEnMap)
-    ).toBe('pokemon_desc_0026_0050');
-    expect(
-      resolvePogoKeyForVariant(800, { id: 'NECROZMA_DUSK_MANE', category: 'fusion' }, mockEnMap)
-    ).toBe('pokemon_desc_0800_2718');
-    expect(
-      resolvePogoKeyForVariant(774, { id: 'MINIOR_METEOR_RED', category: 'alternate_form' }, mockEnMap)
-    ).toBe('pokemon_desc_0774_meteor');
-    expect(
-      resolvePogoKeyForVariant(774, { id: 'MINIOR_RED', category: 'alternate_form' }, mockEnMap)
-    ).toBe('pokemon_desc_0774_exposed');
-    expect(
-      resolvePogoKeyForVariant(150, { id: 'MEWTWO_SHADOW', category: 'shadow' }, mockEnMap)
-    ).toBeNull();
+  it('uses PoGo Events Editorial attribution rather than verbatim game dumps', () => {
+    expect(EDITORIAL_SOURCE).toBe('PoGo Events Editorial');
   });
 
-  it('maps Galarian birds and Paldean Tauros explicitly', () => {
-    expect(VARIANT_ID_TO_POGO_KEY.ARTICUNO_GALARIAN).toBe('pokemon_desc_0144_2801');
-    expect(VARIANT_ID_TO_POGO_KEY.TAUROS_PALDEA_BLAZE).toBe('pokemon_desc_0128_3007');
+  it('generates localized original editorial descriptions in CS, EN, JA, and RU', () => {
+    const cs = generateOriginalSpeciesDescription(SAMPLE_CHARIZARD, SAMPLE_FACTS, undefined, 'cs');
+    const en = generateOriginalSpeciesDescription(SAMPLE_CHARIZARD, SAMPLE_FACTS, undefined, 'en');
+    const ja = generateOriginalSpeciesDescription(SAMPLE_CHARIZARD, SAMPLE_FACTS, undefined, 'ja');
+    const ru = generateOriginalSpeciesDescription(SAMPLE_CHARIZARD, SAMPLE_FACTS, undefined, 'ru');
+
+    expect(cs.length).toBeGreaterThan(50);
+    expect(en.length).toBeGreaterThan(50);
+    expect(ja).toMatch(/[\u3040-\u30ff\u4e00-\u9faf]/);
+    expect(ru).toMatch(/[А-Яа-яЁё]/);
+    expect(cs).not.toBe(en);
+  });
+
+  it('generates distinct form-specific descriptions for Mega, Gigantamax, Regional, and Fusion forms', () => {
+    const megaX = generateOriginalVariantDescription(
+      SAMPLE_CHARIZARD,
+      SAMPLE_CHARIZARD.variants[0],
+      'en'
+    );
+    const gmax = generateOriginalVariantDescription(
+      SAMPLE_CHARIZARD,
+      SAMPLE_CHARIZARD.variants[1],
+      'en'
+    );
+    const shadow = generateOriginalVariantDescription(
+      SAMPLE_CHARIZARD,
+      { id: 'CHARIZARD_SHADOW', category: 'shadow' },
+      'en'
+    );
+
+    expect(megaX).toContain('Mega Evolution X');
+    expect(megaX).toContain('30%');
+    expect(gmax).toContain('G-Max Wildfire');
+    expect(shadow).toBeNull();
   });
 });

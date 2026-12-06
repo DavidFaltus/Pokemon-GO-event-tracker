@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { 
-  ALL_POKELIDS, 
-  JAPAN_REGIONS, 
-  getAllPokelidsList, 
-  getPokelidsByPrefecture, 
-  getPokelidsByRegion 
+import {
+  ALL_POKELIDS,
+  JAPAN_REGIONS,
+  getAllPokelidsList,
+  getPokelidsByPrefecture,
+  getPokelidsByRegion,
 } from './pokelidDetailsData';
 import { POKELID_PREFECTURES } from './specialBackgroundsData';
 
@@ -17,6 +17,7 @@ describe('pokelidDetailsData', () => {
       expect(ALL_POKELIDS).toHaveProperty(pref.id);
       expect(ALL_POKELIDS[pref.id].length).toBeGreaterThan(0);
       expect(ALL_POKELIDS[pref.id].length).toBe(pref.manholeCount);
+      expect(pref.officialPageUrl).toMatch(/^https:\/\/local\.pokemon\.jp\/en\/manhole\/[a-z-]+\.html$/);
     }
   });
 
@@ -25,11 +26,11 @@ describe('pokelidDetailsData', () => {
     expect(allLids.length).toBe(482);
 
     // Verify all IDs are unique
-    const uniqueIds = new Set(allLids.map(l => l.id));
+    const uniqueIds = new Set(allLids.map((l) => l.id));
     expect(uniqueIds.size).toBe(482);
   });
 
-  it('should have valid fields and images for every single Poké Lid', () => {
+  it('should have valid fields, official reference links, and zero image hotlinks for every Poké Lid', () => {
     const allLids = getAllPokelidsList();
     for (const lid of allLids) {
       expect(lid.id).toBeTruthy();
@@ -37,8 +38,8 @@ describe('pokelidDetailsData', () => {
       expect(lid.city).toBeTruthy();
       expect(lid.cityEn).toBeTruthy();
       expect(lid.prefectureId).toBeTruthy();
-      expect(lid.smallImage).toMatch(/^https:\/\/local\.pokemon\.jp\/img\/p\/manhole\/.*_m\.png$/);
-      expect(lid.largeImage).toMatch(/^https:\/\/local\.pokemon\.jp\/img\/p\/manhole\/.*_l\.png$/);
+      expect(lid.officialUrl).toMatch(/^https:\/\/local\.pokemon\.jp\/en\/manhole\/desc\/\d+\/$/);
+      expect(JSON.stringify(lid)).not.toContain('local.pokemon.jp/img/');
       expect(typeof lid.lat).toBe('number');
       expect(typeof lid.lng).toBe('number');
       expect(lid.lat).toBeGreaterThan(20);
@@ -51,15 +52,15 @@ describe('pokelidDetailsData', () => {
   it('should correctly retrieve lids by prefecture', () => {
     const miyagiLids = getPokelidsByPrefecture('miyagi');
     expect(miyagiLids.length).toBe(37);
-    expect(miyagiLids.every(l => l.prefectureId === 'miyagi')).toBe(true);
+    expect(miyagiLids.every((l) => l.prefectureId === 'miyagi')).toBe(true);
 
     const kagawaLids = getPokelidsByPrefecture('kagawa');
     expect(kagawaLids.length).toBe(18);
-    expect(kagawaLids.every(l => l.prefectureId === 'kagawa')).toBe(true);
+    expect(kagawaLids.every((l) => l.prefectureId === 'kagawa')).toBe(true);
 
     const tokyoLids = getPokelidsByPrefecture('tokyo');
     expect(tokyoLids.length).toBe(13);
-    expect(tokyoLids.every(l => l.prefectureId === 'tokyo')).toBe(true);
+    expect(tokyoLids.every((l) => l.prefectureId === 'tokyo')).toBe(true);
 
     const nonExistent = getPokelidsByPrefecture('unknown_pref');
     expect(nonExistent).toEqual([]);
@@ -77,7 +78,7 @@ describe('pokelidDetailsData', () => {
 
   it('should contain all 9 geographic regions in JAPAN_REGIONS', () => {
     expect(JAPAN_REGIONS.length).toBe(9);
-    const regionIds = JAPAN_REGIONS.map(r => r.id);
+    const regionIds = JAPAN_REGIONS.map((r) => r.id);
     expect(regionIds).toContain('hokkaido');
     expect(regionIds).toContain('tohoku');
     expect(regionIds).toContain('kanto');

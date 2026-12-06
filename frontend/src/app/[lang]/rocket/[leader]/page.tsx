@@ -1,7 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { RocketGuide } from '@/components/RocketGuide';
+import { EditorialByline } from '@/components/SectionEditorialGuide';
 import type { Language } from '@/data/translations';
 import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
 import { API_BASE_URL } from '@/config';
@@ -285,11 +288,11 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
       summary:
         'Lídryně Sierra sází na technicky záludné sestavy kombinující zemní, vodní, temné, travní a psychické Pokémony s širokým pokrytím útoků. Stejně jako ostatní lídři vyžaduje Rocket Radar a vždy zablokuje vaše první 2 Charged útoky.',
       tacticsParagraph1:
-        'Sierřina sestava je navržena tak, aby trestala jednobarevné týmy – často kombinuje Pokémony s opačnými slabostmi (např. vodní Milotic, travní/ocelový Ferrothorn a temný/duchový Sableye). Nejefektivnější cestou k vítězství je nasadit leadera se spamovacím útokem (Lucario, Melmetal s Double Iron Bash nebo Mamoswine s Powder Snow + Avalanche), který díky 2sekundovéму stun-locku nedovolí Sieře nabít její vlastní Charged útok.',
+        'Sierřina sestava je navržena tak, aby trestala jednobarevné týmy – často kombinuje Pokémony s opačnými slabostmi (např. vodní Milotic, travní/ocelový Ferrothorn a temný/duchový Sableye). Nejefektivnější cestou k vítězství je nasadit leadera se spamovacím útokem (Lucario, Melmetal s Double Iron Bash nebo Mamoswine s Powder Snow + Avalanche), který díky 2sekundovému stun-locku nedovolí Sieře nabít její vlastní Charged útok.',
       tacticsParagraph2:
         'Pokud ve 2. slotu narazíte na Sableye nebo Ferrothorna, mějte připraveného vílího (Mega Gardevoir) nebo ohnivého/bojového (Mega Blaziken, Reshiram) útočníka, který dokáže rychle vyčistit střední fázi zápasu a ušetřit vám štíty na 3. slot.',
       rewardAnalysis:
-        'Za poražení Sierry získáte setkání s jejím Shadow Pokémonem z 1. slotu (včetně šance ~1:64 na Shiny Shadow úlovek), 1 000 Stardustu a при volném slotu v inventáři také 12km Strange Egg.',
+        'Za poražení Sierry získáte setkání s jejím Shadow Pokémonem z 1. slotu (včetně šance ~1:64 na Shiny Shadow úlovek), 1 000 Stardustu a při volném slotu v inventáři také 12km Strange Egg.',
       faqs: [
         {
           question: 'Jaká je nejlepší strategie na poražení Sierry?',
@@ -703,14 +706,32 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+function readLocalRocketFallback() {
+  const candidates = [
+    path.resolve(process.cwd(), 'public', 'fallback', 'rocket.json'),
+    path.resolve(process.cwd(), '..', 'backend', 'data', 'rocket.json'),
+    path.resolve(process.cwd(), '..', 'backend', 'rocket_cache.json'),
+    path.resolve(process.cwd(), 'backend', 'data', 'rocket.json'),
+  ];
+  for (const filePath of candidates) {
+    try {
+      if (!fs.existsSync(filePath)) continue;
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      if (parsed && parsed.giovanni) return parsed;
+    } catch {}
+  }
+  return undefined;
+}
+
 async function getInitialRocketData() {
   try {
     const res = await fetch(`${API_BASE_URL}/api/rocket`, { next: { revalidate: 300 } });
     if (res.ok) {
-      return await res.json();
+      const data = await res.json();
+      if (data && data.giovanni) return data;
     }
-  } catch (err) {}
-  return undefined;
+  } catch {}
+  return readLocalRocketFallback();
 }
 
 export default async function RocketLeaderPage({ params }: PageProps) {
@@ -736,6 +757,7 @@ export default async function RocketLeaderPage({ params }: PageProps) {
         description: info.desc,
         url: canonicalUrl,
         mainEntityOfPage: canonicalUrl,
+        dateModified: '2026-11-28T12:00:00Z',
         author: { '@type': 'Person', name: 'David Faltus', url: `https://pogoevents.app/${lang}/about` },
         publisher: {
           '@type': 'Organization',
@@ -869,6 +891,7 @@ export default async function RocketLeaderPage({ params }: PageProps) {
         <h1 className="tab-seo-title" style={{ margin: '0 0 10px 0', fontSize: '1.55rem', fontWeight: 850 }}>
           {info.title}
         </h1>
+        <EditorialByline lang={lang} updatedAt="2026-11-28" />
         <p style={{ margin: '0 0 16px 0', fontSize: '0.94rem', color: 'var(--text-secondary)', lineHeight: 1.65 }}>
           {info.summary}
         </p>

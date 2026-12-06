@@ -1,0 +1,473 @@
+[
+  {
+    "name": "Regidrago",
+    "tier": "5",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/895.png",
+    "canBeShiny": false,
+    "cpRange": "1614 - 1699",
+    "boostedCpRange": "2017 - 2124",
+    "minCp": 1614,
+    "maxCp": 1699,
+    "minBoostedCp": 2017,
+    "maxBoostedCp": 2124,
+    "weatherBoosts": [
+      "Windy"
+    ],
+    "types": [
+      "Dragon"
+    ],
+    "counters": {
+      "bossName": "Regidrago",
+      "weaknesses": [
+        "Ice",
+        "Dragon",
+        "Fairy"
+      ],
+      "megaCounters": [
+        "Mega Abomasnow",
+        "Mega Glalie",
+        "Mega Rayquaza"
+      ],
+      "advancedCounters": [
+        "Shadow Mamoswine",
+        "Baxcalibur (Avalanche)",
+        "Mamoswine (Avalanche)",
+        "Shadow Weavile"
+      ],
+      "budgetCounters": [
+        "Glaceon (Avalanche)",
+        "Weavile (Avalanche)",
+        "Beartic (Ice Punch)",
+        "Aurorus (Weather Ball)"
+      ],
+      "minCp": 1614,
+      "maxCp": 1699,
+      "minBoostedCp": 2017,
+      "maxBoostedCp": 2124,
+      "weatherBoosts": [
+        "Windy"
+      ],
+      "playersRecommended": "2–3 hráči",
+      "difficultyTier": "trio",
+      "difficultyNotes": {
+        "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+        "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/REGIDRAGO/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "trio",
+    "playersRecommended": "2–3 hráči",
+    "difficultyNotes": {
+      "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+      "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/REGIDRAGO/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+  },
+  {
+    "name": "Shadow Dialga",
+    "tier": "shadow-5",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/483.png",
+    "canBeShiny": true,
+    "cpRange": "2145 - 2307",
+    "boostedCpRange": "2682 - 2884",
+    "minCp": 2145,
+    "maxCp": 2307,
+    "minBoostedCp": 2682,
+    "maxBoostedCp": 2884,
+    "weatherBoosts": [
+      "Snow",
+      "Windy"
+    ],
+    "types": [
+      "Steel",
+      "Dragon"
+    ],
+    "counters": {
+      "bossName": "Dialga (regular & Shadow)",
+      "weaknesses": [
+        "Fighting",
+        "Ground"
+      ],
+      "megaCounters": [
+        "Mega Lucario",
+        "Mega Blaziken",
+        "Mega Lopunny"
+      ],
+      "advancedCounters": [
+        "Terrakion (Sacred Sword)",
+        "Lucario (Aura Sphere)",
+        "Conkeldurr (Dynamic Punch)",
+        "Groudon (Precipice Blades)"
+      ],
+      "budgetCounters": [
+        "Machamp (Dynamic Punch)",
+        "Hariyama (Dynamic Punch)",
+        "Excadrill (Drill Run)",
+        "Breloom (Dynamic Punch)"
+      ],
+      "minCp": 2045,
+      "maxCp": 2307,
+      "minBoostedCp": 2682,
+      "maxBoostedCp": 2884,
+      "weatherBoosts": [
+        "Sněžení (Snow)",
+        "Větrno (Windy)"
+      ],
+      "playersRecommended": "2–3 hráči",
+      "difficultyTier": "trio",
+      "difficultyNotes": {
+        "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+        "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DIALGA/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "trio",
+    "playersRecommended": "2–3 hráči",
+    "difficultyNotes": {
+      "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+      "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DIALGA/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+  },
+  {
+    "name": "Mega Slowbro",
+    "tier": "mega",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10071.png",
+    "canBeShiny": true,
+    "cpRange": "1382 - 1454",
+    "boostedCpRange": "1728 - 1817",
+    "minCp": 1382,
+    "maxCp": 1454,
+    "minBoostedCp": 1728,
+    "maxBoostedCp": 1817,
+    "weatherBoosts": [
+      "Rainy",
+      "Windy"
+    ],
+    "types": [
+      "Water",
+      "Psychic"
+    ],
+    "counters": {
+      "bossName": "Mega Slowbro",
+      "weaknesses": [
+        "Electric",
+        "Grass",
+        "Bug",
+        "Ghost",
+        "Dark"
+      ],
+      "megaCounters": [
+        "Mega Manectric",
+        "Mega Ampharos",
+        "Mega Sceptile"
+      ],
+      "advancedCounters": [
+        "Xurkitree (Discharge)",
+        "Zekrom (Fusion Bolt)",
+        "Shadow Raikou",
+        "Shadow Electivire"
+      ],
+      "budgetCounters": [
+        "Electivire (Wild Charge)",
+        "Magnezone (Wild Charge)",
+        "Jolteon (Discharge)",
+        "Luxray (Wild Charge)"
+      ],
+      "minCp": 1382,
+      "maxCp": 1454,
+      "minBoostedCp": 1728,
+      "maxBoostedCp": 1817,
+      "weatherBoosts": [
+        "Rainy",
+        "Windy"
+      ],
+      "playersRecommended": "2–3 hráči",
+      "difficultyTier": "trio",
+      "difficultyNotes": {
+        "cs": "Zvládnutelné ve 2–3 hráčích se silnými countery a Mega evolucemi.",
+        "en": "Manageable with 2–3 players using strong counters and Megas."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/MEGA_SLOWBRO/levels/RAID_LEVEL_MEGA/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "trio",
+    "playersRecommended": "2–3 hráči",
+    "difficultyNotes": {
+      "cs": "Zvládnutelné ve 2–3 hráčích se silnými countery a Mega evolucemi.",
+      "en": "Manageable with 2–3 players using strong counters and Megas."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/MEGA_SLOWBRO/levels/RAID_LEVEL_MEGA/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+  },
+  {
+    "name": "Machamp",
+    "tier": "3",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png",
+    "canBeShiny": false,
+    "cpRange": "1667 - 1746",
+    "boostedCpRange": "2084 - 2183",
+    "minCp": 1667,
+    "maxCp": 1746,
+    "minBoostedCp": 2084,
+    "maxBoostedCp": 2183,
+    "weatherBoosts": [
+      "Cloudy"
+    ],
+    "types": [
+      "Fighting"
+    ],
+    "counters": {
+      "bossName": "Machamp",
+      "weaknesses": [
+        "Flying",
+        "Psychic",
+        "Fairy"
+      ],
+      "megaCounters": [
+        "Mega Rayquaza",
+        "Mega Pidgeot",
+        "Mega Alakazam"
+      ],
+      "advancedCounters": [
+        "Rayquaza (Dragon Ascent)",
+        "Shadow Moltres",
+        "Shadow Staraptor",
+        "Yveltal (Oblivion Wing)"
+      ],
+      "budgetCounters": [
+        "Staraptor (Fly)",
+        "Honchkrow (Sky Attack)",
+        "Unfezant (Sky Attack)",
+        "Togekiss (Air Slash)"
+      ],
+      "minCp": 1667,
+      "maxCp": 1746,
+      "minBoostedCp": 2084,
+      "maxBoostedCp": 2183,
+      "weatherBoosts": [
+        "Cloudy"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
+        "en": "Soloable by 1 player using recommended counters at Level 30+."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/MACHAMP/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
+      "en": "Soloable by 1 player using recommended counters at Level 30+."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/MACHAMP/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+  },
+  {
+    "name": "Tyranitar",
+    "tier": "3",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/248.png",
+    "canBeShiny": true,
+    "cpRange": "2103 - 2191",
+    "boostedCpRange": "2629 - 2739",
+    "minCp": 2103,
+    "maxCp": 2191,
+    "minBoostedCp": 2629,
+    "maxBoostedCp": 2739,
+    "weatherBoosts": [
+      "Partly cloudy",
+      "Fog"
+    ],
+    "types": [
+      "Rock",
+      "Dark"
+    ],
+    "counters": {
+      "bossName": "Mega Tyranitar",
+      "weaknesses": [
+        "Fighting (2x)",
+        "Water",
+        "Grass",
+        "Ground",
+        "Bug",
+        "Steel",
+        "Fairy"
+      ],
+      "megaCounters": [
+        "Mega Blaziken",
+        "Mega Lopunny"
+      ],
+      "advancedCounters": [
+        "Terrakion (Sacred Sword)",
+        "Keldeo (Sacred Sword)",
+        "Lucario (Aura Sphere)",
+        "Conkeldurr (Dynamic Punch)"
+      ],
+      "budgetCounters": [
+        "Machamp (Dynamic Punch)",
+        "Hariyama (Dynamic Punch)",
+        "Breloom (Dynamic Punch)",
+        "Sirfetch'd (Close Combat)"
+      ],
+      "minCp": 2114,
+      "maxCp": 2199,
+      "minBoostedCp": 2643,
+      "maxBoostedCp": 2749,
+      "weatherBoosts": [
+        "Mlha (Fog)",
+        "Částečně zataženo (Partly Cloudy)"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
+        "en": "Soloable by 1 player using recommended counters at Level 30+."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/TYRANITAR/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
+      "en": "Soloable by 1 player using recommended counters at Level 30+."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/TYRANITAR/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+  },
+  {
+    "name": "Beldum",
+    "tier": "1",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/374.png",
+    "canBeShiny": true,
+    "cpRange": "513 - 558",
+    "boostedCpRange": "642 - 697",
+    "minCp": 513,
+    "maxCp": 558,
+    "minBoostedCp": 642,
+    "maxBoostedCp": 697,
+    "weatherBoosts": [
+      "Snow",
+      "Windy"
+    ],
+    "types": [
+      "Steel",
+      "Psychic"
+    ],
+    "counters": {
+      "bossName": "Beldum",
+      "weaknesses": [
+        "Fire",
+        "Ground",
+        "Ghost",
+        "Dark"
+      ],
+      "megaCounters": [
+        "Mega Blaziken",
+        "Mega Charizard Y",
+        "Mega Houndoom"
+      ],
+      "advancedCounters": [
+        "Reshiram (Fusion Flare)",
+        "Shadow Chandelure",
+        "Shadow Entei",
+        "Shadow Moltres"
+      ],
+      "budgetCounters": [
+        "Chandelure (Overheat)",
+        "Charizard (Blast Burn)",
+        "Flareon (Overheat)",
+        "Darmanitan (Overheat)"
+      ],
+      "minCp": 513,
+      "maxCp": 558,
+      "minBoostedCp": 642,
+      "maxBoostedCp": 697,
+      "weatherBoosts": [
+        "Snow",
+        "Windy"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+        "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/BELDUM/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+      "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/BELDUM/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+  },
+  {
+    "name": "Larvitar",
+    "tier": "1",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/246.png",
+    "canBeShiny": true,
+    "cpRange": "548 - 594",
+    "boostedCpRange": "686 - 743",
+    "minCp": 548,
+    "maxCp": 594,
+    "minBoostedCp": 686,
+    "maxBoostedCp": 743,
+    "weatherBoosts": [
+      "Partly cloudy",
+      "Sunny"
+    ],
+    "types": [
+      "Rock",
+      "Ground"
+    ],
+    "counters": {
+      "bossName": "Larvitar",
+      "weaknesses": [
+        "Water (2x)",
+        "Grass (2x)",
+        "Fighting",
+        "Ground",
+        "Steel",
+        "Ice"
+      ],
+      "megaCounters": [
+        "Primal Kyogre",
+        "Mega Swampert",
+        "Mega Sceptile"
+      ],
+      "advancedCounters": [
+        "Kyogre (Origin Pulse)",
+        "Kartana (Razor Leaf)",
+        "Zarude (Vine Whip)",
+        "Shadow Swampert"
+      ],
+      "budgetCounters": [
+        "Swampert (Hydro Cannon)",
+        "Roserade (Grass Knot)",
+        "Gyarados (Hydro Pump)",
+        "Excadrill (Drill Run)"
+      ],
+      "minCp": 594,
+      "maxCp": 640,
+      "minBoostedCp": 742,
+      "maxBoostedCp": 800,
+      "weatherBoosts": [
+        "Slunečno (Sunny)",
+        "Částečně oblačno (Partly Cloudy)"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+        "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LARVITAR/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+      "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LARVITAR/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+  }
+]

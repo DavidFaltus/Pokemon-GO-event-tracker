@@ -19,6 +19,7 @@ import { pokemonRankings } from '../data/pokemonRankings';
 import { getRecommendedMegaForEvents } from '../utils/megaFilterHelper';
 import { apiFetch } from '../config';
 import { syncRaidDataToNativeOverlay } from '../utils/overlaySyncHelper';
+import { getRaidFilterBucket, normalizeRaidTier, sortRaidBossesDescending } from '../utils/raidTierUtils';
 import { Copy, Check, Search, Filter, Zap, Sparkles, Dna, ShieldCheck, ShieldAlert, Sliders, Globe, Sprout, CloudSun } from 'lucide-react';
 
 interface FilterGeneratorViewProps {
@@ -95,21 +96,26 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
       })
       .then(data => {
         if (isMounted && Array.isArray(data)) {
-          syncRaidDataToNativeOverlay(data, lang).catch(() => {});
+          const sortedData = sortRaidBossesDescending(data);
+          syncRaidDataToNativeOverlay(sortedData, lang).catch(() => {});
           const fetchedNames: string[] = [];
-          data.forEach(item => {
-            const tierStr = (item.tier || '').toLowerCase();
+          sortedData.forEach(item => {
             const nameStr = (item.name || '').toLowerCase();
-            const is5Star = tierStr === '5' || tierStr.includes('5') || tierStr.includes('legendary');
-            const isMega = tierStr.includes('mega') || tierStr.includes('primal') || nameStr.startsWith('mega ') || nameStr.startsWith('primal ');
+            const normTier = normalizeRaidTier(item.tier, item.name);
+            const bucket = getRaidFilterBucket({ tier: normTier, name: item.name });
+            const isTopTier = bucket === '6' || bucket === '5' || bucket === '4-mega';
+            const isPrimal = normTier === 'primal' || nameStr.startsWith('primal ');
+            const isMega = !isPrimal && (normTier === 'mega' || normTier === 'super-mega' || nameStr.startsWith('mega '));
 
-            // Keep 5-Star, Mega, and Shadow-5 raid bosses
-            if (is5Star || isMega) {
+            // Keep 6-Star (Primal/Super Mega/Mega Legendary), 5-Star, Shadow-5, and 4-Star/Mega raid bosses in descending order
+            if (isTopTier) {
               let cleanName = item.name.trim();
               cleanName = cleanName.replace(/\s+in\s+.*raids?/gi, '').replace(/\s+raids?/gi, '').trim();
               const base = getBasePokemonName(cleanName);
               let finalName = base;
-              if (isMega && !finalName.toLowerCase().startsWith('mega ') && !finalName.toLowerCase().startsWith('primal ')) {
+              if (isPrimal && !finalName.toLowerCase().startsWith('primal ')) {
+                finalName = `Primal ${finalName}`;
+              } else if (isMega && !finalName.toLowerCase().startsWith('mega ') && !finalName.toLowerCase().startsWith('primal ')) {
                 finalName = `Mega ${finalName}`;
               }
               if (finalName && !fetchedNames.includes(finalName)) {

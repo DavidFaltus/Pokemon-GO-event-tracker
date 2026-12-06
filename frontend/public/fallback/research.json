@@ -1,0 +1,98 @@
+[
+  {
+    "task": {
+      "cs": "Chyť 10 Pokémonů",
+      "en": "Catch 10 Pokémon"
+    },
+    "category": "catch",
+    "rewards": [
+      {
+        "name": "Magikarp",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/129.png",
+        "canBeShiny": true,
+        "minCp": 99,
+        "maxCp": 117
+      }
+    ]
+  },
+  {
+    "task": {
+      "cs": "Hoď 3× Great throw",
+      "en": "Make 3 Great Throws"
+    },
+    "category": "throw",
+    "rewards": [
+      {
+        "name": "Gastly",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/92.png",
+        "canBeShiny": true,
+        "minCp": 487,
+        "maxCp": 527
+      }
+    ]
+  },
+  {
+    "task": {
+      "cs": "Hoď 3× Excellent throw in a row",
+      "en": "Make 3 Excellent Throws in a row"
+    },
+    "category": "throw",
+    "rewards": [
+      {
+        "name": "Larvitar",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/246.png",
+        "canBeShiny": true,
+        "minCp": 411,
+        "maxCp": 445
+      }
+    ]
+  },
+  {
+    "task": {
+      "cs": "Win a Raid",
+      "en": "Win a Raid"
+    },
+    "category": "raid",
+    "rewards": [
+      {
+        "name": "Beldum",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/374.png",
+        "canBeShiny": true,
+        "minCp": 385,
+        "maxCp": 418
+      }
+    ]
+  },
+  {
+    "task": {
+      "cs": "Vylepši Pokémona 5×",
+      "en": "Power up Pokémon 5 times"
+    },
+    "category": "power_up",
+    "rewards": [
+      {
+        "name": "Bulbasaur",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png",
+        "canBeShiny": true,
+        "minCp": 442,
+        "maxCp": 477
+      }
+    ]
+  },
+  {
+    "task": {
+      "cs": "Protoč 5 Pokéstopů or Gyms",
+      "en": "Spin 5 PokéStops or Gyms"
+    },
+    "category": "spin",
+    "rewards": [
+      {
+        "name": "Ralts",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/280.png",
+        "canBeShiny": true,
+        "minCp": 206,
+        "maxCp": 231
+      }
+    ]
+  }
+]

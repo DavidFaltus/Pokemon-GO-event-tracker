@@ -9,14 +9,27 @@ import { TypeBadge } from './EventCard';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import type { EventData } from './EventCard';
 import { apiFetch } from '../config';
-import { Sparkles, Trophy, BookOpen, ChevronRight, Swords } from 'lucide-react';
+import { Sparkles, Trophy, ChevronRight, Swords, Clock, Zap } from 'lucide-react';
 import { CounterItem, WeatherIcon } from './CounterItem';
 import { getPokemonHubRating, getEvolutionInfo } from '../data/hubRatings';
 import { findRaidCounters, raidCountersDb } from '../data/raidCounters';
 import { resolveImage, handlePokemonImageError, SHADOW_ICON_URL, MEGA_ICON_URL, PRIMAL_ICON_URL, handleShadowIconError, handleMegaIconError, handlePrimalIconError } from '../utils/imageResolver';
 import { DirectRaidFilterBox } from './DirectRaidFilterBox';
 import { RaidDifficultyBox } from './RaidDifficultyBox';
-import { detectUserRegion, isPokemonInUserRegion, getRegionalInfo } from '../utils/regionalHelper';
+import { detectUserRegion, isPokemonInUserRegion } from '../utils/regionalHelper';
+import {
+  normalizeRaidTier,
+  sortRaidBossesDescending,
+  getRaidFilterBucket,
+  filterActiveMaxBattles,
+  formatMaxCpRange,
+  type RaidTier,
+  type RaidFilterBucket,
+  type MaxBattleBoss,
+} from '../utils/raidTierUtils';
+
+export { normalizeRaidTier };
+export type { RaidTier, MaxBattleBoss };
 
 const ShadowIcon: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
   <img
@@ -109,6 +122,7 @@ interface RaidViewProps {
   events?: EventData[]; // Left for compatibility
   lang: Language;
   initialBosses?: RaidBoss[];
+  initialMaxBosses?: MaxBattleBoss[];
   initialExpandedBoss?: string;
   onOpenFilterGenerator?: (bossName?: string) => void;
   onOpenGuide?: (slug: string) => void;
@@ -116,7 +130,7 @@ interface RaidViewProps {
 
 export interface RaidBoss {
   name: string;
-  tier: '1' | '3' | '5' | 'mega' | 'shadow-1' | 'shadow-3' | 'shadow-5';
+  tier: RaidTier;
   image: string;
   canBeShiny: boolean;
   cpRange?: string;
@@ -138,6 +152,7 @@ export interface RaidBoss {
 }
 
 const DEFAULT_FALLBACK_BOSS_SPECS: Array<{ key: string; name: string; tier: RaidBoss['tier'] }> = [
+  { key: 'mega rayquaza', name: 'Mega Rayquaza', tier: '6' },
   { key: 'zekrom', name: 'Zekrom', tier: '5' },
   { key: 'reshiram', name: 'Reshiram', tier: '5' },
   { key: 'necrozma', name: 'Necrozma', tier: '5' },
@@ -151,14 +166,13 @@ const DEFAULT_FALLBACK_BOSS_SPECS: Array<{ key: string; name: string; tier: Raid
   { key: 'giratina', name: 'Giratina', tier: '5' },
   { key: 'zacian', name: 'Zacian', tier: '5' },
   { key: 'zamazenta', name: 'Zamazenta', tier: '5' },
-  { key: 'mega rayquaza', name: 'Mega Rayquaza', tier: 'mega' },
+  { key: 'shadow mewtwo', name: 'Shadow Mewtwo', tier: 'shadow-5' },
+  { key: 'shadow raikou', name: 'Shadow Raikou', tier: 'shadow-5' },
   { key: 'mega lucario', name: 'Mega Lucario', tier: 'mega' },
   { key: 'mega tyranitar', name: 'Mega Tyranitar', tier: 'mega' },
   { key: 'mega garchomp', name: 'Mega Garchomp', tier: 'mega' },
   { key: 'mega gardevoir', name: 'Mega Gardevoir', tier: 'mega' },
   { key: 'mega charizard y', name: 'Mega Charizard Y', tier: 'mega' },
-  { key: 'shadow mewtwo', name: 'Shadow Mewtwo', tier: 'shadow-5' },
-  { key: 'shadow raikou', name: 'Shadow Raikou', tier: 'shadow-5' },
   { key: 'turtonator', name: 'Turtonator', tier: '3' },
   { key: 'drampa', name: 'Drampa', tier: '3' },
   { key: 'rockruff', name: 'Rockruff', tier: '1' },
@@ -169,83 +183,267 @@ const DEFAULT_FALLBACK_BOSS_SPECS: Array<{ key: string; name: string; tier: Raid
 ];
 
 export function buildFallbackRaidBosses(): RaidBoss[] {
-  return DEFAULT_FALLBACK_BOSS_SPECS.map((spec) => {
-    const counters = raidCountersDb[spec.key] || findRaidCounters(spec.name);
-    return {
-      name: spec.name,
-      tier: spec.tier,
-      image: resolveImage(undefined, 'raid', spec.name),
-      canBeShiny: true,
-      cpRange: counters ? `${counters.minCp} - ${counters.maxCp}` : undefined,
-      boostedCpRange: counters ? `${counters.minBoostedCp} - ${counters.maxBoostedCp}` : undefined,
-      weatherBoosts: counters?.weatherBoosts,
-      counters,
-    };
-  });
+  return sortRaidBossesDescending(
+    DEFAULT_FALLBACK_BOSS_SPECS.map((spec) => {
+      const counters = raidCountersDb[spec.key] || findRaidCounters(spec.name);
+      return {
+        name: spec.name,
+        tier: spec.tier,
+        image: resolveImage(undefined, 'raid', spec.name),
+        canBeShiny: true,
+        cpRange: counters ? `${counters.minCp} - ${counters.maxCp}` : undefined,
+        boostedCpRange: counters ? `${counters.minBoostedCp} - ${counters.maxBoostedCp}` : undefined,
+        weatherBoosts: counters?.weatherBoosts,
+        counters,
+      };
+    })
+  );
 }
 
 export interface RegionalInfo {
   regionCode: 'EMEA' | 'Americas' | 'Asia' | 'North' | 'South';
-  label: { cs: string; en: string; ja: string };
-  shortLabel: { cs: string; en: string; ja: string };
+  label: Record<Language, string>;
+  shortLabel: Record<Language, string>;
 }
 
 export const REGIONAL_POKEMON: Record<string, RegionalInfo> = {
   'uxie': {
     regionCode: 'Asia',
-    label: { cs: '🌏 Asie & Pacifik', en: '🌏 Asia-Pacific', ja: '🌏 アジア太平洋' },
-    shortLabel: { cs: '🌏 Asie & Pacifik', en: '🌏 Asia-Pacific', ja: '🌏 アジア' },
+    label: {
+      cs: '🌏 Asie & Pacifik',
+      en: '🌏 Asia-Pacific',
+      ja: '🌏 アジア太平洋',
+      ru: '🌏 Азия и Тихий океан',
+    },
+    shortLabel: {
+      cs: '🌏 Asie & Pacifik',
+      en: '🌏 Asia-Pacific',
+      ja: '🌏 アジア',
+      ru: '🌏 Азия',
+    },
   },
   'mesprit': {
     regionCode: 'EMEA',
-    label: { cs: '🇪🇺 Evropa, Blízký východ, Afrika & Indie', en: '🇪🇺 Europe, Middle East, Africa & India (EMEA)', ja: '🇪🇺 欧州・中東・アフリカ・インド' },
-    shortLabel: { cs: '🇪🇺 Evropa & EMEA', en: '🇪🇺 Europe / EMEA', ja: '🇪🇺 欧州・EMEA' },
+    label: {
+      cs: '🇪🇺 Evropa, Blízký východ, Afrika & Indie',
+      en: '🇪🇺 Europe, Middle East, Africa & India (EMEA)',
+      ja: '🇪🇺 欧州・中東・アフリカ・インド',
+      ru: '🇪🇺 Европа, Ближний Восток, Африка и Индия (EMEA)',
+    },
+    shortLabel: {
+      cs: '🇪🇺 Evropa & EMEA',
+      en: '🇪🇺 Europe / EMEA',
+      ja: '🇪🇺 欧州・EMEA',
+      ru: '🇪🇺 Европа / EMEA',
+    },
   },
   'azelf': {
     regionCode: 'Americas',
-    label: { cs: '🌎 Amerika & Grónsko', en: '🌎 Americas & Greenland', ja: '🌎 南北アメリカ・グリーンランド' },
-    shortLabel: { cs: '🌎 Amerika', en: '🌎 Americas', ja: '🌎 アメリカ' },
+    label: {
+      cs: '🌎 Amerika & Grónsko',
+      en: '🌎 Americas & Greenland',
+      ja: '🌎 南北アメリカ・グリーンランド',
+      ru: '🌎 Америка и Гренландия',
+    },
+    shortLabel: {
+      cs: '🌎 Amerika',
+      en: '🌎 Americas',
+      ja: '🌎 アメリカ',
+      ru: '🌎 Америка',
+    },
   },
   'kartana': {
     regionCode: 'North',
-    label: { cs: '🧭 Severní polokoule', en: '🧭 Northern Hemisphere', ja: '🧭 北半球' },
-    shortLabel: { cs: '🧭 Severní polokoule', en: '🧭 Northern Hemisphere', ja: '🧭 北半球' },
+    label: {
+      cs: '🧭 Severní polokoule',
+      en: '🧭 Northern Hemisphere',
+      ja: '🧭 北半球',
+      ru: '🧭 Северное полушарие',
+    },
+    shortLabel: {
+      cs: '🧭 Severní polokoule',
+      en: '🧭 Northern Hemisphere',
+      ja: '🧭 北半球',
+      ru: '🧭 Северное полушарие',
+    },
   },
   'celesteela': {
     regionCode: 'South',
-    label: { cs: '🧭 Jižní polokoule', en: '🧭 Southern Hemisphere', ja: '🧭 南半球' },
-    shortLabel: { cs: '🧭 Jižní polokoule', en: '🧭 Southern Hemisphere', ja: '🧭 南半球' },
-  }
+    label: {
+      cs: '🧭 Jižní polokoule',
+      en: '🧭 Southern Hemisphere',
+      ja: '🧭 南半球',
+      ru: '🧭 Южное полушарие',
+    },
+    shortLabel: {
+      cs: '🧭 Jižní polokoule',
+      en: '🧭 Southern Hemisphere',
+      ja: '🧭 南半球',
+      ru: '🧭 Южное полушарие',
+    },
+  },
 };
 
-type FilterTier = 'all' | '5' | 'mega' | '3' | '1';
-type RegionFilter = 'all' | 'EMEA' | 'Asia' | 'Americas';
+type FilterTier = 'all' | RaidFilterBucket | 'max';
 
-export function normalizeRaidTier(rawTier: any, bossName: string = ''): RaidBoss['tier'] {
-  const lowerName = bossName.toLowerCase();
-  const isShadow = lowerName.includes('shadow');
+const RAID_VIEW_COPY: Record<
+  Language,
+  {
+    allPill: string;
+    sixStarPill: string;
+    fourMegaPill: string;
+    maxPill: string;
+    maxColumnTitle: string;
+    maxColumnSubtitle: string;
+    liveNow: string;
+    viewEvent: string;
+    noBosses: string;
+    loading: string;
+    noCounters: string;
+    shinyToggleTitle: string;
+    shinyLabel: string;
+  }
+> = {
+  cs: {
+    allPill: 'Vše',
+    sixStarPill: '6★ / Primal',
+    fourMegaPill: '4★ / Mega',
+    maxPill: 'Max',
+    maxColumnTitle: 'Dynamax / Gigantamax',
+    maxColumnSubtitle: 'Právě probíhající speciální Max souboje',
+    liveNow: 'PRÁVĚ AKTIVNÍ',
+    viewEvent: 'Detail eventu',
+    noBosses: 'Žádní aktivní bossové v této kategorii.',
+    loading: 'Načítání raidů ze serveru...',
+    noCounters: 'Doporučené counters a CP pro tohoto bossa momentálně nejsou k dispozici.',
+    shinyToggleTitle: 'Přepnout Shiny náhled',
+    shinyLabel: 'Shiny',
+  },
+  en: {
+    allPill: 'All',
+    sixStarPill: '6★ / Primal',
+    fourMegaPill: '4★ / Mega',
+    maxPill: 'Max',
+    maxColumnTitle: 'Dynamax / Gigantamax',
+    maxColumnSubtitle: 'Special Max Battles active right now',
+    liveNow: 'LIVE NOW',
+    viewEvent: 'Event details',
+    noBosses: 'No active bosses in this category.',
+    loading: 'Loading raids from server...',
+    noCounters: 'Recommended counters and CP for this boss are currently unavailable.',
+    shinyToggleTitle: 'Toggle Shiny preview',
+    shinyLabel: 'Shiny',
+  },
+  ja: {
+    allPill: 'すべて',
+    sixStarPill: '6★ / ゲンシ',
+    fourMegaPill: '4★ / メガ',
+    maxPill: 'マックス',
+    maxColumnTitle: 'ダイマックス / キョダイマックス',
+    maxColumnSubtitle: '現在開催中のスペシャルマックスバトル',
+    liveNow: '開催中',
+    viewEvent: 'イベント詳細',
+    noBosses: 'このカテゴリのレイドはありません。',
+    loading: 'サーバーからレイド情報を読み込み中...',
+    noCounters: 'このボスの対策ポケモンとCP情報は現在利用できません。',
+    shinyToggleTitle: '色違いプレビュー切替',
+    shinyLabel: '色違い',
+  },
+  ru: {
+    allPill: 'Все',
+    sixStarPill: '6★ / Праймал',
+    fourMegaPill: '4★ / Мега',
+    maxPill: 'Макс',
+    maxColumnTitle: 'Динамакс / Гигантамакс',
+    maxColumnSubtitle: 'Специальные Макс-битвы, активные прямо сейчас',
+    liveNow: 'АКТИВНО СЕЙЧАС',
+    viewEvent: 'Детали события',
+    noBosses: 'В этой категории нет активных боссов.',
+    loading: 'Загрузка рейдов с сервера...',
+    noCounters: 'Рекомендуемые контр-покемоны и CP для этого босса сейчас недоступны.',
+    shinyToggleTitle: 'Переключить Шайни вид',
+    shinyLabel: 'Шайни',
+  },
+};
 
-  if (!rawTier) {
-    if (lowerName.includes('mega') || lowerName.includes('primal')) return 'mega';
-    if (isShadow) return 'shadow-5';
-    return '5';
+function getLocalizedMaxBossName(boss: MaxBattleBoss, lang: Language): string {
+  if (boss.localizedName && typeof boss.localizedName === 'object') {
+    const localized = boss.localizedName[lang];
+    if (localized && localized.trim()) return localized;
+  } else if (typeof boss.localizedName === 'string' && boss.localizedName.trim() && lang === 'en') {
+    return boss.localizedName.trim();
+  }
+  return getPokemonName(boss.name, lang);
+}
+
+function formatMaxMpCost(mpCost: number | string): string {
+  if (typeof mpCost === 'number' && Number.isFinite(mpCost)) {
+    return `${mpCost} MP`;
+  }
+  const str = String(mpCost || '').trim();
+  if (!str) return '400 MP';
+  return /mp$/i.test(str) ? str : `${str} MP`;
+}
+
+function formatMaxCountdown(endIso: string, nowMs: number, lang: Language): string {
+  const endMs = Date.parse(endIso);
+  if (!Number.isFinite(endMs)) return '';
+  const diffMs = Math.max(0, endMs - nowMs);
+  const totalMinutes = Math.max(1, Math.ceil(diffMs / 60000));
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+
+  let remaining = '';
+  if (days > 0) {
+    remaining =
+      lang === 'ja'
+        ? `${days}日${hours > 0 ? `${hours}時間` : ''}`
+        : lang === 'ru'
+        ? `${days}д ${hours}ч`
+        : `${days}d ${hours}h`;
+  } else if (hours > 0) {
+    remaining =
+      lang === 'ja'
+        ? `${hours}時間${minutes > 0 ? `${minutes}分` : ''}`
+        : lang === 'ru'
+        ? `${hours}ч ${minutes}м`
+        : `${hours}h ${minutes}m`;
+  } else {
+    remaining =
+      lang === 'ja'
+        ? `${minutes}分`
+        : lang === 'ru'
+        ? `${minutes}м`
+        : `${minutes}m`;
   }
 
-  const lower = String(rawTier).toLowerCase().trim();
-  const hasShadowInTier = lower.includes('shadow') || isShadow;
+  const localeMap: Record<Language, string> = {
+    cs: 'cs-CZ',
+    en: 'en-US',
+    ja: 'ja-JP',
+    ru: 'ru-RU',
+  };
+  let endTimeLabel = '';
+  try {
+    endTimeLabel = new Date(endMs).toLocaleTimeString(localeMap[lang] || 'en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    endTimeLabel = '';
+  }
 
-  if (lower.includes('mega') || lower.includes('primal')) return 'mega';
+  if (lang === 'cs') return endTimeLabel ? `Končí za ${remaining} (do ${endTimeLabel})` : `Končí za ${remaining}`;
+  if (lang === 'ja') return endTimeLabel ? `残り ${remaining} (${endTimeLabel}まで)` : `残り ${remaining}`;
+  if (lang === 'ru') return endTimeLabel ? `До конца ${remaining} (до ${endTimeLabel})` : `До конца ${remaining}`;
+  return endTimeLabel ? `Ends in ${remaining} (until ${endTimeLabel})` : `Ends in ${remaining}`;
+}
 
-  if (lower === '5' || lower.includes('5-star') || lower.includes('tier 5') || lower.includes('legendary') || lower.includes('5')) {
-    return hasShadowInTier ? 'shadow-5' : '5';
-  }
-  if (lower === '3' || lower.includes('3-star') || lower.includes('tier 3') || lower.includes('3')) {
-    return hasShadowInTier ? 'shadow-3' : '3';
-  }
-  if (lower === '1' || lower.includes('1-star') || lower.includes('tier 1') || lower.includes('1')) {
-    return hasShadowInTier ? 'shadow-1' : '1';
-  }
-  return '1';
+function getTierStyleKey(tier: RaidTier): string {
+  if (tier === '6' || tier === 'super-mega' || tier === 'primal') return '6';
+  if (tier.startsWith('shadow')) return 'shadow';
+  return tier;
 }
 
 export function normalizeRaidBoss(raw: any): RaidBoss {
@@ -296,17 +494,17 @@ export function normalizeRaidBoss(raw: any): RaidBoss {
   };
 }
 
-export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initialExpandedBoss, onOpenFilterGenerator, onOpenGuide }) => {
+export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initialMaxBosses, initialExpandedBoss, onOpenFilterGenerator, onOpenGuide }) => {
   const initialResolvedBosses = React.useMemo(() => {
     const baseRaw = (initialBosses && initialBosses.length > 0) ? initialBosses : buildFallbackRaidBosses();
-    const base = baseRaw.map(normalizeRaidBoss);
+    const base = sortRaidBossesDescending(baseRaw.map(normalizeRaidBoss));
     if (initialExpandedBoss) {
       const cleanTarget = initialExpandedBoss.toLowerCase().trim();
       const exists = base.some(b => b.name.toLowerCase() === cleanTarget || b.name.toLowerCase().includes(cleanTarget));
       if (!exists) {
         const counters = findRaidCounters(initialExpandedBoss);
         const tier = normalizeRaidTier(undefined, initialExpandedBoss);
-        return [
+        return sortRaidBossesDescending([
           {
             name: initialExpandedBoss,
             tier,
@@ -318,7 +516,7 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
             counters,
           },
           ...base,
-        ];
+        ]);
       }
     }
     return base;
@@ -351,13 +549,23 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
     });
   };
   const [bosses, setBosses] = useState<RaidBoss[]>(initialResolvedBosses);
+  const [maxBosses, setMaxBosses] = useState<MaxBattleBoss[]>(Array.isArray(initialMaxBosses) ? initialMaxBosses : []);
+  const [clientNowMs, setClientNowMs] = useState<number | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const t = translations[lang] || translations.cs;
+  const copy = RAID_VIEW_COPY[lang] || RAID_VIEW_COPY.en;
 
   useEffect(() => {
     let isMounted = true;
+
+    // Initialize client timestamp strictly client-side (avoids SSR/SSG hydration mismatch)
+    // and tick every 60s so Max Battles appear/disappear live without a rebuild
+    setClientNowMs(Date.now());
+    const liveClockInterval = setInterval(() => {
+      if (isMounted) setClientNowMs(Date.now());
+    }, 60 * 1000);
 
     const fetchRaids = async (forceNoCache: boolean = false) => {
       setError(null);
@@ -367,14 +575,14 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
         if (!response.ok) throw new Error('Failed to fetch raids');
         const data = await response.json();
         if (isMounted && Array.isArray(data) && data.length > 0) {
-          const normalizedData = data.map(normalizeRaidBoss);
+          const normalizedData = sortRaidBossesDescending(data.map(normalizeRaidBoss));
           if (initialExpandedBoss) {
             const cleanTarget = initialExpandedBoss.toLowerCase().trim();
             const exists = normalizedData.some((b: RaidBoss) => b.name.toLowerCase() === cleanTarget || b.name.toLowerCase().includes(cleanTarget));
             if (!exists) {
               const targetEntry = initialResolvedBosses.find(b => b.name.toLowerCase().includes(cleanTarget));
               if (targetEntry) {
-                setBosses([targetEntry, ...normalizedData]);
+                setBosses(sortRaidBossesDescending([targetEntry, ...normalizedData]));
                 return;
               }
             }
@@ -388,32 +596,57 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
       }
     };
 
+    const fetchMaxBattles = async (forceNoCache: boolean = false) => {
+      try {
+        const url = `/api/max-battles${forceNoCache ? '?nocache=true' : ''}`;
+        const response = await apiFetch(url, { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        const list = Array.isArray(data) ? data : data?.maxBattles || data?.bosses || data?.data;
+        if (isMounted && Array.isArray(list)) {
+          setMaxBosses(list as MaxBattleBoss[]);
+          setClientNowMs(Date.now());
+        }
+      } catch {
+        // Silent fallback: scheduled initialMaxBosses (if any) remain intact
+      }
+    };
+
     fetchRaids();
+    fetchMaxBattles();
 
     const handleFocus = () => {
+      setClientNowMs(Date.now());
       fetchRaids(true);
+      fetchMaxBattles(true);
     };
     window.addEventListener('focus', handleFocus);
 
     const interval = setInterval(() => {
       fetchRaids(true);
+      fetchMaxBattles(true);
     }, 10 * 60 * 1000);
 
     return () => {
       isMounted = false;
       window.removeEventListener('focus', handleFocus);
       clearInterval(interval);
+      clearInterval(liveClockInterval);
     };
   }, [lang, initialExpandedBoss, initialResolvedBosses]);
 
-  const getTierLabel = (tier: string) => {
+  const getTierLabel = (tier: RaidTier | string) => {
     switch (tier) {
+      case '6': return '6★ Raid';
+      case 'super-mega': return 'Super Mega 6★';
+      case 'primal': return 'Primal 6★';
       case '5': return '5★ Raid';
+      case 'shadow-5': return 'Shadow 5★';
+      case '4': return '4★ Raid';
       case 'mega': return 'Mega Raid';
       case '3': return '3★ Raid';
-      case '1': return '1★ Raid';
-      case 'shadow-5': return 'Shadow 5★';
       case 'shadow-3': return 'Shadow 3★';
+      case '1': return '1★ Raid';
       case 'shadow-1': return 'Shadow 1★';
       default: return 'Raid';
     }
@@ -421,7 +654,7 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
 
   const userRegion = React.useMemo(() => detectUserRegion(), []);
 
-  // Deduplicate and split composite boss names in frontend as safety fallback
+  // Deduplicate, split composite boss names, and sort strictly descending (6★ → 5★ → Shadow 5★ → 4★/Mega → 3★ → Shadow 3★ → 1★ → Shadow 1★)
   const processedBosses = React.useMemo(() => {
     const list: RaidBoss[] = [];
     const seen = new Set<string>();
@@ -438,24 +671,40 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
         }
       }
     }
-    return list;
+    return sortRaidBossesDescending(list);
   }, [bosses]);
 
-  const filteredBosses = processedBosses.filter(boss => {
-    // 1. Tier filter
-    const normTier = normalizeRaidTier(boss.tier, boss.name);
-    let tierMatch = true;
-    if (activeFilter === '5') tierMatch = normTier === '5' || normTier === 'shadow-5';
-    else if (activeFilter === 'mega') tierMatch = normTier === 'mega';
-    else if (activeFilter === '3') tierMatch = normTier === '3' || normTier === 'shadow-3';
-    else if (activeFilter === '1') tierMatch = normTier === '1' || normTier === 'shadow-1';
-    else if (activeFilter !== 'all') tierMatch = normTier === activeFilter;
+  const regionFilteredBosses = React.useMemo(
+    () => processedBosses.filter((boss) => isPokemonInUserRegion(boss.name, userRegion)),
+    [processedBosses, userRegion]
+  );
 
-    if (!tierMatch) return false;
+  const hasSixStarBosses = React.useMemo(
+    () => regionFilteredBosses.some((boss) => getRaidFilterBucket(boss) === '6'),
+    [regionFilteredBosses]
+  );
 
-    // 2. Automatically filter regional Pokemon belonging to other regions
-    return isPokemonInUserRegion(boss.name, userRegion);
-  });
+  const activeMaxBosses = React.useMemo(() => {
+    if (clientNowMs === null) return [];
+    return filterActiveMaxBattles(maxBosses, clientNowMs);
+  }, [maxBosses, clientNowMs]);
+
+  const hasActiveMaxBosses = activeMaxBosses.length > 0;
+
+  // Reset conditional filter pills back to 'all' if those categories disappear live
+  useEffect(() => {
+    if (activeFilter === 'max' && !hasActiveMaxBosses) {
+      setActiveFilter('all');
+    } else if (activeFilter === '6' && !hasSixStarBosses) {
+      setActiveFilter('all');
+    }
+  }, [activeFilter, hasActiveMaxBosses, hasSixStarBosses]);
+
+  const filteredBosses = React.useMemo(() => {
+    if (activeFilter === 'max') return [];
+    if (activeFilter === 'all') return regionFilteredBosses;
+    return regionFilteredBosses.filter((boss) => getRaidFilterBucket(boss) === activeFilter);
+  }, [regionFilteredBosses, activeFilter]);
   const toggleExpandBoss = (name: string, targetEl?: HTMLElement | null) => {
     if (expandedBoss === name) {
       setExpandedBoss(null);
@@ -569,11 +818,7 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
       ) : (
         <div className="no-counters-found">
           <p style={{ margin: 0, padding: '8px 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            {lang === 'ja' 
-              ? 'このボスの対策ポケモンとCP情報は現在利用できません。' 
-              : lang === 'cs' 
-              ? 'Doporučené counters a CP pro tohoto bossa momentálně nejsou k dispozici.' 
-              : 'Recommended counters and CP for this boss are currently unavailable.'}
+            {copy.noCounters}
           </p>
         </div>
       )}
@@ -586,7 +831,7 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
   if (loading) {
     return (
       <div className="loading-container" style={{ textAlign: 'center', padding: '40px' }}>
-        <p>{lang === 'ja' ? 'サーバーからレイド情報を読み込み中...' : lang === 'cs' ? 'Načítání raidů ze serveru...' : 'Loading raids from server...'}</p>
+        <p>{copy.loading}</p>
       </div>
     );
   }
@@ -599,6 +844,433 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
     );
   }
 
+  const showMaxColumn = hasActiveMaxBosses && (activeFilter === 'all' || activeFilter === 'max');
+  const showRaidsGrid = activeFilter !== 'max';
+
+  const renderMaxBattlesColumn = (focused: boolean) => (
+    <aside
+      className={`max-battles-column ${focused ? 'max-battles-focused' : ''}`}
+      aria-label={copy.maxColumnTitle}
+    >
+      <div className="max-battles-header">
+        <div className="max-battles-header-top">
+          <span className="max-live-badge">
+            <span className="max-live-dot" aria-hidden="true" />
+            {copy.liveNow}
+          </span>
+          <span className="max-count-pill">{activeMaxBosses.length}</span>
+        </div>
+        <h2 className="max-battles-title">
+          <Zap size={17} className="max-title-icon" />
+          {copy.maxColumnTitle}
+        </h2>
+        <p className="max-battles-subtitle">{copy.maxColumnSubtitle}</p>
+      </div>
+
+      <div className={`max-battles-cards-list ${focused ? 'max-battles-cards-grid' : ''}`}>
+        {activeMaxBosses.map((maxBoss) => {
+          const shinyKey = `max:${maxBoss.id}`;
+          const isShiny = shinyBosses.has(shinyKey);
+          const isGmax = maxBoss.maxType === 'gigantamax';
+          const badgeLabel = isGmax ? `G-Max ${maxBoss.tier}★` : `D-Max ${maxBoss.tier}★`;
+          const countdownText = clientNowMs !== null ? formatMaxCountdown(maxBoss.end, clientNowMs, lang) : '';
+
+          return (
+            <article key={maxBoss.id} className={`max-battle-card ${isGmax ? 'is-gigantamax' : 'is-dynamax'}`}>
+              <div className="max-battle-card-top">
+                <div className="max-avatar-wrap">
+                  {maxBoss.canBeShiny && (
+                    <button
+                      type="button"
+                      className={`shiny-poke-toggle-btn max-shiny-toggle ${isShiny ? 'active' : ''}`}
+                      title={copy.shinyToggleTitle}
+                      onClick={(e) => toggleShinyBoss(shinyKey, e)}
+                    >
+                      <Sparkles size={11} style={{ color: isShiny ? '#fff' : '#fbbf24' }} />
+                    </button>
+                  )}
+                  <img
+                    src={resolveImage(maxBoss.image, 'max-battles', maxBoss.name, isShiny)}
+                    alt={getLocalizedMaxBossName(maxBoss, lang)}
+                    width={58}
+                    height={58}
+                    loading="lazy"
+                    decoding="async"
+                    className="max-avatar-img"
+                    onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, maxBoss.name, isShiny)}
+                  />
+                </div>
+
+                <div className="max-boss-meta">
+                  <div className="max-badges-row">
+                    <span className={`max-tier-badge ${isGmax ? 'gmax' : 'dmax'}`}>
+                      {badgeLabel}
+                    </span>
+                    <span className="max-mp-badge">
+                      <img
+                        src="/images/items/max-particle.svg"
+                        alt="MP"
+                        width={14}
+                        height={14}
+                        className="max-mp-icon"
+                      />
+                      {formatMaxMpCost(maxBoss.mpCost)}
+                    </span>
+                  </div>
+
+                  <h3 className="max-boss-name">{getLocalizedMaxBossName(maxBoss, lang)}</h3>
+
+                  <div className="max-sub-badges">
+                    {maxBoss.canBeShiny && (
+                      <span className="shiny-star-badge max-shiny-pill">
+                        <Sparkles size={9} fill="currentColor" stroke="none" /> {copy.shinyLabel}
+                      </span>
+                    )}
+                    {(() => {
+                      const formattedCp = formatMaxCpRange(maxBoss.cpRange);
+                      return formattedCp ? (
+                        <span className="max-cp-pill">{formattedCp} CP</span>
+                      ) : null;
+                    })()}
+                  </div>
+
+                  {Array.isArray(maxBoss.types) && maxBoss.types.length > 0 && (
+                    <div className="max-types-row">
+                      {maxBoss.types.map((typeStr) => (
+                        <TypeBadge key={typeStr} typeStr={typeStr} lang={lang} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="max-battle-card-footer">
+                {countdownText && (
+                  <span className="max-countdown-pill">
+                    <Clock size={12} />
+                    {countdownText}
+                  </span>
+                )}
+                {maxBoss.eventID && (
+                  <Link
+                    href={`/${lang}/events/${maxBoss.eventID}`}
+                    className="max-event-link"
+                  >
+                    <span className="max-event-link-text">{maxBoss.eventName || copy.viewEvent}</span>
+                    <ChevronRight size={14} />
+                  </Link>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </aside>
+  );
+
+  const renderRaidsGrid = () => (
+    <div className="raid-bosses-grid">
+      {filteredBosses.length === 0 ? (
+        <div className="no-bosses-found" style={{ gridColumn: '1/-1', textAlign: 'center', padding: '20px' }}>
+          <p>{copy.noBosses}</p>
+        </div>
+      ) : (
+        filteredBosses.map((boss, idx) => {
+          const isExpanded = expandedBoss === boss.name;
+          const counters = boss.counters || findRaidCounters(boss.name);
+          const uniqueKey = `${boss.name}-${boss.tier}-${idx}`;
+          const isInline = isExpanded && inlineBossName === boss.name;
+          const tierStyleKey = getTierStyleKey(boss.tier);
+          const isPrimalBoss = boss.tier === 'primal' || boss.name.toLowerCase().includes('primal');
+          const isMegaBoss = !isPrimalBoss && (boss.tier === 'mega' || boss.tier === 'super-mega' || boss.name.toLowerCase().includes('mega'));
+          const isShadowBoss = !isPrimalBoss && !isMegaBoss && boss.tier.startsWith('shadow');
+
+          return (
+            <React.Fragment key={uniqueKey}>
+              <div
+                className={`raid-boss-card tier-${tierStyleKey} ${isInline ? 'expanded' : ''}`}
+              >
+                <div
+                  className="raid-boss-summary"
+                  onClick={(e) => toggleExpandBoss(boss.name, e.currentTarget)}
+                >
+                  {(() => {
+                    const isBossShiny = shinyBosses.has(boss.name);
+                    return (
+                      <div className="boss-img-wrapper" style={{ position: 'relative' }}>
+                        {boss.canBeShiny && (
+                          <button
+                            className={`shiny-poke-toggle-btn ${isBossShiny ? 'active' : ''}`}
+                            title={copy.shinyToggleTitle}
+                            onClick={(e) => toggleShinyBoss(boss.name, e)}
+                            style={{
+                              position: 'absolute',
+                              top: '-6px',
+                              left: '-6px',
+                              background: isBossShiny ? 'rgba(245, 158, 11, 0.95)' : 'rgba(15, 23, 42, 0.85)',
+                              border: '1px solid rgba(251, 191, 36, 0.7)',
+                              borderRadius: '50%',
+                              width: '20px',
+                              height: '20px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              cursor: 'pointer',
+                              padding: 0,
+                              zIndex: 6
+                            }}
+                          >
+                            <Sparkles size={11} style={{ color: isBossShiny ? '#fff' : '#fbbf24' }} />
+                          </button>
+                        )}
+                        {isPrimalBoss && (
+                          <PrimalIcon
+                            style={{
+                              position: 'absolute',
+                              top: '-4px',
+                              right: '-4px',
+                              width: '18px',
+                              height: '18px'
+                            }}
+                          />
+                        )}
+                        {isMegaBoss && (
+                          <MegaIcon
+                            style={{
+                              position: 'absolute',
+                              top: '-4px',
+                              right: '-4px',
+                              width: '18px',
+                              height: '18px'
+                            }}
+                          />
+                        )}
+                        {isShadowBoss && (
+                          <ShadowIcon
+                            className="shadow-aura-effect"
+                            style={{
+                              position: 'absolute',
+                              top: '-4px',
+                              right: '-4px',
+                              width: '18px',
+                              height: '18px'
+                            }}
+                          />
+                        )}
+                        <img
+                          src={resolveImage(boss.image, 'raid', boss.name, isBossShiny)}
+                          alt={getPokemonName(boss.name, lang)}
+                          width={64}
+                          height={64}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            handlePokemonImageError(e.target as HTMLImageElement, boss.name, isBossShiny);
+                          }}
+                          className="boss-avatar-img"
+                        />
+                      </div>
+                    );
+                  })()}
+
+                  <div className="boss-meta-info">
+                    <span className={`boss-tier-badge tier-${tierStyleKey}`}>
+                      {getTierLabel(boss.tier)}
+                    </span>
+                    <h3 className="boss-title-name" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                      <Link
+                        href={`/${lang}/raids/${boss.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-counters`}
+                        onClick={(e) => e.preventDefault()}
+                        style={{ color: 'inherit', textDecoration: 'none' }}
+                      >
+                        {getPokemonName(boss.name, lang)}
+                      </Link>
+                      {/* PoGO Hub Rating & Evolution Info */}
+                      {(() => {
+                        const rating = getPokemonHubRating(boss.name);
+                        const evoInfo = getEvolutionInfo(boss.name);
+                        const showEvo = evoInfo && ['S', 'A+', 'A'].includes(evoInfo.rating) && boss.name.toLowerCase() !== evoInfo.evolution.toLowerCase();
+
+                        if (!rating && !showEvo) return null;
+
+                        return (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                            {rating && (
+                              <HubRatingBadge rating={rating} lang={lang} />
+                            )}
+                            {showEvo && (
+                              <span
+                                style={{
+                                  fontSize: '0.62rem',
+                                  color: '#34d399',
+                                  fontWeight: 600,
+                                  backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                                  border: '1px solid rgba(16, 185, 129, 0.25)',
+                                  padding: '1px 5px',
+                                  borderRadius: '4px',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '3px'
+                                }}
+                              >
+                                <span>➔ {boss.tier.startsWith('shadow') ? (lang === 'ja' ? 'シャドウ' : 'Shadow') : ''} {getPokemonName(evoInfo.evolution, lang)}</span>
+                                <span style={{ fontWeight: 800 }}>({evoInfo.rating})</span>
+                              </span>
+                            )}
+                          </span>
+                        );
+                      })()}
+                    </h3>
+
+                    {boss.canBeShiny && (
+                      <div style={{ marginTop: '3px', display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                        <span className="shiny-star-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '1px 5px', fontSize: '0.65rem', borderRadius: '4px', backgroundColor: 'rgba(251, 191, 36, 0.1)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.2)' }}>
+                          <Sparkles size={8} fill="currentColor" stroke="none" /> {copy.shinyLabel}
+                        </span>
+                        {(() => {
+                          const regInfo = REGIONAL_POKEMON[boss.name.toLowerCase()];
+                          if (!regInfo) return null;
+                          return (
+                            <span
+                              className="regional-boss-badge"
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                                padding: '1px 6px',
+                                fontSize: '0.65rem',
+                                fontWeight: 600,
+                                borderRadius: '4px',
+                                backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                                border: '1px solid rgba(96, 165, 250, 0.3)',
+                                color: '#93c5fd'
+                              }}
+                            >
+                              {regInfo.shortLabel[lang] || regInfo.shortLabel.en}
+                            </span>
+                          );
+                        })()}
+                      </div>
+                    )}
+
+                    {!boss.canBeShiny && (() => {
+                      const regInfo = REGIONAL_POKEMON[boss.name.toLowerCase()];
+                      if (!regInfo) return null;
+                      return (
+                        <div style={{ marginTop: '3px' }}>
+                          <span
+                            className="regional-boss-badge"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '3px',
+                              padding: '1px 6px',
+                              fontSize: '0.65rem',
+                              fontWeight: 600,
+                              borderRadius: '4px',
+                              backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                              border: '1px solid rgba(96, 165, 250, 0.3)',
+                              color: '#93c5fd'
+                            }}
+                          >
+                            {regInfo.shortLabel[lang] || regInfo.shortLabel.en}
+                          </span>
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  <div className="boss-right-info" style={{ marginLeft: 'auto', marginRight: '16px', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', textAlign: 'right' }}>
+                    {/* CP range */}
+                    {counters && counters.maxCp > 0 ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1px' }}>
+                        <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                          {counters.minCp} – <strong className="hundo-label" style={{ fontWeight: 700 }}>{counters.maxCp} CP</strong>
+                        </span>
+                        {counters.maxBoostedCp > 0 && (
+                          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                            <span style={{ color: '#60a5fa' }}>⚡</span> {counters.minBoostedCp} – <strong className="hundo-label-boost" style={{ fontWeight: 600 }}>{counters.maxBoostedCp} CP</strong>
+                          </span>
+                        )}
+                      </div>
+                    ) : boss.cpRange ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1px' }}>
+                        <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                          {boss.cpRange} CP
+                        </span>
+                        {boss.boostedCpRange && (
+                          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                            <span style={{ color: '#60a5fa' }}>⚡</span> {boss.boostedCpRange} CP
+                          </span>
+                        )}
+                      </div>
+                    ) : null}
+
+                    {/* Weather Boosts */}
+                    {counters && counters.weatherBoosts.length > 0 ? (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        {counters.weatherBoosts.map((w: string) => <WeatherIcon key={w} weatherStr={w} />)}
+                      </div>
+                    ) : boss.weatherBoosts && boss.weatherBoosts.length > 0 ? (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        {boss.weatherBoosts.map((w: string) => <WeatherIcon key={w} weatherStr={w} />)}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="expand-chevron">
+                    {isExpanded ? '▲' : '▼'}
+                  </div>
+                </div>
+
+                {/* Inline expansion if single item in row */}
+                {isInline && renderRaidDetails(boss, counters)}
+              </div>
+
+              {/* Glassmorphic Modal Overlay if multi-column desktop grid */}
+              {isExpanded && !isInline && (
+                <div className="event-modal-overlay" onClick={() => setExpandedBoss(null)}>
+                  <div className="event-modal-content" onClick={(e) => e.stopPropagation()}>
+                    <button className="modal-close-btn" onClick={() => setExpandedBoss(null)} aria-label="Close">
+                      ✕
+                    </button>
+
+                    <div className="modal-header-section">
+                      <div className="boss-img-wrapper" style={{ width: '80px', height: '80px' }}>
+                        <img
+                          src={resolveImage(boss.image, 'raid', boss.name)}
+                          alt={getPokemonName(boss.name, lang)}
+                          width={80}
+                          height={80}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            handlePokemonImageError(e.target as HTMLImageElement, boss.name);
+                          }}
+                          className="boss-avatar-img"
+                        />
+                      </div>
+                      <div className="modal-header-info">
+                        <span className={`boss-tier-badge tier-${tierStyleKey}`}>
+                          {getTierLabel(boss.tier)}
+                        </span>
+                        <h3 className="boss-title-name" style={{ margin: 0 }}>
+                          {getPokemonName(boss.name, lang)}
+                        </h3>
+                      </div>
+                    </div>
+
+                    {renderRaidDetails(boss, counters)}
+                  </div>
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })
+      )}
+    </div>
+  );
+
   return (
     <div className="raid-view-container">
       {/* Unified Header Card */}
@@ -609,338 +1281,70 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
         </div>
         <h1 className="tab-seo-title">{t.tabs_raid}</h1>
         <p className="tab-seo-description">{(t as any).seo_raid_desc}</p>
-        {/* Tier Filter Pills */}
+        {/* Tier Filter Pills (Strict descending in-game star order) */}
         <div className="filter-pill-container font-small" style={{ marginTop: '4px' }}>
-          <button 
-            className={`filter-pill ${activeFilter === 'all' ? 'active' : ''}`} 
+          <button
+            className={`filter-pill ${activeFilter === 'all' ? 'active' : ''}`}
             onClick={() => { setActiveFilter('all'); setExpandedBoss(null); }}
           >
-            {lang === 'ja' ? 'すべて' : lang === 'cs' ? 'Vše' : 'All'}
+            {copy.allPill}
           </button>
-          <button 
-            className={`filter-pill ${activeFilter === '5' ? 'active' : ''}`} 
+          {hasSixStarBosses && (
+            <button
+              className={`filter-pill ${activeFilter === '6' ? 'active' : ''}`}
+              onClick={() => { setActiveFilter('6'); setExpandedBoss(null); }}
+            >
+              {copy.sixStarPill}
+            </button>
+          )}
+          <button
+            className={`filter-pill ${activeFilter === '5' ? 'active' : ''}`}
             onClick={() => { setActiveFilter('5'); setExpandedBoss(null); }}
           >
             5★
           </button>
-          <button 
-            className={`filter-pill ${activeFilter === 'mega' ? 'active' : ''}`} 
-            onClick={() => { setActiveFilter('mega'); setExpandedBoss(null); }}
+          <button
+            className={`filter-pill ${activeFilter === '4-mega' ? 'active' : ''}`}
+            onClick={() => { setActiveFilter('4-mega'); setExpandedBoss(null); }}
           >
-            Mega
+            {copy.fourMegaPill}
           </button>
-          <button 
-            className={`filter-pill ${activeFilter === '3' ? 'active' : ''}`} 
+          <button
+            className={`filter-pill ${activeFilter === '3' ? 'active' : ''}`}
             onClick={() => { setActiveFilter('3'); setExpandedBoss(null); }}
           >
             3★
           </button>
-          <button 
-            className={`filter-pill ${activeFilter === '1' ? 'active' : ''}`} 
+          <button
+            className={`filter-pill ${activeFilter === '1' ? 'active' : ''}`}
             onClick={() => { setActiveFilter('1'); setExpandedBoss(null); }}
           >
             1★
           </button>
+          {hasActiveMaxBosses && (
+            <button
+              className={`filter-pill max-pill ${activeFilter === 'max' ? 'active' : ''}`}
+              onClick={() => { setActiveFilter('max'); setExpandedBoss(null); }}
+            >
+              <span className="max-pill-dot" aria-hidden="true" />
+              {copy.maxPill}
+              <span className="max-pill-count">{activeMaxBosses.length}</span>
+            </button>
+          )}
         </div>
       </header>
 
-      {/* Grid of bosses */}
-      <div className="raid-bosses-grid">
-        {filteredBosses.length === 0 ? (
-          <div className="no-bosses-found" style={{ gridColumn: '1/-1', textAlign: 'center', padding: '20px' }}>
-            <p>{lang === 'ja' ? 'このカテゴリのレイドはありません。' : lang === 'cs' ? 'Žádní aktivní bossové v této kategorii.' : 'No active bosses in this category.'}</p>
-          </div>
-        ) : (
-          filteredBosses.map((boss, idx) => {
-            const isExpanded = expandedBoss === boss.name;
-            const counters = boss.counters || findRaidCounters(boss.name);
-            const uniqueKey = `${boss.name}-${boss.tier}-${idx}`;
-            const isInline = isExpanded && inlineBossName === boss.name;
-
-            return (
-              <React.Fragment key={uniqueKey}>
-                <div 
-                  className={`raid-boss-card tier-${boss.tier.startsWith('shadow') ? 'shadow' : boss.tier} ${isInline ? 'expanded' : ''}`}
-                >
-                  <div 
-                    className="raid-boss-summary" 
-                    onClick={(e) => toggleExpandBoss(boss.name, e.currentTarget)}
-                  >
-                    {(() => {
-                      const isBossShiny = shinyBosses.has(boss.name);
-                      return (
-                        <div className="boss-img-wrapper" style={{ position: 'relative' }}>
-                          {boss.canBeShiny && (
-                            <button
-                              className={`shiny-poke-toggle-btn ${isBossShiny ? 'active' : ''}`}
-                              title={lang === 'cs' ? 'Přepnout Shiny náhled' : 'Toggle Shiny preview'}
-                              onClick={(e) => toggleShinyBoss(boss.name, e)}
-                              style={{
-                                position: 'absolute',
-                                top: '-6px',
-                                left: '-6px',
-                                background: isBossShiny ? 'rgba(245, 158, 11, 0.95)' : 'rgba(15, 23, 42, 0.85)',
-                                border: '1px solid rgba(251, 191, 36, 0.7)',
-                                borderRadius: '50%',
-                                width: '20px',
-                                height: '20px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                cursor: 'pointer',
-                                padding: 0,
-                                zIndex: 6
-                              }}
-                            >
-                              <Sparkles size={11} style={{ color: isBossShiny ? '#fff' : '#fbbf24' }} />
-                            </button>
-                          )}
-                          {boss.name.toLowerCase().includes('primal') && (
-                            <PrimalIcon 
-                              style={{ 
-                                position: 'absolute', 
-                                top: '-4px', 
-                                right: '-4px',
-                                width: '18px',
-                                height: '18px'
-                              }} 
-                            />
-                          )}
-                          {!boss.name.toLowerCase().includes('primal') && (boss.tier === 'mega' || boss.name.toLowerCase().includes('mega')) && (
-                            <MegaIcon 
-                              style={{ 
-                                position: 'absolute', 
-                                top: '-4px', 
-                                right: '-4px',
-                                width: '18px',
-                                height: '18px'
-                              }} 
-                            />
-                          )}
-                          {!boss.name.toLowerCase().includes('primal') && boss.tier !== 'mega' && !boss.name.toLowerCase().includes('mega') && boss.tier.startsWith('shadow') && (
-                            <ShadowIcon 
-                              className="shadow-aura-effect" 
-                              style={{ 
-                                position: 'absolute', 
-                                top: '-4px', 
-                                right: '-4px',
-                                width: '18px',
-                                height: '18px'
-                              }} 
-                            />
-                          )}
-                          <img 
-                            src={resolveImage(boss.image, 'raid', boss.name, isBossShiny)} 
-                            alt={getPokemonName(boss.name, lang)}
-                            width={64}
-                            height={64}
-                            loading="lazy"
-                            decoding="async"
-                            onError={(e) => {
-                              handlePokemonImageError(e.target as HTMLImageElement, boss.name, isBossShiny);
-                            }}
-                            className="boss-avatar-img"
-                          />
-                        </div>
-                      );
-                    })()}
-                    
-                    <div className="boss-meta-info">
-                       <span className={`boss-tier-badge tier-${boss.tier.startsWith('shadow') ? 'shadow' : boss.tier}`}>
-                         {getTierLabel(boss.tier)}
-                       </span>
-                       <h3 className="boss-title-name" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
-                         <Link
-                           href={`/${lang}/raids/${boss.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-counters`}
-                           onClick={(e) => e.preventDefault()}
-                           style={{ color: 'inherit', textDecoration: 'none' }}
-                         >
-                           {getPokemonName(boss.name, lang)}
-                         </Link>
-                         {/* PoGO Hub Rating & Evolution Info */}
-                         {(() => {
-                           const rating = getPokemonHubRating(boss.name);
-                           const evoInfo = getEvolutionInfo(boss.name);
-                           const showEvo = evoInfo && ['S', 'A+', 'A'].includes(evoInfo.rating) && boss.name.toLowerCase() !== evoInfo.evolution.toLowerCase();
-                           
-                           if (!rating && !showEvo) return null;
-                           
-                           return (
-                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                               {rating && (
-                                 <HubRatingBadge rating={rating} lang={lang} />
-                               )}
-                               {showEvo && (
-                                 <span 
-                                   style={{ 
-                                     fontSize: '0.62rem', 
-                                     color: '#34d399', 
-                                     fontWeight: 600, 
-                                     backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                                     border: '1px solid rgba(16, 185, 129, 0.25)',
-                                     padding: '1px 5px',
-                                     borderRadius: '4px',
-                                     display: 'inline-flex',
-                                     alignItems: 'center',
-                                     gap: '3px'
-                                   }}
-                                 >
-                                   <span>➔ {boss.tier.startsWith('shadow') ? (lang === 'ja' ? 'シャドウ' : 'Shadow') : ''} {getPokemonName(evoInfo.evolution, lang)}</span>
-                                   <span style={{ fontWeight: 800 }}>({evoInfo.rating})</span>
-                                 </span>
-                               )}
-                             </span>
-                           );
-                         })()}
-                       </h3>
-
-                       {boss.canBeShiny && (
-                         <div style={{ marginTop: '3px', display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-                           <span className="shiny-star-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '1px 5px', fontSize: '0.65rem', borderRadius: '4px', backgroundColor: 'rgba(251, 191, 36, 0.1)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.2)' }}>
-                             <Sparkles size={8} fill="currentColor" stroke="none" /> {lang === 'ja' ? 'ひかる' : 'Shiny'}
-                           </span>
-                           {(() => {
-                             const regInfo = REGIONAL_POKEMON[boss.name.toLowerCase()];
-                             if (!regInfo) return null;
-                             return (
-                               <span 
-                                 className="regional-boss-badge"
-                                 style={{
-                                   display: 'inline-flex',
-                                   alignItems: 'center',
-                                   gap: '3px',
-                                   padding: '1px 6px',
-                                   fontSize: '0.65rem',
-                                   fontWeight: 600,
-                                   borderRadius: '4px',
-                                   backgroundColor: 'rgba(59, 130, 246, 0.15)',
-                                   border: '1px solid rgba(96, 165, 250, 0.3)',
-                                   color: '#93c5fd'
-                                 }}
-                               >
-                                 {regInfo.shortLabel[lang] || regInfo.shortLabel.cs}
-                               </span>
-                             );
-                           })()}
-                         </div>
-                       )}
-
-                       {!boss.canBeShiny && (() => {
-                         const regInfo = REGIONAL_POKEMON[boss.name.toLowerCase()];
-                         if (!regInfo) return null;
-                         return (
-                           <div style={{ marginTop: '3px' }}>
-                             <span 
-                               className="regional-boss-badge"
-                               style={{
-                                 display: 'inline-flex',
-                                 alignItems: 'center',
-                                 gap: '3px',
-                                 padding: '1px 6px',
-                                 fontSize: '0.65rem',
-                                 fontWeight: 600,
-                                 borderRadius: '4px',
-                                 backgroundColor: 'rgba(59, 130, 246, 0.15)',
-                                 border: '1px solid rgba(96, 165, 250, 0.3)',
-                                 color: '#93c5fd'
-                               }}
-                             >
-                               {regInfo.shortLabel[lang] || regInfo.shortLabel.cs}
-                             </span>
-                           </div>
-                         );
-                       })()}
-                     </div>
-
-                    <div className="boss-right-info" style={{ marginLeft: 'auto', marginRight: '16px', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', textAlign: 'right' }}>
-                      {/* CP range */}
-                      {counters && counters.maxCp > 0 ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1px' }}>
-                          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                            {counters.minCp} – <strong className="hundo-label" style={{ fontWeight: 700 }}>{counters.maxCp} CP</strong>
-                          </span>
-                          {counters.maxBoostedCp > 0 && (
-                            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                              <span style={{ color: '#60a5fa' }}>⚡</span> {counters.minBoostedCp} – <strong className="hundo-label-boost" style={{ fontWeight: 600 }}>{counters.maxBoostedCp} CP</strong>
-                            </span>
-                          )}
-                        </div>
-                      ) : boss.cpRange ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1px' }}>
-                          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                            {boss.cpRange} CP
-                          </span>
-                          {boss.boostedCpRange && (
-                            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                              <span style={{ color: '#60a5fa' }}>⚡</span> {boss.boostedCpRange} CP
-                            </span>
-                          )}
-                        </div>
-                      ) : null}
-
-                      {/* Weather Boosts */}
-                      {counters && counters.weatherBoosts.length > 0 ? (
-                        <div style={{ display: 'flex', gap: '4px' }}>
-                          {counters.weatherBoosts.map((w: string) => <WeatherIcon key={w} weatherStr={w} />)}
-                        </div>
-                      ) : boss.weatherBoosts && boss.weatherBoosts.length > 0 ? (
-                        <div style={{ display: 'flex', gap: '4px' }}>
-                          {boss.weatherBoosts.map((w: string) => <WeatherIcon key={w} weatherStr={w} />)}
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <div className="expand-chevron">
-                      {isExpanded ? '▲' : '▼'}
-                    </div>
-                  </div>
-
-                  {/* Inline expansion if single item in row */}
-                  {isInline && renderRaidDetails(boss, counters)}
-                </div>
-
-                {/* Glassmorphic Modal Overlay if multi-column desktop grid */}
-                {isExpanded && !isInline && (
-                  <div className="event-modal-overlay" onClick={() => setExpandedBoss(null)}>
-                    <div className="event-modal-content" onClick={(e) => e.stopPropagation()}>
-                      <button className="modal-close-btn" onClick={() => setExpandedBoss(null)} aria-label="Close">
-                        ✕
-                      </button>
-
-                      <div className="modal-header-section">
-                        <div className="boss-img-wrapper" style={{ width: '80px', height: '80px' }}>
-                          <img 
-                            src={resolveImage(boss.image, 'raid', boss.name)} 
-                            alt={getPokemonName(boss.name, lang)}
-                            width={80}
-                            height={80}
-                            loading="lazy"
-                            decoding="async"
-                            onError={(e) => {
-                              handlePokemonImageError(e.target as HTMLImageElement, boss.name);
-                            }}
-                            className="boss-avatar-img"
-                          />
-                        </div>
-                        <div className="modal-header-info">
-                          <span className={`boss-tier-badge tier-${boss.tier.startsWith('shadow') ? 'shadow' : boss.tier}`}>
-                            {getTierLabel(boss.tier)}
-                          </span>
-                          <h3 className="boss-title-name" style={{ margin: 0 }}>
-                            {getPokemonName(boss.name, lang)}
-                          </h3>
-                        </div>
-                      </div>
-
-                      {renderRaidDetails(boss, counters)}
-                    </div>
-                  </div>
-                )}
-              </React.Fragment>
-            );
-          })
-        )}
-      </div>
+      {/* Main Content: 2-column split ONLY when active Max Battles exist and filter is 'all' */}
+      {showMaxColumn && showRaidsGrid ? (
+        <div className="raid-view-split-layout">
+          <div className="raid-view-main-column">{renderRaidsGrid()}</div>
+          {renderMaxBattlesColumn(false)}
+        </div>
+      ) : showMaxColumn && !showRaidsGrid ? (
+        renderMaxBattlesColumn(true)
+      ) : (
+        renderRaidsGrid()
+      )}
     </div>
   );
 };

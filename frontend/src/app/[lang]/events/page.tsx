@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import App from '@/App';
 import type { Language } from '@/data/translations';
+import { buildAlternates } from '@/utils/seoHelper';
+import { apiFetch } from '@/config';
+import { getLocalCachedEvents, mergeEventRecords } from '@/utils/serverEventLoader';
 
 export const revalidate = 300;
 
@@ -41,35 +44,38 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: titles[lang] || titles.en,
     description: descriptions[lang] || descriptions.en,
-    alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        'cs': `https://pogoevents.app/cs`,
-        'en': `https://pogoevents.app/en`,
-        'ja': `https://pogoevents.app/ja`,
-        'ru': `https://pogoevents.app/ru`,
-      },
-    },
+    robots: { index: false, follow: true },
+    alternates: buildAlternates(lang, '', 'https://pogoevents.app/api/agent/events.md'),
     openGraph: {
       title: titles[lang] || titles.en,
       description: descriptions[lang] || descriptions.en,
       url: canonicalUrl,
-      images: [{ url: 'https://pogoevents.app/logo-banner.jpg', width: 1200, height: 630, alt: 'PoGo Events' }]
-    }
+      images: [{ url: 'https://pogoevents.app/logo-banner.jpg', width: 1200, height: 630, alt: 'PoGo Events' }],
+    },
   };
 }
 
-import { API_BASE_URL } from '@/config';
-
 async function getInitialEvents() {
+  const localEvents = getLocalCachedEvents();
+  const mergedMap = new Map<string, any>();
+  for (const ev of localEvents) {
+    if (ev.eventID) mergedMap.set(ev.eventID, ev);
+  }
+
   try {
-    const res = await fetch(`${API_BASE_URL}/api/events`, { next: { revalidate: 300 } });
+    const res = await apiFetch('/api/events', { next: { revalidate: 300 } });
     if (res.ok) {
       const data = await res.json();
-      return Array.isArray(data) ? data : data.events || [];
+      const list = Array.isArray(data) ? data : data.events || [];
+      for (const ev of list) {
+        const id = ev?.eventID || ev?.id;
+        if (id) {
+          mergedMap.set(id, mergeEventRecords(mergedMap.get(id), { ...ev, eventID: id }));
+        }
+      }
     }
-  } catch (err) {}
-  return [];
+  } catch {}
+  return Array.from(mergedMap.values());
 }
 
 export default async function EventsListPage({ params }: PageProps) {

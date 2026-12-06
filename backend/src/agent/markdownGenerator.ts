@@ -1,4 +1,5 @@
 import { EventData, ScrapedRaidBoss, EnrichedResearchTask, EnrichedEggGroup, SpecialEventDetails } from '../types';
+import { CANONICAL_RAID_TIER_ORDER, sortRaidBossesDescending } from '../ingest/enrichmentPipelines';
 
 export type AgentLanguage = 'cs' | 'en' | 'ja' | 'ru';
 
@@ -23,14 +24,16 @@ export function generateEventsMarkdown(
   const now = new Date();
 
   const active = events.filter(e => {
+    if (!e.start || !e.end) return false;
     const start = new Date(e.start);
     const end = new Date(e.end);
-    return start <= now && now <= end;
+    return !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && start <= now && now <= end;
   });
 
   const upcoming = events.filter(e => {
+    if (!e.start) return true;
     const start = new Date(e.start);
-    return start > now;
+    return !Number.isNaN(start.getTime()) && start > now;
   });
 
   const titleByLang: Record<AgentLanguage, string> = {
@@ -77,11 +80,13 @@ export function generateEventsMarkdown(
   } else {
     for (const ev of active) {
       const details = getDetails ? getDetails(ev.eventID) : null;
-      md += `### ${ev.name}\n`;
-      md += `- **${lang === 'cs' ? 'Trvání' : lang === 'ja' ? '期間' : lang === 'ru' ? 'Длительность' : 'Duration'}**: ${ev.start} ➔ ${ev.end}\n`;
+      const displayName = ev.localizedName?.[lang] || ev.name;
+      const summaryText = ev.editorialSummary?.[lang] || ev.heading;
+      md += `### ${displayName}\n`;
+      md += `- **${lang === 'cs' ? 'Trvání' : lang === 'ja' ? '期間' : lang === 'ru' ? 'Длительность' : 'Duration'}**: ${ev.start || 'TBA'} ➔ ${ev.end || 'TBA'}\n`;
       md += `- **${lang === 'cs' ? 'Typ' : lang === 'ja' ? '種別' : lang === 'ru' ? 'Тип' : 'Type'}**: ${ev.eventType || 'Event'}\n`;
-      if (ev.heading) {
-        md += `- **${lang === 'cs' ? 'Popis' : lang === 'ja' ? '概要' : lang === 'ru' ? 'Описание' : 'Summary'}**: ${ev.heading}\n`;
+      if (summaryText) {
+        md += `- **${lang === 'cs' ? 'Popis' : lang === 'ja' ? '概要' : lang === 'ru' ? 'Описание' : 'Summary'}**: ${summaryText}\n`;
       }
       if (details?.bonuses && details.bonuses.length > 0) {
         md += `- **${lang === 'cs' ? 'Bonusy' : lang === 'ja' ? 'ボーナス' : lang === 'ru' ? 'Бонусы' : 'Bonuses'}**:\n`;
@@ -116,11 +121,13 @@ export function generateEventsMarkdown(
   } else {
     for (const ev of upcoming.slice(0, 15)) {
       const details = getDetails ? getDetails(ev.eventID) : null;
-      md += `### ${ev.name}\n`;
-      md += `- **${lang === 'cs' ? 'Začátek' : lang === 'ja' ? '開始' : lang === 'ru' ? 'Начало' : 'Starts'}**: ${ev.start} | **${lang === 'cs' ? 'Konec' : lang === 'ja' ? '終了' : lang === 'ru' ? 'Конец' : 'Ends'}**: ${ev.end}\n`;
+      const displayName = ev.localizedName?.[lang] || ev.name;
+      const summaryText = ev.editorialSummary?.[lang] || ev.heading;
+      md += `### ${displayName}\n`;
+      md += `- **${lang === 'cs' ? 'Začátek' : lang === 'ja' ? '開始' : lang === 'ru' ? 'Начало' : 'Starts'}**: ${ev.start || 'TBA'} | **${lang === 'cs' ? 'Konec' : lang === 'ja' ? '終了' : lang === 'ru' ? 'Конец' : 'Ends'}**: ${ev.end || 'TBA'}\n`;
       md += `- **${lang === 'cs' ? 'Typ' : lang === 'ja' ? '種別' : lang === 'ru' ? 'Тип' : 'Type'}**: ${ev.eventType || 'Event'}\n`;
-      if (ev.heading) {
-        md += `- **${lang === 'cs' ? 'Popis' : lang === 'ja' ? '概要' : lang === 'ru' ? 'Описание' : 'Summary'}**: ${ev.heading}\n`;
+      if (summaryText) {
+        md += `- **${lang === 'cs' ? 'Popis' : lang === 'ja' ? '概要' : lang === 'ru' ? 'Описание' : 'Summary'}**: ${summaryText}\n`;
       }
       if (details?.bonuses && details.bonuses.length > 0) {
         md += `- **${lang === 'cs' ? 'Bonusy' : lang === 'ja' ? 'ボーナス' : lang === 'ru' ? 'Бонусы' : 'Bonuses'}**:\n`;
@@ -144,14 +151,14 @@ export function generateSingleEventMarkdown(
   details: SpecialEventDetails | null,
   lang: AgentLanguage = 'cs'
 ): string {
-  const isCs = lang === 'cs';
-  let md = `# ${ev.name} — Pokémon GO Event\n\n`;
+  const displayName = ev.localizedName?.[lang] || ev.name;
+  let md = `# ${displayName} — Pokémon GO Event\n\n`;
   md += `> ${lang === 'cs' ? 'Zdroj' : lang === 'ja' ? '情報元' : lang === 'ru' ? 'Источник' : 'Source'}: [pogoevents.app](https://pogoevents.app/${lang}/events/${ev.eventID})\n\n`;
-  md += `- **${lang === 'cs' ? 'Začátek' : lang === 'ja' ? '開始' : lang === 'ru' ? 'Начало' : 'Start'}**: ${ev.start}\n`;
-  md += `- **${lang === 'cs' ? 'Konec' : lang === 'ja' ? '終了' : lang === 'ru' ? 'Конец' : 'End'}**: ${ev.end}\n`;
+  md += `- **${lang === 'cs' ? 'Začátek' : lang === 'ja' ? '開始' : lang === 'ru' ? 'Начало' : 'Start'}**: ${ev.start || 'TBA'}\n`;
+  md += `- **${lang === 'cs' ? 'Konec' : lang === 'ja' ? '終了' : lang === 'ru' ? 'Конец' : 'End'}**: ${ev.end || 'TBA'}\n`;
   md += `- **${lang === 'cs' ? 'Typ události' : lang === 'ja' ? 'イベント種別' : lang === 'ru' ? 'Тип события' : 'Event Type'}**: ${ev.eventType || 'Event'}\n`;
-  if (ev.heading) {
-    md += `- **${lang === 'cs' ? 'Shrnutí' : lang === 'ja' ? '概要' : lang === 'ru' ? 'Описание' : 'Heading'}**: ${ev.heading}\n`;
+  if (ev.editorialSummary?.[lang] || ev.heading) {
+    md += `- **${lang === 'cs' ? 'Shrnutí' : lang === 'ja' ? '概要' : lang === 'ru' ? 'Описание' : 'Heading'}**: ${ev.editorialSummary?.[lang] || ev.heading}\n`;
   }
   md += `\n`;
 
@@ -209,13 +216,16 @@ export function generateRaidsMarkdown(raids: ScrapedRaidBoss[], lang: AgentLangu
   let md = `# ${t(titles, lang)}\n\n`;
   md += `> ${t(sourceLabel, lang)}: [pogoevents.app](https://pogoevents.app/${lang}/raids) | ${new Date().toISOString()}\n\n`;
 
-  const tiers: ('5' | 'mega' | 'shadow-5' | '3' | 'shadow-3' | '1' | 'shadow-1')[] = [
-    'mega', '5', 'shadow-5', '3', 'shadow-3', '1', 'shadow-1'
-  ];
+  const sortedRaids = sortRaidBossesDescending(raids);
+  const tiers = [...CANONICAL_RAID_TIER_ORDER];
   const tierLabels: Record<string, string> = {
+    '6': 'Tier 6 (Mega Legendary / Primal Raids)',
+    'super-mega': 'Super Mega Raids (6-Star)',
+    'primal': 'Primal Raids (6-Star)',
     '5': 'Tier 5 (Legendary Raids)',
-    'mega': 'Mega Raids',
     'shadow-5': 'Shadow 5-Star Raids',
+    '4': 'Tier 4 Raids',
+    'mega': 'Mega Raids (4-Star)',
     '3': 'Tier 3 Raids',
     'shadow-3': 'Shadow 3-Star Raids',
     '1': 'Tier 1 Raids',
@@ -223,7 +233,7 @@ export function generateRaidsMarkdown(raids: ScrapedRaidBoss[], lang: AgentLangu
   };
 
   for (const tier of tiers) {
-    const bossesInTier = raids.filter(r => r.tier === tier);
+    const bossesInTier = sortedRaids.filter(r => r.tier === tier);
     if (bossesInTier.length === 0) continue;
 
     md += `## ${tierLabels[tier] || `Tier ${tier}`}\n\n`;
@@ -474,14 +484,17 @@ export function generateSummaryMarkdown(
   };
   md += `## 1. ${t(eventsSec, lang)}\n`;
   const activeEvents = events.filter(e => {
+    if (!e.start || !e.end) return false;
     const now = new Date();
-    return new Date(e.start) <= now && now <= new Date(e.end);
+    const s = new Date(e.start);
+    const en = new Date(e.end);
+    return !Number.isNaN(s.getTime()) && !Number.isNaN(en.getTime()) && s <= now && now <= en;
   });
   if (activeEvents.length === 0) {
     md += `- ${lang === 'cs' ? 'Žádné speciální události neprobíhá.' : lang === 'ja' ? '現在開催中の特別イベントはありません。' : lang === 'ru' ? 'Нет активных событий.' : 'No special events active.'}\n`;
   } else {
     for (const e of activeEvents) {
-      md += `- **${e.name}** (do ${e.end}): ${e.heading || ''}\n`;
+      md += `- **${e.localizedName?.[lang] || e.name}** (do ${e.end || 'TBA'}): ${e.heading || ''}\n`;
     }
   }
   md += `\n`;
@@ -494,7 +507,8 @@ export function generateSummaryMarkdown(
     ru: 'Основные рейд-боссы',
   };
   md += `## 2. ${t(raidsSec, lang)}\n`;
-  const topRaids = raids.filter(r => ['5', 'mega', 'shadow-5'].includes(r.tier));
+  const sortedRaids = sortRaidBossesDescending(raids);
+  const topRaids = sortedRaids.filter(r => ['6', 'super-mega', 'primal', '5', 'shadow-5', '4', 'mega'].includes(r.tier));
   for (const r of topRaids) {
     md += `- **${r.name}** [Tier ${r.tier}] ${r.canBeShiny ? '✨' : ''}: CP ${r.cpRange || 'N/A'}\n`;
   }

@@ -10,6 +10,7 @@ import { getCounterTypes, getTopCountersForPokemon } from '@/utils/pokemonCounte
 import { localizeTypeName } from '@/utils/eventIntelligenceHelper';
 import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
 import { POPULAR_RAID_BOSSES, FEATURED_SITEMAP_RAID_BOSSES } from '@/data/sitemapConstants';
+import { EditorialByline } from '@/components/SectionEditorialGuide';
 
 export const revalidate = 3600;
 
@@ -162,21 +163,32 @@ export default async function RaidBossCounterPage({ params }: PageProps) {
             isShadow: Boolean(c.pokemon.isShadow),
           };
         })
-      : (dbCounters?.advancedCounters || []).slice(0, 10).map((entry) => {
-          const match = entry.match(/^([^(]+)\(([^)]+)\)$/);
-          const cName = match ? match[1].trim() : entry;
-          return {
-            name: cName,
-            localizedName: getPokemonName(cName, lang),
-            dexId: 150,
-            slug: 'mewtwo',
-            fastMove: 'Optimal Fast',
-            chargedMove: match ? match[2].trim() : 'Optimal Charged',
-            dps: '42.5',
-            isMega: cName.toLowerCase().includes('mega') || cName.toLowerCase().includes('primal'),
-            isShadow: cName.toLowerCase().includes('shadow'),
-          };
-        });
+      : (dbCounters?.advancedCounters || [])
+          .slice(0, 10)
+          .map((entry) => {
+            const match = entry.match(/^([^(]+)\(([^)]+)\)$/);
+            const cName = match ? match[1].trim() : entry.trim();
+            const lowerName = cName.toLowerCase();
+            const strippedName = lowerName.replace(/^(shadow|mega|primal)\s+/i, '').trim();
+            const resolvedRank =
+              pokemonRankings.find((p) => p.name.toLowerCase() === lowerName) ||
+              getPokemonByIdOrSlug(lowerName) ||
+              getPokemonByIdOrSlug(strippedName);
+            if (!resolvedRank) return null;
+            const cEntry = POKEDEX_MAP[resolvedRank.pokedexId];
+            return {
+              name: resolvedRank.name,
+              localizedName: getPokemonName(resolvedRank.name, lang),
+              dexId: resolvedRank.pokedexId,
+              slug: cEntry?.slug || String(resolvedRank.pokedexId),
+              fastMove: resolvedRank.bestFastMove.name,
+              chargedMove: match ? match[2].trim() : resolvedRank.bestChargedMove.name,
+              dps: resolvedRank.dps.toFixed(1),
+              isMega: Boolean(resolvedRank.isMega || resolvedRank.isPrimal || lowerName.includes('mega') || lowerName.includes('primal')),
+              isShadow: Boolean(resolvedRank.isShadow || lowerName.includes('shadow')),
+            };
+          })
+          .filter((item): item is NonNullable<typeof item> => item !== null);
 
   const lv20MaxCp =
     dbCounters?.maxCp ??
@@ -288,6 +300,7 @@ export default async function RaidBossCounterPage({ params }: PageProps) {
         description: faqA1ByLang[lang] || faqA1ByLang.en,
         url: canonicalUrl,
         mainEntityOfPage: canonicalUrl,
+        dateModified: '2026-11-28T12:00:00Z',
         author: { '@type': 'Person', name: 'David Faltus', url: `https://pogoevents.app/${lang}/about` },
         publisher: {
           '@type': 'Organization',
@@ -416,6 +429,7 @@ export default async function RaidBossCounterPage({ params }: PageProps) {
             </p>
           </div>
         </div>
+        <EditorialByline lang={lang} updatedAt="2026-11-28" />
 
         {/* CP & IV Reference Grid */}
         <div

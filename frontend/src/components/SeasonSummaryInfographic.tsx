@@ -1,75 +1,196 @@
 import React, { useState } from 'react';
 import { useInfographicExport } from '../hooks/useInfographicExport';
-import { Download, Sparkles, Layers, Trophy, Calendar, Gift, Star, Egg, Globe, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
+import { Download, Layers, Trophy, Calendar, Gift, Star, Sparkles } from 'lucide-react';
 import type { EventData } from './EventCard';
 import type { Language } from '../data/translations';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
-import { EditableText, EditableImage, EditToolbar } from './InfographicEditable';
+import { EditableText, EditToolbar } from './InfographicEditable';
 import { resolveEventThematicBackground } from '../utils/thematicBackgroundResolver';
+import { formatEventDateRange } from '../utils/infographicFormatters';
+import { getPokemonName } from '../utils/pokemonTranslator';
 import './SeasonSummaryInfographic.css';
 
 interface SeasonSummaryInfographicProps {
+  event?: EventData;
   events?: EventData[];
+  specialDetails?: any;
   lang: Language;
   isAdmin?: boolean;
   onClose?: () => void;
 }
 
+function extractLocalizedBonusText(item: any, lang: Language): string {
+  if (!item) return '';
+  if (typeof item === 'string') return item.trim();
+  if (typeof item === 'object') {
+    const t = item.text ?? item;
+    if (typeof t === 'string') return t.trim();
+    if (typeof t === 'object') {
+      return (t[lang] || t.en || t.cs || '').trim();
+    }
+  }
+  return '';
+}
+
 export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> = ({
+  event,
   events = [],
+  specialDetails,
   lang = 'cs',
   isAdmin = false,
-  onClose
 }) => {
-  const [activeSlide, setActiveSlide] = useState<1 | 2>(1);
-  const { posterRef, isExporting, exportSuccess, exportAsPng } = useInfographicExport();
-  const editor = useInfographicEditor(`season_${activeSlide}`, 'seasonSummary');
+  const seasonEvent =
+    event ||
+    events.find(
+      (e) =>
+        e.eventType === 'season' ||
+        e.eventType === 'go-pass' ||
+        (typeof e.name === 'string' &&
+          (e.name.toLowerCase().includes('season') || e.name.toLowerCase().includes('go pass')))
+    );
+
+  const isGoPass =
+    seasonEvent?.eventType === 'go-pass' ||
+    (seasonEvent?.name || '').toLowerCase().includes('go pass') ||
+    (seasonEvent?.name || '').toLowerCase().includes('battle pass');
+
+  const [activeSlide, setActiveSlide] = useState<1 | 2>(isGoPass ? 2 : 1);
+  const { posterRef, isExporting, exportAsPng } = useInfographicExport();
+  const editorKey = `${seasonEvent?.eventID || 'season'}_${activeSlide}`;
+  const editor = useInfographicEditor(editorKey, 'seasonSummary');
   const isEditing = isAdmin && editor.isEditing;
 
-  // Find any season event in data or fallback
-  const seasonEvent = events.find(e => 
-    e.eventType === 'season' || 
-    (typeof e.name === 'string' && e.name.toLowerCase().includes('season'))
-  );
+  const dynamicTitle =
+    seasonEvent?.localizedName?.[lang]?.trim() ||
+    seasonEvent?.name ||
+    (lang === 'cs'
+      ? 'Aktuální sezóna Pokémon GO'
+      : lang === 'ja'
+        ? '現在のPokémon GOシーズン'
+        : lang === 'ru'
+          ? 'Текущий сезон Pokémon GO'
+          : 'Current Pokémon GO Season');
 
-  const defaultSeasonName = lang === 'cs' ? 'Sezóna: Might & Mastery' : 'Season: Might & Mastery';
-  const defaultDates = lang === 'cs' ? '1. Březen – 1. Červen' : 'March 1 – June 1';
+  const dynamicDates = (() => {
+    if (seasonEvent?.start && seasonEvent?.end) {
+      const formatted = formatEventDateRange(seasonEvent.start, seasonEvent.end, lang);
+      if (formatted.dateStr && !formatted.dateStr.includes('NaN')) {
+        return formatted.dateStr;
+      }
+    }
+    if (seasonEvent?.start) {
+      return seasonEvent.start.slice(0, 10);
+    }
+    return lang === 'cs'
+      ? 'Aktuální sezónní období'
+      : lang === 'ja'
+        ? '開催中シーズン'
+        : lang === 'ru'
+          ? 'Текущий сезон'
+          : 'Active Season Window';
+  })();
 
-  // Default Season Bonuses
-  const defaultBonuses = [
-    { emoji: '🎟️', text: lang === 'cs' ? '+1 Denní Raid Pass navíc' : '+1 Daily Raid Pass from Gyms' },
-    { emoji: '🤝', text: lang === 'cs' ? '+1 Speciální výměna denně' : '+1 Special Trade per day' },
-    { emoji: '🍬', text: lang === 'cs' ? 'Garantovaný Candy XL při výměně' : 'Guaranteed Candy XL from trades' },
-    { emoji: '💨', text: lang === 'cs' ? '2× Trvání Incense při chůzi' : '2× Incense duration when moving' },
-    { emoji: '⚔️', text: lang === 'cs' ? 'Zvýšené poškození v raidech s přáteli' : 'Increased friendship raid damage' },
-    { emoji: '⭐', text: lang === 'cs' ? 'Zvýšený XP & Stardust za průlom' : 'Increased Research Breakthrough rewards' }
-  ];
+  // Extract real bonuses from event or specialDetails — never hardcoded stale "Might & Mastery" bonuses
+  const eventBonuses: string[] = (() => {
+    const preLoc = seasonEvent?.localizedBonuses?.[lang];
+    if (Array.isArray(preLoc) && preLoc.length > 0) {
+      return Array.from(new Set(preLoc.filter(Boolean)));
+    }
+    const rawList: any[] =
+      (seasonEvent as any)?.bonuses ||
+      (seasonEvent?.extraData as any)?.bonuses ||
+      specialDetails?.bonuses ||
+      [];
+    if (Array.isArray(rawList) && rawList.length > 0) {
+      return Array.from(
+        new Set(rawList.map((b) => extractLocalizedBonusText(b, lang)).filter(Boolean))
+      );
+    }
+    return [];
+  })();
 
-  // Default Egg Tiers
-  const defaultEggTiers = [
-    { tier: '2 km', pokemon: 'Togepi, Cleffa, Igglybuff' },
-    { tier: '5 km', pokemon: 'Machop, Tyrogue, Mareep' },
-    { tier: '7 km', pokemon: 'Alolan Meowth, Galarian Farfetch\'d' },
-    { tier: '10 km', pokemon: 'Larvitar, Bagon, Beldum, Frigibax' }
-  ];
+  const featuredRewards: string[] = (() => {
+    const rawSpawns: any[] =
+      (seasonEvent as any)?.spawns ||
+      (seasonEvent?.extraData as any)?.spawns ||
+      specialDetails?.spawns ||
+      [];
+    if (!Array.isArray(rawSpawns)) return [];
+    return Array.from(
+      new Set(
+        rawSpawns
+          .map((s) => {
+            const rawName = typeof s === 'string' ? s : s?.name;
+            if (!rawName || typeof rawName !== 'string') return '';
+            const shiny = typeof s === 'object' && (s.canBeShiny || s.isShinyAvailable) ? ' ✨' : '';
+            return `${getPokemonName(rawName, lang)}${shiny}`;
+          })
+          .filter(Boolean)
+      )
+    );
+  })();
 
-  // GO Pass Milestones Data
-  const defaultMilestones = [
-    { rank: 'Rank 1', free: '10× Poké Ball', deluxe: '1× Super Incubator' },
-    { rank: 'Rank 10', free: '1h Lure Bonus 🌿', deluxe: '1× Lucky Egg + Puffer' },
-    { rank: 'Rank 25', free: '3× Rare Candy', deluxe: '1× Elite Fast TM ⚡' },
-    { rank: 'Rank 50', free: 'Origin Encounter 🐋', deluxe: 'Shiny Boost + Avatar Outfit ✨' }
-  ];
+  const bonusDisplayList =
+    eventBonuses.length > 0
+      ? eventBonuses.slice(0, 8).map((text) => ({ emoji: '✦', text }))
+      : [
+          {
+            emoji: '📅',
+            text:
+              lang === 'cs'
+                ? 'Podrobnosti sezónních bonusů budou doplněny dle oficiálního oznámení.'
+                : lang === 'ja'
+                  ? '公式発表に基づきシーズンボーナスが順次更新されます。'
+                  : lang === 'ru'
+                    ? 'Подробности сезонных бонусов обновляются по мере официальных анонсов.'
+                    : 'Confirmed seasonal bonuses update automatically as official details are announced.',
+          },
+        ];
 
   const bgOverride = editor.getBackgroundOverride();
-  const autoThematicBg = resolveEventThematicBackground(seasonEvent) || '/backgrounds/might-and-mastery-season.png';
-  const activeBgImage = bgOverride === 'none' ? null : (bgOverride || autoThematicBg);
+  const autoThematicBg = seasonEvent ? resolveEventThematicBackground(seasonEvent) : null;
+  const activeBgImage = bgOverride === 'none' ? null : bgOverride || autoThematicBg;
 
   const handleDownload = async () => {
     editor.setIsExporting(true);
-    await exportAsPng(`pogo_season_${activeSlide === 1 ? 'overview' : 'gopass'}_4x5`);
+    const slugPart = (seasonEvent?.eventID || 'season').replace(/[^a-z0-9-_]/gi, '_');
+    await exportAsPng(`pogo_${slugPart}_${activeSlide === 1 ? 'overview' : 'gopass'}_4x5`);
     editor.setIsExporting(false);
   };
+
+  const tab1Label =
+    lang === 'cs'
+      ? '1. Přehled & Bonusy'
+      : lang === 'ja'
+        ? '1. 概要・ボーナス'
+        : lang === 'ru'
+          ? '1. Обзор и бонусы'
+          : '1. Overview & Bonuses';
+
+  const tab2Label =
+    lang === 'cs'
+      ? '2. GO Pass & Odměny'
+      : lang === 'ja'
+        ? '2. GOパス・リワード'
+        : lang === 'ru'
+          ? '2. GO Pass и награды'
+          : '2. GO Pass & Rewards';
+
+  const downloadLabel = isExporting
+    ? lang === 'cs'
+      ? 'Generuji...'
+      : lang === 'ja'
+        ? '書き出し中...'
+        : lang === 'ru'
+          ? 'Экспорт...'
+          : 'Exporting...'
+    : lang === 'cs'
+      ? `Stáhnout PNG (4:5)`
+      : lang === 'ja'
+        ? 'PNGを保存 (4:5)'
+        : lang === 'ru'
+          ? 'Скачать PNG (4:5)'
+          : 'Download PNG (4:5)';
 
   return (
     <div className="ssi-wrapper">
@@ -82,7 +203,7 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
             onClick={() => setActiveSlide(1)}
           >
             <Layers size={14} />
-            <span>{lang === 'cs' ? '1. Sezónní přehled & Bonusy' : '1. Season Overview & Bonuses'}</span>
+            <span>{tab1Label}</span>
           </button>
           <button
             type="button"
@@ -90,7 +211,7 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
             onClick={() => setActiveSlide(2)}
           >
             <Trophy size={14} />
-            <span>{lang === 'cs' ? '2. GO Pass Roadmap' : '2. GO Pass Roadmap'}</span>
+            <span>{tab2Label}</span>
           </button>
         </div>
 
@@ -102,11 +223,7 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
             disabled={isExporting}
           >
             <Download size={14} />
-            <span>
-              {isExporting 
-                ? (lang === 'cs' ? 'Generuji...' : 'Exporting...') 
-                : (lang === 'cs' ? `Stáhnout Slide ${activeSlide} (PNG 4:5)` : `Download Slide ${activeSlide} (PNG 4:5)`)}
-            </span>
+            <span>{downloadLabel}</span>
           </button>
         </div>
       </div>
@@ -114,10 +231,7 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
       {/* 4:5 Poster Container */}
       <div className={`ssi-poster ${isExporting ? 'is-exporting' : ''}`} ref={posterRef}>
         {activeBgImage && (
-          <div
-            className="ssi-bg-layer"
-            style={{ backgroundImage: `url(${activeBgImage})` }}
-          />
+          <div className="ssi-bg-layer" style={{ backgroundImage: `url(${activeBgImage})` }} />
         )}
 
         {isAdmin && (
@@ -141,7 +255,18 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
               {activeSlide === 1 ? <Layers size={13} /> : <Trophy size={13} />}
               <span>
                 <EditableText
-                  value={editor.getTextOverride(`badge_${activeSlide}`, activeSlide === 1 ? (lang === 'cs' ? 'SEZÓNNÍ PŘEHLED' : 'SEASON OVERVIEW') : 'GO PASS PROGRESSION')}
+                  value={editor.getTextOverride(
+                    `badge_${activeSlide}`,
+                    activeSlide === 1
+                      ? lang === 'cs'
+                        ? 'SEZÓNNÍ PŘEHLED'
+                        : lang === 'ja'
+                          ? 'シーズン概要'
+                          : lang === 'ru'
+                            ? 'ОБЗОР СЕЗОНА'
+                            : 'SEASON OVERVIEW'
+                      : 'GO PASS'
+                  )}
                   onChange={(v) => editor.setTextOverride(`badge_${activeSlide}`, v)}
                   isEditing={isEditing}
                 />
@@ -151,7 +276,7 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
               <Calendar size={12} />
               <span>
                 <EditableText
-                  value={editor.getTextOverride('seasonDates', defaultDates)}
+                  value={editor.getTextOverride('seasonDates', dynamicDates)}
                   onChange={(v) => editor.setTextOverride('seasonDates', v)}
                   isEditing={isEditing}
                 />
@@ -160,7 +285,7 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
           </div>
           <h2 className="ssi-title">
             <EditableText
-              value={editor.getTextOverride('seasonTitle', defaultSeasonName)}
+              value={editor.getTextOverride('seasonTitle', dynamicTitle)}
               onChange={(v) => editor.setTextOverride('seasonTitle', v)}
               isEditing={isEditing}
             />
@@ -169,162 +294,114 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
 
         {/* Poster Body */}
         <div className="ssi-body">
-          {activeSlide === 1 ? (
-            <>
-              {/* SLIDE 1: Global Bonuses Card */}
-              <div className="ssi-section-card">
-                <div className="ssi-card-title">
-                  <Gift size={13} />
-                  <span>{lang === 'cs' ? 'Celosezónní globální bonusy' : 'All-Season Global Bonuses'}</span>
-                </div>
-                <div className="ssi-bonuses-grid">
-                  {defaultBonuses.map((b, idx) => (
-                    <div key={idx} className="ssi-bonus-item">
-                      <span className="ssi-bonus-emoji">{b.emoji}</span>
-                      <span>
-                        <EditableText
-                          value={editor.getTextOverride(`bonus_${idx}`, b.text)}
-                          onChange={(v) => editor.setTextOverride(`bonus_${idx}`, v)}
-                          isEditing={isEditing}
-                        />
-                      </span>
-                    </div>
-                  ))}
-                </div>
+          {featuredRewards.length > 0 && (
+            <div className="ssi-section-card">
+              <div className="ssi-card-title" style={{ color: '#facc15' }}>
+                <Sparkles size={13} />
+                <span>
+                  {lang === 'cs'
+                    ? 'Hlavní odměna / Pokémon'
+                    : lang === 'ja'
+                      ? '注目の報酬ポケモン'
+                      : lang === 'ru'
+                        ? 'Ключевая награда / покемон'
+                        : 'Featured Encounter / Reward'}
+                </span>
               </div>
-
-              {/* Seasonal Egg Pools */}
-              <div className="ssi-section-card">
-                <div className="ssi-card-title">
-                  <Egg size={13} />
-                  <span>{lang === 'cs' ? 'Sezónní bazény vajec (Egg Pools)' : 'Seasonal Egg Pools'}</span>
-                </div>
-                <div className="ssi-egg-tiers-row">
-                  {defaultEggTiers.map((tier, ti) => (
-                    <div key={ti} className="ssi-egg-tier-col">
-                      <span className="ssi-egg-tier-header">{tier.tier}</span>
-                      <span style={{ fontSize: '0.64rem', color: '#cbd5e1', lineHeight: 1.2 }}>
-                        <EditableText
-                          value={editor.getTextOverride(`egg_${ti}`, tier.pokemon)}
-                          onChange={(v) => editor.setTextOverride(`egg_${ti}`, v)}
-                          isEditing={isEditing}
-                        />
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Biomes & Hemisphere Rotations */}
-              <div className="ssi-section-card">
-                <div className="ssi-card-title">
-                  <Globe size={13} />
-                  <span>{lang === 'cs' ? 'Biomy & Hemisférové rotace' : 'Biomes & Hemisphere Rotations'}</span>
-                </div>
-                <div className="ssi-biomes-grid">
-                  <div className="ssi-biome-col">
-                    <strong style={{ color: '#38bdf8' }}>🏙️ Města / Cities:</strong>
-                    <div style={{ fontSize: '0.64rem', color: '#cbd5e1' }}>Magnemite, Trubbish, Pidove</div>
-                  </div>
-                  <div className="ssi-biome-col">
-                    <strong style={{ color: '#4ade80' }}>🌲 Lesy / Forests:</strong>
-                    <div style={{ fontSize: '0.64rem', color: '#cbd5e1' }}>Caterpie, Shroomish, Phantump</div>
-                  </div>
-                  <div className="ssi-biome-col">
-                    <strong style={{ color: '#fbbf24' }}>⛰️ Hory / Mountains:</strong>
-                    <div style={{ fontSize: '0.64rem', color: '#cbd5e1' }}>Geodude, Roggenrola, Beldum</div>
-                  </div>
-                  <div className="ssi-biome-col">
-                    <strong style={{ color: '#67e8f9' }}>🌊 Voda / Water:</strong>
-                    <div style={{ fontSize: '0.64rem', color: '#cbd5e1' }}>Poliwag, Magikarp, Marill</div>
-                  </div>
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              {/* SLIDE 2: GO Pass Progression Roadmap */}
-              <div className="ssi-gopass-hero">
-                <div>
-                  <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#facc15', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Star size={15} />
-                    {lang === 'cs' ? 'GO Battle Pass: Rank 1 – 100' : 'GO Battle Pass: Rank 1 – 100'}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {featuredRewards.map((name, idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      padding: '4px 10px',
+                      borderRadius: '100px',
+                      backgroundColor: 'rgba(250, 204, 21, 0.14)',
+                      border: '1px solid rgba(250, 204, 21, 0.35)',
+                      color: '#fef08a',
+                      fontSize: '0.76rem',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {name}
                   </span>
-                  <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>
-                    {lang === 'cs' ? 'Sbírej GO body chytáním, raidy a úkoly' : 'Earn GO points by catching, raiding & tasks'}
-                  </div>
-                </div>
-                <div style={{ textAlign: 'right', fontSize: '0.7rem', color: '#94a3b8' }}>
-                  Max: <strong>10,000 pts</strong>
-                </div>
+                ))}
               </div>
+            </div>
+          )}
 
-              {/* Free Track vs Deluxe Track Comparison */}
-              <div className="ssi-gopass-tracks">
-                <div className="ssi-track-row">
-                  <div className="ssi-track-title free">
-                    <span>🟢 {lang === 'cs' ? 'Basic Cesta (Zdarma pro všechny)' : 'Free Track (All Trainers)'}</span>
-                    <span style={{ fontSize: '0.65rem' }}>FREE</span>
-                  </div>
-                  <div className="ssi-track-milestones">
-                    {defaultMilestones.map((m, mi) => (
-                      <div key={mi} className="ssi-milestone-pill">
-                        <span className="ssi-milestone-rank">{m.rank}</span>
-                        <span className="ssi-milestone-reward" title={m.free}>{m.free}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="ssi-track-row deluxe">
-                  <div className="ssi-track-title deluxe">
-                    <span>⭐ {lang === 'cs' ? 'Deluxe Cesta (Prémiové odměny)' : 'Deluxe Track (Premium Rewards)'}</span>
-                    <span style={{ fontSize: '0.65rem' }}>$4.99 / DELUXE</span>
-                  </div>
-                  <div className="ssi-track-milestones">
-                    {defaultMilestones.map((m, mi) => (
-                      <div key={mi} className="ssi-milestone-pill" style={{ borderColor: 'rgba(250, 204, 21, 0.3)' }}>
-                        <span className="ssi-milestone-rank" style={{ color: '#facc15' }}>{m.rank}</span>
-                        <span className="ssi-milestone-reward" style={{ color: '#fef08a' }} title={m.deluxe}>{m.deluxe}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+          {activeSlide === 1 ? (
+            <div className="ssi-section-card">
+              <div className="ssi-card-title">
+                <Gift size={13} />
+                <span>
+                  {lang === 'cs'
+                    ? 'Potvrzené bonusy a obsah'
+                    : lang === 'ja'
+                      ? '確認済みボーナス・内容'
+                      : lang === 'ru'
+                        ? 'Подтверждённые бонусы'
+                        : 'Confirmed Bonuses & Highlights'}
+                </span>
               </div>
-
-              {/* Milestone Perks Highlight */}
-              <div className="ssi-section-card">
-                <div className="ssi-card-title" style={{ color: '#facc15' }}>
-                  <Zap size={13} />
-                  <span>{lang === 'cs' ? 'Trvalé milníkové perky (Aktivní po celou sezónu)' : 'Permanent Milestone Perks'}</span>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px', fontSize: '0.72rem' }}>
-                  <div className="ssi-bonus-item">
-                    <span>🌿</span>
-                    <span>Rank 10: 1h Mossy Lure trvání</span>
+              <div className="ssi-bonuses-grid">
+                {bonusDisplayList.map((b, idx) => (
+                  <div key={idx} className="ssi-bonus-item">
+                    <span className="ssi-bonus-emoji">{b.emoji}</span>
+                    <span>
+                      <EditableText
+                        value={editor.getTextOverride(`bonus_${idx}`, b.text)}
+                        onChange={(v) => editor.setTextOverride(`bonus_${idx}`, v)}
+                        isEditing={isEditing}
+                      />
+                    </span>
                   </div>
-                  <div className="ssi-bonus-item">
-                    <span>🥚</span>
-                    <span>Rank 20: +50% Stardust z líhnutí</span>
-                  </div>
-                  <div className="ssi-bonus-item">
-                    <span>⚔️</span>
-                    <span>Rank 30: +25% XP z Legendárních raidů</span>
-                  </div>
-                  <div className="ssi-bonus-item">
-                    <span>⚡</span>
-                    <span>Rank 40: Garantovaný Elite TM drop</span>
-                  </div>
-                </div>
+                ))}
               </div>
-            </>
+            </div>
+          ) : (
+            <div className="ssi-section-card">
+              <div className="ssi-card-title" style={{ color: '#facc15' }}>
+                <Star size={13} />
+                <span>
+                  {lang === 'cs'
+                    ? 'GO Pass – Aktivní perky a bonusy'
+                    : lang === 'ja'
+                      ? 'GOパス – 対象ボーナス・特典'
+                      : lang === 'ru'
+                        ? 'GO Pass – Активные бонусы и награды'
+                        : 'GO Pass – Active Perks & Bonuses'}
+                </span>
+              </div>
+              <div className="ssi-bonuses-grid">
+                {bonusDisplayList.map((b, idx) => (
+                  <div key={idx} className="ssi-bonus-item">
+                    <span className="ssi-bonus-emoji">{b.emoji}</span>
+                    <span>
+                      <EditableText
+                        value={editor.getTextOverride(`gopass_bonus_${idx}`, b.text)}
+                        onChange={(v) => editor.setTextOverride(`gopass_bonus_${idx}`, v)}
+                        isEditing={isEditing}
+                      />
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </div>
 
         {/* Poster Footer */}
         <div className="ssi-footer">
           <span className="ssi-footer-brand">pogoevents.app</span>
-          <span>{lang === 'cs' ? 'Kompletní průvodce a IV CP kalkulačka v aplikaci' : 'Full guides & IV CP ranges at pogoevents.app'}</span>
+          <span>
+            {lang === 'cs'
+              ? 'Aktuální přehled událostí a IV CP na pogoevents.app'
+              : lang === 'ja'
+                ? '最新のイベント情報とIV CP早見表：pogoevents.app'
+                : lang === 'ru'
+                  ? 'Актуальные события и IV CP на pogoevents.app'
+                  : 'Live events & IV CP tracker at pogoevents.app'}
+          </span>
         </div>
       </div>
     </div>

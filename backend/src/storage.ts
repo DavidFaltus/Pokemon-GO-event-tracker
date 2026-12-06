@@ -1,5 +1,6 @@
 import { dataStore } from './dataStore';
 import { GUIDES_DATA, GuideArticle, GuideSection } from './data/defaultGuidesData';
+import type { RaidTier } from './types';
 
 export { GuideArticle, GuideSection };
 
@@ -66,8 +67,11 @@ export interface CustomEvent {
   heading: string;
   link: string;
   image: string;
-  start: string;
-  end: string;
+  start: string | null;
+  end: string | null;
+  localizedName?: Record<'cs' | 'en' | 'ja' | 'ru', string>;
+  editorialSummary?: Record<'cs' | 'en' | 'ja' | 'ru', string>;
+  localizedBonuses?: Record<'cs' | 'en' | 'ja' | 'ru', string[]>;
   extraData?: any;
   isDeleted?: boolean;
   isCustom?: boolean;
@@ -92,7 +96,7 @@ export async function savePokemonIconOverrides(overrides: Record<string, string>
 export interface CustomRaidBoss {
   id?: string;
   name: string;
-  tier: '1' | '3' | '5' | 'mega' | 'shadow-1' | 'shadow-3' | 'shadow-5';
+  tier: RaidTier;
   image?: string;
   canBeShiny?: boolean;
   cpRange?: string;
