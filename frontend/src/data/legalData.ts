@@ -36,7 +36,7 @@ export const LEGAL_PAGES_DATA: Record<LegalPageType, LegalPageInfo> = {
       ru: 'Информация о том, как pogoevents.app соблюдает конфиденциальность и обрабатывает данные.',
     },
     icon: 'ShieldCheck',
-    lastUpdated: '2026-11-20',
+    lastUpdated: '2026-11-28',
     sections: [
       {
         id: 'no-personal-data',
@@ -123,7 +123,7 @@ export const LEGAL_PAGES_DATA: Record<LegalPageType, LegalPageInfo> = {
         },
         content: {
           cs: 'Pro financování provozu a rozvoje webu využíváme reklamní systém Google AdSense poskytovaný společností Google Ireland Limited / Google LLC. Společnost Google a její certifikovaní partneři využívají soubory cookie (včetně reklamního souboru cookie DoubleClick DART) k zobrazování reklam na základě vašich předchozích návštěv tohoto webu nebo jiných webových stránek na internetu. Uživatelé z Evropského hospodářského prostoru (EHP), Spojeného království a Švýcarska mohou svůj souhlas s personalizovanými reklamami kdykoliv udělit, upravit nebo odvolat prostřednictvím certifikované lišty pro správu souhlasu (CMP) podle standardu IAB TCF v2.2. Používání souborů cookie pro personalizované reklamy můžete rovněž kdykoliv vypnout v Nastavení reklam Google na adrese https://adssettings.google.com nebo na stránce https://www.aboutads.info.',
-          en: 'To support the hosting and ongoing development of this website, we use Google AdSense, an advertising service provided by Google Ireland Limited / Google LLC. Google and its certified third-party vendors use cookies (including the DoubleClick DART cookie) to serve ads based on a user\'s prior visits to this website or other websites on the internet. Visitors from the European Economic Area (EEA), the UK, and Switzerland can manage or withdraw their consent for personalized advertising at any time via our Google-certified Consent Management Platform (CMP) compliant with IAB TCF v2.2. Users may also opt out of personalized advertising at any time by visiting Google Ads Settings at https://adssettings.google.com or https://www.aboutads.info.',
+          en: "To support the hosting and ongoing development of this website, we use Google AdSense, an advertising service provided by Google Ireland Limited / Google LLC. Google and its certified third-party vendors use cookies (including the DoubleClick DART cookie) to serve ads based on a user's prior visits to this website or other websites on the internet. Visitors from the European Economic Area (EEA), the UK, and Switzerland can manage or withdraw their consent for personalized advertising at any time via our Google-certified Consent Management Platform (CMP) compliant with IAB TCF v2.2. Users may also opt out of personalized advertising at any time by visiting Google Ads Settings at https://adssettings.google.com or https://www.aboutads.info.",
           ja: '当サイトでは、サイトの運営および開発を維持するために、Google LLCが提供する第三者配信の広告サービス「Google AdSense（グーグル・アドセンス）」を利用しています。Googleおよび認定パートナーは、Cookie（DoubleClick DART Cookieを含む）を使用して、ユーザーが当サイトや他のウェブサイトに過去にアクセスした際の情報に基づいて広告を配信します。EEA・英国・スイスのユーザーは、IAB TCF v2.2準拠のGoogle認定同意管理プラットフォーム（CMP）を通じていつでも同意を管理・撤回できます。また、Googleの広告設定ページ（https://adssettings.google.com）または https://www.aboutads.info からパーソナライズ広告を無効にすることも可能です。',
           ru: 'Для поддержки работы и развития сайта мы используем рекламный сервис Google AdSense (Google Ireland Limited / Google LLC). Компания Google и ее сертифицированные партнеры используют файлы cookie (включая файлы cookie DoubleClick DART) для показа объявлений на основе предыдущих посещений пользователями нашего или других сайтов. Пользователи из ЕЭЗ и Великобритании могут управлять согласием через сертифицированную платформу управления согласием (CMP) по стандарту IAB TCF v2.2, а также отключить персонализированную рекламу в Настройках рекламных предпочтений Google по адресу https://adssettings.google.com или на сайте https://www.aboutads.info.',
         },
@@ -161,7 +161,7 @@ export const LEGAL_PAGES_DATA: Record<LegalPageType, LegalPageInfo> = {
       ru: 'Независимое фанатское PWA-приложение и трекер в реальном времени для тренеров Pokémon GO.',
     },
     icon: 'Info',
-    lastUpdated: '2026-11-20',
+    lastUpdated: '2026-11-28',
     sections: [
       {
         id: 'mission',
@@ -196,16 +196,16 @@ export const LEGAL_PAGES_DATA: Record<LegalPageType, LegalPageInfo> = {
       {
         id: 'methodology',
         title: {
-          cs: 'Metodika výpočtů PvE/PvP a ověřování dat',
-          en: 'Combat Math Methodology & Data Verification',
-          ja: 'PvE/PvP計算手法とデータ検証プロセス',
-          ru: 'Методика расчётов PvE/PvP и проверка данных',
+          cs: 'Metodika výpočtů PvE/PvP a transparentnost dat',
+          en: 'Combat Math Methodology & Data Transparency',
+          ja: 'PvE/PvP計算手法とデータ透明性',
+          ru: 'Методика расчётов PvE/PvP и прозрачность данных',
         },
         content: {
-          cs: 'Naše žebříčky raidových útočníků nekopírují statické seznamy, ale průběžně vyhodnocují základní statistiky z herního Game Masteru pomocí vyvážené metriky ER = (DPS³ × TDO)^0,25 se započtením STAB (+20 %), Shadow bonusu (+20 %) a typových násobičů (1,6× / 2,56×). PvP doporučení staví na analýze Stat Productu pro stropy 1500 a 2500 CP. Časové harmonogramy událostí jsou automaticky přepočítávány do lokálního časového pásma vašeho zařízení a ověřovány proti oficiálním oznámením Pokémon GO.',
-          en: 'Our PvE Raid rankings are computed directly from Pokémon GO Game Master base stats and move parameters using the balanced Equivalent Rating formula ER = (DPS³ × TDO)^0.25, factoring in STAB (+20%), Shadow multipliers (+20%), and elemental effectiveness (1.6× / 2.56×). PvP insights evaluate Stat Product ceilings under 1500 and 2500 CP, while event schedules automatically convert to your local device timezone and are cross-checked against official Pokémon GO announcements.',
-          ja: '当サイトのPvEランキングは、ゲームマスターの基礎種族値と技データから `ER = (DPS³ × TDO)^0.25` の計算式を用いて独自に算出しており、タイプ一致（1.2倍）・シャドウ補正（1.2倍）・二重弱点（2.56倍）を正確に反映しています。イベント日程は公式発表と照合した上で端末の現地時刻へ自動変換されます。',
-          ru: 'Наши PvE-рейтинги рассчитываются напрямую из параметров Game Master по сбалансированной формуле ER = (DPS³ × TDO)^0,25 с учётом STAB (+20%), Shadow-бонуса (+20%) и двойных уязвимостей (2,56×). Расписание событий автоматически переводится в ваш локальный часовой пояс и сверяется с официальными анонсами Pokémon GO.',
+          cs: 'Naše žebříčky raidových útočníků počítáme přímo ze základních herních statistik pomocí vyvážené metriky ER = (DPS³ × TDO)^0,25 se započtením STAB (+20 %), Shadow bonusu (+20 %) a typových násobičů (1,6× / 2,56×). PvP žebříčky vycházejí ze Stat Productu a otevřených PvPoke referenčních dat (MIT License), encyklopedická metadata z PokéAPI (BSD-3-Clause License) a harmonogramy událostí ověřujeme přímo proti oficiálním oznámením Pokémon GO (pokemongo.com/en/news) a komunitním hlášením.',
+          en: 'Our PvE Raid rankings are computed directly from base combat stats and move parameters using the balanced Effective Rating formula ER = (DPS³ × TDO)^0.25, factoring in STAB (+20%), Shadow multipliers (+20%), and elemental effectiveness (1.6× / 2.56×). PvP rankings draw on Stat Product calculations and open-source PvPoke reference data (MIT License), species metadata references PokéAPI (BSD-3-Clause License), and event schedules are verified against official Pokémon GO announcements (pokemongo.com/en/news) plus moderated community rotation reports.',
+          ja: '当サイトのPvEランキングは基礎種族値と技データから `ER = (DPS³ × TDO)^0.25` の計算式で独自算出し、タイプ一致（1.2倍）・シャドウ補正（1.2倍）・二重弱点（2.56倍）を反映しています。PvP評価はオープンソースのPvPokeデータ（MIT License）、図鑑メタデータはPokéAPI（BSD-3-Clause License）、イベント日程はPokémon GO公式ニュース（pokemongo.com/en/news）とコミュニティ報告に基づき検証しています。',
+          ru: 'Наши PvE-рейтинги рассчитываются по формуле ER = (DPS³ × TDO)^0,25 с учётом STAB (+20%), Shadow-бонуса (+20%) и уязвимостей (1,6× / 2,56×). PvP-оценки опираются на открытый проект PvPoke (лицензия MIT), справочные метаданные — на PokéAPI (BSD-3-Clause), а расписание событий сверяется с официальными новостями Pokémon GO (pokemongo.com/en/news) и проверенными отчётами тренеров.',
         },
       },
       {
@@ -241,7 +241,7 @@ export const LEGAL_PAGES_DATA: Record<LegalPageType, LegalPageInfo> = {
       ru: 'Правила использования веб-сервиса и ограничение ответственности за точность данных.',
     },
     icon: 'FileText',
-    lastUpdated: '2026-11-20',
+    lastUpdated: '2026-11-28',
     sections: [
       {
         id: 'acceptance',
@@ -316,27 +316,27 @@ export const LEGAL_PAGES_DATA: Record<LegalPageType, LegalPageInfo> = {
     type: 'disclaimer',
     slug: 'disclaimer',
     title: {
-      cs: 'Právní doložka & Ochranné známky (Disclaimer)',
-      en: 'Legal Disclaimer & Copyright',
-      ja: '免責事項・知的財産権',
-      ru: 'Правовая оговорка и авторские права',
+      cs: 'Právní doložka, Licence & Ochranné známky (Disclaimer)',
+      en: 'Legal Disclaimer, Licenses & Copyright',
+      ja: '免責事項・オープンソースライセンス・知的財産権',
+      ru: 'Правовая оговорка, лицензии и авторские права',
     },
     subtitle: {
-      cs: 'Informace o neoficiálním fanouškovském statusu projektu a ochraně duševního vlastnictví.',
-      en: 'Information on the unofficial fan nature of this project and trademark acknowledgements.',
-      ja: '本プロジェクトの非公式ファンツールとしての性質および商標に関する告知。',
-      ru: 'Информация о неофициальном фанатском статусе проекта и товарных знаках.',
+      cs: 'Informace o neoficiálním fanouškovském statusu projektu, open-source licencích a ochraně duševního vlastnictví.',
+      en: 'Information on the unofficial fan nature of this project, open-source license attributions, and trademark acknowledgements.',
+      ja: '本プロジェクトの非公式ファンツールとしての性質、オープンソースライセンス表示、および商標に関する告知。',
+      ru: 'Информация о неофициальном фанатском статусе проекта, лицензиях открытого ПО и товарных знаках.',
     },
     icon: 'AlertTriangle',
-    lastUpdated: '2026-11-20',
+    lastUpdated: '2026-11-28',
     sections: [
       {
         id: 'fan-status',
         title: {
-          cs: 'Neoficiální fanouškovský status',
-          en: 'Unofficial Community Guide Status',
-          ja: '非公式ファンコミュニティガイド',
-          ru: 'Неофициальный статус проекта',
+          cs: '1. Neoficiální fanouškovský status',
+          en: '1. Unofficial Community Guide Status',
+          ja: '1. 非公式ファンコミュニティガイド',
+          ru: '1. Неофициальный статус проекта',
         },
         content: {
           cs: 'PoGo Events (pogoevents.app) je nezávislá, bezplatná komunitní aplikace vytvořená fanoušky hry Pokémon GO pro hráče po celém světě. Tato webová stránka není nijak přidružena, schválena, sponzorována ani provozována společnostmi Niantic, Inc., Scopely, Inc., The Pokémon Company, Nintendo Co., Ltd., Creatures Inc. ani Game Freak Inc.',
@@ -348,31 +348,68 @@ export const LEGAL_PAGES_DATA: Record<LegalPageType, LegalPageInfo> = {
       {
         id: 'trademarks',
         title: {
-          cs: 'Ochranné známky a autorská práva',
-          en: 'Trademarks & Fair Use Notice',
-          ja: '商標およびフェアユースの告知',
-          ru: 'Товарные знаки и добросовестное использование',
+          cs: '2. Ochranné známky a oprávněné užití (Fair Use)',
+          en: '2. Trademarks & Fair Use Notice',
+          ja: '2. 商標およびフェアユースの告知',
+          ru: '2. Товарные знаки и добросовестное использование',
         },
         content: {
-          cs: 'Pokémon a názvy jednotlivých postav Pokémon jsou registrovanými ochrannými známkami společností Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company a Niantic / Scopely. Veškeré ilustrace, názvy, herní termíny a grafika zobrazené v této aplikaci slouží výhradně k identifikaci, referenčním účelům a popisu herních prvků v souladu se zásadami oprávněného užití (Fair Use). Veškerá práva náleží jejich právoplatným vlastníkům.',
-          en: 'Pokémon and Pokémon character names are registered trademarks of Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company, and Niantic / Scopely. All sprites, official artworks, character names, and in-game terms displayed on this platform are used solely for identification, reference, and informational commentary under applicable Fair Use doctrines. All copyrights belong to their respective owners.',
-          ja: 'ポケットモンスター・ポケモン・Pokémonおよびポケモンキャラクター名は、任天堂・クリーチャーズ・ゲームフリーク・株式会社ポケモン・Niantic / Scopelyの登録商標です。掲載されている画像、名称、ゲーム用語は、識別および解説目的でのみ引用されており、権利は各権利所有者に帰属します。',
-          ru: 'Pokémon и имена персонажей являются товарными знаками Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company и Niantic / Scopely. Все изображения и игровые термины используются исключительно в справочных и информационных целях (Fair Use).',
+          cs: 'Pokémon a názvy jednotlivých postav Pokémon jsou registrovanými ochrannými známkami společností Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company a Niantic / Scopely. Veškeré ilustrace, názvy, herní termíny a grafika zobrazené v této aplikaci slouží výhradně k identifikaci, referenčním účelům a redakčnímu komentáři v souladu se zásadami oprávněného užití (Fair Use). Veškerá práva náleží jejich právoplatným vlastníkům.',
+          en: 'Pokémon and Pokémon character names are registered trademarks of Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company, and Niantic / Scopely. All sprites, artworks, character names, and in-game terms displayed on this platform are used solely for identification, reference, and original editorial commentary under applicable Fair Use doctrines. All copyrights belong to their respective owners.',
+          ja: 'ポケットモンスター・ポケモン・Pokémonおよびポケモンキャラクター名は、任天堂・クリーチャーズ・ゲームフリーク・株式会社ポケモン・Niantic / Scopelyの登録商標です。掲載されている画像、名称、ゲーム用語は、識別および独自解説目的でのみ引用されており、権利は各権利所有者に帰属します。',
+          ru: 'Pokémon и имена персонажей являются товарными знаками Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company и Niantic / Scopely. Все изображения и игровые термины используются исключительно в справочных и редакционных целях (Fair Use).',
         },
       },
       {
-        id: 'community-credits',
+        id: 'open-source-licenses',
         title: {
-          cs: 'Poděkování komunitním zdrojům',
-          en: 'Community Attributions & Acknowledgements',
-          ja: 'コミュニティへの謝辞とクレジット',
-          ru: 'Благодарности сообществу',
+          cs: '3. Open-source licence a povinné atribuce třetích stran',
+          en: '3. Open-Source Licenses & Third-Party Attributions',
+          ja: '3. オープンソースライセンスおよび第三者クレジット',
+          ru: '3. Открытые лицензии и указание авторства',
         },
         content: {
-          cs: 'Velké uznání patří otevřeným komunitním projektům (včetně PokeAPI a otevřeného herního Game Masteru) za zpřístupnění veřejných referenčních dat a statistik pro celou komunitu trenérů Pokémon GO.',
-          en: 'Special thanks go to open-source community projects (including PokeAPI and open Pokémon GO Game Master datasets) for maintaining public reference metadata for trainers worldwide.',
-          ja: 'オープンソースのコミュニティプロジェクト（PokeAPIおよび公開ゲームマスターデータ）の継続的な貢献に感謝いたします。',
-          ru: 'Благодарность открытым проектам сообщества (включая PokeAPI и открытые данные Game Master) за поддержку справочной базы для тренеров по всему миру.',
+          cs: 'Tento projekt využívá a respektuje následující otevřené komunitní zdroje a jejich licence (plné znění licencí je k dispozici v souboru THIRD_PARTY_LICENSES.md):',
+          en: 'This project acknowledges and complies with the following open-source community projects and licenses (full license texts are maintained in THIRD_PARTY_LICENSES.md):',
+          ja: '当プロジェクトは以下のオープンソースプロジェクトのライセンス条件を遵守しています（全文は THIRD_PARTY_LICENSES.md に掲載しています）：',
+          ru: 'Данный проект использует и соблюдает лицензии следующих открытых проектов (полные тексты лицензий приведены в THIRD_PARTY_LICENSES.md):',
+        },
+        listItems: {
+          cs: [
+            'PvPoke — Copyright (c) 2019 pvpoke. Licencováno pod MIT License (referenční PvP ligové žebříčky a bojová data).',
+            'PokéAPI — Copyright (c) 2013-2023 Paul Hallett and PokéAPI contributors. Licencováno pod BSD-3-Clause License (základní druhová metadata a open-source reference).',
+            'Oficiální oznámení událostí Pokémon GO (pokemongo.com/en/news) slouží jako primární faktický zdroj pro nezávisle napsané redakční průvodce PoGo Events.',
+          ],
+          en: [
+            'PvPoke — Copyright (c) 2019 pvpoke. Licensed under the MIT License (PvP league rankings and battle reference data).',
+            'PokéAPI — Copyright (c) 2013-2023 Paul Hallett and PokéAPI contributors. Licensed under the BSD-3-Clause License (species metadata and open reference assets).',
+            'Official Pokémon GO announcements (pokemongo.com/en/news) serve as the primary factual source for independently authored PoGo Events editorial guides.',
+          ],
+          ja: [
+            'PvPoke — Copyright (c) 2019 pvpoke（MIT License：PvPリーグランキングおよびバトル参考データ）。',
+            'PokéAPI — Copyright (c) 2013-2023 Paul Hallett and PokéAPI contributors（BSD-3-Clause License：種族メタデータおよびオープン参照アセット）。',
+            'Pokémon GO公式ニュース（pokemongo.com/en/news）を一次情報として参照し、PoGo Events独自の攻略解説を作成しています。',
+          ],
+          ru: [
+            'PvPoke — Copyright (c) 2019 pvpoke. Лицензия MIT (справочные рейтинги PvP-лиг и боевые данные).',
+            'PokéAPI — Copyright (c) 2013-2023 Paul Hallett and PokéAPI contributors. Лицензия BSD-3-Clause (метаданные видов покемонов).',
+            'Официальные анонсы Pokémon GO (pokemongo.com/en/news) используются как первичный источник фактов для независимых редакционных гайдов PoGo Events.',
+          ],
+        },
+      },
+      {
+        id: 'dmca-corrections',
+        title: {
+          cs: '4. Hlášení oprav, autorských práv a DMCA žádosti',
+          en: '4. Corrections, Copyright & DMCA Takedown Requests',
+          ja: '4. 訂正依頼・著作権およびDMCA削除要請',
+          ru: '4. Исправления, авторские права и запросы DMCA',
+        },
+        content: {
+          cs: 'Pokud jste držitelem práv nebo jste nalezli faktickou chybu v datech či atribucích, napište nám prosím přímo na e-mail support@pogoevents.app. Na oprávněné žádosti o úpravu, doplnění zdroje nebo odstranění obsahu reagujeme obratem (obvykle do 48 hodin).',
+          en: 'If you are a rights holder or have spotted a factual error or attribution issue, please contact us directly at support@pogoevents.app. We review and act on valid correction, attribution, and DMCA takedown requests promptly (typically within 48 hours).',
+          ja: '権利者様からの削除・修正のご連絡、またはデータ誤りのご指摘は support@pogoevents.app まで直接ご連絡ください。正当なご要請には迅速（通常48時間以内）に対応いたします。',
+          ru: 'Если вы являетесь правообладателем или обнаружили неточность в данных или атрибуции, напишите нам на support@pogoevents.app. Мы оперативно рассматриваем запросы на исправление и удаление материалов (обычно в течение 48 часов).',
         },
       },
     ],
@@ -393,21 +430,21 @@ export const LEGAL_PAGES_DATA: Record<LegalPageType, LegalPageInfo> = {
       ru: 'Есть вопрос, предложение по улучшению или отчет об ошибке? Свяжитесь с нами.',
     },
     icon: 'Mail',
-    lastUpdated: '2026-11-20',
+    lastUpdated: '2026-11-28',
     sections: [
       {
         id: 'direct-contact',
         title: {
-          cs: 'Přímý kontakt',
-          en: 'Direct Inquiries',
-          ja: '直接のお問い合わせ',
-          ru: 'Прямая связь',
+          cs: 'Přímý kontakt & DMCA / Redakční opravy',
+          en: 'Direct Inquiries, Corrections & DMCA',
+          ja: '直接のお問い合わせ・訂正依頼',
+          ru: 'Прямая связь, исправления и DMCA',
         },
         content: {
-          cs: 'Pokud jste narazili na technickou chybu, máte nápad na nový nástroj nebo potřebujete vyřešit záležitost týkající se ochrany údajů, můžete se obrátit přímo na náš tým prostřednictvím oficiálního e-mailu:',
-          en: 'For bug reports, feature requests, data accuracy questions, or privacy inquiries, feel free to contact our development team via our official email address:',
-          ja: 'バグ報告、新機能のご要望、データの修正、プライバシーに関するお問い合わせは、以下の公式メールアドレスまでご連絡ください。',
-          ru: 'Если вы обнаружили ошибку, хотите предложить новую функцию или у вас есть вопросы по конфиденциальности, напишите нам:',
+          cs: 'Pokud jste narazili na technickou chybu, nesrovnalost v rotaci, máte nápad na nový nástroj nebo potřebujete vyřešit záležitost týkající se ochrany údajů či autorských práv, obraťte se přímo na náš tým prostřednictvím oficiálního e-mailu support@pogoevents.app:',
+          en: 'For bug reports, rotation corrections, feature requests, privacy inquiries, or copyright/DMCA notices, contact our editorial and development team directly via our official email address support@pogoevents.app:',
+          ja: 'バグ報告、ローテーション情報の訂正、機能のご提案、プライバシーや著作権に関するお問い合わせは、公式メールアドレス support@pogoevents.app までご連絡ください。',
+          ru: 'По вопросам ошибок, обновления ротаций, конфиденциальности или авторских прав (DMCA) пишите напрямую нашей редакции по адресу support@pogoevents.app:',
         },
       },
       {

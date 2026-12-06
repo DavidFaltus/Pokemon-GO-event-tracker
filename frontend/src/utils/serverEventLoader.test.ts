@@ -15,7 +15,7 @@ describe('serverEventLoader', () => {
     expect(ids.has('duolingo-2026')).toBe(true);
     expect(ids.has('community-day-december-2026')).toBe(true);
     expect(ids.has('raid-rotation-5-2026-12-02-regidrago')).toBe(true);
-    expect(ids.has('spotlight-2026-12-03-wimpod')).toBe(true);
+    expect(ids.has('spotlight-2026-12-10-starly')).toBe(true);
   });
 
   it('loads cached event details for scraped and synthesized slugs from caches and fallback/event-details.json', () => {
@@ -24,7 +24,7 @@ describe('serverEventLoader', () => {
     expect(Array.isArray(details?.spawns)).toBe(true);
     expect(details.spawns.length).toBeGreaterThan(0);
 
-    const spotlightDetails = getLocalCachedEventDetails('spotlight-2026-12-03-wimpod');
+    const spotlightDetails = getLocalCachedEventDetails('spotlight-2026-12-10-starly');
     expect(spotlightDetails).not.toBeNull();
     expect(spotlightDetails?.localizedName?.en).not.toBe('December 2026 Content Update');
   });
