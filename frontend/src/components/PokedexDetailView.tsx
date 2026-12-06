@@ -33,6 +33,12 @@ import {
 import type { PokedexDescriptionEntry } from '../types/pokedexDescription';
 import { translations, type Language } from '../data/translations';
 import { getPokemonName, getStatusTagName } from '../utils/pokemonTranslator';
+import {
+  getOfficialArtworkUrl,
+  getHomeSpriteUrl,
+  getDefaultSpriteUrl,
+  LOCAL_POKEBALL_FALLBACK
+} from '../utils/imageResolver';
 import { UnifiedTypeBadge, TYPE_COLORS } from '../utils/typeBadgeHelper';
 import { TYPE_CHART, getTopCountersForPokemon } from '../utils/pokemonCountersHelper';
 import { pokemonRankings, type PokemonRankData } from '../data/pokemonRankings';
@@ -161,7 +167,7 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
         if (variant.spriteOverrides.officialArtwork) return variant.spriteOverrides.officialArtwork;
         if (variant.spriteOverrides.goAsset) return variant.spriteOverrides.goAsset;
       }
-      return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${shiny ? 'shiny/' : ''}${poke.dexId}.png`;
+      return getOfficialArtworkUrl(poke.dexId, shiny);
     },
     []
   );
@@ -170,26 +176,20 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
     (e: React.SyntheticEvent<HTMLImageElement, Event>, poke: PokedexCatalogEntry, shiny = false) => {
       const target = e.currentTarget;
       const currentSrc = target.src;
-      const variantFolder = shiny ? 'shiny' : 'normal';
-      const cleanSlug = poke.slug?.toLowerCase().replace(/[^a-z0-9-]/g, '') || String(poke.dexId);
 
-      // Fallback 1: PokemonDB Home high-res sprite
+      // Fallback 1: PokeAPI Home 3D sprite
       if (currentSrc.includes('official-artwork')) {
-        target.src = `https://img.pokemondb.net/sprites/home/${variantFolder}/${cleanSlug}.png`;
+        target.src = getHomeSpriteUrl(poke.dexId, shiny);
         return;
       }
-      // Fallback 2: PokeAPI Home 3D sprite
-      if (currentSrc.includes('pokemondb.net')) {
-        target.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${shiny ? 'shiny/' : ''}${poke.dexId}.png`;
-        return;
-      }
-      // Fallback 3: PokeMiners official asset
+      // Fallback 2: PokeAPI 2D default sprite
       if (currentSrc.includes('/home/')) {
-        target.src = `https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm${poke.dexId}.icon.png`;
+        target.src = getDefaultSpriteUrl(poke.dexId, shiny);
         return;
       }
-      // Fallback 4: Universal Pokeball
-      target.src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
+      // Fallback 3: Local SVG Pokéball
+      target.onerror = null;
+      target.src = LOCAL_POKEBALL_FALLBACK;
     },
     []
   );

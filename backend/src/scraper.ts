@@ -1,6 +1,6 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
-import { EventData, SpecialEventDetails, ScrapedRaidBoss, RocketMember, GruntData, RaidCounters, EnrichedEggGroup, EnrichedResearchTask } from './types';
+import { EventData, SpecialEventDetails, ScrapedRaidBoss, MaxBattleBoss, RaidTier, RocketMember, GruntData, RaidCounters, EnrichedEggGroup, EnrichedResearchTask } from './types';
 import { 
   loadEventDetailsCache, 
   saveEventDetailsCache, 
@@ -18,18 +18,24 @@ import {
   saveRaidBossesCache
 } from './storage';
 import {
-  fetchScrapedDuckEvents,
-  fetchScrapedDuckRaids,
-  fetchScrapedDuckEggs,
-  fetchScrapedDuckResearch,
-  fetchScrapedDuckRocketLineups
-} from './ingest/scrapedDuckIngest';
-import {
-  enrichScrapedDuckRaids,
-  enrichScrapedDuckEggs,
-  enrichScrapedDuckResearch,
-  enrichScrapedDuckRocketLineups
+  CANONICAL_RAID_TIER_ORDER,
+  enrichRaids,
+  enrichEggs,
+  enrichResearch,
+  enrichRocketLineups,
+  mapRaidTier,
+  sortRaidBossesDescending
 } from './ingest/enrichmentPipelines';
+import {
+  extractScheduledMaxBattles,
+  normalizeSpecialEventDetailsQuality,
+  syncEventQualityAndMaxBattles
+} from './ingest/eventDataNormalization';
+import {
+  extractPokemonNamesFromText,
+  populateSpecialEventDetailsImages,
+  resolveCleanPokemonSprite
+} from './ingest/pokemonStatsEngine';
 import { classifyDocumentSections } from './parsers/semanticClassifier';
 import { parseSpawnsFromSections, isMetaRelevantPokemon } from './parsers/habitatParser';
 import { parseFeaturedAttacksFromSections } from './parsers/moveParser';
@@ -50,13 +56,21 @@ export {
   parseGoPassFromSections,
   parseCatchMasteryFromSections,
   parseMechanicsFromSections,
+  extractScheduledMaxBattles,
+  normalizeSpecialEventDetailsQuality,
+  syncEventQualityAndMaxBattles,
+  sortRaidBossesDescending,
   parseRocketMechanicsFromSections,
   evaluateEventMetaAndHighlights,
   evaluateBonusImpact,
   resolvePokemonAsset,
   verifyAndResolveImageOnBackend,
   evaluateParsingConfidence,
-  runAiFallbackExtraction
+  runAiFallbackExtraction,
+  enrichRaids,
+  enrichEggs,
+  enrichResearch,
+  enrichRocketLineups
 };
 
 
@@ -1363,10 +1377,7 @@ export const POKEMON_TYPES_DB: Record<string, string[]> = {
 };
 
 export function getPokemonImageUrl(name: string): string {
-  let clean = name.toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-]/g, '');
-  return `https://img.pokemondb.net/sprites/home/normal/${clean}.png`;
+  return resolveCleanPokemonSprite(name);
 }
 
 export const LEADER_COUNTERS_DB: Record<string, { megaCounters: string[]; advancedCounters: string[]; budgetCounters: string[] }> = {
@@ -1654,76 +1665,139 @@ export function findRaidCounters(
 }
 
 // ==========================================
-// 3. Scraping Functions
+// 3. Clean Official News & Rotation Functions
 // ==========================================
 
+let inFlightScrapeEventsPromise: Promise<EventData[]> | null = null;
+
 export async function scrapeEvents(): Promise<EventData[]> {
+  if (inFlightScrapeEventsPromise) {
+    return inFlightScrapeEventsPromise;
+  }
+  inFlightScrapeEventsPromise = runScrapeEventsInternal().finally(() => {
+    inFlightScrapeEventsPromise = null;
+  });
+  return inFlightScrapeEventsPromise;
+}
+
+async function runScrapeEventsInternal(): Promise<EventData[]> {
+  const {
+    ingestOfficialPokemonGoNews,
+    ingestOfficialSeasonPage
+  } = await import('./ingest/officialNewsIngest');
+  const {
+    getMonthlySchedule,
+    getRaidsRotation,
+    sanitizeEventForPublic
+  } = await import('./services/rotationManagerService');
+  const {
+    mergeAndDeduplicateOfficialEvents,
+    synthesizeRecurringScheduleEvents
+  } = await import('./ingest/scheduleExpander');
+
+  let newsEvents: EventData[] = [];
+  let seasonEvents: EventData[] = [];
+  let recurringEvents: EventData[] = [];
+  let hasVisionMonthlySchedule = false;
+
   try {
-    const events = await fetchScrapedDuckEvents();
-    if (events && Array.isArray(events) && events.length > 0) {
-      await saveEventsListCache(events).catch(() => {});
-      return events;
+    const ingested = await ingestOfficialPokemonGoNews({ maxArticles: 30 });
+    if (ingested.events && ingested.events.length > 0) {
+      newsEvents = ingested.events;
+    }
+    if (ingested.monthlySchedules && ingested.monthlySchedules.length > 0) {
+      hasVisionMonthlySchedule = true;
+    }
+    console.log(
+      `[scrapeEvents] Official News stats: fetched=${ingested.stats.fetched}, cacheSkips=${ingested.stats.cacheSkips}, notModified=${ingested.stats.notModified}, hashHits=${ingested.stats.hashHits}, geminiCalls=${ingested.stats.geminiCalls}`
+    );
+  } catch (err: any) {
+    console.warn(`[scrapeEvents] Official News ingest failed: ${err.message}. Checking local backup cache...`);
+  }
+
+  try {
+    const seasonIngest = await ingestOfficialSeasonPage({
+      skipIfCachedWithinMs: 24 * 60 * 60 * 1000
+    });
+    if (seasonIngest.events && seasonIngest.events.length > 0) {
+      seasonEvents = seasonIngest.events;
     }
   } catch (err: any) {
-    console.warn(`[scrapeEvents] ScrapedDuck multi-CDN fetch failed: ${err.message}. Checking local backup cache...`);
+    console.warn(`[scrapeEvents] Official Seasons page ingest failed: ${err.message}`);
   }
 
-  // Fallback to disk cache if all network sources failed or were rate-limited
-  const diskBackup = await loadEventsListCache().catch(() => []);
-  if (diskBackup && Array.isArray(diskBackup) && diskBackup.length > 0) {
-    console.warn(`[scrapeEvents] Loaded ${diskBackup.length} events from local backup cache.`);
-    return diskBackup;
+  try {
+    // Only synthesize Admin-stored monthly schedule if one was explicitly saved (never fabricated defaults)
+    const [monthlySchedule, activeRaids] = await Promise.all([
+      getMonthlySchedule(),
+      getRaidsRotation().catch(() => [])
+    ]);
+    const hasAdminSchedule =
+      (monthlySchedule.spotlightHours?.length || 0) > 0 ||
+      (monthlySchedule.raidHours?.length || 0) > 0 ||
+      (monthlySchedule.maxMondays?.length || 0) > 0 ||
+      (monthlySchedule.raidRotations?.length || 0) > 0;
+    if (hasAdminSchedule && !hasVisionMonthlySchedule) {
+      recurringEvents = synthesizeRecurringScheduleEvents(monthlySchedule, activeRaids);
+    } else if (hasAdminSchedule && hasVisionMonthlySchedule) {
+      // Admin-saved schedule overrides/supplements Vision schedule via merge deduplication
+      recurringEvents = synthesizeRecurringScheduleEvents(monthlySchedule, activeRaids);
+    }
+  } catch (err: any) {
+    console.warn(`[scrapeEvents] Recurring schedule synthesis failed: ${err.message}`);
   }
 
-  throw new Error('All event data sources failed and no backup cache available.');
+  // Fallback to disk cache for news stream if live official news fetch returned nothing
+  if (newsEvents.length === 0) {
+    const diskBackup = await loadEventsListCache().catch(() => []);
+    if (diskBackup && Array.isArray(diskBackup) && diskBackup.length > 0) {
+      console.warn(`[scrapeEvents] Loaded ${diskBackup.length} backup events from local disk cache.`);
+      newsEvents = diskBackup;
+    }
+  }
+
+  const merged = mergeAndDeduplicateOfficialEvents({
+    newsEvents,
+    seasonEvents,
+    recurringEvents,
+    filterExpired: true
+  });
+
+  if (merged.length > 0) {
+    const cleaned = merged.map(sanitizeEventForPublic);
+    await saveEventsListCache(cleaned).catch(() => {});
+    return cleaned;
+  }
+
+  return [];
 }
 
 export async function scrapeEggPool(): Promise<EnrichedEggGroup[]> {
-  try {
-    const rawEggs = await fetchScrapedDuckEggs();
-    if (rawEggs && Array.isArray(rawEggs) && rawEggs.length > 0) {
-      const enriched = enrichScrapedDuckEggs(rawEggs);
-      if (enriched.length > 0) {
-        await saveEggPoolCache(enriched).catch(() => {});
-        return enriched;
-      }
-    }
-  } catch (err: any) {
-    console.warn(`[scrapeEggPool] ScrapedDuck egg pool feed failed: ${err.message}. Checking local cache...`);
+  const { getEggsRotation } = await import('./services/rotationManagerService');
+  const eggs = await getEggsRotation();
+  if (eggs.length > 0) {
+    await saveEggPoolCache(eggs).catch(() => {});
+    return eggs;
   }
 
   const cached = await loadEggPoolCache().catch(() => []);
-  if (cached && cached.length > 0) {
-    return cached;
-  }
-
-  return [];
+  return Array.isArray(cached) ? cached : [];
 }
 
 export async function scrapeFieldResearch(): Promise<EnrichedResearchTask[]> {
-  try {
-    const rawResearch = await fetchScrapedDuckResearch();
-    if (rawResearch && Array.isArray(rawResearch) && rawResearch.length > 0) {
-      const enriched = enrichScrapedDuckResearch(rawResearch);
-      if (enriched.length > 0) {
-        await saveResearchCache(enriched).catch(() => {});
-        return enriched;
-      }
-    }
-  } catch (err: any) {
-    console.warn(`[scrapeFieldResearch] ScrapedDuck research feed failed: ${err.message}. Checking local cache...`);
+  const { getResearchRotation } = await import('./services/rotationManagerService');
+  const tasks = await getResearchRotation();
+  if (tasks.length > 0) {
+    await saveResearchCache(tasks).catch(() => {});
+    return tasks;
   }
 
   const cached = await loadResearchCache().catch(() => []);
-  if (cached && cached.length > 0) {
-    return cached;
-  }
-
-  return [];
+  return Array.isArray(cached) ? cached : [];
 }
 
 /**
- * Pure parser for complex Pokémon GO event detail HTML (supports LeekDuck, Niantic blog, and other sources).
+ * Pure parser for complex Pokémon GO event detail HTML (Official Niantic/Pokémon GO News announcements).
  */
 export function parseComplexEventHtml(html: string, eventID: string = 'event'): SpecialEventDetails {
   const $ = cheerio.load(html);
@@ -1979,45 +2053,6 @@ export function parseComplexEventHtml(html: string, eventID: string = 'event'): 
   return parsedDetails;
 }
 
-/**
- * Backward-compatible wrapper for LeekDuck HTML.
- */
-export function parseLeekDuckHtml(html: string, eventID: string = 'event'): SpecialEventDetails {
-  return parseComplexEventHtml(html, eventID);
-}
-
-async function scrapeLeekDuckEventDetails(eventID: string, link: string): Promise<SpecialEventDetails | null> {
-  const browserUserAgents = [
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0',
-    'PoGoEventsBot/1.1 (+https://pogoevents.app)',
-    'PoGoEventsBot/1.1 (+https://pogoevents.app)'
-  ];
-
-  const userAgent = browserUserAgents[Math.floor(Math.random() * browserUserAgents.length)];
-
-  try {
-    const response = await axios.get(link, {
-      headers: {
-        'User-Agent': userAgent,
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9'
-      },
-      timeout: 12000
-    });
-    
-    return parseLeekDuckHtml(response.data, eventID);
-  } catch (err: any) {
-    if (err.response?.status === 429) {
-      console.warn(`[scrapeLeekDuckEventDetails] LeekDuck returned HTTP 429 (Rate Limited) for ${eventID}. Using fallback sources.`);
-    } else {
-      console.warn(`[scrapeLeekDuckEventDetails] Failed for ${eventID}: ${err.message}`);
-    }
-    return null;
-  }
-}
-
 // ==========================================
 // 3a. Niantic Official Scraper (Axios/Cheerio)
 // ==========================================
@@ -2169,78 +2204,19 @@ export function matchSlugToTitle(slug: string, articleTitle: string, articleUrl:
 
 
 
-export async function scrapePoGOHubEventDetails(eventName: string): Promise<SpecialEventDetails | null> {
-  if (!eventName) return null;
-
-  const cleanSearch = eventName.replace(/community\s*day/gi, '').replace(/spotlight\s*hour/gi, '').trim();
-
-  // 1. Try WP REST API first (fast and structured)
-  try {
-    const wpApiUrl = `https://pokemongohub.net/wp-json/wp/v2/posts?search=${encodeURIComponent(cleanSearch)}&per_page=1`;
-    const apiRes = await axios.get(wpApiUrl, {
-      headers: {
-        'User-Agent': 'PoGoEventsBot/1.1 (+https://pogoevents.app)'
-      },
-      timeout: 6000
-    });
-
-    if (Array.isArray(apiRes.data) && apiRes.data.length > 0) {
-      const post = apiRes.data[0];
-      const renderedHtml = post.content?.rendered || '';
-      if (renderedHtml && renderedHtml.length > 200) {
-        const parsed = parseComplexEventHtml(renderedHtml, eventName.toLowerCase().replace(/\s+/g, '-'));
-        parsed.officialLink = post.link || parsed.officialLink;
-        parsed.sourcesMerged = ['PoGOHub-WP-API'];
-        return parsed;
-      }
-    }
-  } catch (wpErr: any) {
-    // Fall back to scraping webpage
-  }
-
-  // 2. Fallback to HTML Search & Article Scraping
-  try {
-    const searchUrl = `https://pokemongohub.net/?s=${encodeURIComponent(cleanSearch)}`;
-    const searchRes = await axios.get(searchUrl, {
-      headers: {
-        'User-Agent': 'PoGoEventsBot/1.1 (+https://pogoevents.app)'
-      },
-      timeout: 8000
-    });
-
-    const $search = cheerio.load(searchRes.data);
-    const articleLink = $search('article.post a, h2.entry-title a, .post-title a').first().attr('href');
-
-    if (!articleLink) {
-      return null;
-    }
-
-    const articleRes = await axios.get(articleLink, {
-      headers: {
-        'User-Agent': 'PoGoEventsBot/1.1 (+https://pogoevents.app)'
-      },
-      timeout: 8000
-    });
-
-    const parsed = parseComplexEventHtml(articleRes.data, eventName.toLowerCase().replace(/\s+/g, '-'));
-    parsed.officialLink = articleLink;
-    parsed.sourcesMerged = ['PoGOHub'];
-    return parsed;
-  } catch (err: any) {
-    console.warn(`[scrapePoGOHubEventDetails] Failed for "${eventName}": ${err.message}`);
-    return null;
-  }
-}
-
 export async function mergeEventDetails(
   eventID: string,
-  leekData: SpecialEventDetails | null,
-  pogoHubData: SpecialEventDetails | null,
+  primaryData: SpecialEventDetails | null,
+  supplementalData: SpecialEventDetails | null,
   officialLink?: string
 ): Promise<SpecialEventDetails> {
   const merged: SpecialEventDetails = {
     eventID,
-    officialLink: officialLink || leekData?.officialLink || pogoHubData?.officialLink,
+    officialLink: officialLink || primaryData?.officialLink || supplementalData?.officialLink,
+    localizedName: primaryData?.localizedName || supplementalData?.localizedName,
+    editorialSummary: primaryData?.editorialSummary || supplementalData?.editorialSummary,
+    localizedBonuses: primaryData?.localizedBonuses || supplementalData?.localizedBonuses,
+    contentHash: primaryData?.contentHash || supplementalData?.contentHash,
     bonuses: [],
     debuts: [],
     spawns: [],
@@ -2251,10 +2227,10 @@ export async function mergeEventDetails(
   };
 
   const sources: string[] = [];
-  if (leekData) sources.push('LeekDuck');
-  if (pogoHubData) sources.push('PoGOHub');
-  if (officialLink) sources.push('NianticOfficial');
-  merged.sourcesMerged = sources;
+  if (primaryData?.sourcesMerged) sources.push(...primaryData.sourcesMerged);
+  if (supplementalData?.sourcesMerged) sources.push(...supplementalData.sourcesMerged);
+  if (officialLink && !sources.includes('OfficialNews')) sources.push('OfficialNews');
+  merged.sourcesMerged = Array.from(new Set(sources));
 
   const bonusMap = new Map<string, any>();
   const addBonus = (b: any) => {
@@ -2263,8 +2239,8 @@ export async function mergeEventDetails(
       bonusMap.set(key, b);
     }
   };
-  (leekData?.bonuses || []).forEach(addBonus);
-  (pogoHubData?.bonuses || []).forEach(addBonus);
+  (primaryData?.bonuses || []).forEach(addBonus);
+  (supplementalData?.bonuses || []).forEach(addBonus);
   merged.bonuses = Array.from(bonusMap.values());
 
   const debutMap = new Map<string, any>();
@@ -2274,8 +2250,8 @@ export async function mergeEventDetails(
       debutMap.set(key, d);
     }
   };
-  (leekData?.debuts || []).forEach(addDebut);
-  (pogoHubData?.debuts || []).forEach(addDebut);
+  (primaryData?.debuts || []).forEach(addDebut);
+  (supplementalData?.debuts || []).forEach(addDebut);
   merged.debuts = Array.from(debutMap.values());
 
   const spawnMap = new Map<string, any>();
@@ -2292,11 +2268,12 @@ export async function mergeEventDetails(
       }
     }
   };
-  (leekData?.spawns || []).forEach(addSpawn);
-  (pogoHubData?.spawns || []).forEach(addSpawn);
+  (primaryData?.spawns || []).forEach(addSpawn);
+  (supplementalData?.spawns || []).forEach(addSpawn);
   merged.spawns = Array.from(spawnMap.values());
 
-  merged.eggs = leekData?.eggs || pogoHubData?.eggs || [];
+  merged.eggs = primaryData?.eggs || supplementalData?.eggs || [];
+  merged.raids = primaryData?.raids || supplementalData?.raids || [];
 
   const researchMap = new Map<string, any>();
   const addResearch = (r: any) => {
@@ -2305,44 +2282,234 @@ export async function mergeEventDetails(
       researchMap.set(key, r);
     }
   };
-  (leekData?.research || []).forEach(addResearch);
-  (pogoHubData?.research || []).forEach(addResearch);
+  (primaryData?.research || []).forEach(addResearch);
+  (supplementalData?.research || []).forEach(addResearch);
   merged.research = Array.from(researchMap.values());
 
-  merged.featuredAttacks = leekData?.featuredAttacks || pogoHubData?.featuredAttacks || [];
-  merged.showcases = leekData?.showcases || pogoHubData?.showcases || [];
-  merged.paidTicket = leekData?.paidTicket || pogoHubData?.paidTicket;
-  merged.goPass = leekData?.goPass || pogoHubData?.goPass;
-  merged.catchMastery = leekData?.catchMastery || pogoHubData?.catchMastery;
-  merged.mechanics = leekData?.mechanics || pogoHubData?.mechanics;
+  merged.featuredAttacks = primaryData?.featuredAttacks || supplementalData?.featuredAttacks || [];
+  merged.showcases = primaryData?.showcases || supplementalData?.showcases || [];
+  merged.paidTicket = primaryData?.paidTicket || supplementalData?.paidTicket;
+  merged.goPass = primaryData?.goPass || supplementalData?.goPass;
+  merged.catchMastery = primaryData?.catchMastery || supplementalData?.catchMastery;
+  merged.mechanics = primaryData?.mechanics || supplementalData?.mechanics;
 
-  if (merged.debuts) {
-    for (const d of merged.debuts) {
-      d.image = await verifyAndResolveImageOnBackend(d.image, 'event', d.name);
-    }
-  }
-  if (merged.spawns) {
-    for (const s of merged.spawns) {
-      s.image = await verifyAndResolveImageOnBackend(s.image, 'event', s.name, s.isShinyAvailable);
-    }
-  }
-  if (merged.eggs) {
-    for (const group of merged.eggs) {
-      for (const e of group.contents || []) {
-        e.image = await verifyAndResolveImageOnBackend(e.image, 'egg', e.name, e.isShinyAvailable);
-      }
-    }
-  }
-  if (merged.research) {
-    for (const r of merged.research) {
-      r.image = await verifyAndResolveImageOnBackend(r.image, 'research', r.reward, r.isShinyAvailable);
-    }
-  }
+  const populated = populateSpecialEventDetailsImages(merged);
 
   // Automatically generate highlights and digest via meta evaluator
-  merged.highlights = evaluateEventMetaAndHighlights(merged, pokemonMetaDb, eventID);
+  populated.highlights = evaluateEventMetaAndHighlights(populated, pokemonMetaDb, eventID);
 
-  return merged;
+  return populated;
+}
+
+const SYNTHESIZED_EVENT_ID_RE =
+  /^(spotlight-|raid-hour-|max-monday-|raid-rotation-|gbl-|save-the-date-|season-|monthly-event-|choose-your-path-)/i;
+
+const PARENT_SCHEDULE_CONTAINER_RE =
+  /\/(?:news|post)\/(?:monthly-content-update-|go-battle-league-|save-the-date-|choose-your-path-)|\/seasons\/?$/i;
+
+export function isSynthesizedScheduleEventId(eventID?: string): boolean {
+  if (!eventID) return false;
+  return SYNTHESIZED_EVENT_ID_RE.test(eventID.trim());
+}
+
+export function isParentScheduleContainerUrl(link: string | undefined, eventID: string): boolean {
+  if (!link) return false;
+  if (!PARENT_SCHEDULE_CONTAINER_RE.test(link)) return false;
+  // Allow only if eventID itself IS that parent slug (which normally doesn't exist as a standalone event)
+  const slugFromUrl = link.split('/').filter(Boolean).pop()?.toLowerCase() || '';
+  return slugFromUrl !== (eventID || '').toLowerCase();
+}
+
+export function isClobberedSynthesizedDetails(
+  eventID: string,
+  details: SpecialEventDetails | null | undefined
+): boolean {
+  if (!details || typeof details !== 'object') return false;
+  if (!isSynthesizedScheduleEventId(eventID)) return false;
+
+  const enName = (details.localizedName?.en || '').toLowerCase();
+  const csName = (details.localizedName?.cs || '').toLowerCase();
+  const hasParentContainerTitle =
+    enName.includes('content update') ||
+    csName.includes('content update') ||
+    enName.includes('save the dates') ||
+    enName.includes('explore freely with choose your path');
+  const hasNoItems =
+    (!details.bonuses || details.bonuses.length === 0) &&
+    (!details.spawns || details.spawns.length === 0) &&
+    (!details.raids || details.raids.length === 0) &&
+    (!details.eggs || details.eggs.length === 0) &&
+    (!details.research || details.research.length === 0);
+
+  return (
+    hasParentContainerTitle ||
+    (hasNoItems && Boolean(details.sourcesMerged?.includes('DeterministicParser')))
+  );
+}
+
+function inferBonusIcon(text: string): string {
+  const lower = (text || '').toLowerCase();
+  if (lower.includes('shiny')) return '✨';
+  if (lower.includes('candy')) return '🍬';
+  if (lower.includes('stardust')) return '✨';
+  if (lower.includes('egg') || lower.includes('hatch')) return '🥚';
+  if (lower.includes('raid') || lower.includes('pass')) return '🎟️';
+  if (lower.includes('xp') || lower.includes('max') || lower.includes('power spot')) return '⚡';
+  return '🎁';
+}
+
+function splitSpotlightPokemonNames(rawName: string): string[] {
+  if (!rawName) return [];
+  return rawName
+    .split(/\s+and\s+|\s*&\s*|,/i)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+function inferSynthesizedRaidTier(eventID: string, name: string): string {
+  const lower = `${eventID} ${name}`.toLowerCase();
+  if (lower.includes('super-mega') || lower.includes('super mega')) return 'super-mega';
+  if (lower.includes('primal raid') || lower.includes('raid-rotation-primal-')) return 'primal';
+  if (lower.includes('gigantamax')) return 'gigantamax';
+  if (lower.includes('raid-rotation-mega-') || lower.includes('mega raid')) return 'mega';
+  if (lower.includes('raid-rotation-shadow-') || lower.includes('shadow raid')) return 'shadow-5';
+  if (lower.includes('4-star') || lower.includes('raid-rotation-4-')) return '4';
+  if (lower.includes('max-monday-') || lower.includes('max battle')) return 'max';
+  return '5';
+}
+
+/**
+ * Synthesizes clean, structured `SpecialEventDetails` directly from an `EventData` card
+ * (Spotlight Hour, Raid Hour, Max Monday, Raid Rotation, GBL, Save-the-Date, Monthly Teaser,
+ * Choose Your Path, Season, or GO Tour) with form-aware normal Pokémon artwork.
+ */
+export function buildSynthesizedEventDetails(event: EventData): SpecialEventDetails {
+  const eventID = event.eventID;
+  const extra = (event.extraData || {}) as Record<string, any>;
+
+  const localizedName = event.localizedName || {
+    cs: translateTextToCs(event.name) || event.name,
+    en: event.name,
+    ja: event.name,
+    ru: event.name
+  };
+
+  const localizedBonuses = event.localizedBonuses || {
+    cs: [],
+    en: [],
+    ja: [],
+    ru: []
+  };
+
+  // Build structured bonuses from localizedBonuses (4 languages aligned by index)
+  const maxBonusCount = Math.max(
+    localizedBonuses.en?.length || 0,
+    localizedBonuses.cs?.length || 0,
+    localizedBonuses.ja?.length || 0,
+    localizedBonuses.ru?.length || 0
+  );
+  const bonuses: SpecialEventDetails['bonuses'] = [];
+  for (let i = 0; i < maxBonusCount; i++) {
+    const en = localizedBonuses.en?.[i] || localizedBonuses.cs?.[i] || '';
+    const cs = localizedBonuses.cs?.[i] || translateTextToCs(en) || en;
+    const ja = localizedBonuses.ja?.[i] || en;
+    const ru = localizedBonuses.ru?.[i] || en;
+    if (!en && !cs) continue;
+    bonuses.push({
+      text: { cs, en, ja, ru },
+      icon: inferBonusIcon(en || cs)
+    });
+  }
+
+  const spawns: NonNullable<SpecialEventDetails['spawns']> = [];
+  const raids: NonNullable<SpecialEventDetails['raids']> = [];
+
+  // 1. Spotlight Hour -> featured wild spawn(s)
+  if (extra.spotlight?.name) {
+    const names = splitSpotlightPokemonNames(String(extra.spotlight.name));
+    for (const pName of names) {
+      if (/^unannounced$/i.test(pName) || /^\?+$/.test(pName)) continue;
+      spawns.push({
+        name: pName,
+        image: resolveCleanPokemonSprite(pName, { isShiny: false }),
+        isShinyAvailable: Boolean(extra.spotlight.canBeShiny),
+        isHighPriority: true
+      });
+    }
+  }
+
+  // 2. Raid Hour & Raid Rotations -> raid boss list
+  if (Array.isArray(extra.raidbattles?.bosses) && extra.raidbattles.bosses.length > 0) {
+    const tier = inferSynthesizedRaidTier(eventID, event.name);
+    const bossList = extra.raidbattles.bosses
+      .filter((b: any) => b && typeof b.name === 'string' && b.name.trim().length > 0)
+      .map((b: any) => ({
+        name: b.name.trim(),
+        image: resolveCleanPokemonSprite(b.name.trim(), { isShiny: false }),
+        canBeShiny: Boolean(b.canBeShiny)
+      }));
+    if (bossList.length > 0) {
+      raids.push({ tier, list: bossList });
+    }
+  }
+
+  // 3. Max Mondays / Max Battles -> Max Battle boss list
+  if (Array.isArray(extra.maxbattles?.bosses) && extra.maxbattles.bosses.length > 0) {
+    const maxList = extra.maxbattles.bosses
+      .filter((b: any) => b && typeof b.name === 'string' && b.name.trim().length > 0)
+      .map((b: any) => ({
+        name: b.name.trim(),
+        image: resolveCleanPokemonSprite(b.name.trim(), { isShiny: false }),
+        canBeShiny: Boolean(b.canBeShiny)
+      }));
+    if (maxList.length > 0) {
+      const hasGmax = maxList.some((b: { name: string }) => /^(gigantamax|g-max)\s+/i.test(b.name));
+      raids.push({ tier: hasGmax ? 'gigantamax' : 'max', list: maxList });
+    }
+  }
+
+  // 4. Fallback: extract featured Pokémon explicitly mentioned in title / editorialSummary
+  // (e.g. "Minior Shower", "Shadow Lugia", etc.) when structured extraData has no Pokémon yet
+  if (spawns.length === 0 && raids.length === 0) {
+    const titleText = `${event.name || ''} ${event.localizedName?.en || ''}`;
+    const summaryText = event.editorialSummary?.en || '';
+    const extracted = extractPokemonNamesFromText(titleText, 6);
+    const fallbackExtracted =
+      extracted.length > 0 ? extracted : extractPokemonNamesFromText(summaryText, 4);
+
+    for (const pName of fallbackExtracted) {
+      spawns.push({
+        name: pName,
+        image: resolveCleanPokemonSprite(pName, { isShiny: false }),
+        isShinyAvailable: false,
+        isHighPriority: true
+      });
+    }
+  }
+
+  const synthesized: SpecialEventDetails = normalizeSpecialEventDetailsQuality(
+    {
+      eventID,
+      officialLink: event.link,
+      localizedName,
+      editorialSummary: event.editorialSummary,
+      localizedBonuses,
+      contentHash: event.contentHash,
+      bonuses,
+      debuts: [],
+      spawns,
+      eggs: [],
+      research: [],
+      raids,
+      featuredAttacks: [],
+      showcases: [],
+      sourcesMerged: ['OfficialNews', 'ScheduleSynthesizer']
+    },
+    event
+  );
+
+  synthesized.highlights = evaluateEventMetaAndHighlights(synthesized, pokemonMetaDb, event.name);
+  return synthesized;
 }
 
 /**
@@ -2356,37 +2523,61 @@ export function generateEventHighlights(
 }
 
 export async function scrapeEventDetails(
-  eventID: string, 
-  link: string, 
+  eventID: string,
+  link: string,
   name?: string,
   forceRescrape: boolean = false
 ): Promise<SpecialEventDetails | null> {
   if (!eventID) return null;
 
   const cacheMap: Record<string, any> = await loadEventDetailsCache().catch(() => ({}));
-  if (!forceRescrape && cacheMap[eventID] && cacheMap[eventID].updatedAt && (Date.now() - cacheMap[eventID].updatedAt < 24 * 3600 * 1000)) {
-    return cacheMap[eventID].details;
+  const isSynthesizedCard =
+    isSynthesizedScheduleEventId(eventID) || isParentScheduleContainerUrl(link, eventID);
+
+  // Short-circuit synthesized schedule cards so they NEVER fetch or get clobbered by parent overview articles
+  if (isSynthesizedCard) {
+    const eventsList = await loadEventsListCache().catch(() => []);
+    const matchedEvent = Array.isArray(eventsList)
+      ? eventsList.find((e: any) => e && e.eventID === eventID)
+      : null;
+
+    const baseEvent: EventData = matchedEvent || {
+      eventID,
+      name: name || eventID,
+      eventType: 'event',
+      heading: 'Event',
+      link: link || 'https://pokemongo.com/en/news',
+      image: resolveCleanPokemonSprite(name || eventID, { isShiny: false }),
+      start: null,
+      end: null
+    };
+
+    const synthesized = buildSynthesizedEventDetails(baseEvent);
+    cacheMap[eventID] = {
+      details: synthesized,
+      updatedAt: Date.now()
+    };
+    saveEventDetailsCache(cacheMap).catch(() => {});
+    return synthesized;
   }
 
-  let leekResult: SpecialEventDetails | null = null;
-  if (link) {
-    try {
-      leekResult = await scrapeLeekDuckEventDetails(eventID, link);
-    } catch (err: any) {
-      console.error(`[scrapeEventDetails] Leek Duck scraping failed for ${eventID}: ${err.message}`);
-    }
+  if (
+    !forceRescrape &&
+    cacheMap[eventID] &&
+    cacheMap[eventID].updatedAt &&
+    Date.now() - cacheMap[eventID].updatedAt < 24 * 3600 * 1000 &&
+    !isClobberedSynthesizedDetails(eventID, cacheMap[eventID].details)
+  ) {
+    return populateSpecialEventDetailsImages(cacheMap[eventID].details);
   }
 
-  let pogoHubResult: SpecialEventDetails | null = null;
-  if (name || eventID) {
-    try {
-      pogoHubResult = await scrapePoGOHubEventDetails(name || eventID);
-    } catch (err: any) {
-      console.warn(`[scrapeEventDetails] PoGO Hub scraping failed for ${eventID}: ${err.message}`);
-    }
-  }
+  const {
+    ingestSingleOfficialArticle,
+    isOfficialArticleUrl
+  } = await import('./ingest/officialNewsIngest');
 
-  let officialLink: string | undefined = leekResult?.officialLink;
+  let officialLink: string | undefined = isOfficialArticleUrl(link) ? link : undefined;
+
   if (!officialLink) {
     try {
       const articles = await getNianticNewsListing();
@@ -2399,15 +2590,35 @@ export async function scrapeEventDetails(
         matchedArticle = articles.find(art => matchSlugToTitle(eventID, art.title, art.href));
       }
 
-      if (matchedArticle) {
+      if (matchedArticle && isOfficialArticleUrl(matchedArticle.href)) {
         officialLink = matchedArticle.href;
       }
     } catch (err: any) {
-      console.warn(`[scrapeEventDetails] Niantic listing matching failed for ${eventID}: ${err.message}`);
+      console.warn(`[scrapeEventDetails] Official news listing matching failed for ${eventID}: ${err.message}`);
     }
   }
 
-  const mergedDetails = await mergeEventDetails(eventID, leekResult, pogoHubResult, officialLink);
+  let officialResult: SpecialEventDetails | null = null;
+  if (officialLink && isOfficialArticleUrl(officialLink)) {
+    try {
+      const ingested = await ingestSingleOfficialArticle(officialLink, eventID, {
+        force: forceRescrape,
+        skipIfCachedWithinMs: forceRescrape ? 0 : 12 * 60 * 60 * 1000,
+        title: name
+      });
+      if (ingested?.details) {
+        officialResult = ingested.details;
+      }
+    } catch (err: any) {
+      console.warn(`[scrapeEventDetails] Official article ingest failed for ${eventID}: ${err.message}`);
+    }
+  }
+
+  if (!officialResult && cacheMap[eventID]?.details) {
+    return populateSpecialEventDetailsImages(cacheMap[eventID].details);
+  }
+
+  const mergedDetails = await mergeEventDetails(eventID, officialResult, null, officialLink);
 
   cacheMap[eventID] = {
     details: mergedDetails,
@@ -2419,280 +2630,113 @@ export async function scrapeEventDetails(
 }
 
 function getPokemonIconUrl(name: string, isShiny: boolean = false): string {
-  return resolvePokemonAsset(name, isShiny);
-}
-
-export async function scrapePoGOHubRaidBosses(): Promise<ScrapedRaidBoss[]> {
-  // Method 1: Fast HTTP GET via Axios with honest PoGoEventsBot User-Agent
-  try {
-    const response = await axios.get('https://pokemongohub.net/post/guide/current-go-raids/', {
-      headers: {
-        'User-Agent': 'PoGoEventsBot/1.1 (+https://pogoevents.app)',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
-      },
-      timeout: 10000
-    });
-
-    if (response.data && response.status === 200) {
-      const $ = cheerio.load(response.data);
-      const rawTiers: Record<string, string[]> = {};
-
-      let stopParsing = false;
-      $('h2, h3').each((_, h) => {
-        if (stopParsing) return;
-        const title = $(h).text().trim().toLowerCase();
-        
-        if (title.includes('schedule') || title.includes('what are') || title.includes('raid passes') || title.includes('july 2026') || title.includes('june 2026')) {
-          stopParsing = true;
-          return;
-        }
-
-        let tierKey: ScrapedRaidBoss['tier'] | null = null;
-
-        if (title === '1-star raids') tierKey = '1';
-        else if (title === '3-star raids') tierKey = '3';
-        else if (title === '5-star raids') tierKey = '5';
-        else if (title === 'mega raids') tierKey = 'mega';
-        else if (title.includes('1-star shadow')) tierKey = 'shadow-1';
-        else if (title.includes('3-star shadow')) tierKey = 'shadow-3';
-        else if (title.includes('5-star shadow')) tierKey = 'shadow-5';
-
-        if (tierKey) {
-          const names: string[] = [];
-          let curr = $(h).next();
-          while (curr.length > 0 && !['h2', 'h3'].includes(curr[0].name)) {
-            curr.find('a, li, strong, b').each((_, sub) => {
-              const text = $(sub).text().trim();
-              if (text && text.length > 2 && text.length < 35 && 
-                  !text.includes('Guide') && !text.includes('Counter') && !text.includes('Raid') && !text.includes('Star') && !text.includes('Related')) {
-                names.push(text);
-              }
-            });
-            curr = curr.next();
-          }
-          rawTiers[tierKey] = Array.from(new Set(names));
-        }
-      });
-
-      const bosses: ScrapedRaidBoss[] = [];
-      for (const [tier, names] of Object.entries(rawTiers)) {
-        for (const name of names) {
-          const matchedCounters = findRaidCounters(name);
-          bosses.push({
-            name,
-            tier: tier as ScrapedRaidBoss['tier'],
-            image: getPokemonIconUrl(name),
-            canBeShiny: true,
-            cpRange: matchedCounters ? `${matchedCounters.minCp} - ${matchedCounters.maxCp}` : undefined,
-            boostedCpRange: matchedCounters ? `${matchedCounters.minBoostedCp} - ${matchedCounters.maxBoostedCp}` : undefined,
-            weatherBoosts: matchedCounters?.weatherBoosts,
-            types: undefined,
-            counters: matchedCounters
-          });
-        }
-      }
-
-      if (bosses.length >= 5) {
-        console.log(`[scrapePoGOHubRaidBosses] Successfully scraped ${bosses.length} live raid bosses via HTTP`);
-        return bosses;
-      }
-    }
-  } catch (err: any) {
-    console.warn(`[scrapePoGOHubRaidBosses] HTTP GET failed: ${err.message}`);
-  }
-  return [];
+  return resolveCleanPokemonSprite(name, { isShiny });
 }
 
 export async function scrapeRaidBosses(scrapedEvents?: EventData[]): Promise<ScrapedRaidBoss[]> {
-  // 1. Try ScrapedDuck multi-CDN feed first (fastest, most reliable)
+  const { getRaidsRotation } = await import('./services/rotationManagerService');
+  const storedBosses: ScrapedRaidBoss[] = [...(await getRaidsRotation())];
+
+  // Detect default placeholder seed (Necrozma + Dialga + Palkia + Shadow Mewtwo) so real official raid rotations replace it
+  const storedNamesLower = new Set(storedBosses.map(b => b.name.toLowerCase()));
+  const isLegacySeed =
+    storedNamesLower.has('necrozma') &&
+    storedNamesLower.has('dialga') &&
+    storedNamesLower.has('palkia') &&
+    storedNamesLower.has('shadow mewtwo');
+
+  const bosses: ScrapedRaidBoss[] = isLegacySeed
+    ? storedBosses.filter(b => b.tier === '1' || b.tier === '3')
+    : [...storedBosses];
+
+  // Sync with active (or imminent within 7 days) official raid events (null-safe start/end handling)
   try {
-    const rawRaids = await fetchScrapedDuckRaids();
-    if (rawRaids && Array.isArray(rawRaids) && rawRaids.length > 0) {
-      const enriched = enrichScrapedDuckRaids(rawRaids);
-      if (enriched.length >= 4) {
-        await saveRaidBossesCache(enriched).catch(() => {});
-        return enriched;
-      }
-    }
-  } catch (err: any) {
-    console.warn(`[scrapeRaidBosses] ScrapedDuck feed failed: ${err.message}. Trying PoGOHub / LeekDuck HTML fallback...`);
-  }
-
-  const bosses: ScrapedRaidBoss[] = [];
-
-  // 2. Try Pokémon GO Hub (live source fallback)
-  const pogoHubBosses = await scrapePoGOHubRaidBosses();
-  if (pogoHubBosses.length >= 5) {
-    bosses.push(...pogoHubBosses);
-  } else {
-    // 2. Fallback to LeekDuck
-    console.log('[scrapeRaidBosses] PoGO Hub returned incomplete data, falling back to LeekDuck...');
-    const url = 'https://leekduck.com/raid-bosses/';
-    let html = '';
-    try {
-      const response = await axios.get(url, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-        }
-      });
-      html = response.data;
-    } catch (err: any) {
-      console.warn(`[scrapeRaidBosses] Failed to fetch LeekDuck raid bosses page: ${err.message}`);
-    }
-    
-    const $ = cheerio.load(html || '<div></div>');
-
-    // Helper to parse card
-    const parseCard = (cardEl: any, tier: ScrapedRaidBoss['tier']) => {
-      const card = $(cardEl);
-      const name = card.find('.identity .name').text().trim();
-      if (!name) return;
-
-      const image = card.find('.boss-img img').attr('src') || '';
-      const canBeShiny = card.find('.shiny-icon').length > 0;
-      
-      // CP range (CP 429 - 470)
-      let cpRange = card.find('.cp-range').text().replace(/CP\s*/i, '').trim();
-      
-      // Boosted CP range
-      let boostedCpRange = card.find('.boosted-cp-row .boosted-cp').text().replace(/CP\s*/i, '').trim();
-      
-      // Weather Boosts
-      const weatherBoosts: string[] = [];
-      card.find('.weather-boosted span.weather-pill .label').each((_, label) => {
-        weatherBoosts.push($(label).text().trim());
-      });
-      
-      // Types
-      const types: string[] = [];
-      card.find('.boss-type span').each((_, typeSpan) => {
-        const typeText = $(typeSpan).find('.type-label').text().trim();
-        if (typeText) types.push(typeText);
-      });
-
-      const matchedCounters = findRaidCounters(name, types, cpRange, boostedCpRange, weatherBoosts);
-
-      bosses.push({
-        name,
-        tier,
-        image,
-        canBeShiny,
-        cpRange: cpRange || undefined,
-        boostedCpRange: boostedCpRange || undefined,
-        weatherBoosts: weatherBoosts.length ? weatherBoosts : undefined,
-        types: types.length ? types : undefined,
-        counters: matchedCounters
-      });
-    };
-
-    // Parse Regular Raids
-    $('.raid-bosses .tier').each((_, tierEl) => {
-      const tierHeader = $(tierEl).find('h2.header').text().trim().toLowerCase();
-      let tier: ScrapedRaidBoss['tier'] = '1';
-      if (tierHeader.includes('5-star')) tier = '5';
-      else if (tierHeader.includes('mega')) tier = 'mega';
-      else if (tierHeader.includes('3-star')) tier = '3';
-      else if (tierHeader.includes('1-star')) tier = '1';
-
-      $(tierEl).find('.card').each((_, cardEl) => {
-        parseCard(cardEl, tier);
-      });
-    });
-
-    // Parse Shadow Raids
-    $('.shadow-raid-bosses .tier').each((_, tierEl) => {
-      const tierHeader = $(tierEl).find('h2.header').text().trim().toLowerCase();
-      let tier: ScrapedRaidBoss['tier'] = 'shadow-1';
-      if (tierHeader.includes('5-star')) tier = 'shadow-5';
-      else if (tierHeader.includes('3-star')) tier = 'shadow-3';
-      else if (tierHeader.includes('1-star')) tier = 'shadow-1';
-
-      $(tierEl).find('.card').each((_, cardEl) => {
-        parseCard(cardEl, tier);
-      });
-    });
-  }
-
-  // 3. Smart Sync with Active Raid Events (removes stale ended bosses & inserts current active bosses)
-  try {
-    const eventsList = (scrapedEvents && scrapedEvents.length > 0) ? scrapedEvents : await scrapeEvents().catch(() => []);
+    const eventsList = scrapedEvents && scrapedEvents.length > 0 ? scrapedEvents : [];
     const now = Date.now();
+    const UPCOMING_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
     const parseRaidEvent = (event: EventData) => {
-      const name = event.name.trim();
+      const name = (event.name || '').trim();
       let bossName = '';
-      let tier: ScrapedRaidBoss['tier'] | null = null;
+      let tier: RaidTier | null = null;
 
+      const mSuperMega = name.match(/^(.+?)\s+in\s+Super\s+Mega\s+Raids/i);
+      const mPrimal = name.match(/^(.+?)\s+in\s+Primal\s+Raids/i);
+      const m6 = name.match(/^(.+?)\s+in\s+6-star\s+Raid\s+Battles/i);
       const m5 = name.match(/^(.+?)\s+in\s+5-star\s+Raid\s+Battles/i);
       const mMega = name.match(/^(.+?)\s+in\s+Mega\s+Raids/i);
       const mShadow = name.match(/^(.+?)\s+in\s+Shadow\s+Raids/i);
-      const mPrimal = name.match(/^(.+?)\s+in\s+Primal\s+Raids/i);
+      const m4 = name.match(/^(.+?)\s+in\s+4-star\s+Raid\s+Battles/i);
+      const m3 = name.match(/^(.+?)\s+in\s+3-star\s+Raid\s+Battles/i);
+      const m1 = name.match(/^(.+?)\s+in\s+1-star\s+Raid\s+Battles/i);
       const mElite = name.match(/^(.+?)\s+in\s+Elite\s+Raid\s+Battles/i);
 
-      if (m5) { bossName = m5[1].trim(); tier = '5'; }
-      else if (mMega) { bossName = mMega[1].trim(); tier = 'mega'; }
-      else if (mShadow) { bossName = mShadow[1].trim(); tier = 'shadow-5'; }
-      else if (mPrimal) { bossName = mPrimal[1].trim(); tier = 'mega'; }
+      if (mSuperMega) { bossName = mSuperMega[1].trim(); tier = 'super-mega'; }
+      else if (mPrimal) { bossName = mPrimal[1].trim(); tier = 'primal'; }
+      else if (m6) { bossName = m6[1].trim(); tier = '6'; }
+      else if (m5) { bossName = m5[1].trim(); tier = '5'; }
       else if (mElite) { bossName = mElite[1].trim(); tier = '5'; }
+      else if (mShadow) { bossName = mShadow[1].trim(); tier = 'shadow-5'; }
+      else if (m4) { bossName = m4[1].trim(); tier = '4'; }
+      else if (mMega) { bossName = mMega[1].trim(); tier = mapRaidTier('mega', bossName); }
+      else if (m3) { bossName = m3[1].trim(); tier = '3'; }
+      else if (m1) { bossName = m1[1].trim(); tier = '1'; }
 
       return { bossName, tier };
     };
 
-    const activeRaidEvents: { bossName: string; tier: ScrapedRaidBoss['tier'] }[] = [];
-    const endedRaidEvents: { bossName: string; tier: ScrapedRaidBoss['tier'] }[] = [];
+    const activeByTier = new Map<ScrapedRaidBoss['tier'], Array<{ name: string; canBeShiny: boolean }>>();
+    const upcomingByTier = new Map<ScrapedRaidBoss['tier'], Array<{ startMs: number; name: string; canBeShiny: boolean }>>();
 
     for (const ev of eventsList) {
-      if (!ev.eventType.includes('raid')) continue;
+      if (!ev.eventType?.includes('raid') || !ev.start || !ev.end) continue;
+      const startMs = Date.parse(ev.start);
+      const endMs = Date.parse(ev.end);
+      if (Number.isNaN(startMs) || Number.isNaN(endMs)) continue;
+
       const parsed = parseRaidEvent(ev);
       if (!parsed.bossName || !parsed.tier) continue;
+      if (/^unannounced|\?+/i.test(parsed.bossName)) continue;
 
-      const startMs = new Date(ev.start).getTime();
-      const endMs = new Date(ev.end).getTime();
+      const individualNames = parsed.bossName
+        .split(/,|\sand\s|&/i)
+        .map(s => s.trim())
+        .filter(s => s && !/^unannounced|\?+/i.test(s));
+
+      const evShiny = ev.extraData?.raidbattles?.bosses?.[0]?.canBeShiny ?? true;
 
       if (now >= startMs && now <= endMs) {
-        activeRaidEvents.push(parsed as any);
-      } else if (now > endMs) {
-        endedRaidEvents.push(parsed as any);
+        const list = activeByTier.get(parsed.tier) || [];
+        for (const singleName of individualNames) list.push({ name: singleName, canBeShiny: evShiny });
+        activeByTier.set(parsed.tier, list);
+      } else if (startMs > now && startMs - now <= UPCOMING_WINDOW_MS) {
+        const list = upcomingByTier.get(parsed.tier) || [];
+        for (const singleName of individualNames) list.push({ startMs, name: singleName, canBeShiny: evShiny });
+        upcomingByTier.set(parsed.tier, list);
       }
     }
 
-    // A. Remove ended bosses if there are active events for that tier
-    const activeTiers = new Set(activeRaidEvents.map(e => e.tier));
-    for (const ended of endedRaidEvents) {
-      if (activeTiers.has(ended.tier)) {
-        for (let i = bosses.length - 1; i >= 0; i--) {
-          if (bosses[i].tier === ended.tier && bosses[i].name.toLowerCase().includes(ended.bossName.toLowerCase())) {
-            console.log(`[scrapeRaidBosses] Removing stale boss "${bosses[i].name}" (Tier ${ended.tier}) whose event ended`);
-            bosses.splice(i, 1);
-          }
+    for (const tier of CANONICAL_RAID_TIER_ORDER) {
+      const activeList = activeByTier.get(tier) || [];
+      let chosen = activeList;
+      if (chosen.length === 0) {
+        const upcoming = (upcomingByTier.get(tier) || []).sort((a, b) => a.startMs - b.startMs);
+        if (upcoming.length > 0) {
+          const earliestStart = upcoming[0].startMs;
+          chosen = upcoming.filter(u => u.startMs === earliestStart);
         }
       }
-    }
 
-    // B. Ensure active event bosses are present in bosses array
-    for (const active of activeRaidEvents) {
-      // Split composite names like "Uxie, Mesprit, and Azelf" into individual names
-      const individualNames = active.bossName.split(/,|\sand\s|&/i).map(s => s.trim()).filter(Boolean);
-
-      for (const singleName of individualNames) {
-        const exists = bosses.some(b => b.tier === active.tier && (
-          b.name.toLowerCase() === singleName.toLowerCase() ||
-          b.name.toLowerCase().includes(singleName.toLowerCase())
-        ));
+      for (const item of chosen) {
+        const exists = bosses.some(
+          b =>
+            b.tier === tier &&
+            (b.name.toLowerCase() === item.name.toLowerCase() ||
+              b.name.toLowerCase().includes(item.name.toLowerCase()))
+        );
         if (!exists) {
-          console.log(`[scrapeRaidBosses] Adding active event boss "${singleName}" (Tier ${active.tier})`);
-          const matchedCounters = findRaidCounters(singleName);
-          bosses.push({
-            name: singleName,
-            tier: active.tier,
-            image: getPokemonIconUrl(singleName),
-            canBeShiny: true,
-            cpRange: matchedCounters ? `${matchedCounters.minCp} - ${matchedCounters.maxCp}` : undefined,
-            boostedCpRange: matchedCounters ? `${matchedCounters.minBoostedCp} - ${matchedCounters.maxBoostedCp}` : undefined,
-            weatherBoosts: matchedCounters?.weatherBoosts,
-            types: undefined,
-            counters: matchedCounters
-          });
+          const [enrichedBoss] = enrichRaids([{ name: item.name, tier, canBeShiny: item.canBeShiny }]);
+          if (enrichedBoss) bosses.push(enrichedBoss);
         }
       }
     }
@@ -2700,44 +2744,31 @@ export async function scrapeRaidBosses(scrapedEvents?: EventData[]): Promise<Scr
     console.warn(`[scrapeRaidBosses] Error syncing with active events: ${err.message}`);
   }
 
-  // C. Final Cleanup & Deduplication: Expand composite names and remove duplicates
+  // Deduplicate & ensure difficulty metadata
   const finalBosses: ScrapedRaidBoss[] = [];
   const seenKeys = new Set<string>();
-
   for (const boss of bosses) {
-    // Split any leftover composite names (e.g. "Uxie, Mesprit, and Azelf")
-    const subNames = boss.name.split(/,|\sand\s|&/i).map(s => s.trim()).filter(Boolean);
-    for (const subName of subNames) {
-      const key = `${subName.toLowerCase()}-${boss.tier}`;
-      if (!seenKeys.has(key)) {
-        seenKeys.add(key);
-        const matchedCounters = findRaidCounters(subName);
-        finalBosses.push({
-          ...boss,
-          name: subName,
-          image: getPokemonIconUrl(subName),
-          counters: matchedCounters || boss.counters
-        });
-      }
-    }
-  }
+    const key = `${boss.name.toLowerCase()}-${boss.tier}`;
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
 
-  // D. Enrich with Player Difficulty Estimator & Pokebattler URL
-  for (const boss of finalBosses) {
     const diff = calculateRaidDifficulty(boss.name, boss.tier, boss.counters);
-    boss.playersRecommended = boss.playersRecommended || diff.playersRecommended;
-    boss.difficultyTier = boss.difficultyTier || diff.difficultyTier;
-    boss.difficultyNotes = boss.difficultyNotes || diff.difficultyNotes;
-    boss.pokebattlerUrl = boss.pokebattlerUrl || diff.pokebattlerUrl;
-    if (boss.counters) {
-      boss.counters.playersRecommended = boss.counters.playersRecommended || diff.playersRecommended;
-      boss.counters.difficultyTier = boss.counters.difficultyTier || diff.difficultyTier;
-      boss.counters.difficultyNotes = boss.counters.difficultyNotes || diff.difficultyNotes;
-      boss.counters.pokebattlerUrl = boss.counters.pokebattlerUrl || diff.pokebattlerUrl;
-    }
+    finalBosses.push({
+      ...boss,
+      image: getPokemonIconUrl(boss.name),
+      playersRecommended: boss.playersRecommended || diff.playersRecommended,
+      difficultyTier: boss.difficultyTier || diff.difficultyTier,
+      difficultyNotes: boss.difficultyNotes || diff.difficultyNotes,
+      pokebattlerUrl: boss.pokebattlerUrl || diff.pokebattlerUrl
+    });
   }
 
-  return finalBosses;
+  const sortedBosses = sortRaidBossesDescending(finalBosses);
+
+  if (sortedBosses.length > 0) {
+    await saveRaidBossesCache(sortedBosses).catch(() => {});
+  }
+  return sortedBosses;
 }
 
 export function calculateRaidDifficulty(
@@ -2754,7 +2785,9 @@ export function calculateRaidDifficulty(
   let levelParam = 'RAID_LEVEL_5';
   if (tier === '1') levelParam = 'RAID_LEVEL_1';
   else if (tier === '3') levelParam = 'RAID_LEVEL_3';
+  else if (tier === '4') levelParam = 'RAID_LEVEL_4';
   else if (tier === 'mega') levelParam = 'RAID_LEVEL_MEGA';
+  else if (tier === '6' || tier === 'super-mega' || tier === 'primal') levelParam = 'RAID_LEVEL_6';
   else if (tier === 'shadow-1') levelParam = 'RAID_LEVEL_SHADOW_1';
   else if (tier === 'shadow-3') levelParam = 'RAID_LEVEL_SHADOW_3';
   else if (tier === 'shadow-5') levelParam = 'RAID_LEVEL_SHADOW_5';
@@ -2799,8 +2832,18 @@ export function calculateRaidDifficulty(
     };
   }
 
-  // 1. Extreme Raids (Primal, Mega Rayquaza, Mega Latios/Latias, Shadow Lugia, Shadow Mewtwo)
-  if (lower.includes('primal') || lower.includes('shadow lugia') || lower.includes('shadow mewtwo') || lower.includes('mega rayquaza') || lower.includes('mega latios') || lower.includes('mega latias')) {
+  // 1. Extreme / 6-Star Raids (Primal, Super Mega, Mega Rayquaza, Mega Latios/Latias, Shadow Lugia, Shadow Mewtwo)
+  if (
+    tier === '6' ||
+    tier === 'super-mega' ||
+    tier === 'primal' ||
+    lower.includes('primal') ||
+    lower.includes('shadow lugia') ||
+    lower.includes('shadow mewtwo') ||
+    lower.includes('mega rayquaza') ||
+    lower.includes('mega latios') ||
+    lower.includes('mega latias')
+  ) {
     return {
       playersRecommended: '5+ hráčů',
       difficultyTier: 'hard-group',
@@ -2853,8 +2896,8 @@ export function calculateRaidDifficulty(
     };
   }
 
-  // 5. Regular Mega Raids (Mega Charizard, Mega Lucario, Mega Gardevoir, Mega Tyranitar, Mega Swampert, Mega Gengar etc.)
-  if (tier === 'mega') {
+  // 5. Regular Mega & Tier 4 Raids (Mega Charizard, Mega Lucario, Mega Gardevoir, Mega Tyranitar, Mega Swampert, Mega Gengar etc.)
+  if (tier === 'mega' || tier === '4') {
     return {
       playersRecommended: '2–3 hráči',
       difficultyTier: 'trio',
@@ -2883,231 +2926,8 @@ export async function scrapeRocketLineups(): Promise<{
   leaders: RocketMember[];
   grunts: GruntData[];
 }> {
-  // 1. Try ScrapedDuck multi-CDN feed first
-  try {
-    const rawRocket = await fetchScrapedDuckRocketLineups();
-    if (rawRocket && Array.isArray(rawRocket) && rawRocket.length > 0) {
-      const enriched = enrichScrapedDuckRocketLineups(rawRocket);
-      if (enriched.giovanni || enriched.leaders.length > 0) {
-        const defaultGio: RocketMember = {
-          name: "Giovanni",
-          avatar: "👑",
-          reward: {
-            name: "Reshiram",
-            pveRating: "S",
-            pvpRating: "A",
-            worthGrinding: true,
-            reason: "Shadow Reshiram je silný útočník.",
-            hubRating: "S"
-          },
-          lineup: { slot1: [], slot2: [], slot3: [] },
-          counters: LEADER_COUNTERS_DB["giovanni"]
-        };
-        const result = {
-          giovanni: enriched.giovanni || defaultGio,
-          leaders: enriched.leaders,
-          grunts: enriched.grunts
-        };
-        await saveRocketLineupsCache(result).catch(() => {});
-        return result;
-      }
-    }
-  } catch (err: any) {
-    console.warn(`[scrapeRocketLineups] ScrapedDuck rocket feed failed: ${err.message}. Trying LeekDuck HTML...`);
-  }
-
-  const url = 'https://leekduck.com/rocket-lineups/';
-  let html = '';
-
-  try {
-    const response = await axios.get(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9'
-      },
-      timeout: 12000
-    });
-    html = response.data;
-  } catch (err: any) {
-    if (err.response?.status === 429) {
-      console.warn('[scrapeRocketLineups] LeekDuck returned HTTP 429 (Rate Limited). Checking local cache...');
-    } else {
-      console.warn(`[scrapeRocketLineups] Failed to fetch LeekDuck rocket lineups: ${err.message}. Checking local cache...`);
-    }
-
-    const cachedRocket = await loadRocketLineupsCache().catch(() => null);
-    if (cachedRocket && cachedRocket.giovanni) {
-      console.log('[scrapeRocketLineups] Successfully restored Rocket Lineups from persistent disk cache.');
-      return cachedRocket;
-    }
-  }
-
-  const $ = cheerio.load(html || '<div></div>');
-
-  let giovanni: RocketMember | null = null;
-  const leaders: RocketMember[] = [];
-  const grunts: GruntData[] = [];
-
-  $('.rocket-profile').each((_, profileEl) => {
-    const profile = $(profileEl);
-    const name = profile.find('.employee-info .name').text().replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-    const quote = profile.find('.employee-info .quote-text').text().trim();
-    
-    // Find avatar
-    let avatar = '👤';
-    if (name.includes('Giovanni')) avatar = '👑';
-    else if (name.includes('Cliff')) avatar = '💪';
-    else if (name.includes('Arlo')) avatar = '👓';
-    else if (name.includes('Sierra')) avatar = '🧣';
-
-    // Parse lineup slots
-    const slot1: { name: string; types: string[]; image: string }[] = [];
-    const slot2: { name: string; types: string[]; image: string }[] = [];
-    const slot3: { name: string; types: string[]; image: string }[] = [];
-    let encounterPokemonName = '';
-
-    profile.find('.lineup-info .slot').each((_, slotEl) => {
-      const slot = $(slotEl);
-      const isEncounter = slot.hasClass('encounter');
-      const num = parseInt(slot.find('.number').text().trim(), 10);
-      const targetSlot = num === 1 ? slot1 : num === 2 ? slot2 : slot3;
-
-      slot.find('.shadow-pokemon').each((_, pkmnEl) => {
-        const pkmn = $(pkmnEl);
-        const pkmnName = pkmn.attr('data-pokemon') || '';
-        if (pkmnName && pkmnName !== 'Placeholder') {
-          const pkmnTypes = POKEMON_TYPES_DB[pkmnName.toLowerCase()] || [];
-          const pkmnImage = getPokemonImageUrl(pkmnName);
-          targetSlot.push({ name: pkmnName, types: pkmnTypes, image: pkmnImage });
-          if (isEncounter && !encounterPokemonName) {
-            encounterPokemonName = pkmnName;
-          }
-        }
-      });
-    });
-
-    // If it's a boss/leader
-    const isLeader = ['Cliff', 'Arlo', 'Sierra'].includes(name);
-    const isGiovanni = name.includes('Giovanni');
-
-    if (isGiovanni || isLeader) {
-      // Reward definition
-      const rewardName = encounterPokemonName || (isGiovanni ? slot3[0]?.name : slot1[0]?.name) || '???';
-      const meta = findPokemonMeta(rewardName);
-      
-      const member: RocketMember = {
-        name: isGiovanni ? 'Giovanni' : name,
-        avatar,
-        reward: {
-          name: rewardName,
-          pveRating: meta?.pveRating || 'None',
-          pvpRating: meta?.pvpRating || 'None',
-          worthGrinding: meta ? (meta.pveRating === 'S' || meta.pveRating === 'A' || meta.pvpRating === 'S' || meta.pvpRating === 'A') : false,
-          reason: meta?.notes || `Shadow ${rewardName} je užitečný pokémon do hry.`,
-          hubRating: HUB_RATING_DB[rewardName.toLowerCase()] || ''
-        },
-        lineup: { slot1, slot2, slot3 },
-        counters: {
-          megaCounters: [],
-          advancedCounters: [],
-          budgetCounters: []
-        }
-      };
-
-      // Get overall lineup counters
-      const leaderKey = (isGiovanni ? 'giovanni' : name).toLowerCase();
-      const leaderCounters = LEADER_COUNTERS_DB[leaderKey];
-      member.counters = leaderCounters || {
-        megaCounters: ["Mega Gardevoir", "Mega Rayquaza", "Mega Swampert"],
-        advancedCounters: ["Lucario (Counter/Aura Sphere)", "Mamoswine (Powder Snow/Avalanche)", "Mewtwo (Confusion/Psystrike)"],
-        budgetCounters: ["Machamp (Counter/Dynamic Punch)", "Gardevoir (Charm/Dazzling Gleam)", "Glaceon (Frost Breath/Avalanche)"]
-      };
-
-      if (isGiovanni) {
-        giovanni = member;
-      } else {
-        leaders.push(member);
-      }
-    } else {
-      // It's a grunt
-      // Get type from name or type symbol
-      const typeImg = profile.find('.employee-info .type img').attr('src') || '';
-      let type = 'Normal';
-      const typeMatch = typeImg.match(/\/type_symbols\/([a-z]+)\.png/i);
-      if (typeMatch) {
-        type = typeMatch[1].charAt(0).toUpperCase() + typeMatch[1].slice(1).toLowerCase();
-      } else {
-        // Try parsing type from name like "Fire-type Male Grunt"
-        const nameTypeMatch = name.match(/([a-zA-Z]+)-type/);
-        if (nameTypeMatch) {
-          type = nameTypeMatch[1].charAt(0).toUpperCase() + nameTypeMatch[1].slice(1).toLowerCase();
-        }
-      }
-
-      const typeKey = type.toLowerCase();
-      const mappedGrunt = GRUNT_MAP[typeKey] || {
-        phraseCs: `Bojuj s mým ${type} typem!`,
-        difficulty: "Easy" as const,
-        worthFighting: false,
-        counters: ["Machamp", "Mamoswine", "Kyogre"]
-      };
-
-      grunts.push({
-        phraseCs: mappedGrunt.phraseCs,
-        phraseEn: quote || "Don't bother, I've already won!",
-        type,
-        difficulty: mappedGrunt.difficulty,
-        worthFighting: mappedGrunt.worthFighting,
-        shadowPokemon: slot1.length ? slot1.map(s => s.name) : [encounterPokemonName],
-        counters: mappedGrunt.counters
-      });
-    }
-  });
-
-  // Fallback if scraping failed to find Giovanni or leaders
-  if (!giovanni) {
-    giovanni = {
-      name: "Giovanni",
-      avatar: "👑",
-      reward: {
-        name: "Reshiram",
-        pveRating: "S",
-        pvpRating: "A",
-        worthGrinding: true,
-        reason: "Shadow Reshiram je absolutně dominantní článkový/ohnivý útočník. Jeden z nejsilnějších Shadow legenčích vůbec.",
-        hubRating: "S"
-      },
-      lineup: {
-        slot1: [{ name: "Persian", types: ["Normal"], image: getPokemonImageUrl("Persian") }],
-        slot2: [
-          { name: "Kangaskhan", types: ["Normal"], image: getPokemonImageUrl("Kangaskhan") },
-          { name: "Rhyperior", types: ["Ground", "Rock"], image: getPokemonImageUrl("Rhyperior") },
-          { name: "Machamp", types: ["Fighting"], image: getPokemonImageUrl("Machamp") }
-        ],
-        slot3: [{ name: "Reshiram", types: ["Dragon", "Fire"], image: getPokemonImageUrl("Reshiram") }]
-      },
-      counters: LEADER_COUNTERS_DB["giovanni"]
-    };
-  }
-
-  const result = {
-    giovanni,
-    leaders: leaders.length ? leaders : ([
-      {
-        name: "Cliff", avatar: "💪",
-        reward: { name: "Shadow Machop", pveRating: "S" as const, pvpRating: "A" as const, worthGrinding: true, reason: "Shadow Machamp je špičkový bojový útočník.", hubRating: "A+" },
-        lineup: { slot1: [{ name: "Machop", types: ["Fighting"], image: getPokemonImageUrl("Machop") }], slot2: [{ name: "Aerodactyl", types: ["Rock", "Flying"], image: getPokemonImageUrl("Aerodactyl") }, { name: "Gallade", types: ["Psychic", "Fighting"], image: getPokemonImageUrl("Gallade") }], slot3: [{ name: "Tyranitar", types: ["Rock", "Dark"], image: getPokemonImageUrl("Tyranitar") }] },
-        counters: { megaCounters: ["Mega Gardevoir", "Mega Alakazam"], advancedCounters: ["Mewtwo (Confusion/Psystrike)"], budgetCounters: ["Machamp (Counter/Dynamic Punch)"] }
-      }
-    ] as RocketMember[]),
-    grunts: grunts.length ? grunts : ([
-      { phraseCs: "Normální neznamená slabý!", phraseEn: "Normal does not mean weak.", type: "Normal", difficulty: "Easy" as const, worthFighting: false, shadowPokemon: ["Teddiursa", "Hoothoot", "Porygon"], counters: ["Lucario", "Machamp", "Terrakion"] },
-      { phraseCs: "Víš, jak horký může být pokémoní dech?", phraseEn: "Do you know how hot Pokémon fire breath can get?", type: "Fire", difficulty: "Easy" as const, worthFighting: true, shadowPokemon: ["Litwick", "Ponyta", "Torchic"], counters: ["Kyogre", "Rhyperior", "Swampert"] },
-      { phraseCs: "Tyto vody jsou zrádné!", phraseEn: "These waters are treacherous!", type: "Water", difficulty: "Medium" as const, worthFighting: true, shadowPokemon: ["Mudkip", "Tentacool", "Krabby"], counters: ["Kartana", "Xurkitree", "Zarude"] }
-    ] as GruntData[])
-  };
-
+  const { getRocketRotation } = await import('./services/rotationManagerService');
+  const result = await getRocketRotation();
   await saveRocketLineupsCache(result).catch(() => {});
   return result;
 }

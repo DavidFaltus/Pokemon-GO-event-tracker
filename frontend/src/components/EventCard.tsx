@@ -24,8 +24,7 @@ import { MaxInfographic } from './MaxInfographic';
 import { EventInfographic } from './EventInfographic';
 import { SeasonSummaryInfographic } from './SeasonSummaryInfographic';
 import { MultiBossAvatar } from './MultiBossAvatar';
-import { useTheme } from '../context/ThemeContext';
-import { getTypeSvgUrl } from '../utils/typeBadgeHelper';
+import { TypeIcon } from './icons/TypeIcons';
 
 const EggIcon = ({ size = 16 }: { size?: number }) => (
   <svg viewBox="0 0 100 120" width={size} height={size} style={{ display: 'inline-block', verticalAlign: 'middle' }}>
@@ -81,6 +80,9 @@ export function shouldDisableExternalLinks(event?: EventData | null): boolean {
 export interface EventData {
   eventID: string;
   name: string;
+  localizedName?: Record<Language, string>;
+  editorialSummary?: Record<Language, string>;
+  localizedBonuses?: Record<Language, string[]>;
   eventType: string;
   heading: string;
   link: string;
@@ -215,8 +217,6 @@ const typeTranslations: Record<string, { cs: string; en: string; ja: string }> =
 };
 
 export const TypeBadge: React.FC<{ typeStr: string; lang?: Language }> = ({ typeStr, lang = 'en' }) => {
-  const { theme } = useTheme();
-  const isLight = theme === 'light';
   const lower = typeStr.toLowerCase();
   let typeClass = 'normal';
   let label = 'Normal';
@@ -252,17 +252,7 @@ export const TypeBadge: React.FC<{ typeStr: string; lang?: Language }> = ({ type
 
   return (
     <span className={`type-badge pogo-type-${typeClass}`}>
-      <img
-        src={getTypeSvgUrl(typeClass, isLight)}
-        onError={(e) => {
-          const target = e.currentTarget as HTMLImageElement;
-          if (!target.src.includes('duiker101')) {
-            target.src = `https://raw.githubusercontent.com/duiker101/pokemon-type-svg-icons/master/icons/${typeClass}.svg`;
-          }
-        }}
-        alt={label}
-        className="type-badge-icon"
-      />
+      <TypeIcon type={typeClass} size={14} className="type-badge-icon" />
       <span className="type-badge-text">{label}</span>
     </span>
   );
@@ -303,10 +293,8 @@ export const EventCard: React.FC<EventCardProps> = ({
     }
   }, [defaultExpanded]);
   const [useInline, setUseInline] = useState<boolean>(propsUseInline ?? false);
-  const [officialUrl, setOfficialUrl] = useState<string>('');
-  const [showOfficial, setShowOfficial] = useState<boolean>(false);
-  const [, setShowLeekDuck] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
+  const displayEventName = event.localizedName?.[lang]?.trim() || event.name;
 
   const handleCopyLink = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -429,108 +417,18 @@ export const EventCard: React.FC<EventCardProps> = ({
       descriptionParts.push(`${lang === 'cs' ? 'Přehled Bossů' : 'Boss Overview'}:\n${counterInfo}`);
     }
     
-    // Link to details
-    descriptionParts.push(`${lang === 'cs' ? 'Oficiální odkaz' : 'Official Link'}: ${event.link}`);
+    // Link to details (trust backend verified pokemongo.com / pokemongolive.com or internal event guide)
+    const calendarUrl =
+      event.officialLink && /pokemongo(live)?\.com/i.test(event.officialLink)
+        ? event.officialLink
+        : event.link && /pokemongo(live)?\.com/i.test(event.link)
+          ? event.link
+          : `https://pogoevents.app/${lang}/events/${event.eventID}`;
+    descriptionParts.push(`${lang === 'cs' ? 'Oficiální odkaz' : 'Official Link'}: ${calendarUrl}`);
     descriptionParts.push(`--- \n${lang === 'cs' ? 'Exportováno z Pokemon GO Event Tracker' : 'Exported from Pokemon GO Event Tracker'}`);
 
     const details = descriptionParts.join('\n\n');
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.name)}&dates=${utcStart}/${utcEnd}&details=${encodeURIComponent(details)}&sf=true&output=xml`;
-  };
-
-  const getOfficialEventLink = (): string => {
-    const cleanId = event.eventID.toLowerCase();
-    const cleanName = event.name.toLowerCase();
-    const eventType = event.eventType;
-
-    // Exclude types that do not have standalone news posts on the official blog
-    if (
-      eventType === "pokemon-spotlight-hour" ||
-      eventType === "raid-hour" ||
-      eventType === "raid-battles" ||
-      eventType === "go-battle-league" ||
-      eventType === "showcase" ||
-      cleanId.includes("spotlight") ||
-      cleanId.includes("raidhour") ||
-      cleanId.includes("raid-battles")
-    ) {
-      return "";
-    }
-
-    // 1. Exact hardcoded mappings for known events
-    if (cleanId.includes("go-fest-2026") || cleanName.includes("go fest 2026")) {
-      return "https://gofest.pokemongolive.com/";
-    }
-    if (cleanId.includes("road-of-legends-2026") || cleanName.includes("road of legends")) {
-      return "https://pokemongolive.com/post/road-of-legends-2026-global/";
-    }
-    if (cleanId.includes("flying-taxi-taken-over-2026") || cleanName.includes("taken over") || cleanName.includes("taken-over")) {
-      return "https://pokemongolive.com/post/flying-taxi-taken-over-2026/";
-    }
-    if (cleanId.includes("flying-taxi-2026") || cleanId.includes("flying-taxi-squawkabilly-debut") || cleanName.includes("flying taxi")) {
-      return "https://pokemongolive.com/post/flying-taxi-squawkabilly-debut/";
-    }
-    if (cleanId.includes("rocket-takeover-june-2026") || cleanName.includes("shadow landorus") || cleanName.includes("team go rocket takeover")) {
-      return "https://pokemongolive.com/post/flying-taxi-squawkabilly-debut/";
-    }
-    if (cleanId.includes("go-pass-june-2026") || cleanName.includes("go pass")) {
-      return "https://pokemongolive.com/seasons/forever-forward";
-    }
-    if (cleanId.includes("season-23-forever-forward") || cleanName.includes("forever forward")) {
-      return "https://pokemongolive.com/seasons/forever-forward";
-    }
-
-    // 2. Community Days
-    if (eventType === "community-day" || cleanId.includes("community-day") || cleanId.includes("communityday")) {
-      let pokeName = "";
-      if (cleanName.includes("frigibax")) pokeName = "frigibax";
-      else if (cleanName.includes("bagon")) pokeName = "bagon";
-      else if (cleanName.includes("beldum")) pokeName = "beldum";
-      else if (cleanName.includes("goomy")) pokeName = "goomy";
-      else if (cleanName.includes("litten")) pokeName = "litten";
-      else if (cleanName.includes("rowlet")) pokeName = "rowlet";
-      else if (cleanName.includes("popplio")) pokeName = "popplio";
-      else if (cleanName.includes("bellsprout")) pokeName = "bellsprout";
-      else if (cleanName.includes("chansey")) pokeName = "chansey";
-
-      let year = "2026";
-      if (event.start) {
-        const matchYear = event.start.match(/^(\d{4})/);
-        if (matchYear) year = matchYear[1];
-      }
-
-      let month = "june";
-      if (event.start) {
-        const dateObj = new Date(event.start);
-        if (!isNaN(dateObj.getTime())) {
-          const monthsEng = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-          month = monthsEng[dateObj.getMonth()];
-        }
-      }
-
-      if (pokeName) {
-        return `https://pokemongolive.com/post/${pokeName}-community-day-${month}-${year}/`;
-      }
-    }
-
-    // 3. Heuristics fallback for other major/special events (like special Raid Days or Research Days)
-    let slug = cleanName
-      .replace(/[^\w\s-]/g, '')
-      .trim()
-      .replace(/[-\s]+/g, '-');
-    
-    slug = slug
-      .replace(/-june-\d{4}$/, '')
-      .replace(/-july-\d{4}$/, '')
-      .replace(/-august-\d{4}$/, '')
-      .replace(/-september-\d{4}$/, '');
-
-    let year = "2026";
-    if (event.start) {
-      const matchYear = event.start.match(/^(\d{4})/);
-      if (matchYear) year = matchYear[1];
-    }
-
-    return `https://pokemongolive.com/post/${slug}-${year}/`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(displayEventName)}&dates=${utcStart}/${utcEnd}&details=${encodeURIComponent(details)}&sf=true&output=xml`;
   };
 
   // Calculate status and countdown
@@ -558,94 +456,6 @@ export const EventCard: React.FC<EventCardProps> = ({
     const interval = setInterval(updateCountdown, 60000); // Update every minute
     return () => clearInterval(interval);
   }, [event, t]);
-
-  // Check the validity of the official URL asynchronously and toggle visibility
-  useEffect(() => {
-    if (event.link && event.link.includes('pokemongolive.com')) {
-      setOfficialUrl(event.link);
-      setShowOfficial(true);
-      setShowLeekDuck(false);
-      return;
-    }
-
-    let active = true;
-    
-    const verifyLink = async () => {
-      const link = getOfficialEventLink();
-      const cleanId = event.eventID.toLowerCase();
-      
-      if (!link) {
-        if (active) {
-          setShowOfficial(false);
-          setShowLeekDuck(true);
-        }
-        return;
-      }
-
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3500);
-
-        const proxyLink = `https://api.allorigins.win/raw?url=${encodeURIComponent(link)}`;
-        const response = await fetch(proxyLink, { 
-          method: 'GET', 
-          signal: controller.signal 
-        });
-        clearTimeout(timeoutId);
-
-        if (response.status >= 200 && response.status < 400) {
-          const text = await response.text();
-          const lowerText = text.toLowerCase();
-          const has404Text = lowerText.includes('404 not found') || 
-                             lowerText.includes('page not found') || 
-                             lowerText.includes("page you're looking for doesn't exist");
-          
-          if (!has404Text) {
-            if (active) {
-              setOfficialUrl(link);
-              setShowOfficial(true);
-              setShowLeekDuck(false); // Hide Leek Duck since official works!
-            }
-            return;
-          }
-        }
-      } catch (err) {
-        // Fallback for CORS block in desktop browser environment
-        const error = err as any;
-        const isCORS = err instanceof TypeError || (error && (error.message === "Failed to fetch" || error.name === "AbortError"));
-        if (isCORS) {
-          const isHardcodedOrCD = 
-            link.includes("gofest.pokemongolive.com") || 
-            link.includes("road-of-legends-2026-global") || 
-            link.includes("flying-taxi-squawkabilly-debut") ||
-            link.includes("flying-taxi-taken-over-2026") ||
-            link.includes("seasons/forever-forward") ||
-            ((event.eventType === "community-day" || cleanId.includes("community-day") || cleanId.includes("communityday")) && link.includes("community-day"));
-
-          if (isHardcodedOrCD) {
-            if (active) {
-              setOfficialUrl(link);
-              setShowOfficial(true);
-              setShowLeekDuck(false);
-            }
-            return;
-          }
-        }
-      }
-
-      // If URL is invalid, 404, or checks failed
-      if (active) {
-        setShowOfficial(false);
-        setShowLeekDuck(true); // Show Leek Duck since official is 404 / failed!
-      }
-    };
-
-    verifyLink();
-
-    return () => {
-      active = false;
-    };
-  }, [event]);
 
   const formatTimeDiff = (diffMs: number, prefix: string): string => {
     const diffSecs = Math.floor(diffMs / 1000);
@@ -756,10 +566,20 @@ export const EventCard: React.FC<EventCardProps> = ({
 
   const renderExpandedDetails = () => {
     const isLinkDisabled = shouldDisableExternalLinks(event);
-    const officialTarget = event.officialLink || (showOfficial && officialUrl !== event.link ? officialUrl : '');
-    const hasOfficial = !isLinkDisabled && Boolean(officialTarget);
-    const secondaryTarget = event.secondaryLink || (!hasOfficial && !isLinkDisabled ? event.link : '');
-    const hasSecondary = !isLinkDisabled && Boolean(secondaryTarget && secondaryTarget !== officialTarget);
+    const candidateOfficial =
+      event.officialLink && /pokemongo(live)?\.com/i.test(event.officialLink)
+        ? event.officialLink
+        : event.link && /pokemongo(live)?\.com/i.test(event.link)
+          ? event.link
+          : '';
+    const officialTarget = !isLinkDisabled ? candidateOfficial : '';
+    const hasOfficial = Boolean(officialTarget);
+    const candidateSecondary =
+      event.secondaryLink && !/leekduck\.com/i.test(event.secondaryLink)
+        ? event.secondaryLink
+        : '';
+    const secondaryTarget = !isLinkDisabled && candidateSecondary && candidateSecondary !== officialTarget ? candidateSecondary : '';
+    const hasSecondary = Boolean(secondaryTarget);
 
     return (
       <CardErrorBoundary fallbackMessage={lang === 'cs' ? 'Chyba při zobrazení detailu události' : 'Error rendering event details'}>
@@ -813,9 +633,7 @@ export const EventCard: React.FC<EventCardProps> = ({
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
                     <ExternalLink size={14} />
-                    {secondaryTarget.includes('leekduck.com') 
-                      ? t.details_official_link 
-                      : (lang === 'cs' ? 'Průvodce / Odkaz' : 'Guide / Link')}
+                    {lang === 'cs' ? 'Průvodce / Odkaz' : lang === 'ja' ? '詳細リンク' : lang === 'ru' ? 'Подробности' : 'Guide / Link'}
                   </a>
                 )}
                 <a 
@@ -844,7 +662,13 @@ export const EventCard: React.FC<EventCardProps> = ({
             {dynamicLoading && (
               <div className="dynamic-loading-indicator" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                 <RefreshCw size={14} className="animate-spin" />
-                {lang === 'cs' ? 'Načítám podrobnosti z Leek Duck...' : 'Loading details from Leek Duck...'}
+                {lang === 'cs'
+                  ? 'Načítám podrobnosti události...'
+                  : lang === 'ja'
+                    ? 'イベント詳細を読み込み中...'
+                    : lang === 'ru'
+                      ? 'Загрузка деталей события...'
+                      : 'Loading event details...'}
               </div>
             )}
 
@@ -869,8 +693,8 @@ export const EventCard: React.FC<EventCardProps> = ({
                 if (type.includes('max') || type.includes('dynamax') || name.includes('max monday') || name.includes('max battle') || name.includes('gigantamax')) {
                   return <MaxInfographic event={event} lang={lang} timezone={timezone} />;
                 }
-                if (type === 'season' || name.includes('season') || type === 'ticket-event' || name.includes('go pass') || name.includes('battle pass')) {
-                  return <SeasonSummaryInfographic lang={lang} />;
+                if (type === 'season' || type === 'go-pass' || name.includes('season') || type === 'ticket-event' || name.includes('go pass') || name.includes('battle pass')) {
+                  return <SeasonSummaryInfographic event={event} events={[event]} specialDetails={specialDetails} lang={lang} />;
                 }
                 return (
                   <EventInfographic
@@ -974,7 +798,7 @@ export const EventCard: React.FC<EventCardProps> = ({
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleCardClick(); }}
                   style={{ color: 'inherit', textDecoration: 'none' }}
                 >
-                  {event.name}
+                  {displayEventName}
                 </a>
               )}
             </h3>
@@ -1034,7 +858,7 @@ export const EventCard: React.FC<EventCardProps> = ({
                       href={`/${lang}/events/${event.eventID}`} 
                       style={{ color: 'inherit', textDecoration: 'none' }}
                     >
-                      {event.name}
+                      {displayEventName}
                     </a>
                   )}
                 </h3>

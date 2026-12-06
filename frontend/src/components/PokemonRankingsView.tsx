@@ -11,7 +11,8 @@ import type { PokemonRankData } from '../data/pokemonRankings';
 import { POKEDEX_MAP } from '../data/pokedexCatalog';
 import { resolveImage, handlePokemonImageError, SHADOW_ICON_URL, MEGA_ICON_URL, PRIMAL_ICON_URL, handleShadowIconError, handleMegaIconError, handlePrimalIconError } from '../utils/imageResolver';
 import { TypeBadge } from './EventCard';
-import { TYPE_COLORS, getTypeSvgUrl } from '../utils/typeBadgeHelper';
+import { TYPE_COLORS } from '../utils/typeBadgeHelper';
+import { TypeIcon } from './icons/TypeIcons';
 import { useTheme } from '../context/ThemeContext';
 import { getPokemonName, getStatusTagName } from '../utils/pokemonTranslator';
 import { Search, Trophy, Sword, ShieldAlert, Heart, Star, ChevronDown, ChevronUp, Target, Zap, Sparkles, SlidersHorizontal, Clock, Swords, Shield, Flame, ShieldCheck } from 'lucide-react';
@@ -60,20 +61,12 @@ function getMoveTypeBadgeStyle(type: string): React.CSSProperties {
 
 const MoveTypeBadgeWithIcon: React.FC<{ type: string }> = ({ type }) => {
   const typeClass = type.toLowerCase();
-  const { theme } = useTheme();
-  const isLight = theme === 'light';
   return (
     <span style={getMoveTypeBadgeStyle(type)} className="move-type-badge">
-      <img
-        src={getTypeSvgUrl(typeClass, isLight)}
-        alt={type}
+      <TypeIcon
+        type={typeClass}
+        size={13}
         className="move-type-icon"
-        onError={(e) => {
-          const target = e.currentTarget as HTMLImageElement;
-          if (!target.src.includes('duiker101')) {
-            target.src = `https://raw.githubusercontent.com/duiker101/pokemon-type-svg-icons/master/icons/${typeClass}.svg`;
-          }
-        }}
       />
       {type}
     </span>
@@ -702,16 +695,10 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
                     boxShadow: isSelected ? `0 0 12px ${cfg.border}` : 'none'
                   }}
                 >
-                  <img
-                    src={getTypeSvgUrl(typeClass, isLight)}
-                    alt={type}
+                  <TypeIcon
+                    type={typeClass}
+                    size={15}
                     className="filter-type-icon"
-                    onError={(e) => {
-                      const target = e.currentTarget as HTMLImageElement;
-                      if (!target.src.includes('duiker101')) {
-                        target.src = `https://raw.githubusercontent.com/duiker101/pokemon-type-svg-icons/master/icons/${typeClass}.svg`;
-                      }
-                    }}
                   />
                   {type}
                 </Link>

@@ -13,7 +13,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-const CACHE_DIR = path.resolve(__dirname, '../../.cache/pokedex_i18n');
+const CACHE_DIR = path.resolve(__dirname, '../../.cache/pokeapi');
 const CATALOG_PATH = path.resolve(__dirname, '../../../frontend/src/data/pokedexCatalog.json');
 const DESC_DIR = path.resolve(__dirname, '../../../frontend/src/data/descriptions');
 const CORE_OUTPUT_PATH = path.resolve(__dirname, '../../../frontend/src/data/pokedle/core.json');

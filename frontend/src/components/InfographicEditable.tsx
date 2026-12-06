@@ -119,7 +119,7 @@ export const PokemonImagePicker = ({
   useEffect(() => {
     if (tab === 'search') {
       if (searchName) {
-        setPreviewUrl(`https://img.pokemondb.net/sprites/home/${isShiny ? 'shiny' : 'normal'}/${searchName.toLowerCase()}.png`);
+        setPreviewUrl(getPokemonIconUrl(searchName, isShiny));
       }
     } else if (tab === 'url') {
       setPreviewUrl(customUrl || currentUrl);

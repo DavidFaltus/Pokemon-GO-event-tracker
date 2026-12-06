@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PokemonRankingsView } from '@/components/PokemonRankingsView';
+import { SectionEditorialGuide, EditorialByline } from '@/components/SectionEditorialGuide';
 import type { Language } from '@/data/translations';
 import { pokemonRankings, type PokemonRankData } from '@/data/pokemonRankings';
 import { getPokemonName } from '@/utils/pokemonTranslator';
@@ -121,7 +122,7 @@ const CATEGORY_NAMES: Record<RankingCategory, Record<Language, { title: string; 
     ru: { title: 'Лучшие травяные атакующие покемоны | Pokémon GO', desc: 'Рейтинг травяных покемонов в Pokémon GO.', filterType: 'Grass' },
   },
   'attackers-electric': {
-    cs: { title: 'Nejlepší Elektroničtí Útočníci | Pokémon GO', desc: 'Žebříček nejlepších elektrických (Electric) Pokémonů v Pokémon GO.', filterType: 'Electric' },
+    cs: { title: 'Nejlepší Električtí Útočníci | Pokémon GO', desc: 'Žebříček nejlepších elektrických (Electric) Pokémonů v Pokémon GO.', filterType: 'Electric' },
     en: { title: 'Best Electric Type Attackers for Raids | Pokémon GO', desc: 'Top Electric type raid attackers in Pokémon GO ranked by DPS.', filterType: 'Electric' },
     ja: { title: 'でんきタイプ 最強アタッカーランキング | Pokémon GO', desc: 'Pokémon GOのでんきタイプ最強レイドアタッカー一覧。', filterType: 'Electric' },
     ru: { title: 'Лучшие электрические атакующие покемоны | Pokémon GO', desc: 'Рейтинг электрических покемонов в Pokémon GO.', filterType: 'Electric' },
@@ -245,7 +246,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const filterType = CATEGORY_NAMES[category]?.en?.filterType;
-  const canonicalPath = filterType ? `/types/${filterType.toLowerCase()}` : `/rankings/${category}`;
+  const canonicalPath = filterType ? '/rankings' : `/rankings/${category}`;
   const canonicalUrl = `https://pogoevents.app/${lang}${canonicalPath}`;
 
   return {
@@ -402,7 +403,7 @@ export default async function CategoryRankingsPage({ params }: PageProps) {
 
   const filterType = CATEGORY_NAMES[category]?.en?.filterType;
   const canonicalUrl = filterType
-    ? `https://pogoevents.app/${lang}/types/${filterType.toLowerCase()}`
+    ? `https://pogoevents.app/${lang}/rankings`
     : `https://pogoevents.app/${lang}/rankings/${category}`;
   const topPokemon = getCategoryTopPokemon(category, filterType);
 
@@ -414,6 +415,8 @@ export default async function CategoryRankingsPage({ params }: PageProps) {
         name: info.title,
         description: info.desc,
         url: canonicalUrl,
+        dateModified: '2026-11-28T12:00:00Z',
+        author: { '@type': 'Person', name: 'David Faltus', url: `https://pogoevents.app/${lang}/about` },
         numberOfItems: topPokemon.length,
         itemListElement: topPokemon.map((poke, idx) => {
           const slug = getPokedexEntryById(poke.pokedexId)?.slug || String(poke.pokedexId);
@@ -453,6 +456,7 @@ export default async function CategoryRankingsPage({ params }: PageProps) {
         }}
       >
         <h2 style={{ fontSize: '1.35rem', fontWeight: 850, margin: '0 0 8px 0' }}>{info.title}</h2>
+        <EditorialByline lang={lang} updatedAt="2026-11-28" />
         <p style={{ margin: '0 0 12px 0', fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{info.desc}</p>
         <p style={{ margin: '0 0 14px 0', fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
           {lang === 'cs'
@@ -511,6 +515,7 @@ export default async function CategoryRankingsPage({ params }: PageProps) {
         initialCategory={filterType ? undefined : category}
         initialSelectedType={filterType}
       />
+      <SectionEditorialGuide section="rankings" lang={lang} />
     </>
   );
 }

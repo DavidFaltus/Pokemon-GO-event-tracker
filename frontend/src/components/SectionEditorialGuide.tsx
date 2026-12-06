@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import type { Language } from '@/data/translations';
 
 export type EditorialSectionId = 'raids' | 'rocket' | 'pokedex' | 'rankings' | 'filter' | 'friends';
@@ -507,7 +508,7 @@ const SECTION_EDITORIAL_CONTENT: Record<EditorialSectionId, Record<Language, Edi
   rankings: {
     cs: {
       badge: 'Metodika Žebříčků (ER, DPS & PvP Bulk)',
-      heading: 'Jak sestavujeme PvE a PvP žebříčky v Pokémon GO: DialgaDex ER, DPS a ligové limity',
+      heading: 'Jak sestavujeme PvE a PvP žebříčky v Pokémon GO: Efektivní hodnocení (ER), DPS a ligové limity',
       lead:
         'Správné investování Stardustu a vzácných Rare Candy XL rozhoduje o tom, zda zvládnete raidy v malém počtu lidí a zda uspějete v GO Battle League. Naše žebříčky proto oddělují raidovou ofenzívu (PvE) od ligových soubojů (PvP) a Max Battles.',
       columns: [
@@ -1112,5 +1113,82 @@ export const SectionEditorialGuide: React.FC<{ section: EditorialSectionId; lang
         </div>
       </div>
     </section>
+  );
+};
+
+interface EditorialBylineProps {
+  lang: Language;
+  author?: string;
+  updatedAt?: string;
+  sourceNote?: string;
+}
+
+/**
+ * Visible E-E-A-T editorial byline matching JSON-LD author & dateModified metadata.
+ */
+export const EditorialByline: React.FC<EditorialBylineProps> = ({
+  lang,
+  author = 'David Faltus',
+  updatedAt = '2026-11-28',
+  sourceNote,
+}) => {
+  const defaultSourceNote: Record<Language, string> = {
+    cs: 'Metodika: vlastní výpočty ER/DPS z Game Master statistik, PvP Stat Product (PvPoke MIT) a oficiální oznámení Pokémon GO.',
+    en: 'Methodology: independent ER/DPS simulations from Game Master stats, PvP Stat Product (PvPoke MIT), and official Pokémon GO news.',
+    ja: '算出手法：Game Master基礎種族値に基づく独自ER/DPS計算、PvPステータス積（PvPoke MIT）、およびPokémon GO公式発表を参照。',
+    ru: 'Методика: собственные расчёты ER/DPS на основе Game Master, PvP Stat Product (PvPoke MIT) и официальных анонсов Pokémon GO.',
+  };
+
+  const authorLabel: Record<Language, string> = {
+    cs: 'Autor & Redakce:',
+    en: 'Author & Editorial:',
+    ja: '執筆・監修:',
+    ru: 'Автор и редакция:',
+  };
+
+  const updatedLabel: Record<Language, string> = {
+    cs: 'Aktualizováno:',
+    en: 'Updated:',
+    ja: '更新日:',
+    ru: 'Обновлено:',
+  };
+
+  return (
+    <div
+      className="editorial-byline"
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: '8px 14px',
+        padding: '10px 14px',
+        margin: '0 0 16px 0',
+        borderRadius: '12px',
+        backgroundColor: 'rgba(168, 85, 247, 0.06)',
+        border: '1px solid var(--border-color)',
+        fontSize: '0.78rem',
+        color: 'var(--text-muted)',
+        lineHeight: 1.5,
+      }}
+    >
+      <span>
+        ✍️ <strong>{authorLabel[lang] || authorLabel.en}</strong>{' '}
+        <Link href={`/${lang}/about`} style={{ color: 'var(--cyan-accent)', textDecoration: 'none', fontWeight: 700 }}>
+          {author}
+        </Link>{' '}
+        (PoGo Events Editorial)
+      </span>
+      <span>•</span>
+      <span>
+        🕒 <strong>{updatedLabel[lang] || updatedLabel.en}</strong>{' '}
+        <time dateTime={updatedAt}>{updatedAt}</time>
+      </span>
+      <span style={{ flexBasis: '100%', fontSize: '0.75rem', opacity: 0.92 }}>
+        📊 {sourceNote || defaultSourceNote[lang] || defaultSourceNote.en}{' '}
+        <Link href={`/${lang}/disclaimer`} style={{ color: 'var(--accent-color)', textDecoration: 'underline' }}>
+          {lang === 'cs' ? 'Zdroje a licence' : lang === 'ja' ? '出典とライセンス' : lang === 'ru' ? 'Источники и лицензии' : 'Sources & Licenses'}
+        </Link>
+      </span>
+    </div>
   );
 };

@@ -3,12 +3,22 @@ import type { MetadataRoute } from 'next';
 export const dynamic = 'force-static';
 
 export default function robots(): MetadataRoute.Robots {
+  const disallowed = [
+    '/admin',
+    '/*/admin',
+    '/api/private/',
+    '/*/soutez',
+    '/*/soutez/',
+    '/cs/soutez',
+    '/cs/soutez/',
+  ];
+
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/api/private/', '/cs/soutez', '/cs/soutez/'],
+        disallow: disallowed,
       },
       {
         userAgent: [
@@ -27,7 +37,7 @@ export default function robots(): MetadataRoute.Robots {
           'Mediapartners-Google',
         ],
         allow: ['/', '/api/agent/', '/llms.txt', '/llms-full.txt'],
-        disallow: ['/admin', '/api/private/', '/cs/soutez', '/cs/soutez/'],
+        disallow: disallowed,
       },
     ],
     sitemap: [

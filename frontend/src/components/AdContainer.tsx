@@ -1,4 +1,8 @@
+'use client';
+
 import React, { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { isAdSenseEligiblePath } from './AdSenseScript';
 
 interface AdContainerProps {
   type: 'banner' | 'sidebar' | 'rectangle' | 'inline';
@@ -7,36 +11,37 @@ interface AdContainerProps {
   lang?: 'cs' | 'en' | 'ja' | 'ru';
 }
 
-const ENABLE_ADS = false; // Set to true when AdSense is approved and ready
+// Keep disabled until Google AdSense site review is approved; when enabled, slots only render on whitelisted editorial routes.
+export const ENABLE_ADS = false;
 
-export const AdContainer: React.FC<AdContainerProps> = ({ 
-  type, 
-  slot, 
-  client = "ca-pub-8800056915088711", // User AdSense Client ID
-  lang = 'cs' 
+export const AdContainer: React.FC<AdContainerProps> = ({
+  type,
+  slot,
+  client = 'ca-pub-8800056915088711',
+  lang = 'cs',
 }) => {
-  if (!ENABLE_ADS) return null;
-
+  const pathname = usePathname();
+  const isEligible = ENABLE_ADS && isAdSenseEligiblePath(pathname);
   const adRef = React.useRef<HTMLModElement>(null);
 
   useEffect(() => {
-    // Attempt to load Google AdSense ads if script is present and element not filled yet
-    if (slot && typeof window !== 'undefined' && adRef.current) {
-      const status = adRef.current.getAttribute('data-adsbygoogle-status');
-      if (!status) {
-        try {
-          ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
-        } catch (e) {
-          // Ignore duplicate push in dev mode
-        }
+    if (!isEligible || !slot || typeof window === 'undefined' || !adRef.current) return;
+    const status = adRef.current.getAttribute('data-adsbygoogle-status');
+    if (!status) {
+      try {
+        ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
+      } catch {
+        // Ignore duplicate push in dev mode
       }
     }
-  }, [slot]);
+  }, [isEligible, slot]);
+
+  if (!isEligible || !slot) return null;
 
   const isCzech = lang === 'cs';
   const isJapanese = lang === 'ja';
-  
-  // Dimensions based on type
+  const isRussian = lang === 'ru';
+
   const getAdStyles = () => {
     switch (type) {
       case 'banner':
@@ -69,64 +74,49 @@ export const AdContainer: React.FC<AdContainerProps> = ({
     }
   };
 
-  const getAdLabel = () => {
-    if (type === 'banner') {
-      if (isJapanese) return '広告 (728x90 リーダーボード)';
-      return isCzech ? 'Reklama (728x90 Leaderboard)' : 'Advertisement (728x90 Leaderboard)';
-    }
-    if (type === 'sidebar') {
-      if (isJapanese) return '広告 (300x600 スカイスクレイパー)';
-      return isCzech ? 'Reklama (300x600 Skyscraper)' : 'Advertisement (300x600 Skyscraper)';
-    }
-    if (type === 'rectangle') {
-      if (isJapanese) return '広告 (300x250 レクタングル)';
-      return isCzech ? 'Reklama (300x250 Rectangle)' : 'Advertisement (300x250 Rectangle)';
-    }
-    if (isJapanese) return '広告 (レスポンシブ フィード広告)';
-    return isCzech ? 'Reklama (Responzivní Feed ad)' : 'Advertisement (Responsive Feed ad)';
-  };
-
-  // If a slot is provided, render the actual AdSense code structure
-  if (slot) {
-    return (
-      <div 
-        className={`ad-wrapper ad-${type}`} 
+  return (
+    <div
+      className={`ad-wrapper ad-${type}`}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        ...getAdStyles(),
+      }}
+    >
+      <span
+        className="ad-label"
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          ...getAdStyles()
-        }}
-      >
-        <span className="ad-label" style={{
           fontSize: '11px',
           color: 'var(--text-muted)',
           marginBottom: '4px',
           textTransform: 'uppercase',
-          letterSpacing: '0.05em'
-        }}>
-          {isJapanese ? 'スポンサー提供' : isCzech ? 'Sponzorovaný obsah' : 'Sponsored Content'}
-        </span>
-        <ins 
-          ref={adRef}
-          className="adsbygoogle"
-          style={{ 
-            display: 'block', 
-            width: '100%',
-            height: '100%',
-            minHeight: type === 'sidebar' ? '600px' : type === 'rectangle' ? '250px' : type === 'banner' ? '90px' : 'auto'
-          }}
-          data-ad-client={client}
-          data-ad-slot={slot}
-          data-ad-format="auto"
-          data-full-width-responsive="true"
-        />
-      </div>
-    );
-  }
-
-  // If no slot is provided, return null to avoid showing 'under construction' developer messages to bots or users
-  return null;
+          letterSpacing: '0.05em',
+        }}
+      >
+        {isJapanese
+          ? 'スポンサー提供'
+          : isRussian
+            ? 'Реклама'
+            : isCzech
+              ? 'Sponzorovaný obsah'
+              : 'Sponsored Content'}
+      </span>
+      <ins
+        ref={adRef}
+        className="adsbygoogle"
+        style={{
+          display: 'block',
+          width: '100%',
+          height: '100%',
+          minHeight: type === 'sidebar' ? '600px' : type === 'rectangle' ? '250px' : type === 'banner' ? '90px' : 'auto',
+        }}
+        data-ad-client={client}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </div>
+  );
 };
-

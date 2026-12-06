@@ -1,13 +1,13 @@
 /**
- * generateRankings.ts — Build-time ranking data generator
+ * generateRankings.ts — Build-time PvE ranking data generator
  *
- * Modernized pipeline that:
- * 1. Harmonizes Pokémon stats and moves from API and local caches.
- * 2. Incorporates Mega Level 4 Plus Moves (+), Apex Moves (++), and Signature Moves.
- * 3. Applies 1.30x STAB for Mega / Primal Pokémon and 1.20x for standard/shadow.
- * 4. Generates canonical Pokédex slugs and variant IDs on EVERY entry for deep linking.
- * 5. Emits lightweight `pokemonRankings.json` (~290 KB) to drastically speed up Next.js builds.
- * 6. Generates backward-compatible `pokemonRankings.ts` facade for existing imports.
+ * 100% Clean Open-Source Pipeline:
+ * 1. Reads Pokémon GO base stats, types, forms, and move pools from PvPoke `gamemaster.json` (MIT License).
+ * 2. Reads factual numeric PvE move parameters from `backend/data/pveMovesRegistry.json`.
+ * 3. Harmonizes canonical Pokédex slugs, official English names, and generations from `pokedexCatalog.json` (PokéAPI BSD-3-Clause).
+ * 4. Incorporates Mega Level 4 Plus Moves (+), Apex Moves (++), and Signature Moves.
+ * 5. Applies 1.30x STAB for Mega / Primal Pokémon and 1.20x for Standard / Shadow.
+ * 6. Emits lightweight `pokemonRankings.json` + backward-compatible `pokemonRankings.ts` facade.
  *
  * Usage:
  *   cd backend && npm.cmd run generate:rankings
@@ -15,12 +15,12 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import axios from 'axios';
+import { checkAndSyncPvPokeGamemaster } from '../services/pvpokeGamemasterService';
 
 // ─── CONFIG & PATHS ──────────────────────────────────────────────────────────
 
-const API_URL = 'https://pokemon-go-api.github.io/pokemon-go-api/api/pokedex.json';
-const CACHE_PATH = path.resolve(__dirname, '../../data_pokedex_cache.json');
+const GAMEMASTER_PATH = path.resolve(__dirname, '../../data/pvpoke_gamemaster_cache.json');
+const PVE_MOVES_REGISTRY_PATH = path.resolve(__dirname, '../../data/pveMovesRegistry.json');
 const POKEDEX_CATALOG_PATH = path.resolve(__dirname, '../../../frontend/src/data/pokedexCatalog.json');
 
 const FRONTEND_JSON_OUTPUT = path.resolve(__dirname, '../../../frontend/src/data/pokemonRankings.json');
@@ -30,7 +30,7 @@ const BACKEND_JSON_OUTPUT = path.resolve(BACKEND_DATA_DIR, 'pokemonRankings.json
 
 // Multipliers
 const SHADOW_ATK_MULT = 1.2;
-const SHADOW_DEF_MULT = 5 / 6; // 0.8333...
+const SHADOW_DEF_MULT = 5 / 6;
 const STAB_STANDARD = 1.2;
 const STAB_MEGA = 1.3;
 
@@ -85,221 +85,172 @@ export interface PokemonRankData {
   generation?: number;
 }
 
-interface MoveDef {
+interface PveMoveDef {
   id: string;
+  name: string;
+  type: string;
+  category: 'fast' | 'charged';
   power: number;
   energy: number;
   durationMs: number;
-  type: { type: string };
-  names: Record<string, string>;
   isElite?: boolean;
   isPlus?: boolean;
 }
 
-interface ApiMove {
-  id: string;
-  power: number;
-  energy: number;
-  durationMs: number;
-  type: { type: string; names?: Record<string, string> };
-  names: Record<string, string>;
-  isElite?: boolean;
-  isPlus?: boolean;
+interface PvPokePokemon {
+  dex: number;
+  speciesName: string;
+  speciesId: string;
+  baseStats: { atk: number; def: number; hp: number };
+  types: string[];
+  fastMoves?: string[];
+  chargedMoves?: string[];
+  eliteMoves?: string[];
+  legacyMoves?: string[];
+  tags?: string[];
 }
 
-interface ApiStats {
-  stamina: number;
-  attack: number;
-  defense: number;
-}
-
-interface ApiMega {
-  id: string;
-  names: Record<string, string>;
-  stats: ApiStats;
-  primaryType: { type: string };
-  secondaryType?: { type: string } | null;
-  quickMoves?: Record<string, ApiMove>;
-  cinematicMoves?: Record<string, ApiMove>;
-  eliteQuickMoves?: Record<string, ApiMove>;
-  eliteCinematicMoves?: Record<string, ApiMove>;
-}
-
-interface ApiRegionForm {
-  id: string;
-  formId?: string;
-  names: Record<string, string>;
-  stats: ApiStats;
-  primaryType: { type: string };
-  secondaryType?: { type: string } | null;
-  quickMoves?: Record<string, ApiMove>;
-  cinematicMoves?: Record<string, ApiMove>;
-  eliteQuickMoves?: Record<string, ApiMove>;
-  eliteCinematicMoves?: Record<string, ApiMove>;
-}
-
-interface ApiPokemon {
-  id: string;
-  formId: string;
-  dexNr: number;
+interface CatalogLookupEntry {
+  dexId: number;
+  slug: string;
   generation: number;
-  names: Record<string, string>;
-  stats: ApiStats;
-  primaryType: { type: string };
-  secondaryType?: { type: string } | null;
-  pokemonClass: string | null;
-  quickMoves: Record<string, ApiMove>;
-  cinematicMoves: Record<string, ApiMove>;
-  eliteQuickMoves?: Record<string, ApiMove>;
-  eliteCinematicMoves?: Record<string, ApiMove>;
-  regionForms?: Record<string, ApiRegionForm> | unknown[];
-  hasMegaEvolution: boolean;
-  megaEvolutions?: Record<string, ApiMega> | unknown[];
+  names: { en: string };
 }
 
 // ─── COMPREHENSIVE SIGNATURE, APEX & PLUS MOVES REGISTRY ────────────────────
 
-const SIGNATURE_MOVES: Record<string, MoveDef[]> = {
-  // ── Apex Shadow & Purified Plus Moves ──
-  'LUGIA': [
-    { id: 'AEROBLAST_PLUS', power: 170, energy: -100, durationMs: 3400, type: { type: 'POKEMON_TYPE_FLYING' }, names: { English: 'Aeroblast+' }, isPlus: true, isElite: true },
-    { id: 'AEROBLAST_PLUS_PLUS', power: 225, energy: -100, durationMs: 3400, type: { type: 'POKEMON_TYPE_FLYING' }, names: { English: 'Aeroblast++' }, isPlus: true, isElite: true },
+const SIGNATURE_MOVES: Record<string, PveMoveDef[]> = {
+  LUGIA: [
+    { id: 'AEROBLAST_PLUS', name: 'Aeroblast+', type: 'Flying', category: 'charged', power: 170, energy: -100, durationMs: 3400, isPlus: true, isElite: true },
+    { id: 'AEROBLAST_PLUS_PLUS', name: 'Aeroblast++', type: 'Flying', category: 'charged', power: 225, energy: -100, durationMs: 3400, isPlus: true, isElite: true },
   ],
-  'HO_OH': [
-    { id: 'SACRED_FIRE_PLUS', power: 145, energy: -100, durationMs: 2600, type: { type: 'POKEMON_TYPE_FIRE' }, names: { English: 'Sacred Fire+' }, isPlus: true, isElite: true },
-    { id: 'SACRED_FIRE_PLUS_PLUS', power: 155, energy: -100, durationMs: 2600, type: { type: 'POKEMON_TYPE_FIRE' }, names: { English: 'Sacred Fire++' }, isPlus: true, isElite: true },
+  HO_OH: [
+    { id: 'SACRED_FIRE_PLUS', name: 'Sacred Fire+', type: 'Fire', category: 'charged', power: 145, energy: -100, durationMs: 2600, isPlus: true, isElite: true },
+    { id: 'SACRED_FIRE_PLUS_PLUS', name: 'Sacred Fire++', type: 'Fire', category: 'charged', power: 155, energy: -100, durationMs: 2600, isPlus: true, isElite: true },
   ],
-
-  // ── Mega Level 4 Plus Moves (+) ──
-  'MEWTWO_MEGA_X': [
-    { id: 'DYNAMIC_PUNCH_PLUS', power: 130, energy: -100, durationMs: 2700, type: { type: 'POKEMON_TYPE_FIGHTING' }, names: { English: 'Dynamic Punch+' }, isPlus: true },
+  MEWTWO_MEGA_X: [
+    { id: 'DYNAMIC_PUNCH_PLUS', name: 'Dynamic Punch+', type: 'Fighting', category: 'charged', power: 130, energy: -100, durationMs: 2700, isPlus: true },
   ],
-  'MEWTWO_MEGA_Y': [
-    { id: 'FUTURE_SIGHT_PLUS', power: 160, energy: -100, durationMs: 2700, type: { type: 'POKEMON_TYPE_PSYCHIC' }, names: { English: 'Future Sight+' }, isPlus: true },
+  MEWTWO_MEGA_Y: [
+    { id: 'FUTURE_SIGHT_PLUS', name: 'Future Sight+', type: 'Psychic', category: 'charged', power: 160, energy: -100, durationMs: 2700, isPlus: true },
   ],
-  'CHARIZARD_MEGA_X': [
-    { id: 'BLAST_BURN_PLUS', power: 150, energy: -100, durationMs: 3300, type: { type: 'POKEMON_TYPE_FIRE' }, names: { English: 'Blast Burn+' }, isPlus: true },
-    { id: 'OUTRAGE_PLUS', power: 150, energy: -100, durationMs: 3900, type: { type: 'POKEMON_TYPE_DRAGON' }, names: { English: 'Outrage+' }, isPlus: true },
+  CHARIZARD_MEGA_X: [
+    { id: 'BLAST_BURN_PLUS', name: 'Blast Burn+', type: 'Fire', category: 'charged', power: 150, energy: -100, durationMs: 3300, isPlus: true },
+    { id: 'OUTRAGE_PLUS', name: 'Outrage+', type: 'Dragon', category: 'charged', power: 150, energy: -100, durationMs: 3900, isPlus: true },
   ],
-  'CHARIZARD_MEGA_Y': [
-    { id: 'BLAST_BURN_PLUS', power: 150, energy: -100, durationMs: 3300, type: { type: 'POKEMON_TYPE_FIRE' }, names: { English: 'Blast Burn+' }, isPlus: true },
+  CHARIZARD_MEGA_Y: [
+    { id: 'BLAST_BURN_PLUS', name: 'Blast Burn+', type: 'Fire', category: 'charged', power: 150, energy: -100, durationMs: 3300, isPlus: true },
   ],
-  'BLASTOISE_MEGA': [
-    { id: 'HYDRO_CANNON_PLUS', power: 125, energy: -100, durationMs: 1900, type: { type: 'POKEMON_TYPE_WATER' }, names: { English: 'Hydro Cannon+' }, isPlus: true },
+  BLASTOISE_MEGA: [
+    { id: 'HYDRO_CANNON_PLUS', name: 'Hydro Cannon+', type: 'Water', category: 'charged', power: 125, energy: -100, durationMs: 1900, isPlus: true },
   ],
-  'VENUSAUR_MEGA': [
-    { id: 'FRENZY_PLANT_PLUS', power: 135, energy: -100, durationMs: 2600, type: { type: 'POKEMON_TYPE_GRASS' }, names: { English: 'Frenzy Plant+' }, isPlus: true },
+  VENUSAUR_MEGA: [
+    { id: 'FRENZY_PLANT_PLUS', name: 'Frenzy Plant+', type: 'Grass', category: 'charged', power: 135, energy: -100, durationMs: 2600, isPlus: true },
   ],
-  'BLAZIKEN_MEGA': [
-    { id: 'BLAST_BURN_PLUS', power: 150, energy: -100, durationMs: 3300, type: { type: 'POKEMON_TYPE_FIRE' }, names: { English: 'Blast Burn+' }, isPlus: true },
-    { id: 'BRICK_BREAK_PLUS', power: 105, energy: -100, durationMs: 1600, type: { type: 'POKEMON_TYPE_FIGHTING' }, names: { English: 'Brick Break+' }, isPlus: true },
+  BLAZIKEN_MEGA: [
+    { id: 'BLAST_BURN_PLUS', name: 'Blast Burn+', type: 'Fire', category: 'charged', power: 150, energy: -100, durationMs: 3300, isPlus: true },
+    { id: 'BRICK_BREAK_PLUS', name: 'Brick Break+', type: 'Fighting', category: 'charged', power: 105, energy: -100, durationMs: 1600, isPlus: true },
   ],
-  'SWAMPERT_MEGA': [
-    { id: 'HYDRO_CANNON_PLUS', power: 125, energy: -100, durationMs: 1900, type: { type: 'POKEMON_TYPE_WATER' }, names: { English: 'Hydro Cannon+' }, isPlus: true },
+  SWAMPERT_MEGA: [
+    { id: 'HYDRO_CANNON_PLUS', name: 'Hydro Cannon+', type: 'Water', category: 'charged', power: 125, energy: -100, durationMs: 1900, isPlus: true },
   ],
-  'SCEPTILE_MEGA': [
-    { id: 'FRENZY_PLANT_PLUS', power: 135, energy: -100, durationMs: 2600, type: { type: 'POKEMON_TYPE_GRASS' }, names: { English: 'Frenzy Plant+' }, isPlus: true },
+  SCEPTILE_MEGA: [
+    { id: 'FRENZY_PLANT_PLUS', name: 'Frenzy Plant+', type: 'Grass', category: 'charged', power: 135, energy: -100, durationMs: 2600, isPlus: true },
   ],
-  'RAYQUAZA': [
-    { id: 'DRAGON_ASCENT', power: 140, energy: -50, durationMs: 3500, type: { type: 'POKEMON_TYPE_FLYING' }, names: { English: 'Dragon Ascent' }, isElite: true },
-    { id: 'OUTRAGE_PLUS', power: 150, energy: -100, durationMs: 3900, type: { type: 'POKEMON_TYPE_DRAGON' }, names: { English: 'Outrage+' }, isPlus: true },
-    { id: 'DRACO_METEOR_PLUS', power: 180, energy: -100, durationMs: 3600, type: { type: 'POKEMON_TYPE_DRAGON' }, names: { English: 'Draco Meteor+' }, isPlus: true },
+  RAYQUAZA: [
+    { id: 'DRAGON_ASCENT', name: 'Dragon Ascent', type: 'Flying', category: 'charged', power: 140, energy: -50, durationMs: 3500, isElite: true },
+    { id: 'OUTRAGE_PLUS', name: 'Outrage+', type: 'Dragon', category: 'charged', power: 150, energy: -100, durationMs: 3900, isPlus: true },
+    { id: 'DRACO_METEOR_PLUS', name: 'Draco Meteor+', type: 'Dragon', category: 'charged', power: 180, energy: -100, durationMs: 3600, isPlus: true },
   ],
-  'RAYQUAZA_MEGA': [
-    { id: 'DRAGON_ASCENT', power: 140, energy: -50, durationMs: 3500, type: { type: 'POKEMON_TYPE_FLYING' }, names: { English: 'Dragon Ascent' }, isElite: true },
-    { id: 'OUTRAGE_PLUS', power: 150, energy: -100, durationMs: 3900, type: { type: 'POKEMON_TYPE_DRAGON' }, names: { English: 'Outrage+' }, isPlus: true },
-    { id: 'DRACO_METEOR_PLUS', power: 180, energy: -100, durationMs: 3600, type: { type: 'POKEMON_TYPE_DRAGON' }, names: { English: 'Draco Meteor+' }, isPlus: true },
+  RAYQUAZA_MEGA: [
+    { id: 'DRAGON_ASCENT', name: 'Dragon Ascent', type: 'Flying', category: 'charged', power: 140, energy: -50, durationMs: 3500, isElite: true },
+    { id: 'OUTRAGE_PLUS', name: 'Outrage+', type: 'Dragon', category: 'charged', power: 150, energy: -100, durationMs: 3900, isPlus: true },
+    { id: 'DRACO_METEOR_PLUS', name: 'Draco Meteor+', type: 'Dragon', category: 'charged', power: 180, energy: -100, durationMs: 3600, isPlus: true },
   ],
-  'GARCHOMP_MEGA': [
-    { id: 'OUTRAGE_PLUS', power: 150, energy: -100, durationMs: 3900, type: { type: 'POKEMON_TYPE_DRAGON' }, names: { English: 'Outrage+' }, isPlus: true },
+  GARCHOMP_MEGA: [
+    { id: 'OUTRAGE_PLUS', name: 'Outrage+', type: 'Dragon', category: 'charged', power: 150, energy: -100, durationMs: 3900, isPlus: true },
   ],
-  'SALAMENCE_MEGA': [
-    { id: 'OUTRAGE_PLUS', power: 150, energy: -100, durationMs: 3900, type: { type: 'POKEMON_TYPE_DRAGON' }, names: { English: 'Outrage+' }, isPlus: true },
+  SALAMENCE_MEGA: [
+    { id: 'OUTRAGE_PLUS', name: 'Outrage+', type: 'Dragon', category: 'charged', power: 150, energy: -100, durationMs: 3900, isPlus: true },
   ],
-  'TYRANITAR_MEGA': [
-    { id: 'DARK_PULSE_PLUS', power: 120, energy: -100, durationMs: 3000, type: { type: 'POKEMON_TYPE_DARK' }, names: { English: 'Dark Pulse+' }, isPlus: true },
+  TYRANITAR_MEGA: [
+    { id: 'DARK_PULSE_PLUS', name: 'Dark Pulse+', type: 'Dark', category: 'charged', power: 120, energy: -100, durationMs: 3000, isPlus: true },
   ],
-  'GENGAR_MEGA': [
-    { id: 'DARK_PULSE_PLUS', power: 120, energy: -100, durationMs: 3000, type: { type: 'POKEMON_TYPE_DARK' }, names: { English: 'Dark Pulse+' }, isPlus: true },
-    { id: 'NIGHT_SHADE_PLUS', power: 115, energy: -100, durationMs: 2600, type: { type: 'POKEMON_TYPE_GHOST' }, names: { English: 'Night Shade+' }, isPlus: true },
+  GENGAR_MEGA: [
+    { id: 'DARK_PULSE_PLUS', name: 'Dark Pulse+', type: 'Dark', category: 'charged', power: 120, energy: -100, durationMs: 3000, isPlus: true },
+    { id: 'NIGHT_SHADE_PLUS', name: 'Night Shade+', type: 'Ghost', category: 'charged', power: 115, energy: -100, durationMs: 2600, isPlus: true },
   ],
-  'BEEDRILL_MEGA': [
-    { id: 'FELL_STINGER_PLUS', power: 75, energy: -100, durationMs: 1500, type: { type: 'POKEMON_TYPE_BUG' }, names: { English: 'Fell Stinger+' }, isPlus: true },
+  BEEDRILL_MEGA: [
+    { id: 'FELL_STINGER_PLUS', name: 'Fell Stinger+', type: 'Bug', category: 'charged', power: 75, energy: -100, durationMs: 1500, isPlus: true },
   ],
-  'PIDGEOT_MEGA': [
-    { id: 'BRAVE_BIRD_PLUS', power: 150, energy: -100, durationMs: 2000, type: { type: 'POKEMON_TYPE_FLYING' }, names: { English: 'Brave Bird+' }, isPlus: true },
+  PIDGEOT_MEGA: [
+    { id: 'BRAVE_BIRD_PLUS', name: 'Brave Bird+', type: 'Flying', category: 'charged', power: 150, energy: -100, durationMs: 2000, isPlus: true },
   ],
-  'AMPHAROS_MEGA': [
-    { id: 'ZAP_CANNON_PLUS', power: 175, energy: -100, durationMs: 3700, type: { type: 'POKEMON_TYPE_ELECTRIC' }, names: { English: 'Zap Cannon+' }, isPlus: true },
+  AMPHAROS_MEGA: [
+    { id: 'ZAP_CANNON_PLUS', name: 'Zap Cannon+', type: 'Electric', category: 'charged', power: 175, energy: -100, durationMs: 3700, isPlus: true },
   ],
-  'LUCARIO_MEGA': [
-    { id: 'FORCE_PALM_FAST', power: 13, energy: 9, durationMs: 1000, type: { type: 'POKEMON_TYPE_FIGHTING' }, names: { English: 'Force Palm' } },
-    { id: 'DYNAMIC_PUNCH_PLUS', power: 130, energy: -100, durationMs: 2700, type: { type: 'POKEMON_TYPE_FIGHTING' }, names: { English: 'Dynamic Punch+' }, isPlus: true },
+  LUCARIO_MEGA: [
+    { id: 'FORCE_PALM', name: 'Force Palm', type: 'Fighting', category: 'fast', power: 13, energy: 9, durationMs: 1000 },
+    { id: 'DYNAMIC_PUNCH_PLUS', name: 'Dynamic Punch+', type: 'Fighting', category: 'charged', power: 130, energy: -100, durationMs: 2700, isPlus: true },
   ],
-  'ALAKAZAM_MEGA': [
-    { id: 'FUTURE_SIGHT_PLUS', power: 160, energy: -100, durationMs: 2700, type: { type: 'POKEMON_TYPE_PSYCHIC' }, names: { English: 'Future Sight+' }, isPlus: true },
+  ALAKAZAM_MEGA: [
+    { id: 'FUTURE_SIGHT_PLUS', name: 'Future Sight+', type: 'Psychic', category: 'charged', power: 160, energy: -100, durationMs: 2700, isPlus: true },
   ],
-  'GARDEVOIR_MEGA': [
-    { id: 'FUTURE_SIGHT_PLUS', power: 160, energy: -100, durationMs: 2700, type: { type: 'POKEMON_TYPE_PSYCHIC' }, names: { English: 'Future Sight+' }, isPlus: true },
+  GARDEVOIR_MEGA: [
+    { id: 'FUTURE_SIGHT_PLUS', name: 'Future Sight+', type: 'Psychic', category: 'charged', power: 160, energy: -100, durationMs: 2700, isPlus: true },
   ],
-
-  // ── Signature & Fusion & Adventure Effects Moves ──
-  'NECROZMA_DAWN_WINGS': [
-    { id: 'MOONGEIST_BEAM', power: 230, energy: -100, durationMs: 3200, type: { type: 'POKEMON_TYPE_GHOST' }, names: { English: 'Moongeist Beam' }, isElite: true }
+  NECROZMA_DAWN_WINGS: [
+    { id: 'MOONGEIST_BEAM', name: 'Moongeist Beam', type: 'Ghost', category: 'charged', power: 230, energy: -100, durationMs: 3200, isElite: true },
   ],
-  'NECROZMA_DUSK_MANE': [
-    { id: 'SUNSTEEL_STRIKE', power: 230, energy: -100, durationMs: 3000, type: { type: 'POKEMON_TYPE_STEEL' }, names: { English: 'Sunsteel Strike' }, isElite: true }
+  NECROZMA_DUSK_MANE: [
+    { id: 'SUNSTEEL_STRIKE', name: 'Sunsteel Strike', type: 'Steel', category: 'charged', power: 230, energy: -100, durationMs: 3000, isElite: true },
   ],
-  'DIALGA_ORIGIN': [
-    { id: 'ROAR_OF_TIME', power: 160, energy: -100, durationMs: 3000, type: { type: 'POKEMON_TYPE_DRAGON' }, names: { English: 'Roar of Time' }, isElite: true }
+  DIALGA_ORIGIN: [
+    { id: 'ROAR_OF_TIME', name: 'Roar of Time', type: 'Dragon', category: 'charged', power: 160, energy: -100, durationMs: 3000, isElite: true },
   ],
-  'PALKIA_ORIGIN': [
-    { id: 'SPACIAL_REND', power: 160, energy: -100, durationMs: 3000, type: { type: 'POKEMON_TYPE_DRAGON' }, names: { English: 'Spacial Rend' }, isElite: true }
+  PALKIA_ORIGIN: [
+    { id: 'SPACIAL_REND', name: 'Spacial Rend', type: 'Dragon', category: 'charged', power: 160, energy: -100, durationMs: 3000, isElite: true },
   ],
-  'XERNEAS': [
-    { id: 'GEOMANCY_FAST', power: 20, energy: 14, durationMs: 1500, type: { type: 'POKEMON_TYPE_FAIRY' }, names: { English: 'Geomancy' }, isElite: true }
+  XERNEAS: [
+    { id: 'GEOMANCY', name: 'Geomancy', type: 'Fairy', category: 'fast', power: 20, energy: 14, durationMs: 1500, isElite: true },
   ],
-  'ZACIAN_CROWNED_SWORD': [
-    { id: 'BEHEMOTH_BLADE', power: 100, energy: -50, durationMs: 2000, type: { type: 'POKEMON_TYPE_STEEL' }, names: { English: 'Behemoth Blade' }, isElite: true }
+  ZACIAN_CROWNED_SWORD: [
+    { id: 'BEHEMOTH_BLADE', name: 'Behemoth Blade', type: 'Steel', category: 'charged', power: 200, energy: -100, durationMs: 3500, isElite: true },
   ],
-  'ZAMAZENTA_CROWNED_SHIELD': [
-    { id: 'BEHEMOTH_BASH', power: 100, energy: -50, durationMs: 2000, type: { type: 'POKEMON_TYPE_STEEL' }, names: { English: 'Behemoth Bash' }, isElite: true }
+  ZAMAZENTA_CROWNED_SHIELD: [
+    { id: 'BEHEMOTH_BASH', name: 'Behemoth Bash', type: 'Steel', category: 'charged', power: 125, energy: -50, durationMs: 1500, isElite: true },
   ],
-  'LUCARIO': [
-    { id: 'FORCE_PALM_FAST', power: 13, energy: 9, durationMs: 1000, type: { type: 'POKEMON_TYPE_FIGHTING' }, names: { English: 'Force Palm' } }
+  LUCARIO: [
+    { id: 'FORCE_PALM', name: 'Force Palm', type: 'Fighting', category: 'fast', power: 13, energy: 9, durationMs: 1000 },
   ],
-  'MACHAMP': [
-    { id: 'DYNAMIC_PUNCH', power: 90, energy: -50, durationMs: 2700, type: { type: 'POKEMON_TYPE_FIGHTING' }, names: { English: 'Dynamic Punch' } }
+  KYOGRE: [
+    { id: 'ORIGIN_PULSE', name: 'Origin Pulse', type: 'Water', category: 'charged', power: 130, energy: -100, durationMs: 1700, isElite: true },
   ],
-  'KYOGRE': [
-    { id: 'ORIGIN_PULSE', power: 130, energy: -100, durationMs: 1700, type: { type: 'POKEMON_TYPE_WATER' }, names: { English: 'Origin Pulse' }, isElite: true }
+  KYOGRE_PRIMAL: [
+    { id: 'ORIGIN_PULSE', name: 'Origin Pulse', type: 'Water', category: 'charged', power: 130, energy: -100, durationMs: 1700, isElite: true },
   ],
-  'KYOGRE_PRIMAL': [
-    { id: 'ORIGIN_PULSE', power: 130, energy: -100, durationMs: 1700, type: { type: 'POKEMON_TYPE_WATER' }, names: { English: 'Origin Pulse' }, isElite: true }
+  GROUDON: [
+    { id: 'PRECIPICE_BLADES', name: 'Precipice Blades', type: 'Ground', category: 'charged', power: 130, energy: -100, durationMs: 1700, isElite: true },
+    { id: 'FIRE_PUNCH', name: 'Fire Punch', type: 'Fire', category: 'charged', power: 55, energy: -33, durationMs: 2200, isElite: true },
   ],
-  'GROUDON': [
-    { id: 'PRECIPICE_BLADES', power: 130, energy: -100, durationMs: 1700, type: { type: 'POKEMON_TYPE_GROUND' }, names: { English: 'Precipice Blades' }, isElite: true },
-    { id: 'FIRE_PUNCH', power: 55, energy: -33, durationMs: 2200, type: { type: 'POKEMON_TYPE_FIRE' }, names: { English: 'Fire Punch' }, isElite: true }
+  GROUDON_PRIMAL: [
+    { id: 'PRECIPICE_BLADES', name: 'Precipice Blades', type: 'Ground', category: 'charged', power: 130, energy: -100, durationMs: 1700, isElite: true },
+    { id: 'FIRE_PUNCH', name: 'Fire Punch', type: 'Fire', category: 'charged', power: 55, energy: -33, durationMs: 2200, isElite: true },
   ],
-  'GROUDON_PRIMAL': [
-    { id: 'PRECIPICE_BLADES', power: 130, energy: -100, durationMs: 1700, type: { type: 'POKEMON_TYPE_GROUND' }, names: { English: 'Precipice Blades' }, isElite: true },
-    { id: 'FIRE_PUNCH', power: 55, energy: -33, durationMs: 2200, type: { type: 'POKEMON_TYPE_FIRE' }, names: { English: 'Fire Punch' }, isElite: true }
+  MEWTWO: [
+    { id: 'PSYSTRIKE', name: 'Psystrike', type: 'Psychic', category: 'charged', power: 90, energy: -50, durationMs: 2300, isElite: true },
   ],
-  'MEWTWO': [
-    { id: 'PSYSTRIKE', power: 90, energy: -50, durationMs: 2300, type: { type: 'POKEMON_TYPE_PSYCHIC' }, names: { English: 'Psystrike' }, isElite: true }
+  KYUREM_BLACK: [
+    { id: 'FREEZE_SHOCK', name: 'Freeze Shock', type: 'Ice', category: 'charged', power: 160, energy: -100, durationMs: 2500, isElite: true },
+    { id: 'FUSION_BOLT', name: 'Fusion Bolt', type: 'Electric', category: 'charged', power: 140, energy: -100, durationMs: 2000, isElite: true },
   ],
-  'KYUREM_BLACK': [
-    { id: 'FREEZE_SHOCK', power: 140, energy: -100, durationMs: 2500, type: { type: 'POKEMON_TYPE_ICE' }, names: { English: 'Freeze Shock' }, isElite: true },
-    { id: 'FUSION_BOLT', power: 140, energy: -100, durationMs: 2500, type: { type: 'POKEMON_TYPE_ELECTRIC' }, names: { English: 'Fusion Bolt' }, isElite: true }
+  KYUREM_WHITE: [
+    { id: 'ICE_BURN', name: 'Ice Burn', type: 'Ice', category: 'charged', power: 160, energy: -100, durationMs: 2500, isElite: true },
+    { id: 'FUSION_FLARE', name: 'Fusion Flare', type: 'Fire', category: 'charged', power: 140, energy: -100, durationMs: 2000, isElite: true },
   ],
-  'KYUREM_WHITE': [
-    { id: 'ICE_BURN', power: 140, energy: -100, durationMs: 2500, type: { type: 'POKEMON_TYPE_ICE' }, names: { English: 'Ice Burn' }, isElite: true },
-    { id: 'FUSION_FLARE', power: 140, energy: -100, durationMs: 2500, type: { type: 'POKEMON_TYPE_FIRE' }, names: { English: 'Fusion Flare' }, isElite: true }
-  ]
 };
 
-// Forms that cannot exist in Shadow variant in Pokémon GO
-const FORMS_EXCLUDED_FROM_SHADOW = new Set([
+const FORMS_EXCLUDED_FROM_SHADOW = new Set<string>([
   'NECROZMA_DAWN_WINGS', 'NECROZMA_DUSK_MANE', 'NECROZMA_ULTRA',
   'KYUREM_BLACK', 'KYUREM_WHITE',
   'ZACIAN_CROWNED_SWORD', 'ZAMAZENTA_CROWNED_SHIELD',
@@ -313,164 +264,173 @@ const FORMS_EXCLUDED_FROM_SHADOW = new Set([
   'TING_LU', 'CHIEN_PAO', 'WO_CHIEN', 'CHI_YU',
   'OKIDOGI', 'MUNKIDORI', 'FEZANDIPITI',
   'GOUGING_FIRE', 'RAGING_BOLT', 'IRON_BOULDER', 'IRON_CROWN',
-  'WALKING_WAKE', 'IRON_LEAVES'
+  'WALKING_WAKE', 'IRON_LEAVES',
 ]);
 
-// Cosmetic form prefixes in GameMaster that should not generate duplicate cards
+const PREFERRED_BASE_SPECIES_ID: Record<number, string> = {
+  122: 'mr_mime',
+  412: 'burmy_plant',
+  413: 'wormadam_plant',
+  421: 'cherrim_overcast',
+  487: 'giratina_altered',
+  492: 'shaymin_land',
+  555: 'darmanitan_standard',
+  641: 'tornadus_incarnate',
+  642: 'thundurus_incarnate',
+  645: 'landorus_incarnate',
+  647: 'keldeo_ordinary',
+  648: 'meloetta_aria',
+  681: 'aegislash_shield',
+  710: 'pumpkaboo_average',
+  711: 'gourgeist_average',
+  741: 'oricorio_baile',
+  745: 'lycanroc_midday',
+  774: 'minior_meteor',
+  875: 'eiscue_ice',
+  876: 'indeedee_male',
+  877: 'morpeko_full_belly',
+  888: 'zacian_hero',
+  889: 'zamazenta_hero',
+  892: 'urshifu_single_strike',
+  902: 'basculegion_male',
+  905: 'enamorus_incarnate',
+  978: 'tatsugiri_curly',
+};
+
 const COSMETIC_FORM_PREFIXES = [
   'SPINDA_', 'UNOWN_', 'VIVILLON_', 'SCATTERBUG_', 'SPEWPA_',
-  'BURMY_PLANT', 'BURMY_SANDY', 'BURMY_TRASH',
+  'BURMY_SANDY', 'BURMY_TRASH',
   'SHELLOS_EAST', 'SHELLOS_WEST',
   'GASTRODON_EAST', 'GASTRODON_WEST',
-  'DEERLING_SPRING', 'DEERLING_SUMMER', 'DEERLING_AUTUMN', 'DEERLING_WINTER',
-  'SAWSBUCK_SPRING', 'SAWSBUCK_SUMMER', 'SAWSBUCK_AUTUMN', 'SAWSBUCK_WINTER',
+  'DEERLING_', 'SAWSBUCK_',
   'FLABEBE_', 'FLOETTE_', 'FLORGES_',
-  'FURFROU_', 'MINIOR_', 'ALCREMIE_',
-  'SINISTEA_PHONY', 'POLTEAGEIST_PHONY',
-  'POLTCHAGEIST_COUNTERFEIT', 'SINISTCHA_UNREMARKABLE',
+  'FURFROU_', 'ALCREMIE_',
+  'SINISTEA_', 'POLTEAGEIST_',
+  'POLTCHAGEIST_', 'SINISTCHA_',
   'DUDUNSPARCE_THREE', 'MAUSHOLD_FAMILY_OF_FOUR',
   'SQUAWKABILLY_BLUE', 'SQUAWKABILLY_WHITE', 'SQUAWKABILLY_YELLOW',
-  'TATSUGIRI_DROOPY', 'TATSUGIRI_STRETCHY'
+  'TATSUGIRI_DROOPY', 'TATSUGIRI_STRETCHY',
 ];
-
-function shouldSkipRegionForm(rfKey: string): boolean {
-  if (
-    rfKey.includes('_GALARIAN') ||
-    rfKey.includes('_ALOLA') ||
-    rfKey.includes('_HISUIAN') ||
-    rfKey.includes('_PALDEA')
-  ) {
-    return false;
-  }
-
-  if (
-    rfKey.endsWith('_S') ||
-    rfKey.endsWith('_SHADOW') ||
-    rfKey.endsWith('_PURIFIED') ||
-    rfKey.endsWith('_NORMAL') ||
-    rfKey.endsWith('_STANDARD') ||
-    rfKey.endsWith('_COPY_2019') ||
-    rfKey.endsWith('_FALL_2019')
-  ) {
-    return true;
-  }
-  for (const prefix of COSMETIC_FORM_PREFIXES) {
-    if (rfKey.startsWith(prefix)) return true;
-  }
-  return false;
-}
 
 // ─── HELPERS ────────────────────────────────────────────────────────────────
 
-function parseTypeName(apiType: string | undefined): string {
-  if (!apiType) return 'Normal';
-  return apiType
-    .replace('POKEMON_TYPE_', '')
-    .toLowerCase()
-    .replace(/^./, c => c.toUpperCase());
-}
-
-function getTypes(primary: { type: string } | undefined | null, secondary: { type: string } | undefined | null): string[] {
-  const types: string[] = [];
-  if (primary?.type) types.push(parseTypeName(primary.type));
-  if (secondary?.type) types.push(parseTypeName(secondary.type));
-  return types.length > 0 ? types : ['Normal'];
+function parseTypes(rawTypes: string[] | undefined): string[] {
+  const res = (rawTypes || [])
+    .filter((t) => t && t.toLowerCase() !== 'none')
+    .map((t) => t.toLowerCase().replace(/^./, (c) => c.toUpperCase()));
+  return res.length > 0 ? res : ['Normal'];
 }
 
 function calculateCp(atk: number, def: number, sta: number, cpMultiplier: number, ivAtk = 15, ivDef = 15, ivSta = 15): number {
   const effectiveAtk = (atk + ivAtk) * cpMultiplier;
   const effectiveDef = (def + ivDef) * cpMultiplier;
   const effectiveSta = (sta + ivSta) * cpMultiplier;
-  return Math.max(10, Math.floor(effectiveAtk * Math.sqrt(effectiveDef) * Math.sqrt(effectiveSta) / 10));
+  return Math.max(10, Math.floor((effectiveAtk * Math.sqrt(effectiveDef) * Math.sqrt(effectiveSta)) / 10));
 }
 
-function isPlusMove(move: ApiMove | null): boolean {
+function toCanonicalKey(speciesId: string): string {
+  const upper = speciesId.toUpperCase();
+  if (upper.endsWith('_ALOLAN')) return upper.replace(/_ALOLAN$/, '_ALOLA');
+  if (upper.endsWith('_PALDEAN')) return upper.replace(/_PALDEAN$/, '_PALDEA');
+  return upper;
+}
+
+function shouldSkipForm(canonKey: string): boolean {
+  if (
+    canonKey.includes('_GALARIAN') ||
+    canonKey.includes('_ALOLA') ||
+    canonKey.includes('_HISUIAN') ||
+    canonKey.includes('_PALDEA')
+  ) {
+    return false;
+  }
+  if (
+    canonKey.endsWith('_XS') ||
+    canonKey.includes('COSTUME') ||
+    canonKey.includes('HALLOWEEN') ||
+    canonKey.includes('_COPY_2019') ||
+    canonKey.includes('_FALL_2019')
+  ) {
+    return true;
+  }
+  for (const prefix of COSMETIC_FORM_PREFIXES) {
+    if (canonKey.startsWith(prefix)) return true;
+  }
+  return false;
+}
+
+function isPlusMove(move: PveMoveDef | null): boolean {
   if (!move) return false;
-  if (move.isPlus) return true;
-  if (move.id?.includes('_PLUS')) return true;
-  const name = move.names?.English || '';
-  return name.endsWith('+') || name.endsWith('++');
+  return Boolean(move.isPlus || move.id.includes('_PLUS') || move.name.endsWith('+'));
 }
 
-function isEliteMove(move: ApiMove | null): boolean {
-  if (!move) return false;
-  return !!move.isElite;
-}
+function resolveMovesForPokemon(
+  gmEntry: PvPokePokemon,
+  registry: Map<string, PveMoveDef>,
+  extraMoves: PveMoveDef[] = []
+): { fastMoves: PveMoveDef[]; chargedMoves: PveMoveDef[] } {
+  const eliteSet = new Set<string>([...(gmEntry.eliteMoves || []), ...(gmEntry.legacyMoves || [])]);
+  const fastMap = new Map<string, PveMoveDef>();
+  const chargedMap = new Map<string, PveMoveDef>();
 
-function getAllMoves(
-  quickMoves?: Record<string, ApiMove>,
-  cinematicMoves?: Record<string, ApiMove>,
-  eliteQuick?: Record<string, ApiMove>,
-  eliteCharged?: Record<string, ApiMove>,
-  extraMoves: MoveDef[] = []
-): { fastMoves: ApiMove[]; chargedMoves: ApiMove[] } {
-  const fastMoves: ApiMove[] = [];
-  const chargedMoves: ApiMove[] = [];
-
-  if (quickMoves && typeof quickMoves === 'object' && !Array.isArray(quickMoves)) {
-    fastMoves.push(...Object.values(quickMoves));
-  }
-  if (cinematicMoves && typeof cinematicMoves === 'object' && !Array.isArray(cinematicMoves)) {
-    chargedMoves.push(...Object.values(cinematicMoves));
-  }
-  if (eliteQuick && typeof eliteQuick === 'object' && !Array.isArray(eliteQuick)) {
-    for (const m of Object.values(eliteQuick)) {
-      fastMoves.push({ ...m, isElite: true });
-    }
-  }
-  if (eliteCharged && typeof eliteCharged === 'object' && !Array.isArray(eliteCharged)) {
-    for (const m of Object.values(eliteCharged)) {
-      chargedMoves.push({ ...m, isElite: true });
-    }
+  for (const rawId of gmEntry.fastMoves || []) {
+    const cleanId = rawId.replace(/_FAST$/, '');
+    const def = registry.get(cleanId);
+    if (!def) continue;
+    fastMap.set(def.id, { ...def, isElite: eliteSet.has(rawId) || eliteSet.has(cleanId) });
   }
 
-  extraMoves.forEach(m => {
-    const enriched: ApiMove = {
-      id: m.id,
-      power: m.power,
-      energy: m.energy,
-      durationMs: m.durationMs,
-      type: m.type,
-      names: m.names,
-      isElite: m.isElite,
-      isPlus: m.isPlus
-    };
-    if (m.id.endsWith('_FAST') || m.energy > 0) {
-      fastMoves.push(enriched);
+  for (const rawId of gmEntry.chargedMoves || []) {
+    const cleanId = rawId.replace(/_FAST$/, '');
+    if (cleanId === 'FRUSTRATION' || cleanId === 'RETURN') continue;
+    const def = registry.get(cleanId);
+    if (!def) continue;
+    chargedMap.set(def.id, { ...def, isElite: eliteSet.has(rawId) || eliteSet.has(cleanId) });
+  }
+
+  for (const m of extraMoves) {
+    if (m.category === 'fast' || m.energy > 0) {
+      fastMap.set(m.id, m);
     } else {
-      chargedMoves.push(enriched);
+      chargedMap.set(m.id, m);
     }
-  });
+  }
 
-  return { fastMoves, chargedMoves };
+  return {
+    fastMoves: Array.from(fastMap.values()),
+    chargedMoves: Array.from(chargedMap.values()),
+  };
 }
 
-function enrichMegaPlusMoves(chargedMoves: ApiMove[], megaTypes: string[]): ApiMove[] {
-  const result: ApiMove[] = [...chargedMoves];
+function enrichMegaPlusMoves(chargedMoves: PveMoveDef[], megaTypes: string[]): PveMoveDef[] {
+  const result: PveMoveDef[] = [...chargedMoves];
   const existingPlusNames = new Set(
-    chargedMoves.filter(m => isPlusMove(m)).map(m => (m.names?.English || '').replace(/\+{1,2}$/, '').toLowerCase())
+    chargedMoves
+      .filter((m) => isPlusMove(m))
+      .map((m) => m.name.replace(/\+{1,2}$/, '').toLowerCase())
   );
+
+  // If explicit canonical Plus Moves are already registered for this Mega, keep those authoritative definitions
+  if (existingPlusNames.size > 0) {
+    return result;
+  }
 
   for (const move of chargedMoves) {
     if (isPlusMove(move)) continue;
-    const moveType = parseTypeName(move.type?.type);
-    const moveName = move.names?.English || '';
-    const cleanName = moveName.toLowerCase();
-
-    // Auto-generate Mega Level 4 Plus version for STAB or signature moves (>= 45 power)
-    if (megaTypes.includes(moveType) && !existingPlusNames.has(cleanName) && (move.power || 0) >= 45) {
+    const cleanName = move.name.toLowerCase();
+    // Mega Level 4 Plus Moves (+) are 1-bar (-100 energy) upgraded STAB moves
+    if (megaTypes.includes(move.type) && !existingPlusNames.has(cleanName) && move.power >= 45) {
       existingPlusNames.add(cleanName);
       result.push({
         id: `${move.id}_PLUS`,
-        power: Math.round((move.power || 80) * 1.15),
-        energy: move.energy || -50,
-        durationMs: move.durationMs || 2500,
+        name: `${move.name}+`,
         type: move.type,
-        names: {
-          English: `${moveName}+`
-        },
+        category: 'charged',
+        power: Math.round(move.power * 1.15),
+        energy: -100,
+        durationMs: move.durationMs || 2500,
         isPlus: true,
-        isElite: move.isElite
+        isElite: move.isElite,
       });
     }
   }
@@ -479,20 +439,17 @@ function enrichMegaPlusMoves(chargedMoves: ApiMove[], megaTypes: string[]): ApiM
 }
 
 function calculateCycleDps(
-  fastMove: ApiMove,
-  chargedMove: ApiMove,
+  fastMove: PveMoveDef,
+  chargedMove: PveMoveDef,
   attackStat: number,
   pokemonTypes: string[],
   isShadow = false,
   isMega = false,
   isPrimal = false
 ): number {
-  const fastType = parseTypeName(fastMove.type?.type);
-  const chargedType = parseTypeName(chargedMove.type?.type);
-  const stabMultiplier = (isMega || isPrimal) ? STAB_MEGA : STAB_STANDARD;
-
-  const fastStab = pokemonTypes.includes(fastType) ? stabMultiplier : 1.0;
-  const chargedStab = pokemonTypes.includes(chargedType) ? stabMultiplier : 1.0;
+  const stabMultiplier = isMega || isPrimal ? STAB_MEGA : STAB_STANDARD;
+  const fastStab = pokemonTypes.includes(fastMove.type) ? stabMultiplier : 1.0;
+  const chargedStab = pokemonTypes.includes(chargedMove.type) ? stabMultiplier : 1.0;
 
   const effAtk = attackStat * (isShadow ? SHADOW_ATK_MULT : 1.0);
   const atkFactor = (effAtk + 15) / 150;
@@ -508,51 +465,28 @@ function calculateCycleDps(
   const chargedDmg = Math.max(5, Math.floor(chargedPower * chargedStab * atkFactor * 0.5) + 1);
 
   const fastCount = Math.ceil(chargedEnergyCost / fastEnergy);
-  const totalCycleDamage = (fastCount * fastDmg) + chargedDmg;
-  const totalCycleTime = (fastCount * fastDuration) + chargedDuration;
+  const totalCycleDamage = fastCount * fastDmg + chargedDmg;
+  const totalCycleTime = fastCount * fastDuration + chargedDuration;
 
   const rawDps = totalCycleDamage / totalCycleTime;
   return Number((rawDps * 1.85).toFixed(2));
 }
 
-function formatMoveName(move: ApiMove | null): string {
-  if (!move) return 'Tackle';
-  if (move.names?.English) return move.names.English;
-
-  let formatted = move.id
-    .replace(/_FAST$/, '')
-    .replace(/_PLUS_PLUS$/, '++')
-    .replace(/_PLUS$/, '+')
-    .replace(/_/g, ' ')
-    .toLowerCase()
-    .replace(/\b\w/g, c => c.toUpperCase());
-
-  if (move.id.endsWith('_PLUS_PLUS') && !formatted.endsWith('++')) formatted += '++';
-  else if (move.id.endsWith('_PLUS') && !formatted.endsWith('+')) formatted += '+';
-
-  return formatted;
-}
-
-function formatMoveType(move: ApiMove | null): string {
-  if (!move?.type?.type) return 'Normal';
-  return parseTypeName(move.type.type);
-}
-
 function findTopMovesets(
-  fastMoves: ApiMove[],
-  chargedMoves: ApiMove[],
+  fastMoves: PveMoveDef[],
+  chargedMoves: PveMoveDef[],
   attackStat: number,
   pokemonTypes: string[],
   isShadow = false,
   isMega = false,
   isPrimal = false
 ): {
-  bestFast: ApiMove | null;
-  bestCharged: ApiMove | null;
+  bestFast: PveMoveDef | null;
+  bestCharged: PveMoveDef | null;
   dps: number;
   alternativeMovesets: AlternativeMoveset[];
 } {
-  const combos: { fast: ApiMove; charged: ApiMove; dps: number }[] = [];
+  const combos: Array<{ fast: PveMoveDef; charged: PveMoveDef; dps: number }> = [];
 
   for (const fast of fastMoves) {
     for (const charged of chargedMoves) {
@@ -562,7 +496,6 @@ function findTopMovesets(
   }
 
   combos.sort((a, b) => b.dps - a.dps);
-
   if (combos.length === 0) {
     return { bestFast: null, bestCharged: null, dps: 0, alternativeMovesets: [] };
   }
@@ -570,32 +503,29 @@ function findTopMovesets(
   const best = combos[0];
   const maxDps = best.dps > 0 ? best.dps : 1;
 
-  // Select up to 4 top unique movesets
   const seenCombos = new Set<string>();
   const alternatives: AlternativeMoveset[] = [];
 
   for (const c of combos) {
-    const fName = formatMoveName(c.fast);
-    const cName = formatMoveName(c.charged);
-    const comboKey = `${fName}-${cName}`;
+    const comboKey = `${c.fast.name}-${c.charged.name}`;
     if (seenCombos.has(comboKey)) continue;
     seenCombos.add(comboKey);
 
     alternatives.push({
       fastMove: {
-        name: fName,
-        type: formatMoveType(c.fast),
-        isElite: isEliteMove(c.fast),
-        isPlus: isPlusMove(c.fast)
+        name: c.fast.name,
+        type: c.fast.type,
+        isElite: Boolean(c.fast.isElite),
+        isPlus: isPlusMove(c.fast),
       },
       chargedMove: {
-        name: cName,
-        type: formatMoveType(c.charged),
-        isElite: isEliteMove(c.charged),
-        isPlus: isPlusMove(c.charged)
+        name: c.charged.name,
+        type: c.charged.type,
+        isElite: Boolean(c.charged.isElite),
+        isPlus: isPlusMove(c.charged),
       },
       dps: c.dps,
-      score: Math.min(100, Math.max(10, Math.round((c.dps / maxDps) * 100)))
+      score: Math.min(100, Math.max(10, Math.round((c.dps / maxDps) * 100))),
     });
 
     if (alternatives.length >= 4) break;
@@ -605,7 +535,7 @@ function findTopMovesets(
     bestFast: best.fast,
     bestCharged: best.charged,
     dps: best.dps,
-    alternativeMovesets: alternatives
+    alternativeMovesets: alternatives,
   };
 }
 
@@ -620,16 +550,15 @@ function computePveScore(dps: number, defense: number, stamina: number, isShadow
 
 function formatPokemonName(
   baseName: string,
-  formKey?: string,
-  rf?: ApiRegionForm | ApiMega,
+  canonKey: string | undefined,
+  speciesName: string | undefined,
   isShadow = false,
   isMega = false,
   isPrimal = false
 ): string {
-  let name = rf?.names?.English;
-  const cleanKey = (formKey || '').replace(/_SHADOW$/, '');
+  const cleanKey = (canonKey || '').replace(/_SHADOW$/, '');
+  let name = baseName;
 
-  // Exact standardizations for key meta forms
   if (cleanKey === 'NECROZMA_DAWN_WINGS') name = 'Dawn Wings Necrozma';
   else if (cleanKey === 'NECROZMA_DUSK_MANE') name = 'Dusk Mane Necrozma';
   else if (cleanKey === 'NECROZMA_ULTRA') name = 'Ultra Necrozma';
@@ -641,16 +570,15 @@ function formatPokemonName(
   else if (cleanKey === 'GIRATINA_ALTERED') name = 'Giratina (Altered Forme)';
   else if (cleanKey === 'DARMANITAN_GALARIAN_STANDARD') name = 'Galarian Darmanitan';
   else if (cleanKey === 'DARMANITAN_GALARIAN_ZEN') name = 'Galarian Darmanitan (Zen Mode)';
-  else if (cleanKey === 'DARMANITAN_STANDARD') name = 'Darmanitan';
   else if (cleanKey === 'DARMANITAN_ZEN') name = 'Darmanitan (Zen Mode)';
-  else if (cleanKey?.includes('_MEGA_X')) name = `Mega ${baseName} X`;
-  else if (cleanKey?.includes('_MEGA_Y')) name = `Mega ${baseName} Y`;
-  else if (!name || name === baseName) {
-    if (cleanKey?.includes('_GALARIAN')) name = 'Galarian ' + baseName;
-    else if (cleanKey?.includes('_ALOLA')) name = 'Alolan ' + baseName;
-    else if (cleanKey?.includes('_HISUIAN')) name = 'Hisuian ' + baseName;
-    else if (cleanKey?.includes('_PALDEA')) name = 'Paldean ' + baseName;
-    else name = baseName;
+  else if (cleanKey.includes('_MEGA_X')) name = `Mega ${baseName} X`;
+  else if (cleanKey.includes('_MEGA_Y')) name = `Mega ${baseName} Y`;
+  else if (cleanKey.includes('_GALARIAN')) name = `Galarian ${baseName}`;
+  else if (cleanKey.includes('_ALOLA')) name = `Alolan ${baseName}`;
+  else if (cleanKey.includes('_HISUIAN')) name = `Hisuian ${baseName}`;
+  else if (cleanKey.includes('_PALDEA')) name = `Paldean ${baseName}`;
+  else if (cleanKey && speciesName && speciesName.includes('(') && !isMega && !isPrimal) {
+    name = speciesName;
   }
 
   if (isShadow) return `Shadow ${name}`;
@@ -660,41 +588,50 @@ function formatPokemonName(
 }
 
 function generateTypeBuilds(
-  baseName: string,
+  displayName: string,
   dexNr: number,
   baseSlug: string,
   variantId: string | undefined,
   variantSlug: string,
-  baseTypes: string[],
+  types: string[],
   atk: number,
   def: number,
   sta: number,
-  fastMoves: ApiMove[],
-  chargedMoves: ApiMove[],
+  fastMoves: PveMoveDef[],
+  chargedMoves: PveMoveDef[],
   isShadow = false,
   isMega = false,
   isPrimal = false,
-  generation?: number,
-  customForm?: ApiRegionForm | ApiMega
+  generation?: number
 ): PokemonRankData[] {
   if (fastMoves.length === 0 || chargedMoves.length === 0) return [];
 
-  // Group charged moves by attack type
-  const chargedTypes = Array.from(new Set(chargedMoves.map(m => formatMoveType(m))));
+  const rawChargedTypes = Array.from(new Set(chargedMoves.map((m) => m.type)));
+  // Mega / Primal forms are deployed for their STAB types (or explicit Plus/Signature types),
+  // preventing off-type 1.30x STAB fast moves from inflating unrelated elemental rankings.
+  const chargedTypes =
+    isMega || isPrimal
+      ? rawChargedTypes.filter(
+          (cType) =>
+            types.includes(cType) ||
+            chargedMoves.some((m) => m.type === cType && isPlusMove(m))
+        )
+      : rawChargedTypes;
+  const effectiveChargedTypes = chargedTypes.length > 0 ? chargedTypes : rawChargedTypes;
   const typeBuilds: PokemonRankData[] = [];
 
-  for (const cType of chargedTypes) {
-    const typeChargedMoves = chargedMoves.filter(m => formatMoveType(m) === cType);
-    const topResult = findTopMovesets(fastMoves, typeChargedMoves, atk, baseTypes, isShadow, isMega, isPrimal);
+  for (const cType of effectiveChargedTypes) {
+    const typeChargedMoves = chargedMoves.filter((m) => m.type === cType);
+    const topResult = findTopMovesets(fastMoves, typeChargedMoves, atk, types, isShadow, isMega, isPrimal);
 
     if (topResult.bestFast && topResult.bestCharged) {
       typeBuilds.push({
-        name: formatPokemonName(baseName, variantId, customForm, isShadow, isMega, isPrimal),
+        name: displayName,
         pokedexId: dexNr,
         slug: baseSlug,
         variantId,
         variantSlug,
-        types: baseTypes,
+        types,
         attackType: cType,
         isOverallBest: false,
         attack: atk,
@@ -708,27 +645,26 @@ function generateTypeBuilds(
         pveScore: computePveScore(topResult.dps, def, sta, isShadow),
         dps: topResult.dps,
         bestFastMove: {
-          name: formatMoveName(topResult.bestFast),
-          type: formatMoveType(topResult.bestFast),
-          isElite: isEliteMove(topResult.bestFast),
-          isPlus: isPlusMove(topResult.bestFast)
+          name: topResult.bestFast.name,
+          type: topResult.bestFast.type,
+          isElite: Boolean(topResult.bestFast.isElite),
+          isPlus: isPlusMove(topResult.bestFast),
         },
         bestChargedMove: {
-          name: formatMoveName(topResult.bestCharged),
-          type: formatMoveType(topResult.bestCharged),
-          isElite: isEliteMove(topResult.bestCharged),
-          isPlus: isPlusMove(topResult.bestCharged)
+          name: topResult.bestCharged.name,
+          type: topResult.bestCharged.type,
+          isElite: Boolean(topResult.bestCharged.isElite),
+          isPlus: isPlusMove(topResult.bestCharged),
         },
         alternativeMovesets: topResult.alternativeMovesets,
         isShadow,
         isMega,
         isPrimal,
-        generation
+        generation,
       });
     }
   }
 
-  // Mark the single highest DPS build across all types as isOverallBest
   typeBuilds.sort((a, b) => b.dps - a.dps);
   if (typeBuilds.length > 0) {
     typeBuilds[0].isOverallBest = true;
@@ -740,42 +676,40 @@ function generateTypeBuilds(
 // ─── MAIN PIPELINE ──────────────────────────────────────────────────────────
 
 export async function generateRankings(): Promise<void> {
-  console.log('🔄 Fetching Pokemon GO Pokedex data...');
+  console.log('🔄 Loading PvPoke Gamemaster (MIT) + Factual PvE Move Registry...');
 
-  let apiData: ApiPokemon[];
-  try {
-    const res = await axios.get<ApiPokemon[]>(API_URL, { timeout: 15000 });
-    apiData = res.data;
-    try {
-      fs.writeFileSync(CACHE_PATH, JSON.stringify(apiData), 'utf8');
-    } catch {}
-    console.log(`✅ Successfully fetched ${apiData.length} Pokemon from API`);
-  } catch (err) {
-    console.warn('⚠️ API fetch failed, falling back to local cache...', err instanceof Error ? err.message : err);
-    if (fs.existsSync(CACHE_PATH)) {
-      apiData = JSON.parse(fs.readFileSync(CACHE_PATH, 'utf8'));
-      console.log(`✅ Loaded ${apiData.length} Pokemon from local cache`);
-    } else {
-      throw new Error('No API data and no local cache available!');
+  if (!fs.existsSync(GAMEMASTER_PATH) || fs.statSync(GAMEMASTER_PATH).size < 100000) {
+    await checkAndSyncPvPokeGamemaster(true);
+  }
+  const gamemaster = JSON.parse(fs.readFileSync(GAMEMASTER_PATH, 'utf8')) as {
+    pokemon: PvPokePokemon[];
+  };
+
+  if (!fs.existsSync(PVE_MOVES_REGISTRY_PATH)) {
+    throw new Error(`Missing factual PvE move registry at ${PVE_MOVES_REGISTRY_PATH}`);
+  }
+  const rawRegistry = JSON.parse(fs.readFileSync(PVE_MOVES_REGISTRY_PATH, 'utf8')) as {
+    moves: PveMoveDef[];
+  };
+  const moveRegistry = new Map<string, PveMoveDef>(rawRegistry.moves.map((m) => [m.id, m]));
+  console.log(`✅ Loaded ${gamemaster.pokemon.length} PvPoke forms and ${moveRegistry.size} factual PvE moves.`);
+
+  // Load Pokédex Catalog for canonical slug, official EN name, and generation
+  const catalogByDex = new Map<number, CatalogLookupEntry>();
+  if (fs.existsSync(POKEDEX_CATALOG_PATH)) {
+    const catalog = JSON.parse(fs.readFileSync(POKEDEX_CATALOG_PATH, 'utf8')) as CatalogLookupEntry[];
+    for (const c of catalog) {
+      catalogByDex.set(c.dexId, c);
     }
+    console.log(`📖 Loaded ${catalogByDex.size} canonical species from Pokédex Catalog.`);
   }
 
-  // Load Pokédex Catalog for canonical slug harmonization
-  const pokedexSlugMap: Record<number, { slug: string; variants?: { id: string }[] }> = {};
-  try {
-    if (fs.existsSync(POKEDEX_CATALOG_PATH)) {
-      const catalog = JSON.parse(fs.readFileSync(POKEDEX_CATALOG_PATH, 'utf8'));
-      if (Array.isArray(catalog)) {
-        catalog.forEach((entry: any) => {
-          if (entry.dexId && entry.slug) {
-            pokedexSlugMap[entry.dexId] = { slug: entry.slug, variants: entry.variants };
-          }
-        });
-        console.log(`📖 Loaded ${Object.keys(pokedexSlugMap).length} canonical slugs from Pokédex Catalog`);
-      }
-    }
-  } catch (err: any) {
-    console.warn('⚠️ Could not load Pokédex catalog for slug mapping:', err?.message || err);
+  // Group non-shadow PvPoke entries by dexId
+  const gmByDex = new Map<number, PvPokePokemon[]>();
+  for (const p of gamemaster.pokemon) {
+    if (!p.dex || p.speciesId.endsWith('_shadow')) continue;
+    if (!gmByDex.has(p.dex)) gmByDex.set(p.dex, []);
+    gmByDex.get(p.dex)!.push(p);
   }
 
   const entries: PokemonRankData[] = [];
@@ -788,201 +722,122 @@ export async function generateRankings(): Promise<void> {
     entries.push(entry);
   }
 
-  for (const pokemon of apiData) {
-    const baseName = pokemon.names?.English || pokemon.id;
-    const baseTypes = getTypes(pokemon.primaryType, pokemon.secondaryType);
-    const extraMoves = SIGNATURE_MOVES[pokemon.id] || [];
-
-    const baseSlug = pokedexSlugMap[pokemon.dexNr]?.slug || baseName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-    const baseMoves = getAllMoves(
-      pokemon.quickMoves,
-      pokemon.cinematicMoves,
-      pokemon.eliteQuickMoves,
-      pokemon.eliteCinematicMoves,
-      extraMoves
+  for (const [dexNr, formList] of gmByDex.entries()) {
+    const cat = catalogByDex.get(dexNr);
+    const preferredId = PREFERRED_BASE_SPECIES_ID[dexNr];
+    const nonMega = formList.filter(
+      (p) => !p.speciesId.includes('_mega') && !p.speciesId.includes('_primal') && !(p.tags || []).includes('mega')
     );
+    const nonRegional = nonMega.filter(
+      (p) => !(p.tags || []).some((t) => ['alolan', 'galarian', 'hisuian', 'paldean'].includes(t))
+    );
+    const basePool = nonRegional.length > 0 ? nonRegional : nonMega;
+    const baseGm =
+      (preferredId ? formList.find((p) => p.speciesId === preferredId) : undefined) ||
+      basePool.find((p) => !p.speciesId.includes('_')) ||
+      basePool[0] ||
+      formList[0];
 
-    if (baseMoves.fastMoves.length > 0 && baseMoves.chargedMoves.length > 0) {
-      const baseAtk = pokemon.stats.attack;
-      const baseDef = pokemon.stats.defense;
-      const baseSta = pokemon.stats.stamina;
+    const baseName = cat?.names.en || baseGm.speciesName.replace(/\s*\([^)]*\)\s*$/, '');
+    const baseSlug = cat?.slug || baseName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const generation = cat?.generation || 1;
+    const baseCanonKey = toCanonicalKey(baseGm.speciesId);
+    const baseExtra = SIGNATURE_MOVES[baseCanonKey] || SIGNATURE_MOVES[baseName.toUpperCase().replace(/[^A-Z0-9]+/g, '_')] || [];
+    const baseMoves = resolveMovesForPokemon(baseGm, moveRegistry, baseExtra);
 
-      // ── Normal base builds (one per charged move type) ──
-      const normalBuilds = generateTypeBuilds(
-        baseName,
-        pokemon.dexNr,
+    for (const form of formList) {
+      const isBase = form === baseGm;
+      const canonKey = toCanonicalKey(form.speciesId);
+      const isMegaOrPrimal =
+        form.speciesId.includes('_mega') ||
+        form.speciesId.includes('_primal') ||
+        (form.tags || []).includes('mega');
+      const isPrimal = canonKey.includes('PRIMAL');
+      const isMega = isMegaOrPrimal && !isPrimal;
+
+      if (!isBase && !isMegaOrPrimal && shouldSkipForm(canonKey)) continue;
+
+      const types = parseTypes(form.types);
+      const formExtra = SIGNATURE_MOVES[canonKey] || (isMegaOrPrimal ? baseExtra : []);
+      const resolved = resolveMovesForPokemon(form, moveRegistry, formExtra);
+      const fastMoves = resolved.fastMoves.length > 0 ? resolved.fastMoves : baseMoves.fastMoves;
+      const rawCharged = resolved.chargedMoves.length > 0 ? resolved.chargedMoves : baseMoves.chargedMoves;
+      const chargedMoves = isMegaOrPrimal ? enrichMegaPlusMoves(rawCharged, types) : rawCharged;
+
+      if (fastMoves.length === 0 || chargedMoves.length === 0) continue;
+
+      const atk = form.baseStats.atk;
+      const def = form.baseStats.def;
+      const sta = form.baseStats.hp;
+
+      const displayName = isBase
+        ? baseName
+        : formatPokemonName(baseName, canonKey, form.speciesName, false, isMega, isPrimal);
+
+      const variantId = isBase ? undefined : canonKey;
+      const variantSlug = isBase
+        ? baseSlug
+        : displayName
+            .toLowerCase()
+            .replace(/['’]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+
+      // Normal / Mega / Primal / Form builds
+      const builds = generateTypeBuilds(
+        displayName,
+        dexNr,
         baseSlug,
-        undefined,
-        baseSlug,
-        baseTypes,
-        baseAtk,
-        baseDef,
-        baseSta,
-        baseMoves.fastMoves,
-        baseMoves.chargedMoves,
+        variantId,
+        variantSlug,
+        types,
+        atk,
+        def,
+        sta,
+        fastMoves,
+        chargedMoves,
         false,
-        false,
-        false,
-        pokemon.generation
+        isMega,
+        isPrimal,
+        generation
       );
-      normalBuilds.forEach(addEntry);
+      builds.forEach(addEntry);
 
-      // ── Shadow base builds ──
-      if (!FORMS_EXCLUDED_FROM_SHADOW.has(pokemon.id)) {
-        const shadowVariantId = `${pokemon.id}_SHADOW`;
-        const shadowVariantSlug = `${baseSlug}-shadow`;
+      // Shadow builds (for non-mega/primal eligible forms)
+      if (!isMegaOrPrimal && !FORMS_EXCLUDED_FROM_SHADOW.has(canonKey)) {
+        const shadowName = `Shadow ${displayName}`;
         const shadowBuilds = generateTypeBuilds(
-          baseName,
-          pokemon.dexNr,
+          shadowName,
+          dexNr,
           baseSlug,
-          shadowVariantId,
-          shadowVariantSlug,
-          baseTypes,
-          baseAtk,
-          baseDef,
-          baseSta,
-          baseMoves.fastMoves,
-          baseMoves.chargedMoves,
+          `${canonKey}_SHADOW`,
+          `${variantSlug}-shadow`,
+          types,
+          atk,
+          def,
+          sta,
+          fastMoves,
+          chargedMoves,
           true,
           false,
           false,
-          pokemon.generation
+          generation
         );
         shadowBuilds.forEach(addEntry);
       }
     }
-
-    // ── Regional forms ──
-    if (pokemon.regionForms && typeof pokemon.regionForms === 'object' && !Array.isArray(pokemon.regionForms)) {
-      for (const [rfKey, rf] of Object.entries(pokemon.regionForms)) {
-        if (!rf || !rf.stats || shouldSkipRegionForm(rfKey)) continue;
-        const rfTypes = getTypes(rf.primaryType, rf.secondaryType);
-        const rfExtra = SIGNATURE_MOVES[rfKey] || [];
-        const rfMoves = getAllMoves(
-          rf.quickMoves,
-          rf.cinematicMoves,
-          rf.eliteQuickMoves,
-          rf.eliteCinematicMoves,
-          rfExtra
-        );
-        const fastMoves = rfMoves.fastMoves.length > 0 ? rfMoves.fastMoves : baseMoves.fastMoves;
-        const chargedMoves = rfMoves.chargedMoves.length > 0 ? rfMoves.chargedMoves : baseMoves.chargedMoves;
-        if (fastMoves.length === 0 || chargedMoves.length === 0) continue;
-
-        const rfAtk = rf.stats.attack;
-        const rfDef = rf.stats.defense;
-        const rfSta = rf.stats.stamina;
-
-        const rfSlugSuffix = rfKey.toLowerCase().replace(/_/g, '-').replace(/[^a-z0-9-]/g, '');
-        const rfVariantSlug = `${baseSlug}-${rfSlugSuffix}`;
-
-        // Normal regional form builds
-        const rfNormalBuilds = generateTypeBuilds(
-          baseName,
-          pokemon.dexNr,
-          baseSlug,
-          rfKey,
-          rfVariantSlug,
-          rfTypes,
-          rfAtk,
-          rfDef,
-          rfSta,
-          fastMoves,
-          chargedMoves,
-          false,
-          false,
-          false,
-          pokemon.generation,
-          rf
-        );
-        rfNormalBuilds.forEach(addEntry);
-
-        // Shadow regional form builds
-        if (!FORMS_EXCLUDED_FROM_SHADOW.has(rfKey)) {
-          const rfShadowBuilds = generateTypeBuilds(
-            baseName,
-            pokemon.dexNr,
-            baseSlug,
-            `${rfKey}_SHADOW`,
-            `${rfVariantSlug}-shadow`,
-            rfTypes,
-            rfAtk,
-            rfDef,
-            rfSta,
-            fastMoves,
-            chargedMoves,
-            true,
-            false,
-            false,
-            pokemon.generation,
-            rf
-          );
-          rfShadowBuilds.forEach(addEntry);
-        }
-      }
-    }
-
-    // ── Mega / Primal evolutions ──
-    if (pokemon.megaEvolutions && typeof pokemon.megaEvolutions === 'object' && !Array.isArray(pokemon.megaEvolutions)) {
-      for (const [megaKey, mega] of Object.entries(pokemon.megaEvolutions)) {
-        if (!mega || !mega.stats) continue;
-        const isPrimal = megaKey.includes('PRIMAL');
-        const megaTypes = getTypes(mega.primaryType, mega.secondaryType);
-        const megaExtra = SIGNATURE_MOVES[megaKey] || SIGNATURE_MOVES[pokemon.id] || [];
-        const megaMoves = getAllMoves(
-          mega.quickMoves,
-          mega.cinematicMoves,
-          mega.eliteQuickMoves,
-          mega.eliteCinematicMoves,
-          megaExtra
-        );
-        const fastMoves = megaMoves.fastMoves.length > 0 ? megaMoves.fastMoves : baseMoves.fastMoves;
-        const rawChargedMoves = megaMoves.chargedMoves.length > 0 ? megaMoves.chargedMoves : baseMoves.chargedMoves;
-        const chargedMoves = enrichMegaPlusMoves(rawChargedMoves, megaTypes);
-        if (fastMoves.length === 0 || chargedMoves.length === 0) continue;
-
-        const megaAtk = mega.stats.attack;
-        const megaDef = mega.stats.defense;
-        const megaSta = mega.stats.stamina;
-
-        const megaSlugSuffix = megaKey.toLowerCase().replace(/_/g, '-').replace(/[^a-z0-9-]/g, '');
-        const megaVariantSlug = `${baseSlug}-${megaSlugSuffix}`;
-
-        const megaBuilds = generateTypeBuilds(
-          baseName,
-          pokemon.dexNr,
-          baseSlug,
-          megaKey,
-          megaVariantSlug,
-          megaTypes,
-          megaAtk,
-          megaDef,
-          megaSta,
-          fastMoves,
-          chargedMoves,
-          false,
-          !isPrimal,
-          isPrimal,
-          pokemon.generation,
-          mega
-        );
-        megaBuilds.forEach(addEntry);
-      }
-    }
   }
 
-  // Sort by pveScore desc, then by DPS desc
   entries.sort((a, b) => {
     if (b.pveScore !== a.pveScore) return b.pveScore - a.pveScore;
     return b.dps - a.dps;
   });
 
-  console.log(`✅ Generated ${entries.length} clean unique Pokemon entries`);
-  const normalCount = entries.filter(e => !e.isShadow && !e.isMega && !e.isPrimal).length;
-  const shadowCount = entries.filter(e => e.isShadow).length;
-  const megaCount = entries.filter(e => e.isMega).length;
-  const primalCount = entries.filter(e => e.isPrimal).length;
+  console.log(`✅ Generated ${entries.length} clean unique Pokemon PvE ranking entries`);
+  const normalCount = entries.filter((e) => !e.isShadow && !e.isMega && !e.isPrimal).length;
+  const shadowCount = entries.filter((e) => e.isShadow).length;
+  const megaCount = entries.filter((e) => e.isMega).length;
+  const primalCount = entries.filter((e) => e.isPrimal).length;
   console.log(`   Normal: ${normalCount} | Shadow: ${shadowCount} | Mega: ${megaCount} | Primal: ${primalCount}`);
 
   // 1. Emit compact JSON to Frontend and Backend
@@ -998,7 +853,7 @@ export async function generateRankings(): Promise<void> {
 
   // 2. Emit lightweight TypeScript facade with full backward compatibility
   const tsContent = `// AUTO-GENERATED by backend/src/scripts/generateRankings.ts
-// Source: ${API_URL}
+// Sources: PvPoke Gamemaster (MIT License) + PoGo Events PvE Move Registry + PokéAPI (BSD-3-Clause)
 // Generated: ${new Date().toISOString()}
 // Total entries: ${entries.length}
 
@@ -1067,18 +922,21 @@ export function getPokemonByIdOrSlug(idOrSlug: string | number): PokemonRankData
   if (!isNaN(num)) {
     const matches = pokemonRankings.filter((p) => p.pokedexId === num);
     if (matches.length > 0) {
-      const base = matches.find((p) => !p.isShadow && !p.isMega && !p.isPrimal);
-      return base || matches[0];
+      const base = matches.find((p) => !p.isShadow && !p.isMega && !p.isPrimal && !p.variantId);
+      return base || matches.find((p) => !p.isShadow && !p.isMega && !p.isPrimal) || matches[0];
     }
   }
 
   const directMatch = pokemonRankings.find(
     (p) =>
       p.name.toLowerCase() === str ||
-      (p.slug && p.slug.toLowerCase() === str) ||
+      (p.slug && p.slug.toLowerCase() === str && !p.isShadow && !p.isMega && !p.isPrimal && !p.variantId) ||
       (p.variantSlug && p.variantSlug.toLowerCase() === str)
   );
   if (directMatch) return directMatch;
+
+  const fallbackSlug = pokemonRankings.find((p) => p.slug && p.slug.toLowerCase() === str);
+  if (fallbackSlug) return fallbackSlug;
 
   const unhyphenated = str.replace(/-/g, ' ');
   return pokemonRankings.find((p) => p.name.toLowerCase() === unhyphenated);
@@ -1090,9 +948,8 @@ export function getPokemonByIdOrSlug(idOrSlug: string | number): PokemonRankData
   console.log(`   Facade file size: ${(Buffer.byteLength(tsContent) / 1024).toFixed(1)} KB`);
 }
 
-// Direct execution
 if (require.main === module) {
-  generateRankings().catch(err => {
+  generateRankings().catch((err) => {
     console.error('❌ Error executing generateRankings:', err);
     process.exit(1);
   });

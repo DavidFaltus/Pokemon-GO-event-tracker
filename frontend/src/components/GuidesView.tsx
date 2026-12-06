@@ -707,6 +707,76 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                   {(section.content[lang] || section.content.en).split('\n').map((paragraph, pIdx) => {
                     if (!paragraph.trim()) return null;
 
+                    const collectibleMatch = paragraph.match(/^\[\[(LOCATION_CARD|SPECIAL_BG)\|(.+)\]\]$/);
+                    if (collectibleMatch) {
+                      const cardKind = collectibleMatch[1];
+                      const cardTitle = collectibleMatch[2].trim();
+                      const yearMatch = cardTitle.match(/\((202\d)\)/);
+                      const cardYear = yearMatch ? yearMatch[1] : null;
+                      const isLocation = cardKind === 'LOCATION_CARD';
+                      return (
+                        <div
+                          key={pIdx}
+                          className={`guide-collectible-bg-card ${isLocation ? 'kind-location' : 'kind-special'}`}
+                        >
+                          <div className="collectible-card-art" aria-hidden="true">
+                            {isLocation ? (
+                              <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                                <defs>
+                                  <linearGradient id={`locGrad-${pIdx}`} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stopColor="#38bdf8" />
+                                    <stop offset="100%" stopColor="#a855f7" />
+                                  </linearGradient>
+                                </defs>
+                                <rect x="4" y="4" width="56" height="56" rx="14" fill="rgba(15, 23, 42, 0.72)" stroke={`url(#locGrad-${pIdx})`} strokeWidth="2.5" />
+                                <path d="M14 46V28l8-4v22m4 0V20l10-5v31m4 0V25l10 5v16" stroke={`url(#locGrad-${pIdx})`} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                                <circle cx="44" cy="18" r="4" fill="#facc15" />
+                              </svg>
+                            ) : (
+                              <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                                <defs>
+                                  <linearGradient id={`spGrad-${pIdx}`} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stopColor="#f472b6" />
+                                    <stop offset="50%" stopColor="#a855f7" />
+                                    <stop offset="100%" stopColor="#38bdf8" />
+                                  </linearGradient>
+                                </defs>
+                                <rect x="4" y="4" width="56" height="56" rx="14" fill="rgba(15, 23, 42, 0.72)" stroke={`url(#spGrad-${pIdx})`} strokeWidth="2.5" />
+                                <circle cx="32" cy="32" r="16" stroke={`url(#spGrad-${pIdx})`} strokeWidth="2.2" strokeDasharray="5 4" />
+                                <path d="M32 18l3.5 9.5L45 31l-9.5 3.5L32 44l-3.5-9.5L19 31l9.5-3.5L32 18z" fill={`url(#spGrad-${pIdx})`} />
+                              </svg>
+                            )}
+                          </div>
+                          <div className="collectible-card-meta">
+                            <div className="collectible-card-badges">
+                              <span className="collectible-card-kind-pill">
+                                {isLocation ? <MapPin size={12} /> : <Sparkles size={12} />}
+                                <span>
+                                  {isLocation
+                                    ? lang === 'cs'
+                                      ? 'Lokační karta'
+                                      : lang === 'ja'
+                                      ? 'ロケーションカード'
+                                      : lang === 'ru'
+                                      ? 'Карточка локации'
+                                      : 'Location Card'
+                                    : lang === 'cs'
+                                    ? 'Speciální pozadí'
+                                    : lang === 'ja'
+                                    ? 'スペシャル背景'
+                                    : lang === 'ru'
+                                    ? 'Специальный фон'
+                                    : 'Special Background'}
+                                </span>
+                              </span>
+                              {cardYear && <span className="collectible-card-year-pill">{cardYear}</span>}
+                            </div>
+                            <div className="collectible-card-title">{cardTitle}</div>
+                          </div>
+                        </div>
+                      );
+                    }
+
                     const imgMatch = paragraph.match(/^!\[(.*?)\]\((.*?)\)$/);
                     if (imgMatch) {
                       const alt = imgMatch[1];

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a0714"/>
+      <stop offset="50%" stop-color="#2e0a2b"/>
+      <stop offset="100%" stop-color="#190826"/>
+    </linearGradient>
+    <radialGradient id="vortex" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.5"/>
+      <stop offset="55%" stop-color="#e11d48" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#060709" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="320" rx="20" fill="url(#bg)"/>
+  <rect width="640" height="320" rx="20" fill="url(#vortex)"/>
+  <ellipse cx="320" cy="112" rx="120" ry="26" stroke="#f43f5e" stroke-width="4" opacity="0.85"/>
+  <ellipse cx="320" cy="138" rx="92" ry="20" stroke="#ec4899" stroke-width="3.5" opacity="0.75"/>
+  <ellipse cx="320" cy="162" rx="64" ry="14" stroke="#f472b6" stroke-width="3" opacity="0.65"/>
+  <path d="M294 236l26-74 26 74h-52z" fill="#f43f5e" fill-opacity="0.35" stroke="#fb7185" stroke-width="3"/>
+</svg>

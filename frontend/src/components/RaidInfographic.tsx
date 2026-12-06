@@ -9,6 +9,7 @@ import { getPokemonName } from '../utils/pokemonTranslator';
 import { getRegionalInfo } from '../utils/regionalHelper';
 import { findRaidCounters } from '../data/raidCounters';
 import { TypeBadge } from './EventCard';
+import { TypeIcon } from './icons/TypeIcons';
 import { WeatherIcon } from './CounterItem';
 import { pokemonRankings } from '../data/pokemonRankings';
 import { formatEventDateRange } from '../utils/infographicFormatters';
@@ -54,9 +55,9 @@ export const TypeIconOnly: React.FC<{ typeStr: string }> = ({ typeStr }) => {
 
   return (
     <span className={`type-badge icon-only-badge pogo-type-${typeClass}`} title={typeStr}>
-      <img
-        src={`https://raw.githubusercontent.com/duiker101/pokemon-type-svg-icons/master/icons/${typeClass}.svg`}
-        alt={typeStr}
+      <TypeIcon
+        type={typeClass}
+        size={14}
         className="type-badge-icon"
       />
     </span>

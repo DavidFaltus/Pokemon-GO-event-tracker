@@ -1,6 +1,6 @@
 # Pokémon GO Event Tracker (pogoevents.app)
 
-> Real-time Pokémon GO database and companion app tracking active & upcoming events, Tier 1/3/5/Mega/Shadow Raid Bosses and counters, Team GO Rocket lineups (Giovanni, Cliff, Sierra, Arlo, Grunts), 2km–12km Egg hatch pools, PokéStop Field Research tasks, Ditto disguises, PvP/PvE Pokémon rankings (DialgaDex ER & GamePress DPS), and 18 comprehensive strategy guides in Czech (`cs`), English (`en`), Japanese (`ja`), and Russian (`ru`).
+> Independent Pokémon GO strategy portal and live companion app tracking active & upcoming events, Tier 1/3/5/Mega/Shadow Raid Bosses and counters, Team GO Rocket lineups (Giovanni, Cliff, Sierra, Arlo, Grunts), 2km–12km Egg hatch pools, PokéStop Field Research tasks, Ditto disguises, PvP/PvE Pokémon rankings (PoGo Events Effective Rating ER & PvPoke MIT reference), and 30+ original strategy guides in Czech (`cs`), English (`en`), Japanese (`ja`), and Russian (`ru`).
 
 All `/api/agent/*.md` endpoints return clean, token-efficient Markdown (`text/markdown; charset=utf-8`). Standard JSON endpoints (`/api/events`, `/api/raids`, `/api/rocket`, `/api/eggs`, `/api/research`) also support `Accept: text/markdown` or `?format=md&lang=en|cs`.
 
@@ -16,14 +16,14 @@ All `/api/agent/*.md` endpoints return clean, token-efficient Markdown (`text/ma
 
 ## Main Web Sections
 
-- [Live Events Calendar & Timers](https://pogoevents.app/en): Interactive timeline and countdowns for Community Days, Raid Hours, Spotlight Hours, and GO Fest events.
+- [Live Events Calendar & Timers](https://pogoevents.app/en): Interactive timeline and countdowns for Community Days, Raid Days, GO Fest, and seasonal events.
 - [Raid Bosses & Counters Guide](https://pogoevents.app/en/raids): Active Raid Bosses, 100% IV Hundo CP charts, weaknesses, and optimal Mega/Shadow counters.
 - [Team GO Rocket Guide](https://pogoevents.app/en/rocket): Boss Giovanni, Cliff, Sierra, Arlo, and Grunt taunts/lineups.
-- [PvE & PvP Pokémon Rankings](https://pogoevents.app/en/rankings): DialgaDex ER and GamePress PvE rankings, Max CP chart, and Great/Ultra/Master League tier lists.
+- [PvE & PvP Pokémon Rankings](https://pogoevents.app/en/rankings): PoGo Events Effective Rating (ER) PvE rankings, Max CP chart, and Great/Ultra/Master League tier lists.
 - [In-Game Search String Generator](https://pogoevents.app/en/filter): Custom Pokémon GO search string builder for 4* Hundos, PvP IVs, and fast storage cleanup.
 - [Trainer Friend Codes & Vivillon Matchmaker](https://pogoevents.app/en/friends): Global trainer codes directory filtered by all 18 Vivillon patterns and Remote Raid invites.
 
-## Strategy Guides (18 In-Depth Articles)
+## Strategy Guides (Featured Editorial Articles)
 
 - [Team GO Rocket Leaders & Giovanni Counter Guide](https://pogoevents.app/en/guides/rocket-leaders-giovanni-guide): Stun-lock mechanics, shield burning, and lineups for Cliff, Sierra, Arlo, and Giovanni.
 - [Raid Battles & Optimal Counter Guide](https://pogoevents.app/en/guides/raid-battles-counter-guide): Weather boosts, Mega bonuses, Party Power, and top counters by type.
@@ -36,16 +36,17 @@ All `/api/agent/*.md` endpoints return clean, token-efficient Markdown (`text/ma
 - [Community Day & Spotlight Hour Prep Guide](https://pogoevents.app/en/guides/community-day-event-prep-guide): Fast Catch technique, custom search strings, and maximizing XP/Stardust bonuses.
 - [Routes, Zygarde Cells & Mateo Guide](https://pogoevents.app/en/guides/routes-zygarde-cells-guide): How to farm Zygarde Cells (up to 3/day), transform Zygarde 10% to Complete Forme, and trade with Mateo.
 - [Daily Adventure Incense & Galarian Birds Guide](https://pogoevents.app/en/guides/daily-adventure-incense-galarian-birds): Spawning and catching Galarian Articuno, Zapdos, and Moltres (0.3% base catch rate).
-- [Lucky Pokémon, Lucky Friends & Lucky Trinket Guide](https://pogoevents.app/en/guides/lucky-pokemon-trading-guide): Guaranteed Lucky trades (2016–2020 Pokémon, max 35), 12/12/12 IV floor, and 50% Stardust discount.
+- [Lucky Pokémon, Lucky Friends & Lucky Trinket Guide](https://pogoevents.app/en/guides/lucky-pokemon-trading-guide): Guaranteed Lucky trades, 12/12/12 IV floor, and 50% Stardust discount.
 - [Vivillon Collector & Postcard Regions Map](https://pogoevents.app/en/guides/vivillon-patterns-regions-map-guide): All 18 Vivillon wing patterns mapped to real-world countries and postcard pinning rules.
-- [Fast Leveling & XP Grind Guide (Level 1 to 50)](https://pogoevents.app/en/guides/xp-leveling-fast-grind-guide): Friendship XP stacking with Lucky Eggs, Excellent throw mastery, and Level 41–50 requirements.
+- [Fast Leveling & XP Grind Guide](https://pogoevents.app/en/guides/xp-leveling-fast-grind-guide): Friendship XP stacking with Lucky Eggs and Excellent throw mastery.
 - [Best Buddy & Excited Mood Without a Poffin](https://pogoevents.app/en/guides/buddy-system-excited-poffin-guide): How to reach 32 Emotion Points in 90 minutes for half candy distance and CP Boost (+1 Level).
 - [Dynamax, Gigantamax & Power Spots Guide](https://pogoevents.app/en/guides/dynamax-gigantamax-max-battles-guide): Max Particles (MP) daily cap, Max Moves (Attack, Spirit, Guard), and Gigantamax raids.
-- [Adventure Effects Guide (Roar of Time, Spacial Rend, Sunsteel Strike, Moongeist Beam, Freeze Shock, Ice Burn)](https://pogoevents.app/en/guides/adventure-effects-dialga-palkia-necrozma-guide): Out-of-battle field effects, Stardust/Candy costs, and timer extensions.
+- [Adventure Effects Guide](https://pogoevents.app/en/guides/adventure-effects-dialga-palkia-necrozma-guide): Out-of-battle field effects, Stardust/Candy costs, and timer extensions.
 - [Shadow vs. Purified Pokémon & Frustration Guide](https://pogoevents.app/en/guides/shadow-vs-purified-pokemon-frustration-guide): Why a 0% IV Shadow out-damages a 100% IV non-Shadow (+20% Attack bonus) and how to remove Frustration.
 
-## Optional
+## Attribution & Feeds
 
-- [RSS 2.0 Event Feed](https://pogoevents.app/feed.xml): XML feed of active and upcoming Pokémon GO events.
-- [XML Sitemap](https://pogoevents.app/sitemap.xml): Complete index of 4,900+ localized pages (`/cs`, `/en`, `/ja`, `/ru`).
+- **Primary Sources & Licenses**: Official Pokémon GO News (`pokemongo.com/en/news`), PoGo Events independent ER/DPS calculations, PvPoke (MIT License, Copyright (c) 2019 pvpoke), PokéAPI (BSD-3-Clause License, Copyright (c) 2013-2023 Paul Hallett and PokéAPI contributors).
+- [RSS 2.0 Event Feed](https://pogoevents.app/feed.xml): XML feed of curated active and upcoming Pokémon GO events.
+- [XML Sitemap](https://pogoevents.app/sitemap.xml): Sitemap index of curated localized pages (`/cs`, `/en`, `/ja`, `/ru`).
 - [Czech Homepage](https://pogoevents.app/cs): Primary Czech localization of Pokémon GO Event Tracker.

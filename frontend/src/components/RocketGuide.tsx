@@ -12,6 +12,7 @@ import { apiFetch } from '../config';
 import { Zap, Users, Gift, Flame, Swords, Shield, MessageSquare, Gem, Moon, Glasses, Trophy, BookOpen, ChevronRight } from 'lucide-react';
 import { getPokemonHubRating, getEvolutionInfo } from '../data/hubRatings';
 import { resolveImage, getPokemonIconUrl, handlePokemonImageError, SHADOW_ICON_URL, handleShadowIconError } from '../utils/imageResolver';
+import { RotationReportModal } from './RotationReportModal';
 
 const ShadowIcon: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
   <img
@@ -103,6 +104,7 @@ export interface RocketMember {
     pvpRating: 'S' | 'A' | 'B' | 'C' | 'None';
     worthGrinding: boolean;
     reason: string;
+    reasonLocalized?: Record<Language, string>;
     hubRating: string;
   };
   lineup: {
@@ -138,6 +140,12 @@ export const DEFAULT_ROCKET_DATA: { giovanni: RocketMember; leaders: RocketMembe
       pvpRating: 'A',
       worthGrinding: true,
       reason: 'Shadow Heatran (Fire Spin + Magma Storm) patří mezi nejsilnější ohnivé PvE útočníky v Pokémon GO.',
+      reasonLocalized: {
+        cs: 'Shadow Heatran (Fire Spin + Magma Storm) patří mezi nejsilnější ohnivé PvE útočníky v Pokémon GO.',
+        en: 'Shadow Heatran (Fire Spin + Magma Storm) ranks among the strongest Fire-type PvE raid attackers in Pokémon GO.',
+        ja: 'シャドウヒードラン（ほのおのうず＋マグマストーム）は、ほのおタイプ屈指の最強PvEレイドアタッカーです。',
+        ru: 'Теневой Хитран (Fire Spin + Magma Storm) входит в число сильнейших огненных PvE-атакующих в Pokémon GO.',
+      },
       hubRating: 'S',
     },
     lineup: {
@@ -165,6 +173,12 @@ export const DEFAULT_ROCKET_DATA: { giovanni: RocketMember; leaders: RocketMembe
         pvpRating: 'A',
         worthGrinding: true,
         reason: 'Shadow Cradily je výborný meta výběr do Great League a Ultra League.',
+        reasonLocalized: {
+          cs: 'Shadow Cradily je výborný meta výběr do Great League a Ultra League.',
+          en: 'Shadow Cradily is a strong meta pick for Great League and Ultra League PvP.',
+          ja: 'シャドウユレイドルはスーパーリーグ・ハイパーリーグで優秀な環境ポケモンです。',
+          ru: 'Теневой Крадили — отличный мета-выбор для Великой и Ультра Лиги PvP.',
+        },
         hubRating: 'A',
       },
       lineup: {
@@ -195,6 +209,12 @@ export const DEFAULT_ROCKET_DATA: { giovanni: RocketMember; leaders: RocketMembe
         pvpRating: 'A',
         worthGrinding: true,
         reason: 'Shadow Flygon vyniká v Great a Ultra League díky rychlému nabíjení Dragon Claw a Scorching Sands.',
+        reasonLocalized: {
+          cs: 'Shadow Flygon vyniká v Great a Ultra League díky rychlému nabíjení Dragon Claw a Scorching Sands.',
+          en: 'Shadow Flygon excels in Great and Ultra League with fast-charging Dragon Claw and Scorching Sands.',
+          ja: 'シャドウフライゴンはドラゴンクローとねっさのだいちの高速回転でPvPリーグにて活躍します。',
+          ru: 'Теневой Флайгон выделяется в Великой и Ультра Лиге благодаря быстрому набору Dragon Claw и Scorching Sands.',
+        },
         hubRating: 'A',
       },
       lineup: {
@@ -225,6 +245,12 @@ export const DEFAULT_ROCKET_DATA: { giovanni: RocketMember; leaders: RocketMembe
         pvpRating: 'A',
         worthGrinding: true,
         reason: 'Shadow Metagross (Meteor Mash) je absolutní S-Tier ocelový raid counter v celé hře!',
+        reasonLocalized: {
+          cs: 'Shadow Metagross (Meteor Mash) je absolutní S-Tier ocelový raid counter v celé hře!',
+          en: 'Shadow Metagross (Meteor Mash) is an absolute S-Tier Steel-type raid attacker across Pokémon GO.',
+          ja: 'シャドウメタグロス（コメットパンチ）は、はがねタイプ最強クラスのSランクレイドアタッカーです。',
+          ru: 'Теневой Метагросс (Meteor Mash) — один из сильнейших стальных атакующих S-уровня для рейдов.',
+        },
         hubRating: 'S',
       },
       lineup: {
@@ -237,7 +263,7 @@ export const DEFAULT_ROCKET_DATA: { giovanni: RocketMember; leaders: RocketMembe
         slot3: [
           { name: 'Scizor', types: ['Bug', 'Steel'], image: '' },
           { name: 'Snorlax', types: ['Normal'], image: '' },
-          { name: 'magnezone', types: ['Electric', 'Steel'], image: '' },
+          { name: 'Magnezone', types: ['Electric', 'Steel'], image: '' },
         ],
       },
       counters: {
@@ -307,7 +333,16 @@ const HubRatingBadge: React.FC<{ rating: string; lang: Language }> = ({ rating, 
   );
 };
 
-const getLocalizedRewardReason = (memberName: string, rewardName: string, rawReason: string, lang: Language): string => {
+const getLocalizedRewardReason = (
+  memberName: string,
+  rewardName: string,
+  rawReason: string,
+  lang: Language,
+  reasonLocalized?: Record<Language, string>
+): string => {
+  if (reasonLocalized?.[lang]) {
+    return reasonLocalized[lang];
+  }
   const localPoke = getPokemonName(rewardName, lang);
   const evoInfo = getEvolutionInfo(rewardName);
   const localEvo = evoInfo ? getPokemonName(evoInfo.evolution, lang) : localPoke;
@@ -405,6 +440,7 @@ export const RocketGuide: React.FC<RocketGuideProps> = ({ lang, initialRocketDat
     initialRocketData && initialRocketData.giovanni ? initialRocketData : DEFAULT_ROCKET_DATA
   );
   const [loading, setLoading] = useState<boolean>(false);
+  const [reportModalOpen, setReportModalOpen] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const t = translations[lang] || translations.cs;
@@ -697,7 +733,7 @@ export const RocketGuide: React.FC<RocketGuideProps> = ({ lang, initialRocketDat
                        </span>
                      )}
                   </div>
-                  <p className="reward-reason">{getLocalizedRewardReason(currentMember.name, activeRewardName, currentMember.reward.reason, lang)}</p>
+                  <p className="reward-reason">{getLocalizedRewardReason(currentMember.name, activeRewardName, currentMember.reward.reason, lang, currentMember.reward.reasonLocalized)}</p>
                   {(() => {
                     const evoInfo = getEvolutionInfo(activeRewardName);
                     if (evoInfo && ['S', 'A+', 'A'].includes(evoInfo.rating) && activeRewardName.toLowerCase() !== evoInfo.evolution.toLowerCase()) {
@@ -938,6 +974,33 @@ export const RocketGuide: React.FC<RocketGuideProps> = ({ lang, initialRocketDat
           </div>
         </div>
       )}
+
+      {/* Unobtrusive Crowdsourced Rotation Update Trigger */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginTop: '20px' }}>
+        <button
+          type="button"
+          onClick={() => setReportModalOpen(true)}
+          style={{
+            padding: '8px 16px',
+            borderRadius: '999px',
+            border: '1px solid var(--border-color)',
+            backgroundColor: 'var(--bg-card)',
+            color: 'var(--text-secondary)',
+            fontSize: '0.82rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          🚩 {lang === 'cs' ? 'Nahlásit změnu sestavy Team GO Rocket' : lang === 'ja' ? 'GOロケット団の手持ち変更を報告' : lang === 'ru' ? 'Сообщить об изменении состава Команды R' : 'Report a Team GO Rocket Lineup Change'}
+        </button>
+      </div>
+
+      <RotationReportModal
+        isOpen={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        lang={lang}
+        defaultCategory="rocket"
+      />
     </div>
   );
 };

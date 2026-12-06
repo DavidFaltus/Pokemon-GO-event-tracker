@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { LegalPageView } from '@/components/LegalPageView';
 import type { Language } from '@/data/translations';
 import { LEGAL_PAGES_DATA } from '@/data/legalData';
+import { buildAlternates } from '@/utils/seoHelper';
 
 export const revalidate = 86400;
 
@@ -24,20 +25,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = LEGAL_PAGES_DATA.contact;
   const title = data.title[lang] || data.title.en;
   const description = data.subtitle[lang] || data.subtitle.en;
-  const canonicalUrl = `https://pogoevents.app/${lang}/contact`;
-
   return {
     title: `${title} | PoGo Events`,
     description,
-    alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        cs: 'https://pogoevents.app/cs/contact',
-        en: 'https://pogoevents.app/en/contact',
-        ja: 'https://pogoevents.app/ja/contact',
-        ru: 'https://pogoevents.app/ru/contact',
-      },
-    },
+    alternates: buildAlternates(lang, '/contact'),
   };
 }
 

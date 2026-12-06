@@ -3,7 +3,7 @@ import { useInfographicExport } from '../hooks/useInfographicExport';
 import { Download, Calendar, ArrowLeft, ArrowRight, Check, Copy, RefreshCw, FileText } from 'lucide-react';
 import type { EventData } from './EventCard';
 import type { Language } from '../data/translations';
-import { resolveImage, handlePokemonImageError } from '../utils/imageResolver';
+import { resolveImage, handlePokemonImageError, getPokemonIconUrl } from '../utils/imageResolver';
 import { API_BASE_URL } from '../config';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { EditableText, EditableImage, EditToolbar } from './InfographicEditable';
@@ -59,15 +59,10 @@ const extractPokemonNameFromTitle = (title: string): string | null => {
 };
 
 /**
- * Generates uniform 3D render image URL from PokemonDB
+ * Generates uniform artwork image URL via clean PokeAPI / self-hosted sprite resolver
  */
 const getPokemonDbUrl = (name: string, isShiny = false): string => {
-  const cleanName = name
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-]/g, '');
-    
-  return `https://img.pokemondb.net/sprites/home/${isShiny ? 'shiny' : 'normal'}/${cleanName}.png`;
+  return getPokemonIconUrl(name, isShiny);
 };
 
 export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = ({

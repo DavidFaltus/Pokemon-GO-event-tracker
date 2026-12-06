@@ -478,12 +478,13 @@ const StructuredEditor: React.FC<{
 };
 
 const PRESET_BACKGROUNDS = [
-  { label: '⚡ Raid Hour', url: 'https://images.unsplash.com/photo-1516280440614-37939bbacd6a?q=80&w=600&auto=format&fit=crop' },
-  { label: '🚀 GO Rocket', url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=600&auto=format&fit=crop' },
-  { label: '🎈 Community Day', url: 'https://images.unsplash.com/photo-1526726538690-5cbf956ae2fd?q=80&w=600&auto=format&fit=crop' },
-  { label: '💡 Spotlight Hour', url: 'https://images.unsplash.com/photo-1503095396549-807759245b35?q=80&w=600&auto=format&fit=crop' },
-  { label: '✨ Mega / Primal', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600&auto=format&fit=crop' },
-  { label: '⚔️ Max Battle', url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=600&auto=format&fit=crop' },
+  { label: '⚡ Raid Hour', url: '/images/banners/raid-hour.svg' },
+  { label: '🚀 GO Rocket', url: '/images/banners/rocket.svg' },
+  { label: '🎈 Community Day', url: '/images/banners/community-day.svg' },
+  { label: '💡 Spotlight Hour', url: '/images/banners/spotlight.svg' },
+  { label: '✨ Mega / Primal', url: '/images/banners/mega.svg' },
+  { label: '⚔️ Max Battle', url: '/images/banners/max-battle.svg' },
+  { label: '📅 Default Event', url: '/images/banners/default.svg' },
 ];
 
 const MONTH_OPTIONS_CS = [
@@ -533,10 +534,416 @@ const generateSocialCaption = (event: EventData, lang: Language): string => {
 };
 
 // ============================================================
+// Monthly Schedule Manager types, helpers & localization
+// ============================================================
+
+export interface MonthlyScheduleData {
+  spotlightHours: Array<{ date: string; pokemon: string; bonusEn: string; canBeShiny?: boolean }>;
+  raidHours: Array<{ date: string; bosses: string[]; canBeShiny?: boolean }>;
+  maxMondays: Array<{ date: string; pokemon: string; canBeShiny?: boolean }>;
+  raidRotations: Array<{ start: string; end: string; tier: '5' | 'mega' | 'shadow-5'; bosses: string[]; canBeShiny?: boolean }>;
+}
+
+interface MonthlyScheduleDraft {
+  spotlightHours: Array<{ date: string; pokemon: string; bonusEn: string; canBeShiny: boolean }>;
+  raidHours: Array<{ date: string; bossesText: string; canBeShiny: boolean }>;
+  maxMondays: Array<{ date: string; pokemon: string; canBeShiny: boolean }>;
+  raidRotations: Array<{ start: string; end: string; tier: '5' | 'mega' | 'shadow-5'; bossesText: string; canBeShiny: boolean }>;
+}
+
+type RotationSubTab = 'monthly-schedule' | 'raids' | 'rocket' | 'eggs' | 'research' | 'reports';
+
+const EMPTY_MONTHLY_SCHEDULE_DRAFT: MonthlyScheduleDraft = {
+  spotlightHours: [],
+  raidHours: [],
+  maxMondays: [],
+  raidRotations: [],
+};
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const SPOTLIGHT_BONUS_SUGGESTIONS = [
+  '2× Catch Stardust',
+  '2× Catch XP',
+  '2× Catch Candy',
+  '2× Transfer Candy',
+  '2× Evolution XP',
+];
+
+const splitBossNames = (text: string): string[] =>
+  text
+    .split(',')
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+const normalizeIsoDateInput = (val: unknown): string => {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  const match = trimmed.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : trimmed;
+};
+
+const toMonthlyScheduleDraft = (raw?: Partial<MonthlyScheduleData> | null): MonthlyScheduleDraft => {
+  if (!raw || typeof raw !== 'object') {
+    return {
+      spotlightHours: [],
+      raidHours: [],
+      maxMondays: [],
+      raidRotations: [],
+    };
+  }
+  return {
+    spotlightHours: Array.isArray(raw.spotlightHours)
+      ? raw.spotlightHours.map((item) => ({
+          date: normalizeIsoDateInput(item?.date),
+          pokemon: typeof item?.pokemon === 'string' ? item.pokemon : '',
+          bonusEn: typeof item?.bonusEn === 'string' ? item.bonusEn : '',
+          canBeShiny: Boolean(item?.canBeShiny),
+        }))
+      : [],
+    raidHours: Array.isArray(raw.raidHours)
+      ? raw.raidHours.map((item) => ({
+          date: normalizeIsoDateInput(item?.date),
+          bossesText: Array.isArray(item?.bosses) ? item.bosses.join(', ') : '',
+          canBeShiny: Boolean(item?.canBeShiny),
+        }))
+      : [],
+    maxMondays: Array.isArray(raw.maxMondays)
+      ? raw.maxMondays.map((item) => ({
+          date: normalizeIsoDateInput(item?.date),
+          pokemon: typeof item?.pokemon === 'string' ? item.pokemon : '',
+          canBeShiny: Boolean(item?.canBeShiny),
+        }))
+      : [],
+    raidRotations: Array.isArray(raw.raidRotations)
+      ? raw.raidRotations.map((item) => ({
+          start: normalizeIsoDateInput(item?.start),
+          end: normalizeIsoDateInput(item?.end),
+          tier: item?.tier === 'mega' || item?.tier === 'shadow-5' ? item.tier : '5',
+          bossesText: Array.isArray(item?.bosses) ? item.bosses.join(', ') : '',
+          canBeShiny: Boolean(item?.canBeShiny),
+        }))
+      : [],
+  };
+};
+
+const fromMonthlyScheduleDraft = (draft: MonthlyScheduleDraft): MonthlyScheduleData => ({
+  spotlightHours: draft.spotlightHours
+    .map((row) => ({
+      date: normalizeIsoDateInput(row.date),
+      pokemon: row.pokemon.trim(),
+      bonusEn: row.bonusEn.trim(),
+      canBeShiny: row.canBeShiny,
+    }))
+    .filter((row) => row.date || row.pokemon || row.bonusEn),
+  raidHours: draft.raidHours
+    .map((row) => ({
+      date: normalizeIsoDateInput(row.date),
+      bosses: splitBossNames(row.bossesText),
+      canBeShiny: row.canBeShiny,
+    }))
+    .filter((row) => row.date || row.bosses.length > 0),
+  maxMondays: draft.maxMondays
+    .map((row) => ({
+      date: normalizeIsoDateInput(row.date),
+      pokemon: row.pokemon.trim(),
+      canBeShiny: row.canBeShiny,
+    }))
+    .filter((row) => row.date || row.pokemon),
+  raidRotations: draft.raidRotations
+    .map((row) => ({
+      start: normalizeIsoDateInput(row.start),
+      end: normalizeIsoDateInput(row.end),
+      tier: row.tier,
+      bosses: splitBossNames(row.bossesText),
+      canBeShiny: row.canBeShiny,
+    }))
+    .filter((row) => row.start || row.end || row.bosses.length > 0),
+});
+
+const getNextScheduleDate = (existingDates: string[], targetWeekday: number): string => {
+  const valid = existingDates
+    .map((d) => d.trim())
+    .filter((d) => ISO_DATE_RE.test(d))
+    .sort();
+  if (valid.length > 0) {
+    const last = new Date(`${valid[valid.length - 1]}T12:00:00Z`);
+    if (!Number.isNaN(last.getTime())) {
+      last.setUTCDate(last.getUTCDate() + 7);
+      return last.toISOString().slice(0, 10);
+    }
+  }
+  const now = new Date();
+  const diff = (targetWeekday - now.getDay() + 7) % 7;
+  now.setDate(now.getDate() + (diff === 0 ? 7 : diff));
+  return now.toISOString().slice(0, 10);
+};
+
+const getNextRotationRange = (existingEnds: string[]): { start: string; end: string } => {
+  const valid = existingEnds
+    .map((d) => d.trim())
+    .filter((d) => ISO_DATE_RE.test(d))
+    .sort();
+  const startDt = valid.length > 0 ? new Date(`${valid[valid.length - 1]}T12:00:00Z`) : new Date();
+  if (Number.isNaN(startDt.getTime())) {
+    const fallbackStart = new Date();
+    const fallbackEnd = new Date(fallbackStart);
+    fallbackEnd.setDate(fallbackEnd.getDate() + 7);
+    return { start: fallbackStart.toISOString().slice(0, 10), end: fallbackEnd.toISOString().slice(0, 10) };
+  }
+  const endDt = new Date(startDt);
+  endDt.setUTCDate(endDt.getUTCDate() + 7);
+  return { start: startDt.toISOString().slice(0, 10), end: endDt.toISOString().slice(0, 10) };
+};
+
+interface MonthlyScheduleLabels {
+  subTabMonthly: string;
+  subTabReports: string;
+  title: string;
+  subtitle: string;
+  quickImportTitle: string;
+  quickImportDesc: string;
+  quickImportPlaceholder: string;
+  parseBtn: string;
+  parsingBtn: string;
+  clearBtn: string;
+  saveBtn: string;
+  savingBtn: string;
+  reloadBtn: string;
+  loading: string;
+  unsavedBadge: string;
+  addRow: string;
+  emptyRows: string;
+  spotlightTitle: string;
+  spotlightTiming: string;
+  raidHoursTitle: string;
+  raidHoursTiming: string;
+  maxMondaysTitle: string;
+  maxMondaysTiming: string;
+  raidRotationsTitle: string;
+  raidRotationsTiming: string;
+  colDate: string;
+  colStart: string;
+  colEnd: string;
+  colPokemon: string;
+  colBonusEn: string;
+  colBosses: string;
+  colTier: string;
+  colShiny: string;
+  tier5: string;
+  tierMega: string;
+  tierShadow5: string;
+  placeholderPokemon: string;
+  placeholderMaxPokemon: string;
+  placeholderBonus: string;
+  placeholderBosses: string;
+  deleteRowTitle: string;
+  savedMsg: (count: number) => string;
+  parsedMsg: (s: number, r: number, m: number, rot: number) => string;
+  emptyTextError: string;
+  invalidRowError: (section: string, rowNum: number) => string;
+}
+
+const MONTHLY_SCHEDULE_I18N: Record<Language, MonthlyScheduleLabels> = {
+  cs: {
+    subTabMonthly: 'Měsíční rozvrh',
+    subTabReports: 'Hlášení',
+    title: 'Měsíční rozvrh (Pravidelné týdenní eventy)',
+    subtitle: 'Spravujte Spotlight Hours, Raid Hours, Max Mondays a Raid Rotace za 1 minutu měsíčně. Uložení automaticky vygeneruje události do kalendáře.',
+    quickImportTitle: 'Rychlý import z textu oznámení',
+    quickImportDesc: 'Vložte text oficiálního měsíčního oznámení Pokémon GO a klikněte na Rozparsovat text. Tabulky níže se předvyplní ke kontrole před uložením.',
+    quickImportPlaceholder: 'Vložte oficiální text měsíčního rozvrhu (Spotlight Hours, Raid Hours, Max Mondays, Five-Star / Mega / Shadow Raids)...',
+    parseBtn: 'Rozparsovat text',
+    parsingBtn: 'Parsuji...',
+    clearBtn: 'Vyčistit',
+    saveBtn: 'Uložit měsíční rozvrh',
+    savingBtn: 'Ukládám...',
+    reloadBtn: 'Znovu načíst',
+    loading: 'Načítám měsíční rozvrh...',
+    unsavedBadge: 'Neuložené změny',
+    addRow: 'Přidat řádek',
+    emptyRows: 'Zatím žádné záznamy. Přidejte řádek nebo použijte rychlý import výše.',
+    spotlightTitle: 'Spotlight Hours',
+    spotlightTiming: 'Úterý 18:00–19:00',
+    raidHoursTitle: 'Raid Hours',
+    raidHoursTiming: 'Středa 18:00–19:00',
+    maxMondaysTitle: 'Max Mondays',
+    maxMondaysTiming: 'Pondělí 18:00–19:00',
+    raidRotationsTitle: 'Raid Rotace',
+    raidRotationsTiming: '5★ / Mega / Shadow 5★',
+    colDate: 'Datum',
+    colStart: 'Začátek',
+    colEnd: 'Konec',
+    colPokemon: 'Pokémon',
+    colBonusEn: 'Bonus (EN)',
+    colBosses: 'Bossové (oddělení čárkou)',
+    colTier: 'Tier',
+    colShiny: 'Shiny',
+    tier5: '5★ Legendární',
+    tierMega: 'Mega Raid',
+    tierShadow5: 'Shadow 5★',
+    placeholderPokemon: 'např. Pikachu',
+    placeholderMaxPokemon: 'např. Dynamax Beldum',
+    placeholderBonus: 'např. 2× Catch Stardust',
+    placeholderBosses: 'např. Zacian, Zamazenta',
+    deleteRowTitle: 'Smazat řádek',
+    savedMsg: (count) => `Měsíční rozvrh uložen! Syntetizováno ${count} pravidelných eventů.`,
+    parsedMsg: (s, r, m, rot) =>
+      `Rozparsováno: ${s}× Spotlight, ${r}× Raid Hour, ${m}× Max Monday, ${rot}× Raid Rotace. Zkontrolujte řádky níže a klikněte na Uložit.`,
+    emptyTextError: 'Nejprve vložte text měsíčního oznámení k rozparsování.',
+    invalidRowError: (section, rowNum) => `Neplatný nebo neúplný řádek #${rowNum} v sekci ${section}. Zkontrolujte datum (YYYY-MM-DD) a Pokémona/bosse.`,
+  },
+  en: {
+    subTabMonthly: 'Monthly Schedule',
+    subTabReports: 'Reports',
+    title: 'Monthly Schedule (Recurring Weekly Events)',
+    subtitle: 'Manage Spotlight Hours, Raid Hours, Max Mondays, and Raid Rotations in 1 minute per month. Saving automatically synthesizes live calendar events.',
+    quickImportTitle: 'Quick Text Importer',
+    quickImportDesc: 'Paste an official monthly Pokémon GO schedule announcement and click Parse Schedule to prefill the 4 tables below for review before saving.',
+    quickImportPlaceholder: 'Paste official monthly schedule announcement text (Spotlight Hours, Raid Hours, Max Mondays, Five-Star / Mega / Shadow Raids)...',
+    parseBtn: 'Parse Schedule',
+    parsingBtn: 'Parsing...',
+    clearBtn: 'Clear',
+    saveBtn: 'Save Monthly Schedule',
+    savingBtn: 'Saving...',
+    reloadBtn: 'Reload',
+    loading: 'Loading monthly schedule...',
+    unsavedBadge: 'Unsaved changes',
+    addRow: 'Add Row',
+    emptyRows: 'No entries yet. Add a row or use the Quick Text Importer above.',
+    spotlightTitle: 'Spotlight Hours',
+    spotlightTiming: 'Tuesdays 18:00–19:00',
+    raidHoursTitle: 'Raid Hours',
+    raidHoursTiming: 'Wednesdays 18:00–19:00',
+    maxMondaysTitle: 'Max Mondays',
+    maxMondaysTiming: 'Mondays 18:00–19:00',
+    raidRotationsTitle: 'Raid Rotations',
+    raidRotationsTiming: '5★ / Mega / Shadow 5★',
+    colDate: 'Date',
+    colStart: 'Start',
+    colEnd: 'End',
+    colPokemon: 'Pokémon',
+    colBonusEn: 'Bonus (EN)',
+    colBosses: 'Bosses (comma-separated)',
+    colTier: 'Tier',
+    colShiny: 'Shiny',
+    tier5: '5★ Legendary',
+    tierMega: 'Mega Raid',
+    tierShadow5: 'Shadow 5★',
+    placeholderPokemon: 'e.g. Pikachu',
+    placeholderMaxPokemon: 'e.g. Dynamax Beldum',
+    placeholderBonus: 'e.g. 2× Catch Stardust',
+    placeholderBosses: 'e.g. Zacian, Zamazenta',
+    deleteRowTitle: 'Delete row',
+    savedMsg: (count) => `Monthly schedule saved! Synthesized ${count} recurring events.`,
+    parsedMsg: (s, r, m, rot) =>
+      `Parsed: ${s} Spotlight, ${r} Raid Hours, ${m} Max Mondays, ${rot} Raid Rotations. Review below and click Save.`,
+    emptyTextError: 'Please paste a monthly schedule announcement before parsing.',
+    invalidRowError: (section, rowNum) => `Incomplete or invalid row #${rowNum} in ${section}. Check the YYYY-MM-DD date and Pokémon/bosses.`,
+  },
+  ja: {
+    subTabMonthly: '月間スケジュール',
+    subTabReports: '報告',
+    title: '月間スケジュール（定期ウィークリーイベント）',
+    subtitle: 'スポットライトアワー、レイドアワー、マックスマンデー、レイドローテーションを月1分で管理。保存するとイベントが自動生成されます。',
+    quickImportTitle: '公式テキスト一括インポート',
+    quickImportDesc: 'Pokémon GO の公式月間スケジュール発表テキストを貼り付けて「テキストを解析」を押すと、下の4つの表へ自動入力されます。',
+    quickImportPlaceholder: '公式の月間スケジュールテキスト（スポットライトアワー、レイドアワー、マックスマンデー、伝説・メガ・シャドウレイドなど）を貼り付けてください...',
+    parseBtn: 'テキストを解析',
+    parsingBtn: '解析中...',
+    clearBtn: 'クリア',
+    saveBtn: '月間スケジュールを保存',
+    savingBtn: '保存中...',
+    reloadBtn: '再読み込み',
+    loading: '月間スケジュールを読み込み中...',
+    unsavedBadge: '未保存の変更',
+    addRow: '行を追加',
+    emptyRows: '項目がまだありません。行を追加するか、上のクイックインポートをご利用ください。',
+    spotlightTitle: 'スポットライトアワー',
+    spotlightTiming: '毎週火曜 18:00–19:00',
+    raidHoursTitle: 'レイドアワー',
+    raidHoursTiming: '毎週水曜 18:00–19:00',
+    maxMondaysTitle: 'マックスマンデー',
+    maxMondaysTiming: '毎週月曜 18:00–19:00',
+    raidRotationsTitle: 'レイドローテーション',
+    raidRotationsTiming: '5★ / メガ / シャドウ5★',
+    colDate: '日付',
+    colStart: '開始日',
+    colEnd: '終了日',
+    colPokemon: 'ポケモン',
+    colBonusEn: 'ボーナス (EN)',
+    colBosses: 'ボス（カンマ区切り）',
+    colTier: 'ティア',
+    colShiny: '色違い',
+    tier5: '5★ 伝説レイド',
+    tierMega: 'メガレイド',
+    tierShadow5: 'シャドウ5★',
+    placeholderPokemon: '例: Pikachu',
+    placeholderMaxPokemon: '例: Dynamax Beldum',
+    placeholderBonus: '例: 2× Catch Stardust',
+    placeholderBosses: '例: Zacian, Zamazenta',
+    deleteRowTitle: '行を削除',
+    savedMsg: (count) => `月間スケジュールを保存しました！${count} 件の定期イベントを生成しました。`,
+    parsedMsg: (s, r, m, rot) =>
+      `解析完了: スポットライト ${s}件、レイドアワー ${r}件、マックスマンデー ${m}件、レイドローテーション ${rot}件。内容を確認して保存してください。`,
+    emptyTextError: '解析する月間スケジュールテキストを貼り付けてください。',
+    invalidRowError: (section, rowNum) => `${section} の ${rowNum} 行目が不完全または無効です。日付 (YYYY-MM-DD) とポケモン名を確認してください。`,
+  },
+  ru: {
+    subTabMonthly: 'Месячный график',
+    subTabReports: 'Отчёты',
+    title: 'Месячное расписание (Регулярные события)',
+    subtitle: 'Управляйте Часами прожектора, Часами рейдов, Макс-понедельниками и ротациями рейдов за 1 минуту в месяц. Сохранение автоматически создаст события.',
+    quickImportTitle: 'Быстрый импорт из текста анонса',
+    quickImportDesc: 'Вставьте официальный анонс месячного расписания Pokémon GO и нажмите «Распарсить текст», чтобы предзаполнить 4 таблицы для проверки перед сохранением.',
+    quickImportPlaceholder: 'Вставьте текст официального месячного расписания (Spotlight Hours, Raid Hours, Max Mondays, 5★ / Mega / Shadow Raids)...',
+    parseBtn: 'Распарсить текст',
+    parsingBtn: 'Анализ...',
+    clearBtn: 'Очистить',
+    saveBtn: 'Сохранить расписание',
+    savingBtn: 'Сохранение...',
+    reloadBtn: 'Обновить',
+    loading: 'Загрузка месячного расписания...',
+    unsavedBadge: 'Несохранённые изменения',
+    addRow: 'Добавить строку',
+    emptyRows: 'Записей пока нет. Добавьте строку или используйте быстрый импорт выше.',
+    spotlightTitle: 'Spotlight Hours',
+    spotlightTiming: 'Вторники 18:00–19:00',
+    raidHoursTitle: 'Raid Hours',
+    raidHoursTiming: 'Среды 18:00–19:00',
+    maxMondaysTitle: 'Max Mondays',
+    maxMondaysTiming: 'Понедельники 18:00–19:00',
+    raidRotationsTitle: 'Ротации рейдов',
+    raidRotationsTiming: '5★ / Мега / Теневые 5★',
+    colDate: 'Дата',
+    colStart: 'Начало',
+    colEnd: 'Конец',
+    colPokemon: 'Покемон',
+    colBonusEn: 'Бонус (EN)',
+    colBosses: 'Боссы (через запятую)',
+    colTier: 'Уровень',
+    colShiny: 'Шайни',
+    tier5: '5★ Легендарный',
+    tierMega: 'Мега-рейд',
+    tierShadow5: 'Теневой 5★',
+    placeholderPokemon: 'напр. Pikachu',
+    placeholderMaxPokemon: 'напр. Dynamax Beldum',
+    placeholderBonus: 'напр. 2× Catch Stardust',
+    placeholderBosses: 'напр. Zacian, Zamazenta',
+    deleteRowTitle: 'Удалить строку',
+    savedMsg: (count) => `Месячное расписание сохранено! Сгенерировано ${count} регулярных событий.`,
+    parsedMsg: (s, r, m, rot) =>
+      `Распознано: ${s} Spotlight, ${r} Raid Hours, ${m} Max Mondays, ${rot} ротаций рейдов. Проверьте строки ниже и нажмите «Сохранить».`,
+    emptyTextError: 'Сначала вставьте текст месячного расписания для разбора.',
+    invalidRowError: (section, rowNum) => `Некорректная или неполная строка #${rowNum} в разделе «${section}». Проверьте дату (YYYY-MM-DD) и имя покемона.`,
+  },
+};
+
+// ============================================================
 // Main AdminPanelView component
 // ============================================================
 
-type AdminTab = 'events' | 'guides' | 'raids' | 'friends' | 'pokedle' | 'social' | 'icons' | 'scraper' | 'import' | 'cache';
+type AdminTab = 'events' | 'guides' | 'raids' | 'rotations' | 'friends' | 'pokedle' | 'social' | 'icons' | 'scraper' | 'import' | 'cache';
 
 export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) => {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
@@ -553,6 +960,25 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   const [raidsLoading, setRaidsLoading] = useState<boolean>(false);
   const [raidsRefreshing, setRaidsRefreshing] = useState<boolean>(false);
   const [raidMsg, setRaidMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Rotation Manager, Monthly Schedule & Crowdsourced Reports Queue state
+  const [rotationSubTab, setRotationSubTab] = useState<RotationSubTab>('monthly-schedule');
+  const [rotationCategory, setRotationCategory] = useState<'raids' | 'rocket' | 'eggs' | 'research'>('raids');
+  const [rotationJson, setRotationJson] = useState<string>('');
+  const [rotationLoading, setRotationLoading] = useState<boolean>(false);
+  const [rotationSaving, setRotationSaving] = useState<boolean>(false);
+  const [rotationMsg, setRotationMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [rotationReports, setRotationReports] = useState<any[]>([]);
+  const [reportsLoading, setReportsLoading] = useState<boolean>(false);
+
+  // Monthly Schedule Manager state
+  const [monthlySchedule, setMonthlySchedule] = useState<MonthlyScheduleDraft>(EMPTY_MONTHLY_SCHEDULE_DRAFT);
+  const [monthlyScheduleLoading, setMonthlyScheduleLoading] = useState<boolean>(false);
+  const [monthlyScheduleLoaded, setMonthlyScheduleLoaded] = useState<boolean>(false);
+  const [monthlyScheduleSaving, setMonthlyScheduleSaving] = useState<boolean>(false);
+  const [monthlyScheduleDirty, setMonthlyScheduleDirty] = useState<boolean>(false);
+  const [monthlyImportText, setMonthlyImportText] = useState<string>('');
+  const [monthlyParsing, setMonthlyParsing] = useState<boolean>(false);
 
   // Friends management state
   const [adminFriendsList, setAdminFriendsList] = useState<any[]>([]);
@@ -801,6 +1227,255 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       setRaidsLoading(false);
     }
   }, [token]);
+
+  const fetchRotationCategory = useCallback(async (cat: 'raids' | 'rocket' | 'eggs' | 'research') => {
+    if (!token) return;
+    setRotationLoading(true);
+    setRotationMsg(null);
+    try {
+      const res = await apiFetch(`/api/admin/rotations/${cat}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setRotationJson(JSON.stringify(data, null, 2));
+      } else {
+        setRotationMsg({ type: 'error', text: `HTTP ${res.status}: Failed to load ${cat} rotation.` });
+      }
+    } catch (err: any) {
+      setRotationMsg({ type: 'error', text: err?.message || 'Failed to load rotation data.' });
+    } finally {
+      setRotationLoading(false);
+    }
+  }, [token]);
+
+  const handleSaveRotationCategory = async () => {
+    if (!token) return;
+    setRotationMsg(null);
+    let parsed: any;
+    try {
+      parsed = JSON.parse(rotationJson);
+    } catch (err: any) {
+      setRotationMsg({ type: 'error', text: lang === 'cs' ? `Neplatný JSON: ${err.message}` : `Invalid JSON: ${err.message}` });
+      return;
+    }
+    setRotationSaving(true);
+    try {
+      const res = await apiFetch(`/api/admin/rotations/${rotationCategory}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(parsed),
+      });
+      if (res.ok) {
+        setRotationMsg({
+          type: 'success',
+          text: lang === 'cs'
+            ? `Rotace „${rotationCategory}“ byla úspěšně uložena.`
+            : `Rotation "${rotationCategory}" saved successfully.`,
+        });
+      } else {
+        const errData = await res.json().catch(() => null);
+        setRotationMsg({ type: 'error', text: errData?.error || `Save failed (HTTP ${res.status})` });
+      }
+    } catch (err: any) {
+      setRotationMsg({ type: 'error', text: err?.message || 'Failed to save rotation.' });
+    } finally {
+      setRotationSaving(false);
+    }
+  };
+
+  const fetchRotationReports = useCallback(async () => {
+    if (!token) return;
+    setReportsLoading(true);
+    try {
+      const res = await apiFetch('/api/admin/rotations/reports', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setRotationReports(Array.isArray(data) ? data : data?.reports || []);
+      }
+    } catch {
+      /* silent */
+    } finally {
+      setReportsLoading(false);
+    }
+  }, [token]);
+
+  const handleReportDecision = async (reportId: string, action: 'approve' | 'reject') => {
+    if (!token) return;
+    try {
+      const res = await apiFetch(`/api/admin/rotations/reports/${encodeURIComponent(reportId)}/${action}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        setRotationMsg({
+          type: 'success',
+          text: action === 'approve'
+            ? (lang === 'cs' ? 'Hlášení schváleno.' : 'Report approved.')
+            : (lang === 'cs' ? 'Hlášení zamítnuto.' : 'Report rejected.'),
+        });
+        fetchRotationReports();
+      } else {
+        const data = await res.json().catch(() => null);
+        setRotationMsg({ type: 'error', text: data?.error || `Action failed (HTTP ${res.status})` });
+      }
+    } catch (err: any) {
+      setRotationMsg({ type: 'error', text: err?.message || 'Action failed.' });
+    }
+  };
+
+  const msText = MONTHLY_SCHEDULE_I18N[lang] || MONTHLY_SCHEDULE_I18N.en;
+
+  const fetchMonthlySchedule = useCallback(async () => {
+    if (!token) return;
+    setMonthlyScheduleLoading(true);
+    setRotationMsg(null);
+    try {
+      const res = await apiFetch('/api/admin/rotations/monthly-schedule', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMonthlySchedule(toMonthlyScheduleDraft(data?.schedule));
+        setMonthlyScheduleLoaded(true);
+        setMonthlyScheduleDirty(false);
+      } else {
+        const errData = await res.json().catch(() => null);
+        setRotationMsg({
+          type: 'error',
+          text: errData?.error || `HTTP ${res.status}: Failed to load monthly schedule.`,
+        });
+      }
+    } catch (err: any) {
+      setRotationMsg({ type: 'error', text: err?.message || 'Failed to load monthly schedule.' });
+    } finally {
+      setMonthlyScheduleLoading(false);
+    }
+  }, [token]);
+
+  const handleParseMonthlySchedule = async () => {
+    if (!token) return;
+    const trimmed = monthlyImportText.trim();
+    if (!trimmed) {
+      setRotationMsg({ type: 'error', text: msText.emptyTextError });
+      return;
+    }
+    setMonthlyParsing(true);
+    setRotationMsg(null);
+    try {
+      const res = await apiFetch('/api/admin/rotations/monthly-schedule/parse', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ text: trimmed }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success && data?.schedule) {
+        const draft = toMonthlyScheduleDraft(data.schedule);
+        setMonthlySchedule(draft);
+        setMonthlyScheduleLoaded(true);
+        setMonthlyScheduleDirty(true);
+        setRotationMsg({
+          type: 'success',
+          text: msText.parsedMsg(
+            draft.spotlightHours.length,
+            draft.raidHours.length,
+            draft.maxMondays.length,
+            draft.raidRotations.length
+          ),
+        });
+      } else {
+        setRotationMsg({
+          type: 'error',
+          text: data?.error || `Parse failed (HTTP ${res.status})`,
+        });
+      }
+    } catch (err: any) {
+      setRotationMsg({ type: 'error', text: err?.message || 'Failed to parse schedule text.' });
+    } finally {
+      setMonthlyParsing(false);
+    }
+  };
+
+  const handleSaveMonthlySchedule = async () => {
+    if (!token) return;
+    setRotationMsg(null);
+
+    const payload = fromMonthlyScheduleDraft(monthlySchedule);
+
+    for (let i = 0; i < payload.spotlightHours.length; i++) {
+      const r = payload.spotlightHours[i];
+      if (!ISO_DATE_RE.test(r.date) || !r.pokemon) {
+        setRotationMsg({ type: 'error', text: msText.invalidRowError(msText.spotlightTitle, i + 1) });
+        return;
+      }
+    }
+    for (let i = 0; i < payload.raidHours.length; i++) {
+      const r = payload.raidHours[i];
+      if (!ISO_DATE_RE.test(r.date) || r.bosses.length === 0) {
+        setRotationMsg({ type: 'error', text: msText.invalidRowError(msText.raidHoursTitle, i + 1) });
+        return;
+      }
+    }
+    for (let i = 0; i < payload.maxMondays.length; i++) {
+      const r = payload.maxMondays[i];
+      if (!ISO_DATE_RE.test(r.date) || !r.pokemon) {
+        setRotationMsg({ type: 'error', text: msText.invalidRowError(msText.maxMondaysTitle, i + 1) });
+        return;
+      }
+    }
+    for (let i = 0; i < payload.raidRotations.length; i++) {
+      const r = payload.raidRotations[i];
+      if (!ISO_DATE_RE.test(r.start) || !ISO_DATE_RE.test(r.end) || r.start > r.end || r.bosses.length === 0) {
+        setRotationMsg({ type: 'error', text: msText.invalidRowError(msText.raidRotationsTitle, i + 1) });
+        return;
+      }
+    }
+
+    setMonthlyScheduleSaving(true);
+    try {
+      const res = await apiFetch('/api/admin/rotations/monthly-schedule', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ schedule: payload }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
+        if (data.schedule) {
+          setMonthlySchedule(toMonthlyScheduleDraft(data.schedule));
+        } else {
+          setMonthlySchedule(toMonthlyScheduleDraft(payload));
+        }
+        setMonthlyScheduleDirty(false);
+        const synthesizedCount = typeof data.synthesizedCount === 'number' ? data.synthesizedCount : 0;
+        setRotationMsg({
+          type: 'success',
+          text: msText.savedMsg(synthesizedCount),
+        });
+        window.dispatchEvent(new Event('pogo_events_updated'));
+        fetchAdminData(token);
+      } else {
+        setRotationMsg({
+          type: 'error',
+          text: data?.error || `Save failed (HTTP ${res.status})`,
+        });
+      }
+    } catch (err: any) {
+      setRotationMsg({ type: 'error', text: err?.message || 'Failed to save monthly schedule.' });
+    } finally {
+      setMonthlyScheduleSaving(false);
+    }
+  };
 
   const fetchAdminFriends = useCallback(async () => {
     if (!token) return;
@@ -1633,7 +2308,16 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
     if (adminTab === 'raids' && isLoggedIn) fetchRaidData();
     if (adminTab === 'friends' && isLoggedIn) fetchAdminFriends();
     if (adminTab === 'guides' && isLoggedIn) fetchAdminGuides();
-  }, [adminTab, isLoggedIn, fetchScraperStatus, fetchCacheStats, fetchIconOverrides, fetchRaidData, fetchAdminFriends, fetchAdminGuides]);
+    if (adminTab === 'rotations' && isLoggedIn) {
+      if (!monthlyScheduleLoaded) {
+        fetchMonthlySchedule();
+      }
+      if (rotationSubTab === 'raids' || rotationSubTab === 'rocket' || rotationSubTab === 'eggs' || rotationSubTab === 'research') {
+        fetchRotationCategory(rotationSubTab);
+      }
+      fetchRotationReports();
+    }
+  }, [adminTab, isLoggedIn, fetchScraperStatus, fetchCacheStats, fetchIconOverrides, fetchRaidData, fetchAdminFriends, fetchAdminGuides, fetchMonthlySchedule, fetchRotationCategory, fetchRotationReports]);
 
   const handleRefreshRaids = async () => {
     setRaidsRefreshing(true);
@@ -1859,7 +2543,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
     setFormHeading(activeEvent.heading);
     setFormLink(activeEvent.link);
     setFormOfficialLink((activeEvent as any).officialLink || (activeEvent.link && activeEvent.link.includes('pokemongolive.com') ? activeEvent.link : ''));
-    setFormSecondaryLink((activeEvent as any).secondaryLink || (activeEvent.link && activeEvent.link.includes('leekduck.com') ? activeEvent.link : ''));
+    setFormSecondaryLink((activeEvent as any).secondaryLink || '');
     const rawTxt = activeEvent.extraData?.rawDescription || activeEvent.extraData?.scrapedText || activeEvent.extraData?.description || activeEvent.heading || '';
     setFormScrapedText(typeof rawTxt === 'object' ? formatLocalizedString(rawTxt, 'cs') : String(rawTxt));
     setFormImage(activeEvent.image);
@@ -2001,6 +2685,8 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         setSuccessMsg(lang === 'cs' ? 'Událost uložena!' : 'Event saved!');
         localStorage.removeItem('pogo_events_cache');
         localStorage.removeItem('pogo_events_cache_time');
+        localStorage.removeItem('pogo_events_cache_v2');
+        localStorage.removeItem('pogo_events_cache_time_v2');
         localStorage.removeItem(`pogo_scraped_details_${formEventID}`);
         window.dispatchEvent(new CustomEvent('pogo_events_updated', { detail: { eventID: formEventID } }));
         fetchAdminData(token);
@@ -2030,6 +2716,8 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         setSuccessMsg(lang === 'cs' ? 'Odstraněno!' : 'Deleted!');
         localStorage.removeItem('pogo_events_cache');
         localStorage.removeItem('pogo_events_cache_time');
+        localStorage.removeItem('pogo_events_cache_v2');
+        localStorage.removeItem('pogo_events_cache_time_v2');
         localStorage.removeItem(`pogo_scraped_details_${selectedEvent.eventID}`);
         window.dispatchEvent(new CustomEvent('pogo_events_updated', { detail: { eventID: selectedEvent.eventID } }));
         setSelectedEvent(null);
@@ -2161,6 +2849,8 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         setImportResult(result);
         localStorage.removeItem('pogo_events_cache');
         localStorage.removeItem('pogo_events_cache_time');
+        localStorage.removeItem('pogo_events_cache_v2');
+        localStorage.removeItem('pogo_events_cache_time_v2');
         window.dispatchEvent(new CustomEvent('pogo_events_updated'));
         fetchAdminData(token);
       } else {
@@ -2422,6 +3112,9 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         </button>
         <button className={`admin-nav-btn ${adminTab === 'raids' ? 'active' : ''}`} onClick={() => setAdminTab('raids')}>
           <Swords size={15} />{lang === 'cs' ? 'Správa Raidů' : 'Raid Bosses'}
+        </button>
+        <button className={`admin-nav-btn ${adminTab === 'rotations' ? 'active' : ''}`} onClick={() => setAdminTab('rotations')}>
+          <Database size={15} />{lang === 'cs' ? 'Rotace & Hlášení' : 'Rotations & Reports'}
         </button>
         <button className={`admin-nav-btn ${adminTab === 'friends' ? 'active' : ''}`} onClick={() => setAdminTab('friends')}>
           <Users size={15} />{lang === 'cs' ? 'Friend Kódy' : 'Friend Codes'}
@@ -3540,13 +4233,15 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                         value={raidFormTier}
                         onChange={(e) => setRaidFormTier(e.target.value)}
                       >
-                        <option value="1">Tier 1</option>
-                        <option value="3">Tier 3</option>
-                        <option value="5">Tier 5 (Legendary)</option>
-                        <option value="mega">Mega Raid</option>
-                        <option value="shadow-1">Shadow 1-Star</option>
-                        <option value="shadow-3">Shadow 3-Star</option>
-                        <option value="shadow-5">Shadow 5-Star</option>
+                        <option value="6">6★ / Primal / Super Mega</option>
+                        <option value="5">5★ (Legendary)</option>
+                        <option value="shadow-5">Shadow 5★</option>
+                        <option value="4">4★ Raid</option>
+                        <option value="mega">Mega Raid (4★)</option>
+                        <option value="3">3★ Raid</option>
+                        <option value="shadow-3">Shadow 3★</option>
+                        <option value="1">1★ Raid</option>
+                        <option value="shadow-1">Shadow 1★</option>
                       </select>
                     </div>
 
@@ -3775,12 +4470,12 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                   </div>
 
                   <div className="form-field full-width-field">
-                    <label>{lang === 'cs' ? 'Sekundární / Komunitní odkaz (Leek Duck)' : 'Secondary / Community Link (Leek Duck)'}</label>
+                    <label>{lang === 'cs' ? 'Sekundární referenční odkaz (volitelný)' : 'Secondary Reference Link (optional)'}</label>
                     <input
                       type="url"
                       value={formSecondaryLink}
                       onChange={(e) => setFormSecondaryLink(e.target.value)}
-                      placeholder="https://leekduck.com/events/..."
+                      placeholder="https://pokemongo.com/en/news/..."
                     />
                   </div>
 
@@ -3800,8 +4495,8 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                       </div>
                       <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: '0 0 10px 0', lineHeight: 1.5 }}>
                         {lang === 'cs'
-                          ? 'Zadejte novou URL (pokemongolive.com, leekduck.com apod.) a klikněte na Scrapovat. Stávající cache bude vymazána a formulář se aktualizuje.'
-                          : 'Enter a new URL (pokemongolive.com, leekduck.com, etc.) and click Scrape. Existing cache will be cleared and the form will be updated.'}
+                          ? 'Zadejte oficiální URL (pokemongo.com/en/news/...) a klikněte na Načíst. Stávající cache bude vymazána a formulář se aktualizuje.'
+                          : 'Enter an official URL (pokemongo.com/en/news/...) and click Fetch. Existing cache will be cleared and the form will be updated.'}
                       </p>
                       <div style={{ display: 'flex', gap: '8px', alignItems: 'stretch' }}>
                         <input
@@ -3863,7 +4558,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                       <textarea
                         value={formScrapedText}
                         onChange={(e) => setFormScrapedText(e.target.value)}
-                        placeholder={lang === 'cs' ? 'Kompletní znění textu z LeekDuck / Niantic. Můžete doplňovat vlastní text...' : 'Complete raw text scraped. You can edit or append custom notes...'}
+                        placeholder={lang === 'cs' ? 'Zdrojový text z oficiálního oznámení Pokémon GO. Můžete doplňovat vlastní redakční poznámky...' : 'Source text from official Pokémon GO announcement. You can edit or append editorial notes...'}
                         rows={8}
                         style={{
                           width: '100%',
@@ -3924,7 +4619,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                     {/* Presets Bar */}
                     <div style={{ marginBottom: '10px' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                        {lang === 'cs' ? 'Tématická pozadí z Unsplash:' : 'Themed Unsplash backgrounds:'}
+                        {lang === 'cs' ? 'Lokální tématické bannery:' : 'Self-hosted themed banners:'}
                       </span>
                       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                         {PRESET_BACKGROUNDS.map((preset, idx) => (
@@ -3993,14 +4688,14 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                         <Upload size={13} /> {lang === 'cs' ? 'Nahrát ikonu z PC/Mobilu' : 'Upload icon from PC/Mobile'}
                       </button>
 
-                      {/* Icon presets */}
-                      <button type="button" className="preset-bg-chip" onClick={() => setFormIconUrl('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png')} style={{ fontSize: '0.72rem', padding: '3px 8px', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'rgba(255,255,255,0.06)', color: '#fff', cursor: 'pointer' }}>
+                      {/* Icon presets (self-hosted local SVGs) */}
+                      <button type="button" className="preset-bg-chip" onClick={() => setFormIconUrl('/images/items/poke-ball.svg')} style={{ fontSize: '0.72rem', padding: '3px 8px', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'rgba(255,255,255,0.06)', color: '#fff', cursor: 'pointer' }}>
                         🔴 Poké Ball
                       </button>
-                      <button type="button" className="preset-bg-chip" onClick={() => setFormIconUrl('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/raid-pass.png')} style={{ fontSize: '0.72rem', padding: '3px 8px', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'rgba(255,255,255,0.06)', color: '#fff', cursor: 'pointer' }}>
+                      <button type="button" className="preset-bg-chip" onClick={() => setFormIconUrl('/images/items/premium-battle-pass.svg')} style={{ fontSize: '0.72rem', padding: '3px 8px', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'rgba(255,255,255,0.06)', color: '#fff', cursor: 'pointer' }}>
                         🎟️ Raid Pass
                       </button>
-                      <button type="button" className="preset-bg-chip" onClick={() => setFormIconUrl('https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Rocket/ic_rocket.png')} style={{ fontSize: '0.72rem', padding: '3px 8px', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'rgba(255,255,255,0.06)', color: '#fff', cursor: 'pointer' }}>
+                      <button type="button" className="preset-bg-chip" onClick={() => setFormIconUrl('/images/items/shadow-badge.svg')} style={{ fontSize: '0.72rem', padding: '3px 8px', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'rgba(255,255,255,0.06)', color: '#fff', cursor: 'pointer' }}>
                         🚀 Rocket R
                       </button>
                     </div>
@@ -4146,7 +4841,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                       name: formName || 'Preview Event',
                       eventType: formEventType || 'other',
                       heading: formHeading || getHeadingForType(formEventType),
-                      link: formLink || 'https://leekduck.com',
+                      link: formLink || 'https://pokemongo.com/en/news',
                       image: formImage || '',
                       start: formStart ? new Date(formStart).toISOString() : new Date().toISOString(),
                       end: formEnd ? new Date(formEnd).toISOString() : new Date().toISOString(),
@@ -4633,24 +5328,22 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                       type="button"
                       className="admin-btn btn-secondary"
                       onClick={() => {
-                        const nameClean = editingPokemonName.toLowerCase().trim();
-                        setEditingPokemonUrl(`https://img.pokemondb.net/sprites/home/shiny/${nameClean}.png`);
+                        setEditingPokemonUrl(getPokemonIconUrl(editingPokemonName.trim(), true));
                       }}
                       style={{ padding: '6px 12px', fontSize: '0.78rem' }}
                     >
-                      🌟 Shiny 3D Sprite
+                      🌟 Shiny Artwork (PokéAPI)
                     </button>
 
                     <button
                       type="button"
                       className="admin-btn btn-secondary"
                       onClick={() => {
-                        const nameClean = editingPokemonName.toLowerCase().trim();
-                        setEditingPokemonUrl(`https://img.pokemondb.net/artwork/large/${nameClean}.jpg`);
+                        setEditingPokemonUrl(getPokemonIconUrl(editingPokemonName.trim(), false));
                       }}
                       style={{ padding: '6px 12px', fontSize: '0.78rem' }}
                     >
-                      🎨 Official Artwork
+                      🎨 Official Artwork (PokéAPI)
                     </button>
                   </>
                 )}
@@ -5086,6 +5779,1105 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
           )}
         </div>
       )}
+
+      {/* ===== TAB: ROTATIONS MANAGER, MONTHLY SCHEDULE & CROWDSOURCED REPORTS ===== */}
+      {adminTab === 'rotations' && (() => {
+        const pendingReportsCount = rotationReports.filter((r: any) => (r?.status || 'pending') === 'pending').length;
+        const inputBaseStyle: React.CSSProperties = {
+          width: '100%',
+          boxSizing: 'border-box',
+          padding: '8px 10px',
+          borderRadius: '8px',
+          background: 'rgba(6, 7, 9, 0.5)',
+          border: '1px solid var(--border-color)',
+          color: 'var(--text-primary)',
+          fontSize: '0.82rem',
+          fontFamily: 'var(--font-sans)',
+        };
+        const sectionCardStyle: React.CSSProperties = {
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
+          borderRadius: '16px',
+          padding: '18px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+        };
+        const rowCardStyle: React.CSSProperties = {
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: '10px',
+          padding: '10px 12px',
+          borderRadius: '12px',
+          border: '1px solid var(--border-color)',
+          background: 'rgba(255, 255, 255, 0.02)',
+        };
+        const fieldColLabelStyle: React.CSSProperties = {
+          fontSize: '0.68rem',
+          fontWeight: 700,
+          textTransform: 'uppercase',
+          letterSpacing: '0.04em',
+          color: 'var(--text-muted)',
+          marginBottom: '4px',
+          display: 'block',
+        };
+        const renderMiniSprites = (names: string[]) => {
+          const clean = names.map((n) => n.trim()).filter(Boolean).slice(0, 4);
+          if (clean.length === 0) return null;
+          return (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', flexWrap: 'wrap' }}>
+              {clean.map((name, idx) => {
+                const iconUrl = getPokemonIconUrl(name);
+                return (
+                  <span
+                    key={`${name}-${idx}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: '2px 7px',
+                      borderRadius: '999px',
+                      fontSize: '0.7rem',
+                      fontWeight: 600,
+                      background: 'rgba(168, 85, 247, 0.12)',
+                      border: '1px solid rgba(168, 85, 247, 0.25)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    {iconUrl && (
+                      <img
+                        src={iconUrl}
+                        alt={name}
+                        style={{ width: '16px', height: '16px', objectFit: 'contain' }}
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                    )}
+                    {name}
+                  </span>
+                );
+              })}
+            </div>
+          );
+        };
+
+        return (
+        <div className="admin-rotations-panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Sub-tab Switcher: Monthly Schedule | Raids | Rocket | Eggs | Research | Reports */}
+          <div
+            className="admin-card"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '8px',
+              padding: '8px',
+              borderRadius: '14px',
+              border: '1px solid var(--border-color)',
+              backgroundColor: 'var(--bg-card)',
+            }}
+          >
+            <button
+              type="button"
+              className={`admin-btn ${rotationSubTab === 'monthly-schedule' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ flex: '0 1 auto', padding: '8px 14px', fontSize: '0.82rem' }}
+              onClick={() => {
+                setRotationSubTab('monthly-schedule');
+                if (!monthlyScheduleLoaded) fetchMonthlySchedule();
+              }}
+            >
+              <Calendar size={14} />
+              {msText.subTabMonthly}
+            </button>
+            {(['raids', 'rocket', 'eggs', 'research'] as const).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`admin-btn ${rotationSubTab === cat ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ flex: '0 1 auto', padding: '8px 14px', fontSize: '0.82rem', textTransform: 'capitalize' }}
+                onClick={() => {
+                  setRotationSubTab(cat);
+                  setRotationCategory(cat);
+                  fetchRotationCategory(cat);
+                }}
+              >
+                {cat === 'raids' && <Swords size={14} />}
+                {cat === 'rocket' && <Shield size={14} />}
+                {cat === 'eggs' && <Egg size={14} />}
+                {cat === 'research' && <BookOpen size={14} />}
+                {cat}
+              </button>
+            ))}
+            <button
+              type="button"
+              className={`admin-btn ${rotationSubTab === 'reports' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ flex: '0 1 auto', padding: '8px 14px', fontSize: '0.82rem' }}
+              onClick={() => {
+                setRotationSubTab('reports');
+                fetchRotationReports();
+              }}
+            >
+              <CheckCircle size={14} />
+              {msText.subTabReports}
+              {pendingReportsCount > 0 && (
+                <span
+                  style={{
+                    marginLeft: '4px',
+                    padding: '1px 7px',
+                    borderRadius: '999px',
+                    background: 'rgba(250, 204, 21, 0.22)',
+                    color: '#facc15',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                  }}
+                >
+                  {pendingReportsCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {rotationMsg && (
+            <div
+              role="status"
+              style={{
+                padding: '11px 14px',
+                borderRadius: '12px',
+                backgroundColor: rotationMsg.type === 'success' ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)',
+                border: `1px solid ${rotationMsg.type === 'success' ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)'}`,
+                color: rotationMsg.type === 'success' ? '#4ade80' : '#f87171',
+                fontSize: '0.86rem',
+                fontWeight: 600,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                {rotationMsg.type === 'success' ? <CheckCircle size={16} /> : <AlertTriangle size={16} />}
+                {rotationMsg.text}
+              </span>
+              <button
+                type="button"
+                onClick={() => setRotationMsg(null)}
+                aria-label="Close"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  padding: '2px',
+                  display: 'inline-flex',
+                }}
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
+          {/* ===== SUB-TAB: MONTHLY SCHEDULE MANAGER ===== */}
+          {rotationSubTab === 'monthly-schedule' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              <datalist id="monthly-spotlight-bonuses">
+                {SPOTLIGHT_BONUS_SUGGESTIONS.map((bonus) => (
+                  <option key={bonus} value={bonus} />
+                ))}
+              </datalist>
+
+              {/* Header + Summary + Top Actions */}
+              <div className="cache-stats-card admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: '720px' }}>
+                    <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <Calendar size={18} style={{ color: '#a855f7' }} />
+                      {msText.title}
+                      {monthlyScheduleDirty && (
+                        <span
+                          style={{
+                            padding: '2px 9px',
+                            borderRadius: '999px',
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            background: 'rgba(250, 204, 21, 0.16)',
+                            border: '1px solid rgba(250, 204, 21, 0.35)',
+                            color: '#facc15',
+                          }}
+                        >
+                          {msText.unsavedBadge}
+                        </span>
+                      )}
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                      {msText.subtitle}
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="admin-btn btn-secondary"
+                      style={{ flex: '0 1 auto', padding: '9px 14px' }}
+                      disabled={monthlyScheduleLoading}
+                      onClick={fetchMonthlySchedule}
+                    >
+                      <RefreshCw size={14} className={monthlyScheduleLoading ? 'spin-icon' : ''} />
+                      {msText.reloadBtn}
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn btn-primary"
+                      style={{ flex: '0 1 auto', padding: '9px 16px' }}
+                      disabled={monthlyScheduleSaving || monthlyScheduleLoading}
+                      onClick={handleSaveMonthlySchedule}
+                    >
+                      <Save size={14} />
+                      {monthlyScheduleSaving ? msText.savingBtn : msText.saveBtn}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Live Section Counts */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  <span style={{ padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, background: 'rgba(250, 204, 21, 0.12)', border: '1px solid rgba(250, 204, 21, 0.28)', color: '#fbbf24' }}>
+                    ⭐ {msText.spotlightTitle}: {monthlySchedule.spotlightHours.length}
+                  </span>
+                  <span style={{ padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.28)', color: '#f87171' }}>
+                    ⚔️ {msText.raidHoursTitle}: {monthlySchedule.raidHours.length}
+                  </span>
+                  <span style={{ padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, background: 'rgba(168, 85, 247, 0.14)', border: '1px solid rgba(168, 85, 247, 0.3)', color: '#c084fc' }}>
+                    ⚡ {msText.maxMondaysTitle}: {monthlySchedule.maxMondays.length}
+                  </span>
+                  <span style={{ padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.28)', color: '#38bdf8' }}>
+                    🛡️ {msText.raidRotationsTitle}: {monthlySchedule.raidRotations.length}
+                  </span>
+                </div>
+              </div>
+
+              {/* Quick Text Importer Box */}
+              <div
+                className="admin-card"
+                style={{
+                  ...sectionCardStyle,
+                  border: '1px solid rgba(168, 85, 247, 0.35)',
+                  background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(56, 189, 248, 0.04))',
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <h4 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    <Sparkles size={16} style={{ color: '#c084fc' }} />
+                    {msText.quickImportTitle}
+                  </h4>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    {msText.quickImportDesc}
+                  </p>
+                </div>
+                <textarea
+                  className="admin-textarea"
+                  value={monthlyImportText}
+                  onChange={(e) => setMonthlyImportText(e.target.value)}
+                  rows={5}
+                  placeholder={msText.quickImportPlaceholder}
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    padding: '12px',
+                    borderRadius: '10px',
+                    background: 'rgba(6, 7, 9, 0.55)',
+                    border: '1px solid var(--border-color)',
+                    color: 'var(--text-primary)',
+                    fontFamily: 'var(--font-sans)',
+                    fontSize: '0.83rem',
+                    lineHeight: 1.5,
+                    resize: 'vertical',
+                  }}
+                />
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="admin-btn btn-primary"
+                    style={{ flex: '0 1 auto', padding: '9px 16px' }}
+                    disabled={monthlyParsing || !monthlyImportText.trim()}
+                    onClick={handleParseMonthlySchedule}
+                  >
+                    {monthlyParsing ? <RefreshCw size={14} className="spin-icon" /> : <Zap size={14} />}
+                    {monthlyParsing ? msText.parsingBtn : msText.parseBtn}
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-btn btn-secondary"
+                    style={{ flex: '0 1 auto', padding: '9px 14px' }}
+                    disabled={!monthlyImportText}
+                    onClick={() => setMonthlyImportText('')}
+                  >
+                    <X size={14} />
+                    {msText.clearBtn}
+                  </button>
+                </div>
+              </div>
+
+              {monthlyScheduleLoading ? (
+                <div className="cache-stats-card admin-card">
+                  <p className="scraper-no-data">{msText.loading}</p>
+                </div>
+              ) : (
+                <>
+                  {/* 1. SPOTLIGHT HOURS */}
+                  <div className="admin-card" style={sectionCardStyle}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <Star size={17} style={{ color: '#fbbf24' }} />
+                        <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                          {msText.spotlightTitle}
+                        </h4>
+                        <span style={{ fontSize: '0.73rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: 'rgba(250, 204, 21, 0.12)', color: '#fbbf24' }}>
+                          {msText.spotlightTiming}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="se-add-btn"
+                        style={{ marginLeft: 0, padding: '6px 12px', fontSize: '0.76rem' }}
+                        onClick={() => {
+                          const nextDate = getNextScheduleDate(
+                            monthlySchedule.spotlightHours.map((r) => r.date),
+                            2
+                          );
+                          setMonthlySchedule((prev) => ({
+                            ...prev,
+                            spotlightHours: [
+                              ...prev.spotlightHours,
+                              { date: nextDate, pokemon: '', bonusEn: '', canBeShiny: true },
+                            ],
+                          }));
+                          setMonthlyScheduleDirty(true);
+                        }}
+                      >
+                        <Plus size={13} /> {msText.addRow}
+                      </button>
+                    </div>
+
+                    {monthlySchedule.spotlightHours.length === 0 ? (
+                      <p className="scraper-no-data" style={{ padding: '10px 0', margin: 0 }}>{msText.emptyRows}</p>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {monthlySchedule.spotlightHours.map((row, idx) => (
+                          <div key={`spotlight-${idx}`} style={rowCardStyle}>
+                            <div style={{ flex: '0 0 148px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colDate}</span>
+                              <input
+                                type="date"
+                                className="admin-input"
+                                value={row.date}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setMonthlySchedule((prev) => {
+                                    const next = [...prev.spotlightHours];
+                                    next[idx] = { ...next[idx], date: value };
+                                    return { ...prev, spotlightHours: next };
+                                  });
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                                style={inputBaseStyle}
+                              />
+                            </div>
+                            <div style={{ flex: '1 1 180px', minWidth: '150px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colPokemon}</span>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                {row.pokemon.trim() && (
+                                  <img
+                                    src={getPokemonIconUrl(row.pokemon.trim())}
+                                    alt={row.pokemon}
+                                    style={{ width: '24px', height: '24px', objectFit: 'contain', flexShrink: 0 }}
+                                    onError={(e) => {
+                                      (e.target as HTMLImageElement).style.display = 'none';
+                                    }}
+                                  />
+                                )}
+                                <input
+                                  type="text"
+                                  className="admin-input"
+                                  value={row.pokemon}
+                                  placeholder={msText.placeholderPokemon}
+                                  onChange={(e) => {
+                                    const value = e.target.value;
+                                    setMonthlySchedule((prev) => {
+                                      const next = [...prev.spotlightHours];
+                                      next[idx] = { ...next[idx], pokemon: value };
+                                      return { ...prev, spotlightHours: next };
+                                    });
+                                    setMonthlyScheduleDirty(true);
+                                  }}
+                                  style={inputBaseStyle}
+                                />
+                              </div>
+                            </div>
+                            <div style={{ flex: '1.2 1 200px', minWidth: '170px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colBonusEn}</span>
+                              <input
+                                type="text"
+                                list="monthly-spotlight-bonuses"
+                                className="admin-input"
+                                value={row.bonusEn}
+                                placeholder={msText.placeholderBonus}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setMonthlySchedule((prev) => {
+                                    const next = [...prev.spotlightHours];
+                                    next[idx] = { ...next[idx], bonusEn: value };
+                                    return { ...prev, spotlightHours: next };
+                                  });
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                                style={inputBaseStyle}
+                              />
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '14px' }}>
+                              <label className="se-shiny-checkbox">
+                                <input
+                                  type="checkbox"
+                                  checked={row.canBeShiny}
+                                  onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setMonthlySchedule((prev) => {
+                                      const next = [...prev.spotlightHours];
+                                      next[idx] = { ...next[idx], canBeShiny: checked };
+                                      return { ...prev, spotlightHours: next };
+                                    });
+                                    setMonthlyScheduleDirty(true);
+                                  }}
+                                />
+                                ✨ {msText.colShiny}
+                              </label>
+                              <button
+                                type="button"
+                                className="se-remove-btn"
+                                title={msText.deleteRowTitle}
+                                onClick={() => {
+                                  setMonthlySchedule((prev) => ({
+                                    ...prev,
+                                    spotlightHours: prev.spotlightHours.filter((_, j) => j !== idx),
+                                  }));
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 2. RAID HOURS */}
+                  <div className="admin-card" style={sectionCardStyle}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <Swords size={17} style={{ color: '#f87171' }} />
+                        <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                          {msText.raidHoursTitle}
+                        </h4>
+                        <span style={{ fontSize: '0.73rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: 'rgba(239, 68, 68, 0.12)', color: '#f87171' }}>
+                          {msText.raidHoursTiming}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="se-add-btn"
+                        style={{ marginLeft: 0, padding: '6px 12px', fontSize: '0.76rem' }}
+                        onClick={() => {
+                          const nextDate = getNextScheduleDate(
+                            monthlySchedule.raidHours.map((r) => r.date),
+                            3
+                          );
+                          setMonthlySchedule((prev) => ({
+                            ...prev,
+                            raidHours: [
+                              ...prev.raidHours,
+                              { date: nextDate, bossesText: '', canBeShiny: true },
+                            ],
+                          }));
+                          setMonthlyScheduleDirty(true);
+                        }}
+                      >
+                        <Plus size={13} /> {msText.addRow}
+                      </button>
+                    </div>
+
+                    {monthlySchedule.raidHours.length === 0 ? (
+                      <p className="scraper-no-data" style={{ padding: '10px 0', margin: 0 }}>{msText.emptyRows}</p>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {monthlySchedule.raidHours.map((row, idx) => (
+                          <div key={`raid-hour-${idx}`} style={rowCardStyle}>
+                            <div style={{ flex: '0 0 148px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colDate}</span>
+                              <input
+                                type="date"
+                                className="admin-input"
+                                value={row.date}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setMonthlySchedule((prev) => {
+                                    const next = [...prev.raidHours];
+                                    next[idx] = { ...next[idx], date: value };
+                                    return { ...prev, raidHours: next };
+                                  });
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                                style={inputBaseStyle}
+                              />
+                            </div>
+                            <div style={{ flex: '1 1 260px', minWidth: '200px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colBosses}</span>
+                              <input
+                                type="text"
+                                className="admin-input"
+                                value={row.bossesText}
+                                placeholder={msText.placeholderBosses}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setMonthlySchedule((prev) => {
+                                    const next = [...prev.raidHours];
+                                    next[idx] = { ...next[idx], bossesText: value };
+                                    return { ...prev, raidHours: next };
+                                  });
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                                style={inputBaseStyle}
+                              />
+                              {renderMiniSprites(splitBossNames(row.bossesText))}
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '14px' }}>
+                              <label className="se-shiny-checkbox">
+                                <input
+                                  type="checkbox"
+                                  checked={row.canBeShiny}
+                                  onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setMonthlySchedule((prev) => {
+                                      const next = [...prev.raidHours];
+                                      next[idx] = { ...next[idx], canBeShiny: checked };
+                                      return { ...prev, raidHours: next };
+                                    });
+                                    setMonthlyScheduleDirty(true);
+                                  }}
+                                />
+                                ✨ {msText.colShiny}
+                              </label>
+                              <button
+                                type="button"
+                                className="se-remove-btn"
+                                title={msText.deleteRowTitle}
+                                onClick={() => {
+                                  setMonthlySchedule((prev) => ({
+                                    ...prev,
+                                    raidHours: prev.raidHours.filter((_, j) => j !== idx),
+                                  }));
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 3. MAX MONDAYS */}
+                  <div className="admin-card" style={sectionCardStyle}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <Zap size={17} style={{ color: '#c084fc' }} />
+                        <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                          {msText.maxMondaysTitle}
+                        </h4>
+                        <span style={{ fontSize: '0.73rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: 'rgba(168, 85, 247, 0.14)', color: '#c084fc' }}>
+                          {msText.maxMondaysTiming}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="se-add-btn"
+                        style={{ marginLeft: 0, padding: '6px 12px', fontSize: '0.76rem' }}
+                        onClick={() => {
+                          const nextDate = getNextScheduleDate(
+                            monthlySchedule.maxMondays.map((r) => r.date),
+                            1
+                          );
+                          setMonthlySchedule((prev) => ({
+                            ...prev,
+                            maxMondays: [
+                              ...prev.maxMondays,
+                              { date: nextDate, pokemon: '', canBeShiny: true },
+                            ],
+                          }));
+                          setMonthlyScheduleDirty(true);
+                        }}
+                      >
+                        <Plus size={13} /> {msText.addRow}
+                      </button>
+                    </div>
+
+                    {monthlySchedule.maxMondays.length === 0 ? (
+                      <p className="scraper-no-data" style={{ padding: '10px 0', margin: 0 }}>{msText.emptyRows}</p>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {monthlySchedule.maxMondays.map((row, idx) => (
+                          <div key={`max-monday-${idx}`} style={rowCardStyle}>
+                            <div style={{ flex: '0 0 148px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colDate}</span>
+                              <input
+                                type="date"
+                                className="admin-input"
+                                value={row.date}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setMonthlySchedule((prev) => {
+                                    const next = [...prev.maxMondays];
+                                    next[idx] = { ...next[idx], date: value };
+                                    return { ...prev, maxMondays: next };
+                                  });
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                                style={inputBaseStyle}
+                              />
+                            </div>
+                            <div style={{ flex: '1 1 240px', minWidth: '180px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colPokemon}</span>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                {row.pokemon.trim() && (
+                                  <img
+                                    src={getPokemonIconUrl(row.pokemon.trim().replace(/^(Dynamax|Gigantamax)\s+/i, ''))}
+                                    alt={row.pokemon}
+                                    style={{ width: '24px', height: '24px', objectFit: 'contain', flexShrink: 0 }}
+                                    onError={(e) => {
+                                      (e.target as HTMLImageElement).style.display = 'none';
+                                    }}
+                                  />
+                                )}
+                                <input
+                                  type="text"
+                                  className="admin-input"
+                                  value={row.pokemon}
+                                  placeholder={msText.placeholderMaxPokemon}
+                                  onChange={(e) => {
+                                    const value = e.target.value;
+                                    setMonthlySchedule((prev) => {
+                                      const next = [...prev.maxMondays];
+                                      next[idx] = { ...next[idx], pokemon: value };
+                                      return { ...prev, maxMondays: next };
+                                    });
+                                    setMonthlyScheduleDirty(true);
+                                  }}
+                                  style={inputBaseStyle}
+                                />
+                              </div>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '14px' }}>
+                              <label className="se-shiny-checkbox">
+                                <input
+                                  type="checkbox"
+                                  checked={row.canBeShiny}
+                                  onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setMonthlySchedule((prev) => {
+                                      const next = [...prev.maxMondays];
+                                      next[idx] = { ...next[idx], canBeShiny: checked };
+                                      return { ...prev, maxMondays: next };
+                                    });
+                                    setMonthlyScheduleDirty(true);
+                                  }}
+                                />
+                                ✨ {msText.colShiny}
+                              </label>
+                              <button
+                                type="button"
+                                className="se-remove-btn"
+                                title={msText.deleteRowTitle}
+                                onClick={() => {
+                                  setMonthlySchedule((prev) => ({
+                                    ...prev,
+                                    maxMondays: prev.maxMondays.filter((_, j) => j !== idx),
+                                  }));
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 4. RAID ROTATIONS */}
+                  <div className="admin-card" style={sectionCardStyle}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <Shield size={17} style={{ color: '#38bdf8' }} />
+                        <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                          {msText.raidRotationsTitle}
+                        </h4>
+                        <span style={{ fontSize: '0.73rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: 'rgba(56, 189, 248, 0.12)', color: '#38bdf8' }}>
+                          {msText.raidRotationsTiming}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="se-add-btn"
+                        style={{ marginLeft: 0, padding: '6px 12px', fontSize: '0.76rem' }}
+                        onClick={() => {
+                          const range = getNextRotationRange(monthlySchedule.raidRotations.map((r) => r.end));
+                          setMonthlySchedule((prev) => ({
+                            ...prev,
+                            raidRotations: [
+                              ...prev.raidRotations,
+                              { start: range.start, end: range.end, tier: '5', bossesText: '', canBeShiny: true },
+                            ],
+                          }));
+                          setMonthlyScheduleDirty(true);
+                        }}
+                      >
+                        <Plus size={13} /> {msText.addRow}
+                      </button>
+                    </div>
+
+                    {monthlySchedule.raidRotations.length === 0 ? (
+                      <p className="scraper-no-data" style={{ padding: '10px 0', margin: 0 }}>{msText.emptyRows}</p>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {monthlySchedule.raidRotations.map((row, idx) => (
+                          <div key={`raid-rotation-${idx}`} style={rowCardStyle}>
+                            <div style={{ flex: '0 0 144px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colStart}</span>
+                              <input
+                                type="date"
+                                className="admin-input"
+                                value={row.start}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setMonthlySchedule((prev) => {
+                                    const next = [...prev.raidRotations];
+                                    next[idx] = { ...next[idx], start: value };
+                                    return { ...prev, raidRotations: next };
+                                  });
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                                style={inputBaseStyle}
+                              />
+                            </div>
+                            <div style={{ flex: '0 0 144px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colEnd}</span>
+                              <input
+                                type="date"
+                                className="admin-input"
+                                value={row.end}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setMonthlySchedule((prev) => {
+                                    const next = [...prev.raidRotations];
+                                    next[idx] = { ...next[idx], end: value };
+                                    return { ...prev, raidRotations: next };
+                                  });
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                                style={inputBaseStyle}
+                              />
+                            </div>
+                            <div style={{ flex: '0 0 145px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colTier}</span>
+                              <select
+                                className="admin-select"
+                                value={row.tier}
+                                onChange={(e) => {
+                                  const tier = e.target.value as '5' | 'mega' | 'shadow-5';
+                                  setMonthlySchedule((prev) => {
+                                    const next = [...prev.raidRotations];
+                                    next[idx] = { ...next[idx], tier };
+                                    return { ...prev, raidRotations: next };
+                                  });
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                                style={inputBaseStyle}
+                              >
+                                <option value="5">{msText.tier5}</option>
+                                <option value="mega">{msText.tierMega}</option>
+                                <option value="shadow-5">{msText.tierShadow5}</option>
+                              </select>
+                            </div>
+                            <div style={{ flex: '1 1 220px', minWidth: '180px' }}>
+                              <span style={fieldColLabelStyle}>{msText.colBosses}</span>
+                              <input
+                                type="text"
+                                className="admin-input"
+                                value={row.bossesText}
+                                placeholder={msText.placeholderBosses}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setMonthlySchedule((prev) => {
+                                    const next = [...prev.raidRotations];
+                                    next[idx] = { ...next[idx], bossesText: value };
+                                    return { ...prev, raidRotations: next };
+                                  });
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                                style={inputBaseStyle}
+                              />
+                              {renderMiniSprites(splitBossNames(row.bossesText))}
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '14px' }}>
+                              <label className="se-shiny-checkbox">
+                                <input
+                                  type="checkbox"
+                                  checked={row.canBeShiny}
+                                  onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setMonthlySchedule((prev) => {
+                                      const next = [...prev.raidRotations];
+                                      next[idx] = { ...next[idx], canBeShiny: checked };
+                                      return { ...prev, raidRotations: next };
+                                    });
+                                    setMonthlyScheduleDirty(true);
+                                  }}
+                                />
+                                ✨ {msText.colShiny}
+                              </label>
+                              <button
+                                type="button"
+                                className="se-remove-btn"
+                                title={msText.deleteRowTitle}
+                                onClick={() => {
+                                  setMonthlySchedule((prev) => ({
+                                    ...prev,
+                                    raidRotations: prev.raidRotations.filter((_, j) => j !== idx),
+                                  }));
+                                  setMonthlyScheduleDirty(true);
+                                }}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bottom Save Action Bar */}
+                  <div
+                    className="admin-card"
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                      padding: '14px 18px',
+                      borderRadius: '14px',
+                      border: '1px solid var(--border-color)',
+                      backgroundColor: 'var(--bg-card)',
+                    }}
+                  >
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                      {monthlyScheduleDirty ? `⚠️ ${msText.unsavedBadge}` : '✓'}
+                    </div>
+                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="admin-btn btn-secondary"
+                        style={{ flex: '0 1 auto', padding: '10px 16px' }}
+                        disabled={monthlyScheduleLoading}
+                        onClick={fetchMonthlySchedule}
+                      >
+                        <RefreshCw size={14} />
+                        {msText.reloadBtn}
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-btn btn-primary"
+                        style={{ flex: '0 1 auto', padding: '10px 20px' }}
+                        disabled={monthlyScheduleSaving}
+                        onClick={handleSaveMonthlySchedule}
+                      >
+                        <Save size={14} />
+                        {monthlyScheduleSaving ? msText.savingBtn : msText.saveBtn}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* ===== SUB-TABS: LIVE ROTATION JSON EDITOR (Raids / Rocket / Eggs / Research) ===== */}
+          {(rotationSubTab === 'raids' || rotationSubTab === 'rocket' || rotationSubTab === 'eggs' || rotationSubTab === 'research') && (
+          <div className="cache-stats-card admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+              <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Database size={18} />
+                {lang === 'cs' ? `Správce živé rotace (${rotationCategory})` : `Live Rotation Editor (${rotationCategory})`}
+              </h3>
+            </div>
+
+            {rotationLoading ? (
+              <p className="scraper-no-data">{lang === 'cs' ? 'Načítám rotaci...' : 'Loading rotation...'}</p>
+            ) : (
+              <>
+                <textarea
+                  className="admin-textarea"
+                  value={rotationJson}
+                  onChange={(e) => setRotationJson(e.target.value)}
+                  rows={14}
+                  spellCheck={false}
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    padding: '12px',
+                    borderRadius: '10px',
+                    background: 'rgba(0,0,0,0.35)',
+                    border: '1px solid var(--border-color)',
+                    color: '#e2e8f0',
+                    fontFamily: 'monospace',
+                    fontSize: '0.8rem',
+                    resize: 'vertical',
+                  }}
+                />
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="admin-btn btn-primary"
+                    disabled={rotationSaving}
+                    onClick={handleSaveRotationCategory}
+                  >
+                    <Save size={14} />
+                    {rotationSaving
+                      ? (lang === 'cs' ? 'Ukládám...' : 'Saving...')
+                      : (lang === 'cs' ? `Uložit rotaci (${rotationCategory})` : `Save Rotation (${rotationCategory})`)}
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-btn btn-secondary"
+                    onClick={() => fetchRotationCategory(rotationCategory)}
+                  >
+                    <RefreshCw size={14} />
+                    {lang === 'cs' ? 'Znovu načíst' : 'Reload'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+          )}
+
+          {/* ===== SUB-TAB: CROWDSOURCED REPORTS APPROVAL QUEUE ===== */}
+          {rotationSubTab === 'reports' && (
+          <div className="cache-stats-card admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+              <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CheckCircle size={18} />
+                {lang === 'cs' ? 'Fronta hlášení od trenérů (Crowdsourcing)' : 'Crowdsourced Rotation Reports Queue'}
+              </h3>
+              <button type="button" className="admin-btn btn-secondary" style={{ flex: '0 1 auto' }} onClick={fetchRotationReports}>
+                <RefreshCw size={14} />
+                {lang === 'cs' ? 'Obnovit frontu' : 'Refresh Queue'}
+              </button>
+            </div>
+
+            {reportsLoading ? (
+              <p className="scraper-no-data">{lang === 'cs' ? 'Načítám hlášení...' : 'Loading reports...'}</p>
+            ) : rotationReports.length === 0 ? (
+              <p className="scraper-no-data">
+                {lang === 'cs' ? 'Žádná nová hlášení ve frontě.' : 'No trainer rotation reports in queue.'}
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {rotationReports.map((rep: any) => {
+                  const status = rep.status || 'pending';
+                  return (
+                    <div
+                      key={rep.id || `${rep.category}-${rep.createdAt}`}
+                      style={{
+                        padding: '12px 14px',
+                        borderRadius: '12px',
+                        border: '1px solid var(--border-color)',
+                        backgroundColor: 'rgba(255,255,255,0.025)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '6px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <span
+                            style={{
+                              padding: '2px 8px',
+                              borderRadius: '999px',
+                              background: 'rgba(168,85,247,0.18)',
+                              color: '#c084fc',
+                              fontSize: '0.72rem',
+                              fontWeight: 800,
+                              textTransform: 'uppercase',
+                            }}
+                          >
+                            {rep.category || 'general'}
+                          </span>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: status === 'approved' ? '#4ade80' : status === 'rejected' ? '#f87171' : '#facc15' }}>
+                            [{status}]
+                          </span>
+                          {rep.trainerName && (
+                            <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                              by <strong>{rep.trainerName}</strong>
+                            </span>
+                          )}
+                        </div>
+                        {rep.createdAt && (
+                          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                            {new Date(rep.createdAt).toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                        {rep.summary}
+                      </div>
+                      {rep.details && (
+                        <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>
+                          {rep.details}
+                        </div>
+                      )}
+                      {status === 'pending' && rep.id && (
+                        <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                          <button
+                            type="button"
+                            className="admin-btn btn-success"
+                            style={{ padding: '5px 12px', fontSize: '0.78rem' }}
+                            onClick={() => handleReportDecision(rep.id, 'approve')}
+                          >
+                            <Check size={13} /> {lang === 'cs' ? 'Schválit' : 'Approve'}
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-btn btn-danger"
+                            style={{ padding: '5px 12px', fontSize: '0.78rem' }}
+                            onClick={() => handleReportDecision(rep.id, 'reject')}
+                          >
+                            <X size={13} /> {lang === 'cs' ? 'Zamítnout' : 'Reject'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          )}
+        </div>
+        );
+      })()}
 
       {/* ===== TAB: POGODLE STATS ===== */}
       {adminTab === 'pokedle' && (

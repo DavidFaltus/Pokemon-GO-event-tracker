@@ -17,6 +17,7 @@ import { useAppNavigate } from './hooks/useAppNavigate';
 import { Calendar, Swords, Shield, Settings, Play, Clock, Egg, Sparkles, Trophy, Filter, LayoutList, BookOpen } from 'lucide-react';
 import { Footer, InstagramLogo, TikTokLogo } from './components/Footer';
 import { LegalModals, type LegalModalType } from './components/LegalModals';
+import { RotationReportModal, type RotationCategory } from './components/RotationReportModal';
 import { useTheme } from './context/ThemeContext';
 
 // Direct imports for public SEO views so Next.js SSG renders full semantic HTML without hidden Suspense boundaries
@@ -67,137 +68,66 @@ const getTargetTimezoneOffsetMs = (timeZone: string): number => {
   }
 };
 
-// Fallback Mock Data matching the user's local date (June 17, 2026)
+// Clean self-hosted fallback events (zero LeekDuck / external unauthorized CDN URLs)
 const MOCK_EVENTS: EventData[] = [
   {
-    eventID: "zekrom-in-5-star-raid-battles-june-2026",
+    eventID: "zekrom-in-5-star-raid-battles-2026",
     name: "Zekrom in 5-star Raid Battles",
     eventType: "raid-battles",
     heading: "Raid Battles",
-    link: "https://leekduck.com/events/zekrom-in-5-star-raid-battles-june-2026/",
-    image: "https://cdn.leekduck.com/assets/img/events/events-default-img.jpg",
-    start: "2026-06-10T06:00:00.000",
-    end: "2026-06-16T22:00:00.000",
+    link: "https://pokemongo.com/en/news",
+    officialLink: "https://pokemongo.com/en/news",
+    image: "/images/banners/raid-hour.svg",
+    start: "2026-11-24T10:00:00.000",
+    end: "2026-12-02T10:00:00.000",
     extraData: {
       raidbattles: {
-        bosses: [
-          {
-            name: "Zekrom",
-            image: "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_644_00.png",
-            canBeShiny: true
-          }
-        ]
+        bosses: [{ name: "Zekrom", image: "", canBeShiny: true }]
       }
     }
   },
   {
-    eventID: "mega-lopunny-in-mega-raids-june-2026",
+    eventID: "mega-lopunny-in-mega-raids-2026",
     name: "Mega Lopunny in Mega Raids",
     eventType: "raid-battles",
     heading: "Raid Battles",
-    link: "https://leekduck.com/events/mega-lopunny-in-mega-raids-june-2026/",
-    image: "https://cdn.leekduck.com/assets/img/events/mega-default.jpg",
-    start: "2026-06-10T06:00:00.000",
-    end: "2026-06-17T22:00:00.000",
+    link: "https://pokemongo.com/en/news",
+    officialLink: "https://pokemongo.com/en/news",
+    image: "/images/banners/mega.svg",
+    start: "2026-11-24T10:00:00.000",
+    end: "2026-12-02T10:00:00.000",
     extraData: {
       raidbattles: {
-        bosses: [
-          {
-            name: "Mega Lopunny",
-            image: "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_428_51.png",
-            canBeShiny: true
-          }
-        ]
+        bosses: [{ name: "Mega Lopunny", image: "", canBeShiny: true }]
       }
     }
   },
   {
-    eventID: "raidhour20260617",
-    name: "Necrozma Raid Hour",
-    eventType: "raid-hour",
-    heading: "Raid Hour",
-    link: "https://leekduck.com/events/raidhour20260617/",
-    image: "https://cdn.leekduck.com/assets/img/events/raidhour.jpg",
-    start: "2026-06-17T18:00:00.000",
-    end: "2026-06-17T19:00:00.000",
-    extraData: {
-      raidbattles: {
-        bosses: [
-          {
-            name: "Necrozma (Dusk Mane)",
-            image: "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_800_12.png",
-            canBeShiny: true
-          },
-          {
-            name: "Necrozma (Dawn Wings)",
-            image: "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_800_13.png",
-            canBeShiny: true
-          }
-        ]
-      }
-    }
-  },
-  {
-    eventID: "pokemonspotlighthour2026-06-18",
-    name: "Swinub Spotlight Hour",
-    eventType: "pokemon-spotlight-hour",
-    heading: "Pokémon Spotlight Hour",
-    link: "https://leekduck.com/events/pokemonspotlighthour2026-06-18/",
-    image: "https://cdn.leekduck.com/assets/img/events/pokemonspotlighthour.jpg",
-    start: "2026-06-18T18:00:00.000",
-    end: "2026-06-18T19:00:00.000",
-    extraData: {
-      raidbattles: {
-        bosses: [
-          {
-            name: "Swinub",
-            image: "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_220_00.png",
-            canBeShiny: true
-          }
-        ]
-      }
-    }
-  },
-  {
-    eventID: "june-communityday2026",
-    name: "Frigibax Community Day",
+    eventID: "community-day-featured-2026",
+    name: "Pokémon GO Community Day",
     eventType: "community-day",
     heading: "Community Day",
-    link: "https://leekduck.com/events/june-communityday2026/",
-    image: "https://cdn.leekduck.com/assets/img/events/article-images/2026/2026-06-20-june-communityday2026/frigibax-cd-placeholder.jpg",
-    start: "2026-06-20T14:00:00.000",
-    end: "2026-06-20T17:00:00.000",
+    link: "https://pokemongo.com/en/news",
+    officialLink: "https://pokemongo.com/en/news",
+    image: "/images/banners/community-day.svg",
+    start: "2026-12-06T14:00:00.000",
+    end: "2026-12-06T17:00:00.000",
     extraData: {
-      raidbattles: {
-        bosses: [
-          {
-            name: "Frigibax",
-            image: "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_996_00.png",
-            canBeShiny: true
-          }
-        ]
-      }
+      generic: { hasSpawns: true, hasFieldResearchTasks: true }
     }
   },
   {
-    eventID: "rocket-takeover-june-2026",
-    name: "Team GO Rocket Takeover: Shadow Landorus",
+    eventID: "team-go-rocket-takeover-2026",
+    name: "Team GO Rocket Takeover",
     eventType: "rocket-takeover",
     heading: "Rocket Takeover",
-    link: "https://leekduck.com/events/rocket-takeover-june-2026/",
-    image: "https://cdn.leekduck.com/assets/img/events/rocket-takeover.jpg",
-    start: "2026-06-15T10:00:00.000",
-    end: "2026-06-25T20:00:00.000",
+    link: "https://pokemongo.com/en/news",
+    officialLink: "https://pokemongo.com/en/news",
+    image: "/images/banners/rocket.svg",
+    start: "2026-11-26T10:00:00.000",
+    end: "2026-12-01T20:00:00.000",
     extraData: {
-      raidbattles: {
-        bosses: [
-          {
-            name: "Landorus",
-            image: "https://cdn.leekduck.com/assets/img/pokemon_icons/pokemon_icon_645_00.png",
-            canBeShiny: false
-          }
-        ]
-      }
+      generic: { hasSpawns: true, hasFieldResearchTasks: true }
     }
   }
 ];
@@ -408,6 +338,8 @@ function App({
   const [pokemonSearch, setPokemonSearch] = useState<string | null>(initialPokemonSearch || null);
   const [lang, setLang] = useState<Language>(initialLang || 'en');
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
+  const [reportModalOpen, setReportModalOpen] = useState<boolean>(false);
+  const [reportCategory, setReportCategory] = useState<RotationCategory>('raids');
   const navigate = useAppNavigate();
   // Set to true once AdSense approves the website to restore ad placements
   const ENABLE_ADS = false;
@@ -822,7 +754,7 @@ function App({
     });
   };
 
-  // Load cached events on startup (Offline-First) and fetch updates from ScrapedDuck API
+  // Load cached events on startup (Offline-First) and fetch updates from PoGo Events API
   useEffect(() => {
     const loadCachedDataAndFetch = async () => {
       let cachedEvents: EventData[] = [];
@@ -870,10 +802,21 @@ function App({
         })
         .catch(() => {});
 
-      // 1. Try to read from localStorage cache
-      const cached = localStorage.getItem('pogo_events_cache');
-      const cacheTime = localStorage.getItem('pogo_events_cache_time');
-      
+      // 1. Try to read from versioned localStorage cache (instant paint, then validate against backend scraper status)
+      const EVENTS_CACHE_KEY = 'pogo_events_cache_v2';
+      const EVENTS_CACHE_TIME_KEY = 'pogo_events_cache_time_v2';
+      // Purge legacy v1 cache that could contain pre-fix synthetic events (Swinub/Necrozma)
+      try {
+        localStorage.removeItem('pogo_events_cache');
+        localStorage.removeItem('pogo_events_cache_time');
+      } catch {
+        // Ignore storage errors
+      }
+
+      const cached = localStorage.getItem(EVENTS_CACHE_KEY);
+      const cacheTime = localStorage.getItem(EVENTS_CACHE_TIME_KEY);
+      const cacheTimeMs = cacheTime ? parseInt(cacheTime, 10) : 0;
+
       if (cached) {
         try {
           cachedEvents = JSON.parse(cached);
@@ -881,13 +824,21 @@ function App({
             setEvents(sanitizeEvents(cachedEvents));
             setApiStatus('success');
             setLoading(false); // Render cache immediately
-            
-            // Check if cache is fresh (less than 8 hours old)
-            if (cacheTime) {
-              const ageHours = (Date.now() - parseInt(cacheTime, 10)) / (1000 * 60 * 60);
-              if (ageHours < 8) {
-                isCacheValid = true;
-                console.log(`Cache is fresh (${ageHours.toFixed(1)} hours old). Skipping background fetch.`);
+
+            // Check if cache is fresh (< 15 min) AND backend hasn't run a newer scrape
+            const ageMinutes = (Date.now() - cacheTimeMs) / (1000 * 60);
+            if (cacheTimeMs > 0 && ageMinutes < 15) {
+              try {
+                const statusRes = await apiFetch('/api/scraper/status');
+                if (statusRes.ok) {
+                  const statusData = await statusRes.json();
+                  const lastScrapedMs = statusData?.lastScrapedAt ? Date.parse(statusData.lastScrapedAt) : 0;
+                  if (!lastScrapedMs || lastScrapedMs <= cacheTimeMs) {
+                    isCacheValid = true;
+                  }
+                }
+              } catch {
+                // If status check fails, fall through to normal fetch
               }
             }
           }
@@ -896,21 +847,21 @@ function App({
         }
       }
 
-      // 2. Fetch from backend if cache is missing or stale
+      // 2. Fetch from backend if cache is missing, stale, or backend scraped newer data
       if (!isCacheValid) {
         try {
           const response = await apiFetch('/api/events');
           if (!response.ok) throw new Error('API request failed');
           const data = await response.json();
-          
+
           if (Array.isArray(data) && data.length > 0) {
             // Check for newly added events before updating state and cache
             detectNewlyAddedEvents(data);
 
             setEvents(sanitizeEvents(data));
             setApiStatus('success');
-            localStorage.setItem('pogo_events_cache', JSON.stringify(data));
-            localStorage.setItem('pogo_events_cache_time', Date.now().toString());
+            localStorage.setItem(EVENTS_CACHE_KEY, JSON.stringify(data));
+            localStorage.setItem(EVENTS_CACHE_TIME_KEY, Date.now().toString());
           } else if (cachedEvents.length === 0) {
             setEvents(sanitizeEvents(MOCK_EVENTS));
             setApiStatus('fallback');
@@ -939,6 +890,8 @@ function App({
       console.log("Re-fetching events after admin update...");
       localStorage.removeItem('pogo_events_cache');
       localStorage.removeItem('pogo_events_cache_time');
+      localStorage.removeItem('pogo_events_cache_v2');
+      localStorage.removeItem('pogo_events_cache_time_v2');
       try {
         const response = await apiFetch('/api/events?nocache=true');
         if (response.ok) {
@@ -946,8 +899,8 @@ function App({
           if (Array.isArray(data) && data.length > 0) {
             setEvents(sanitizeEvents(data));
             setApiStatus('success');
-            localStorage.setItem('pogo_events_cache', JSON.stringify(data));
-            localStorage.setItem('pogo_events_cache_time', Date.now().toString());
+            localStorage.setItem('pogo_events_cache_v2', JSON.stringify(data));
+            localStorage.setItem('pogo_events_cache_time_v2', Date.now().toString());
           }
         }
       } catch (err) {
@@ -1360,6 +1313,41 @@ function App({
           </div>
         </aside>
       )}
+
+      {/* Unobtrusive Crowdsourcing Rotation Report Trigger on rotation views */}
+      {(activeTab === 'raid' || activeTab === 'rocket' || activeTab === 'eggs' || activeTab === 'research') && (
+        <div style={{ display: 'flex', justifyContent: 'center', margin: '18px 0 6px 0' }}>
+          <button
+            type="button"
+            onClick={() => {
+              const cat: RotationCategory =
+                activeTab === 'raid' ? 'raids' : activeTab === 'rocket' ? 'rocket' : activeTab === 'eggs' ? 'eggs' : 'research';
+              setReportCategory(cat);
+              setReportModalOpen(true);
+            }}
+            style={{
+              padding: '8px 16px',
+              borderRadius: '999px',
+              border: '1px solid var(--border-color)',
+              background: 'var(--bg-card)',
+              color: 'var(--text-secondary)',
+              fontSize: '0.82rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            🚩 {lang === 'cs' ? 'Nahlásit změnu rotace' : lang === 'ja' ? 'ローテーション変更を報告' : lang === 'ru' ? 'Сообщить об изменении ротации' : 'Report a Rotation Update'}
+          </button>
+        </div>
+      )}
+
+      {/* Phase 5 Crowdsourced Rotation Report Modal */}
+      <RotationReportModal
+        isOpen={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        lang={lang}
+        defaultCategory={reportCategory}
+      />
 
       {/* Legal Modals */}
       <LegalModals modalType={legalModal} lang={lang} onClose={() => setLegalModal(null)} />

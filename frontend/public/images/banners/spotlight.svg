@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090c16"/>
+      <stop offset="55%" stop-color="#1c1933"/>
+      <stop offset="100%" stop-color="#271c10"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="320" y1="0" x2="320" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#facc15" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.03"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" rx="20" fill="url(#bg)"/>
+  <polygon points="270,0 370,0 510,320 130,320" fill="url(#beam)"/>
+  <ellipse cx="320" cy="252" rx="145" ry="26" fill="#facc15" fill-opacity="0.16" stroke="#facc15" stroke-opacity="0.4" stroke-width="2"/>
+  <circle cx="320" cy="148" r="54" fill="#171921" fill-opacity="0.82" stroke="#facc15" stroke-width="3.5"/>
+  <path d="M320 112l9 22 23 3-17 16 4 23-19-11-19 11 4-23-17-16 23-3 9-22z" fill="#facc15"/>
+  <circle cx="195" cy="96" r="4" fill="#fde047" opacity="0.8"/>
+  <circle cx="452" cy="112" r="5" fill="#fde047" opacity="0.7"/>
+</svg>

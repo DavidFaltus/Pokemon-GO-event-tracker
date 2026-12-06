@@ -1,19 +1,33 @@
-import fs from 'fs';
-import path from 'path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { EventCard, type EventData } from '@/components/EventCard';
-import { resolveImage, sanitizeExternalMediaForSsr } from '@/utils/imageResolver';
+import type { EventData } from '@/components/EventCard';
+import { EventInfographicDrawer } from '@/components/EventInfographicDrawer';
+import { PokemonArtworkImg, EventHeroBannerImg } from '@/components/PokemonArtworkImg';
+import {
+  EVENT_BANNER_MAP,
+  getPokemonArtworkWithFallback,
+  resolveImage,
+  sanitizeExternalMediaForSsr,
+} from '@/utils/imageResolver';
+import { getPokemonName } from '@/utils/pokemonTranslator';
+import { POKEDEX_MAP } from '@/data/pokedexCatalog';
 import type { Language } from '@/data/translations';
 import { getSpecialEventDetails } from '@/data/specialEvents';
 import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
 import {
   buildEventIntelligence,
+  getLocalizedEventHeading,
   isSitemapWorthyEvent,
   localizeEventBonus,
 } from '@/utils/eventIntelligenceHelper';
+import {
+  getLocalCachedEvents,
+  getLocalCachedEventDetails,
+  mergeEventRecords,
+} from '@/utils/serverEventLoader';
 import { apiFetch } from '@/config';
+import './StandaloneEventPage.css';
 
 function extractLocalizedText(value: any, lang: Language): string {
   if (!value) return '';
@@ -27,58 +41,231 @@ function extractLocalizedText(value: any, lang: Language): string {
   return String(value);
 }
 
+function isUsableHeroBanner(url?: string): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const lower = url.toLowerCase();
+  if (lower.includes('poke-ball')) return false;
+  if (lower.includes('raw.githubusercontent.com/pokeapi/sprites/')) return false;
+  if (lower.includes('leekduck.com')) return false;
+  return lower.startsWith('http://') || lower.startsWith('https://') || lower.startsWith('/images/banners/');
+}
+
+function getFallbackBannerForType(eventType?: string): string {
+  const t = (eventType || '').toLowerCase();
+  if (t.includes('rocket')) return EVENT_BANNER_MAP.rocket;
+  if (t.includes('raid')) return EVENT_BANNER_MAP.raidHour;
+  if (t.includes('spotlight')) return EVENT_BANNER_MAP.spotlight;
+  if (t.includes('community')) return EVENT_BANNER_MAP.communityDay;
+  if (t.includes('max') || t.includes('dynamax')) return EVENT_BANNER_MAP.maxBattle;
+  return EVENT_BANNER_MAP.default;
+}
+
+const UI_COPY: Record<
+  Language,
+  {
+    backToCalendar: string;
+    activeRaids: string;
+    strategyGuides: string;
+    endedPrefix: string;
+    endedSuffix: string;
+    viewActiveEvents: string;
+    bonusesTitle: string;
+    researchTitle: string;
+    attacksTitle: string;
+    bossBreakdownTitle: string;
+    maxBossBreakdownTitle: string;
+    compactBossTitle: string;
+    compactMaxTitle: string;
+    highlightsTitle: string;
+    wildSpawnsTitle: string;
+    spotlightTitle: string;
+    gblTitle: string;
+    relatedTitle: string;
+    viewFullCalendar: string;
+    pokedexLink: string;
+    tierLabel: string;
+    typeLabel: string;
+    weatherLabel: string;
+    hundoLv20: string;
+    hundoLv25: string;
+    mpCostLabel: string;
+    lobbyLabel: string;
+    weaknessesLabel: string;
+    counterCol: string;
+    fastMoveCol: string;
+    chargedMoveCol: string;
+    megaCandyLabel: string;
+    shinyAvailable: string;
+    shinyUnavailable: string;
+    spotlightTierCVerdict: string;
+    stardust4xLabel: string;
+    eliteMoveTag: string;
+    hundoLabel: string;
+  }
+> = {
+  cs: {
+    backToCalendar: 'Zpět na kalendář událostí',
+    activeRaids: 'Aktuální Raid Bossi',
+    strategyGuides: 'Strategické návody',
+    endedPrefix: 'Tato událost již skončila',
+    endedSuffix: 'Níže najdete archivovaný přehled faktů a statistik.',
+    viewActiveEvents: 'Probíhající události →',
+    bonusesTitle: 'Potvrzené bonusy',
+    researchTitle: 'Field Research úkoly',
+    attacksTitle: 'Exkluzivní útoky',
+    bossBreakdownTitle: 'Rozbor 4★+ Raid Bossů & Top Counters',
+    maxBossBreakdownTitle: 'Rozbor Gigantamax / 5★ Max Bosse & Counters',
+    compactBossTitle: '1★ a 3★ Raid Bossové',
+    compactMaxTitle: 'Dynamax Max Battle Bossové',
+    highlightsTitle: 'Klíčoví Pokémoni události (Meta & Unikátní bonusy)',
+    wildSpawnsTitle: 'Kompletní seznam divokých spawnů',
+    spotlightTitle: 'Spotlight Hour – Přehled 1hodinové události',
+    gblTitle: 'Aktivní GO Battle League rotace & TOP Meta',
+    relatedTitle: 'Další události v Pokémon GO',
+    viewFullCalendar: 'Kompletní kalendář →',
+    pokedexLink: 'Pokédex →',
+    tierLabel: 'Tier',
+    typeLabel: 'Typ',
+    weatherLabel: 'Počasí',
+    hundoLv20: '100% IV (Lv 20)',
+    hundoLv25: 'Weather Boost (Lv 25)',
+    mpCostLabel: 'Cena vstupu',
+    lobbyLabel: 'Tým',
+    weaknessesLabel: 'Slabosti bosse:',
+    counterCol: 'Top Counter',
+    fastMoveCol: 'Fast útok',
+    chargedMoveCol: 'Charged útok',
+    megaCandyLabel: 'Mega pro extra Candy:',
+    shinyAvailable: 'Shiny dostupný ✨',
+    shinyUnavailable: 'Bez Shiny',
+    spotlightTierCVerdict: 'Pouze Shiny & 1h bonus – bez využití v PvE/PvP metě.',
+    stardust4xLabel: '4× Stardust za výhry',
+    eliteMoveTag: 'Elite TM',
+    hundoLabel: '100% IV:',
+  },
+  en: {
+    backToCalendar: 'Back to Event Calendar',
+    activeRaids: 'Active Raid Bosses',
+    strategyGuides: 'Strategy Guides',
+    endedPrefix: 'This event has ended',
+    endedSuffix: 'Below is the archived factual summary.',
+    viewActiveEvents: 'Active events →',
+    bonusesTitle: 'Confirmed Bonuses',
+    researchTitle: 'Field Research Tasks',
+    attacksTitle: 'Featured Attacks',
+    bossBreakdownTitle: '4★+ Raid Boss Breakdown & Top Counters',
+    maxBossBreakdownTitle: 'Gigantamax / 5★ Max Boss Breakdown & Counters',
+    compactBossTitle: '1★ & 3★ Raid Bosses',
+    compactMaxTitle: 'Dynamax Max Battle Bosses',
+    highlightsTitle: 'Highlighted Pokémon (High-Meta & Unique Value)',
+    wildSpawnsTitle: 'Full Wild Spawn Roster',
+    spotlightTitle: 'Spotlight Hour – Quick Summary',
+    gblTitle: 'Active GO Battle League Rotation & Top Meta',
+    relatedTitle: 'More Live & Upcoming Events',
+    viewFullCalendar: 'Full Calendar →',
+    pokedexLink: 'Pokédex →',
+    tierLabel: 'Tier',
+    typeLabel: 'Type',
+    weatherLabel: 'Weather',
+    hundoLv20: '100% IV (Lv 20)',
+    hundoLv25: 'Weather Boost (Lv 25)',
+    mpCostLabel: 'Entry Cost',
+    lobbyLabel: 'Lobby Size',
+    weaknessesLabel: 'Weaknesses:',
+    counterCol: 'Top Counter',
+    fastMoveCol: 'Fast Move',
+    chargedMoveCol: 'Charged Move',
+    megaCandyLabel: 'Mega for Bonus Candy:',
+    shinyAvailable: 'Shiny Available ✨',
+    shinyUnavailable: 'No Shiny',
+    spotlightTierCVerdict: 'Shiny & 1-hour bonus only — no PvE/PvP meta value.',
+    stardust4xLabel: '4× Win Stardust',
+    eliteMoveTag: 'Elite TM',
+    hundoLabel: '100% IV:',
+  },
+  ja: {
+    backToCalendar: 'イベントカレンダーへ戻る',
+    activeRaids: '現在のレイドボス',
+    strategyGuides: '攻略ガイド一覧',
+    endedPrefix: 'このイベントは終了しました',
+    endedSuffix: '以下はアーカイブされたイベント情報です。',
+    viewActiveEvents: '開催中のイベント →',
+    bonusesTitle: '確認済みボーナス',
+    researchTitle: 'フィールドリサーチ',
+    attacksTitle: '特別なわざ',
+    bossBreakdownTitle: '★4以上レイドボス攻略＆対策カウンター',
+    maxBossBreakdownTitle: 'キョダイマックス・★5マックスボス対策',
+    compactBossTitle: '★1・★3 レイドボス',
+    compactMaxTitle: 'ダイマックス・マックスバトルボス',
+    highlightsTitle: '注目ポケモン（環境トップ＆特殊ボーナス）',
+    wildSpawnsTitle: '野生出現ポケモン一覧',
+    spotlightTitle: 'スポットライトアワー概要',
+    gblTitle: '開催中のGOバトルリーグ＆環境トップ',
+    relatedTitle: 'その他の開催中・今後のイベント',
+    viewFullCalendar: 'カレンダー一覧 →',
+    pokedexLink: '図鑑 →',
+    tierLabel: 'ティア',
+    typeLabel: 'タイプ',
+    weatherLabel: '天候ブースト',
+    hundoLv20: '100% IV (PL20)',
+    hundoLv25: '天候ブースト (PL25)',
+    mpCostLabel: '必要粒子',
+    lobbyLabel: '推奨人数',
+    weaknessesLabel: '弱点タイプ:',
+    counterCol: '対策ポケモン',
+    fastMoveCol: '通常技',
+    chargedMoveCol: 'ゲージ技',
+    megaCandyLabel: 'アメ増加メガシンカ:',
+    shinyAvailable: '色違い実装 ✨',
+    shinyUnavailable: '色違い未実装',
+    spotlightTierCVerdict: '色違い＆1時間ボーナス狙い専用（PvE/PvP環境外）。',
+    stardust4xLabel: '勝利リワードすな4倍',
+    eliteMoveTag: 'すごいわざマシン',
+    hundoLabel: '100% IV:',
+  },
+  ru: {
+    backToCalendar: 'Назад к календарю',
+    activeRaids: 'Текущие Рейды',
+    strategyGuides: 'Стратегические гайды',
+    endedPrefix: 'Событие завершилось',
+    endedSuffix: 'Ниже представлена архивная сводка фактов.',
+    viewActiveEvents: 'Активные события →',
+    bonusesTitle: 'Подтверждённые бонусы',
+    researchTitle: 'Полевые исследования',
+    attacksTitle: 'Особые атаки',
+    bossBreakdownTitle: 'Разбор 4★+ боссов и лучшие контры',
+    maxBossBreakdownTitle: 'Разбор Гигантамакс / 5★ Макс-босса',
+    compactBossTitle: '1★ и 3★ Рейд-боссы',
+    compactMaxTitle: 'Динамакс Макс-боссы',
+    highlightsTitle: 'Ключевые покемоны (Мета и уникальные бонусы)',
+    wildSpawnsTitle: 'Полный список диких спавнов',
+    spotlightTitle: 'Час спавна — краткая сводка',
+    gblTitle: 'Активная ротация GO Battle League и топ меты',
+    relatedTitle: 'Другие события Pokémon GO',
+    viewFullCalendar: 'Весь календарь →',
+    pokedexLink: 'Покедекс →',
+    tierLabel: 'Тир',
+    typeLabel: 'Тип',
+    weatherLabel: 'Погода',
+    hundoLv20: '100% IV (Ур. 20)',
+    hundoLv25: 'Погода (Ур. 25)',
+    mpCostLabel: 'Стоимость',
+    lobbyLabel: 'Тренеров',
+    weaknessesLabel: 'Уязвимости:',
+    counterCol: 'Топ контр',
+    fastMoveCol: 'Быстрая атака',
+    chargedMoveCol: 'Заряженная атака',
+    megaCandyLabel: 'Мега для конфет:',
+    shinyAvailable: 'Доступен Shiny ✨',
+    shinyUnavailable: 'Без Shiny',
+    spotlightTierCVerdict: 'Только Shiny и часовой бонус — вне PvE/PvP меты.',
+    stardust4xLabel: '4× Пыли за победы',
+    eliteMoveTag: 'Elite TM',
+    hundoLabel: '100% IV:',
+  },
+};
+
 export const revalidate = 300;
-
-function readJsonFileSafe(relFromBackend: string): any {
-  try {
-    const candidates = [
-      path.join(process.cwd(), '..', 'backend', relFromBackend),
-      path.join(process.cwd(), 'backend', relFromBackend),
-    ];
-    for (const filePath of candidates) {
-      if (fs.existsSync(filePath)) {
-        return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      }
-    }
-  } catch {
-    // ignore fs read errors
-  }
-  return null;
-}
-
-function getLocalCachedEvents(): EventData[] {
-  const listCache = readJsonFileSafe('events_list_cache.json');
-  const customCache = readJsonFileSafe('custom_events.json');
-  const combined: EventData[] = [];
-  const seen = new Set<string>();
-
-  const addList = (arr: any) => {
-    if (!Array.isArray(arr)) return;
-    for (const item of arr) {
-      const id = item?.eventID || item?.id;
-      if (id && !seen.has(id)) {
-        seen.add(id);
-        combined.push({ ...item, eventID: id });
-      }
-    }
-  };
-
-  addList(customCache);
-  addList(listCache);
-  return combined;
-}
-
-function getLocalCachedEventDetails(slug: string): any {
-  const perFile = readJsonFileSafe(path.join('.cache', `details_${slug}.json`));
-  if (perFile) {
-    return perFile.details || perFile;
-  }
-  const allDetails = readJsonFileSafe('event_details_cache.json');
-  if (allDetails && allDetails[slug]) {
-    return allDetails[slug].details || allDetails[slug];
-  }
-  return null;
-}
 
 export async function generateStaticParams() {
   const languages: Language[] = ['cs', 'en', 'ja', 'ru'];
@@ -93,9 +280,10 @@ export async function generateStaticParams() {
     const res = await apiFetch('/api/events', { next: { revalidate: 3600 } });
     if (res.ok) {
       const data = await res.json();
-      const events: EventData[] = data.events || data || [];
+      const events: EventData[] = Array.isArray(data) ? data : data.events || [];
       events.forEach((e) => {
-        if (e.eventID) slugSet.add(e.eventID);
+        const id = e.eventID || (e as any).id;
+        if (id) slugSet.add(id);
       });
     }
   } catch (e) {
@@ -127,8 +315,12 @@ async function fetchEventsAndDetail(
   slug: string
 ): Promise<{ event: EventData | null; rawDetails: any; allEvents: EventData[] }> {
   const localEvents = getLocalCachedEvents();
-  let allEvents: EventData[] = [...localEvents];
-  let detail: EventData | null = localEvents.find((e) => e.eventID === slug) || null;
+  const mergedMap = new Map<string, EventData>();
+  localEvents.forEach((e) => {
+    if (e.eventID) mergedMap.set(e.eventID, e);
+  });
+
+  let detail: EventData | null = mergedMap.get(slug) || null;
   let rawDetails: any = getLocalCachedEventDetails(slug);
 
   try {
@@ -137,31 +329,33 @@ async function fetchEventsAndDetail(
       const data = await resAll.json();
       const fetchedList: EventData[] = Array.isArray(data) ? data : data.events || [];
       if (fetchedList.length > 0) {
-        const mergedMap = new Map<string, EventData>();
-        localEvents.forEach((e) => mergedMap.set(e.eventID, e));
         fetchedList.forEach((e) => {
-          if (e.eventID) mergedMap.set(e.eventID, { ...(mergedMap.get(e.eventID) || {}), ...e });
+          const id = e.eventID || (e as any).id;
+          if (id) {
+            mergedMap.set(id, mergeEventRecords(mergedMap.get(id), { ...e, eventID: id }));
+          }
         });
-        allEvents = Array.from(mergedMap.values());
         detail = mergedMap.get(slug) || detail;
       }
     }
   } catch {}
 
-  try {
-    const res = await apiFetch(`/api/events/${slug}`, { next: { revalidate: 300 } });
-    if (res.ok) {
-      const data = await res.json();
-      const fetchedDetail = data.event || data;
-      if (fetchedDetail && fetchedDetail.eventID) {
-        detail = { ...(detail || {}), ...fetchedDetail };
+  if (!detail) {
+    try {
+      const res = await apiFetch(`/api/events/${encodeURIComponent(slug)}`, { next: { revalidate: 300 } });
+      if (res.ok) {
+        const data = await res.json();
+        const fetchedDetail = data.event || data;
+        if (fetchedDetail && (fetchedDetail.eventID || fetchedDetail.id)) {
+          detail = { ...fetchedDetail, eventID: fetchedDetail.eventID || fetchedDetail.id };
+        }
       }
-    }
-  } catch {}
+    } catch {}
+  }
 
   if (!rawDetails) {
     try {
-      const resDetails = await apiFetch(`/api/events/${slug}/details`, { next: { revalidate: 3600 } });
+      const resDetails = await apiFetch(`/api/events/${encodeURIComponent(slug)}/details`, { next: { revalidate: 3600 } });
       if (resDetails.ok) {
         const dJson = await resDetails.json();
         rawDetails = dJson.details || dJson;
@@ -169,7 +363,7 @@ async function fetchEventsAndDetail(
     } catch {}
   }
 
-  return { event: detail, rawDetails, allEvents };
+  return { event: detail, rawDetails, allEvents: Array.from(mergedMap.values()) };
 }
 
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
@@ -186,22 +380,22 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
     };
   }
 
-  const title = event.name;
+  const title = event.localizedName?.[validLang]?.trim() || event.name;
   const canonicalUrl = `https://pogoevents.app/${validLang}/events/${slug}`;
   const bannerImage = resolveImage(event.image, event.eventType, event.name);
 
   const titleByLang: Record<Language, string> = {
-    cs: `${title} – Průvodce, Bonusy & Counters | Pokémon GO`,
+    cs: `${title} – Přehled, Bonusy & Counters | Pokémon GO`,
     en: `${title} – Event Guide, Bonuses & Counters | Pokémon GO`,
-    ja: `${title} – イベント攻略・ボーナス・対策まとめ | Pokémon GO`,
-    ru: `${title} – Гайд по событию, бонусы и контр-покемоны | Pokémon GO`,
+    ja: `${title} – イベント攻略・ボーナス・対策 | Pokémon GO`,
+    ru: `${title} – Событие, бонусы и контры | Pokémon GO`,
   };
 
   const descByLang: Record<Language, string> = {
-    cs: `Kompletní strategický průvodce událostí ${title} v Pokémon GO (${event.start?.slice(0, 10) || ''} – ${event.end?.slice(0, 10) || ''}). Aktivní bonusy, divoké spawny, raid counters, 100% IV CP tabulka a doporučené Mega evoluce.`,
-    en: `Complete strategy guide for ${title} in Pokémon GO (${event.start?.slice(0, 10) || ''} – ${event.end?.slice(0, 10) || ''}). Event schedule, active bonuses, raid boss counters, 100% IV CP chart, and wild spawns.`,
-    ja: `Pokémon GO イベント「${title}」（${event.start?.slice(0, 10) || ''}〜${event.end?.slice(0, 10) || ''}）の完全攻略ガイド。ボーナス、野生出現ポケモン、レイド対策、100% IV CP早見表。`,
-    ru: `Полный гайд по событию ${title} в Pokémon GO (${event.start?.slice(0, 10) || ''} – ${event.end?.slice(0, 10) || ''}). Расписание, бонусы, контр-покемоны для рейдов, 100% IV CP и спавны.`,
+    cs: `Přehled události ${title} v Pokémon GO (${event.start?.slice(0, 10) || ''} – ${event.end?.slice(0, 10) || ''}). Potvrzené bonusy, spawny, raid counters a 100% IV CP.`,
+    en: `Factual guide for ${title} in Pokémon GO (${event.start?.slice(0, 10) || ''} – ${event.end?.slice(0, 10) || ''}). Schedule, bonuses, raid counters, 100% IV CP, and spawns.`,
+    ja: `Pokémon GO「${title}」（${event.start?.slice(0, 10) || ''}〜${event.end?.slice(0, 10) || ''}）の攻略まとめ。ボーナス、出現ポケモン、レイド対策、100% IV CP。`,
+    ru: `Сводка события ${title} в Pokémon GO (${event.start?.slice(0, 10) || ''} – ${event.end?.slice(0, 10) || ''}). Расписание, бонусы, контр-покемоны и 100% IV CP.`,
   };
 
   const shouldIndex = isSitemapWorthyEvent(event);
@@ -231,6 +425,7 @@ export default async function EventPage({ params }: EventPageProps) {
   const { lang, slug } = await params;
   const validLanguages: Language[] = ['cs', 'en', 'ja', 'ru'];
   const validLang: Language = validLanguages.includes(lang as Language) ? (lang as Language) : 'en';
+  const ui = UI_COPY[validLang] || UI_COPY.en;
 
   const { event, rawDetails, allEvents } = await fetchEventsAndDetail(slug);
 
@@ -238,11 +433,21 @@ export default async function EventPage({ params }: EventPageProps) {
     notFound();
   }
 
-  const title = event.name;
+  const title = event.localizedName?.[validLang]?.trim() || event.name;
+  const localizedHeading = getLocalizedEventHeading(event, validLang);
   const canonicalUrl = `https://pogoevents.app/${validLang}/events/${slug}`;
   const bannerImage = resolveImage(event.image, event.eventType, event.name);
+  const hasRealBanner = isUsableHeroBanner(event.image);
+  const heroBannerSrc = hasRealBanner ? event.image : getFallbackBannerForType(event.eventType);
   const staticSpecial = getSpecialEventDetails(event.eventID, event.name);
   const mergedDetails = staticSpecial || rawDetails || {};
+
+  // Clean bonuses: filter out corrupted Cyrillic leaks on Czech pages
+  const preLocalizedBonuses = Array.isArray(event.localizedBonuses?.[validLang])
+    ? event.localizedBonuses![validLang].filter(
+        (b) => Boolean(b) && !(validLang === 'cs' && /[\u0400-\u04ff]/.test(b))
+      )
+    : [];
 
   const rawBonuses: any[] =
     (event as any).bonuses ||
@@ -250,16 +455,20 @@ export default async function EventPage({ params }: EventPageProps) {
     (event as any).extraData?.communityday?.bonuses ||
     mergedDetails?.bonuses ||
     [];
-  const bonuses: string[] = Array.from(
-    new Set(
-      rawBonuses
-        .map((b) => {
-          const raw = typeof b === 'string' ? b : extractLocalizedText(b?.text || b, validLang);
-          return localizeEventBonus(raw, validLang);
-        })
-        .filter((b): b is string => Boolean(b))
-    )
-  );
+
+  const bonuses: string[] =
+    preLocalizedBonuses.length > 0
+      ? Array.from(new Set(preLocalizedBonuses))
+      : Array.from(
+          new Set(
+            rawBonuses
+              .map((b) => {
+                const raw = typeof b === 'string' ? b : extractLocalizedText(b?.text || b, validLang);
+                return localizeEventBonus(raw, validLang);
+              })
+              .filter((b): b is string => Boolean(b))
+          )
+        );
 
   const rawSpawns: any[] =
     (event as any).spawns ||
@@ -267,15 +476,23 @@ export default async function EventPage({ params }: EventPageProps) {
     (event as any).extraData?.communityday?.spawns ||
     mergedDetails?.spawns ||
     [];
-  const spawns: { name: string; canBeShiny?: boolean }[] = rawSpawns
-    .map((s) =>
-      typeof s === 'string'
-        ? { name: s }
-        : {
-            name: extractLocalizedText(s?.name || s, validLang),
-            canBeShiny: Boolean(s?.canBeShiny || s?.isShinyAvailable),
-          }
-    )
+  const spawns = rawSpawns
+    .map((s) => {
+      const enName = typeof s === 'string' ? s : extractLocalizedText(s?.name || s, 'en');
+      const displayName =
+        getPokemonName(enName, validLang) ||
+        (typeof s === 'string' ? s : extractLocalizedText(s?.name || s, validLang));
+      const art = getPokemonArtworkWithFallback(enName, false);
+      const catalogSlug = art.dexId && POKEDEX_MAP[art.dexId] ? POKEDEX_MAP[art.dexId].slug : null;
+      return {
+        rawName: enName,
+        name: displayName,
+        canBeShiny: Boolean(typeof s === 'object' && (s?.canBeShiny || s?.isShinyAvailable)),
+        imageUrl: art.imageUrl,
+        fallbackUrl: art.fallbackUrl,
+        slug: catalogSlug,
+      };
+    })
     .filter((s) => Boolean(s.name));
 
   const rawResearch: any[] = mergedDetails?.research || [];
@@ -287,6 +504,10 @@ export default async function EventPage({ params }: EventPageProps) {
     .filter((r) => Boolean(r.task));
 
   const intel = buildEventIntelligence(event, mergedDetails, validLang);
+  const heroSpotlightPokemon =
+    intel.archetype === 'gbl' || intel.archetype === 'announcement'
+      ? []
+      : intel.featuredPokemon.slice(0, 5);
   const isExpired = event.end ? new Date(event.end).getTime() < Date.now() : false;
 
   const relatedEvents = allEvents
@@ -296,12 +517,9 @@ export default async function EventPage({ params }: EventPageProps) {
   const sanitizedEventForCard = sanitizeExternalMediaForSsr(event);
   const sanitizedDetailsForCard = sanitizeExternalMediaForSsr(mergedDetails);
 
-  const articleHeadlineByLang: Record<Language, string> = {
-    cs: `${title} – Strategický průvodce, bonusy a counters | Pokémon GO`,
-    en: `${title} – Pokémon GO Strategy Guide, Bonuses & Counters`,
-    ja: `${title} – Pokémon GO 攻略ガイド・ボーナス・対策`,
-    ru: `${title} – Гайд по событию, бонусы и контр-покемоны | Pokémon GO`,
-  };
+  const dateRangeDisplay = event.end
+    ? `${event.start?.replace('T', ' ').slice(0, 16)} – ${event.end?.replace('T', ' ').slice(0, 16)}`
+    : event.start?.replace('T', ' ').slice(0, 16) || '';
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -313,23 +531,17 @@ export default async function EventPage({ params }: EventPageProps) {
         endDate: event.end,
         eventStatus: isExpired ? 'https://schema.org/EventCompleted' : 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
-        location: {
-          '@type': 'VirtualLocation',
-          url: canonicalUrl,
-        },
+        location: { '@type': 'VirtualLocation', url: canonicalUrl },
         image: [bannerImage],
-        description: intel.editorialSections[0]?.paragraphs[0] || title,
-        organizer: {
-          '@type': 'Organization',
-          name: 'Niantic / Scopely',
-          url: 'https://pokemongolive.com',
-        },
+        description: intel.leadSummary || title,
+        organizer: { '@type': 'Organization', name: 'Niantic / Scopely', url: 'https://pokemongolive.com' },
       },
       {
         '@type': 'Article',
-        headline: articleHeadlineByLang[validLang] || articleHeadlineByLang.en,
-        description: intel.editorialSections[0]?.paragraphs[0] || title,
+        headline: `${title} | Pokémon GO`,
+        description: intel.leadSummary || title,
         url: canonicalUrl,
+        dateModified: '2026-12-02T12:00:00Z',
         author: { '@type': 'Person', name: 'David Faltus', url: `https://pogoevents.app/${validLang}/about` },
         publisher: {
           '@type': 'Organization',
@@ -342,10 +554,7 @@ export default async function EventPage({ params }: EventPageProps) {
         mainEntity: intel.faqs.map((f) => ({
           '@type': 'Question',
           name: f.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: f.answer,
-          },
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
         })),
       },
       {
@@ -359,354 +568,413 @@ export default async function EventPage({ params }: EventPageProps) {
   };
 
   return (
-    <div className="standalone-event-hub" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className={`standalone-event-hub archetype-${intel.archetype}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Top Breadcrumb & Back Navigation */}
-      <nav
-        aria-label="Breadcrumb"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '10px',
-        }}
-      >
-        <Link
-          href={`/${validLang}`}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '8px 16px',
-            borderRadius: '12px',
-            backgroundColor: 'var(--bg-card)',
-            border: '1px solid var(--border-color)',
-            color: 'var(--text-primary)',
-            textDecoration: 'none',
-            fontWeight: 700,
-            fontSize: '0.86rem',
-          }}
-        >
-          ← {validLang === 'cs' ? 'Zpět na živý kalendář událostí' : validLang === 'ja' ? 'イベントカレンダーへ戻る' : validLang === 'ru' ? 'Назад к календарю событий' : 'Back to Live Event Calendar'}
+      {/* Top Breadcrumb & Quick Links */}
+      <nav aria-label="Breadcrumb" className="event-top-nav">
+        <Link href={`/${validLang}`} className="event-nav-pill">
+          ← {ui.backToCalendar}
         </Link>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <Link
-            href={`/${validLang}/raids`}
-            style={{
-              padding: '8px 14px',
-              borderRadius: '12px',
-              backgroundColor: 'var(--bg-card)',
-              border: '1px solid var(--border-color)',
-              color: 'var(--cyan-accent)',
-              textDecoration: 'none',
-              fontWeight: 700,
-              fontSize: '0.82rem',
-            }}
-          >
-            ⚔️ {validLang === 'cs' ? 'Aktuální Raid Bossi' : validLang === 'ja' ? '現在のレイドボス' : validLang === 'ru' ? 'Текущие Рейды' : 'Active Raid Bosses'}
+          <Link href={`/${validLang}/raids`} className="event-nav-pill cyan">
+            ⚔️ {ui.activeRaids}
           </Link>
-          <Link
-            href={`/${validLang}/guides`}
-            style={{
-              padding: '8px 14px',
-              borderRadius: '12px',
-              backgroundColor: 'var(--bg-card)',
-              border: '1px solid var(--border-color)',
-              color: 'var(--accent-color)',
-              textDecoration: 'none',
-              fontWeight: 700,
-              fontSize: '0.82rem',
-            }}
-          >
-            📚 {validLang === 'cs' ? 'Strategické návody' : validLang === 'ja' ? '攻略ガイド一覧' : validLang === 'ru' ? 'Стратегические гайды' : 'Strategy Guides'}
+          <Link href={`/${validLang}/guides`} className="event-nav-pill accent">
+            📚 {ui.strategyGuides}
           </Link>
         </div>
       </nav>
 
-      {/* Hero Editorial Article Card */}
-      <article
-        className="seo-entity-summary card"
-        style={{
-          padding: '22px 24px',
-          borderRadius: '16px',
-          border: '1px solid var(--border-color)',
-          backgroundColor: 'var(--bg-card)',
-        }}
-      >
-        {isExpired && (
-          <div
-            style={{
-              padding: '10px 14px',
-              marginBottom: '16px',
-              borderRadius: '12px',
-              backgroundColor: 'rgba(245, 158, 11, 0.12)',
-              border: '1px solid rgba(245, 158, 11, 0.35)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '8px',
-              fontSize: '0.86rem',
-              color: '#fbbf24',
-            }}
-          >
-            <span>
-              ⏱️{' '}
-              {validLang === 'cs'
-                ? `Tato událost již skončila (${event.end?.slice(0, 10)}). Níže najdete archivovaný přehled bonusů, spawnů a statistik.`
-                : validLang === 'ja'
-                  ? `このイベントは終了しました（${event.end?.slice(0, 10)}）。以下はアーカイブされた攻略情報です。`
-                  : validLang === 'ru'
-                    ? `Это событие уже завершилось (${event.end?.slice(0, 10)}). Ниже представлен архивный разбор.`
-                    : `This event has ended (${event.end?.slice(0, 10)}). Below is the archived strategy guide and boss breakdown.`}
-            </span>
-            <Link
-              href={`/${validLang}`}
-              style={{
-                color: '#ffffff',
-                backgroundColor: 'rgba(245, 158, 11, 0.25)',
-                padding: '4px 10px',
-                borderRadius: '8px',
-                textDecoration: 'none',
-                fontWeight: 700,
-                fontSize: '0.82rem',
-              }}
-            >
-              {validLang === 'cs' ? 'Zobrazit probíhající události →' : validLang === 'ja' ? '開催中のイベントを見る →' : validLang === 'ru' ? 'Текущие события →' : 'View active events →'}
-            </Link>
-          </div>
-        )}
+      {/* Hero Visual Header + Concise Factual Lead + Compact Action Bar */}
+      <article className="seo-entity-summary event-hero-card">
+        <div className="event-hero-visual">
+          <EventHeroBannerImg
+            src={heroBannerSrc}
+            alt={title}
+            fallbackBanner={getFallbackBannerForType(event.eventType)}
+            className="event-hero-banner-img"
+          />
+          <div className="event-hero-scrim" />
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginBottom: '10px' }}>
-          <span
-            style={{
-              padding: '4px 10px',
-              borderRadius: '20px',
-              background: 'var(--accent-gradient)',
-              color: '#ffffff',
-              fontSize: '0.75rem',
-              fontWeight: 800,
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-            }}
-          >
-            {event.heading || event.eventType}
-          </span>
-          <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-            📅 {event.start?.replace('T', ' ').slice(0, 16)} – {event.end?.replace('T', ' ').slice(0, 16)}
-          </span>
+          <div className="event-hero-inner">
+            <div className="event-hero-meta">
+              <div className="event-hero-badges-row">
+                <span className="event-type-pill">{localizedHeading}</span>
+                {dateRangeDisplay && <span className="event-hero-date-pill">📅 {dateRangeDisplay}</span>}
+              </div>
+              <h1 className="event-hero-title">{title}</h1>
+            </div>
+
+            {heroSpotlightPokemon.length > 0 && (
+              <div className="event-hero-spotlight-strip" aria-label="Featured Pokémon">
+                {heroSpotlightPokemon.map((fp) => (
+                  <Link
+                    key={fp.key}
+                    href={`/${validLang}/pokedex/${fp.slug}`}
+                    className="event-hero-mon-pedestal"
+                    title={fp.localizedName}
+                  >
+                    <PokemonArtworkImg
+                      src={fp.imageUrl}
+                      fallbackSrc={fp.fallbackUrl}
+                      pokemonName={fp.name}
+                      alt={fp.localizedName}
+                      width={60}
+                      height={60}
+                      priority={true}
+                      className="event-hero-mon-img"
+                    />
+                    <span className="event-hero-mon-name">
+                      {fp.localizedName}
+                      {fp.canBeShiny ? ' ✨' : ''}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        <h1 style={{ fontSize: '1.6rem', fontWeight: 850, margin: '0 0 14px 0', letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
-          {title}
-        </h1>
+        <div className="event-hero-body">
+          {isExpired && (
+            <div className="event-expired-banner">
+              <span>
+                ⏱️ {ui.endedPrefix} ({event.end?.slice(0, 10)}). {ui.endedSuffix}
+              </span>
+              <Link href={`/${validLang}`} className="event-expired-link">
+                {ui.viewActiveEvents}
+              </Link>
+            </div>
+          )}
 
-        {intel.editorialSections.map((sec, idx) => (
-          <div key={idx} style={{ marginBottom: '16px' }}>
-            <h2 style={{ fontSize: '1.12rem', fontWeight: 800, margin: '0 0 8px 0', color: 'var(--text-primary)' }}>
-              {sec.heading}
-            </h2>
-            {sec.paragraphs.map((p, pIdx) => (
-              <p
-                key={pIdx}
-                style={{
-                  margin: '0 0 10px 0',
-                  fontSize: '0.9rem',
-                  color: 'var(--text-secondary)',
-                  lineHeight: 1.65,
-                }}
-              >
-                {p}
-              </p>
-            ))}
-          </div>
-        ))}
+          <p className="event-lead-summary">{intel.leadSummary}</p>
 
-        {/* Confirmed Bonuses, Spawns & Field Research Summary */}
-        {(bonuses.length > 0 || spawns.length > 0 || researchTasks.length > 0) && (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: '14px',
-              marginTop: '16px',
-              paddingTop: '16px',
-              borderTop: '1px solid var(--border-color)',
-              alignItems: 'start',
-            }}
-          >
-            {bonuses.length > 0 && (
-              <div
-                style={{
-                  padding: '14px 16px',
-                  borderRadius: '14px',
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                }}
-              >
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: '0 0 8px 0', color: '#4ade80' }}>
-                  🎁 {validLang === 'cs' ? 'Potvrzené herní bonusy' : validLang === 'ja' ? 'イベントボーナス' : validLang === 'ru' ? 'Активные бонусы' : 'Confirmed Event Bonuses'}
-                </h3>
-                <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                  {bonuses.map((b, i) => (
-                    <li key={i} style={{ marginBottom: '4px' }}>{b}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {spawns.length > 0 && (
-              <div
-                style={{
-                  padding: '14px 16px',
-                  borderRadius: '14px',
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                }}
-              >
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: '0 0 8px 0', color: 'var(--cyan-accent)' }}>
-                  🌿 {validLang === 'cs' ? 'Divoké spawny a debuty' : validLang === 'ja' ? '野生出現ポケモン' : validLang === 'ru' ? 'Спавны в дикой природе' : 'Featured Wild Spawns'}
-                </h3>
-                <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                  {spawns.map((s) => `${s.name}${s.canBeShiny ? ' ✨' : ''}`).join(', ')}
-                </p>
-              </div>
-            )}
-
-            {researchTasks.length > 0 && (
-              <div
-                style={{
-                  padding: '14px 16px',
-                  borderRadius: '14px',
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                }}
-              >
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: '0 0 8px 0', color: '#facc15' }}>
-                  📋 {validLang === 'cs' ? 'Field Research úkoly' : validLang === 'ja' ? 'フィールドリサーチ' : validLang === 'ru' ? 'Полевые квесты' : 'Event Field Research'}
-                </h3>
-                <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  {researchTasks.slice(0, 8).map((r, i) => (
-                    <li key={i} style={{ marginBottom: '4px' }}>
-                      <strong>{r.task}</strong> → {r.reward}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        )}
+          {/* Compact Action Bar + Lazy Infographic PNG Export Drawer (replaces heavy embedded EventCard) */}
+          <EventInfographicDrawer
+            event={sanitizedEventForCard}
+            lang={validLang}
+            specialDetails={sanitizedDetailsForCard}
+            searchString={intel.searchString}
+          />
+        </div>
       </article>
 
-      {/* Raid & Max Battle Boss Counters Intelligence Section */}
-      {intel.bossBreakdowns.length > 0 && (
-        <section
-          className="card"
-          style={{
-            padding: '22px 24px',
-            borderRadius: '16px',
-            border: '1px solid var(--border-color)',
-            backgroundColor: 'var(--bg-card)',
-          }}
-        >
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 14px 0', color: 'var(--text-primary)' }}>
-            ⚔️{' '}
-            {validLang === 'cs'
-              ? 'Rozbor Raid / Max Battle Bossů: Slabosti, 100% IV CP a Nejlepší Counters'
-              : validLang === 'ja'
-                ? 'レイド・マックスバトルボス対策：弱点・100% IV CP・最強カウンター'
-                : validLang === 'ru'
-                  ? 'Разбор боссов: уязвимости, 100% IV CP и лучшие контр-покемоны'
-                  : 'Raid & Max Battle Boss Breakdown: Weaknesses, 100% IV CP & Top Counters'}
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            {intel.bossBreakdowns.map((boss) => (
+      {/* ── ARCHETYPE: SPOTLIGHT HOUR (Single-Screen Compact Card) ──────── */}
+      {intel.archetype === 'spotlight' && intel.spotlightSummary && (
+        <section className="standalone-event-card event-spotlight-card">
+          <h2 className="event-section-heading">🔦 {ui.spotlightTitle}</h2>
+
+          {intel.spotlightSummary.bonusLabel && (
+            <div className="event-spotlight-bonus-pill">
+              🎁 {intel.spotlightSummary.bonusLabel}
+            </div>
+          )}
+
+          <div className="event-spotlight-mons-grid">
+            {intel.spotlightSummary.pokemon.map((mon) => (
               <div
-                key={boss.dexId}
-                style={{
-                  padding: '16px 18px',
-                  borderRadius: '14px',
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                }}
+                key={`${mon.dexId}-${mon.name}`}
+                className={`event-highlight-card ${mon.traits.tier === 'high-meta' ? 'tier-a' : ''}`}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <img
-                      src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${boss.dexId}.png`}
+                <div className="event-highlight-head">
+                  <PokemonArtworkImg
+                    src={mon.imageUrl}
+                    fallbackSrc={mon.fallbackUrl}
+                    pokemonName={mon.name}
+                    alt={mon.localizedName}
+                    width={62}
+                    height={62}
+                  />
+                  <div>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: '0 0 3px 0' }}>
+                      <Link
+                        href={`/${validLang}/pokedex/${mon.slug}`}
+                        style={{ color: 'var(--text-primary)', textDecoration: 'none' }}
+                      >
+                        {mon.localizedName} (#{mon.dexId})
+                      </Link>
+                    </h3>
+                    <div className="event-badges-row">
+                      <span className={`event-trait-badge ${mon.canBeShiny ? 'extra-stardust' : 'costume'}`}>
+                        {mon.canBeShiny ? ui.shinyAvailable : ui.shinyUnavailable}
+                      </span>
+                      <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                        {mon.localizedTypes.join(' / ')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Smart 3-Tier Verdict */}
+                {mon.traits.tier === 'none' ? (
+                  <div className="event-spotlight-verdict-none">{ui.spotlightTierCVerdict}</div>
+                ) : (
+                  <div className="event-badges-row">
+                    {mon.traits.highMetaReasons[validLang].map((reason, idx) => (
+                      <span key={`hm-${idx}`} className="event-trait-badge meta">
+                        ⚡ {reason}
+                      </span>
+                    ))}
+                    {mon.traits.badges.map((b, idx) => (
+                      <span key={`ub-${idx}`} className={`event-trait-badge ${b.type}`}>
+                        {b.label[validLang] || b.label.en}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="event-highlight-meta">
+                  <div>
+                    <strong>{ui.megaCandyLabel}</strong>{' '}
+                    <span style={{ color: 'var(--accent-color)', fontWeight: 700 }}>
+                      {mon.recommendedMegas.join(', ')}
+                    </span>
+                  </div>
+                  {mon.traits.tier !== 'none' && (
+                    <div>
+                      <strong>{ui.hundoLabel}</strong> Lv 20{' '}
+                      <span className="gold-hundo-text">{mon.cpLv20} CP</span> • Lv 50{' '}
+                      <strong>{mon.cpLv50} CP</strong>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── ARCHETYPE: GBL ROTATION ─────────────────────────────────────── */}
+      {intel.archetype === 'gbl' && (
+        <section className="standalone-event-card">
+          <h2 className="event-section-heading">🏆 {ui.gblTitle}</h2>
+
+          {intel.gblInfo && (
+            <div className="event-gbl-leagues-bar">
+              {intel.gblInfo.leagues.map((lgName, idx) => (
+                <span key={idx} className="event-gbl-league-pill">
+                  ⚔️ {lgName}
+                </span>
+              ))}
+              {intel.gblInfo.stardustBonus4x && (
+                <span className="event-gbl-dust-pill">✨ {ui.stardust4xLabel}</span>
+              )}
+            </div>
+          )}
+
+          {intel.gblBreakdowns.length > 0 && (
+            <div className="event-gbl-grid">
+              {intel.gblBreakdowns.map((lg) => (
+                <div key={lg.leagueKey} className="event-fact-box">
+                  <h3 className="event-fact-box-title cyan">{lg.leagueTitle}</h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {lg.topPicks.map((p) => (
+                      <div key={p.dexId} className="event-gbl-pick-row">
+                        <div className="event-gbl-pick-left">
+                          <PokemonArtworkImg
+                            src={p.imageUrl}
+                            fallbackSrc={p.fallbackUrl}
+                            pokemonName={p.name}
+                            alt={p.localizedName}
+                            width={34}
+                            height={34}
+                          />
+                          <div>
+                            <strong>#{p.rank}</strong>{' '}
+                            <Link
+                              href={`/${validLang}/pokedex/${p.slug}`}
+                              style={{ color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none' }}
+                            >
+                              {p.localizedName}
+                            </Link>
+                            {p.moveset && (
+                              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{p.moveset}</div>
+                            )}
+                          </div>
+                        </div>
+                        <span style={{ fontWeight: 800, color: '#4ade80', whiteSpace: 'nowrap' }}>
+                          {p.score} pt
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ── CONFIRMED BONUSES & RESEARCH (All non-spotlight archetypes when populated) ── */}
+      {intel.archetype !== 'spotlight' &&
+        (bonuses.length > 0 || researchTasks.length > 0) && (
+          <section className="standalone-event-card">
+            <div className="event-facts-grid">
+              {bonuses.length > 0 && (
+                <div className="event-fact-box">
+                  <h2 className="event-fact-box-title green">🎁 {ui.bonusesTitle}</h2>
+                  <ul className="event-fact-list">
+                    {bonuses.map((b, i) => (
+                      <li key={i}>{b}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {researchTasks.length > 0 && (
+                <div className="event-fact-box">
+                  <h2 className="event-fact-box-title gold">📋 {ui.researchTitle}</h2>
+                  <ul className="event-fact-list">
+                    {researchTasks.slice(0, 8).map((r, i) => (
+                      <li key={i}>
+                        <strong>{r.task}</strong> → {r.reward}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+      {/* ── 4★+ RAID & GIGANTAMAX / 5★ MAX BOSS BREAKDOWNS (Strict 4★+ Gate) ── */}
+      {intel.bossBreakdowns.length > 0 && (
+        <section className="standalone-event-card">
+          <h2 className="event-section-heading">
+            ⚔️ {intel.archetype === 'max' ? ui.maxBossBreakdownTitle : ui.bossBreakdownTitle}
+          </h2>
+          <div className="event-boss-stack">
+            {intel.bossBreakdowns.map((boss) => (
+              <div key={`${boss.dexId}-${boss.name}`} className="event-boss-card">
+                <div className="event-boss-header">
+                  <div className="event-boss-identity">
+                    <PokemonArtworkImg
+                      src={boss.imageUrl}
+                      fallbackSrc={boss.fallbackUrl}
+                      pokemonName={boss.name}
                       alt={boss.localizedName}
-                      width={56}
-                      height={56}
-                      style={{ objectFit: 'contain' }}
+                      width={62}
+                      height={62}
                     />
                     <div>
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: 0 }}>
-                        <Link href={`/${validLang}/pokedex/${boss.slug}`} style={{ color: 'var(--text-primary)', textDecoration: 'none' }}>
-                          {boss.localizedName} (#{boss.dexId})
+                      <h3 className="event-boss-title">
+                        <span className={`event-trait-badge ${boss.isMaxBattle ? 'tier-max' : 'tier-boss'}`}>
+                          {boss.tierLabel}
+                        </span>
+                        <Link href={`/${validLang}/pokedex/${boss.slug}`}>
+                          {boss.localizedName} (#{boss.dexId}) {boss.canBeShiny ? '✨' : ''}
                         </Link>
                       </h3>
-                      <div style={{ fontSize: '0.83rem', color: 'var(--text-muted)' }}>
-                        {validLang === 'cs' ? 'Typ:' : validLang === 'ja' ? 'タイプ:' : validLang === 'ru' ? 'Тип:' : 'Type:'}{' '}
-                        <strong>{boss.localizedTypes.join(' / ')}</strong> •{' '}
-                        {validLang === 'cs' ? 'Doporučený tým:' : validLang === 'ja' ? '推奨人数:' : validLang === 'ru' ? 'Тренеров:' : 'Lobby size:'}{' '}
-                        <strong>{boss.recommendedTrainers}</strong>
+
+                      {/* Variant-Accurate Meta Verdict & Uniqueness Badges */}
+                      <div className="event-badges-row">
+                        {boss.traits.highMetaReasons[validLang].map((r, idx) => (
+                          <span key={`r-${idx}`} className="event-trait-badge meta">
+                            ⚡ {r}
+                          </span>
+                        ))}
+                        {boss.traits.badges
+                          .filter((b) => b.type !== 'special-form')
+                          .map((b, idx) => (
+                            <span key={`b-${idx}`} className={`event-trait-badge ${b.type}`}>
+                              {b.label[validLang] || b.label.en}
+                            </span>
+                          ))}
                       </div>
                     </div>
                   </div>
+
                   <Link
                     href={`/${validLang}/pokedex/${boss.slug}`}
-                    style={{
-                      fontSize: '0.82rem',
-                      fontWeight: 700,
-                      color: 'var(--cyan-accent)',
-                      textDecoration: 'none',
-                    }}
+                    style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--cyan-accent)', textDecoration: 'none' }}
                   >
-                    {validLang === 'cs'
-                      ? 'Otevřít v Pokédexu →'
-                      : validLang === 'ja'
-                        ? '図鑑で詳しく見る →'
-                        : validLang === 'ru'
-                          ? 'Открыть в Покедексе →'
-                          : 'View in Pokédex →'}
+                    {ui.pokedexLink}
                   </Link>
                 </div>
 
-                <p style={{ margin: '0 0 12px 0', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                  <strong>{validLang === 'cs' ? 'Slabosti bosse:' : validLang === 'ja' ? '弱点タイプ:' : validLang === 'ru' ? 'Уязвимости:' : 'Boss Weaknesses:'}</strong>{' '}
-                  {boss.weaknesses.join(', ')} |{' '}
-                  <strong>100% IV Hundo (Lv 20):</strong> <span className="gold-hundo-text">{boss.cpLv20} CP</span> |{' '}
-                  <strong>100% IV Weather Boost (Lv 25):</strong> <span className="gold-hundo-text">{boss.cpLv25} CP</span> |{' '}
-                  <strong>Max CP (Lv 50):</strong> {boss.cpLv50} CP
+                {/* Boss KPI Strip */}
+                <div className="event-kpi-strip">
+                  <div className="event-kpi-cell">
+                    <span className="event-kpi-label">{ui.typeLabel}</span>
+                    <span className="event-kpi-value">{boss.localizedTypes.join(' / ')}</span>
+                  </div>
+                  <div className="event-kpi-cell">
+                    <span className="event-kpi-label">{ui.hundoLv20}</span>
+                    <span className="event-kpi-value gold-hundo-text">{boss.cpLv20} CP</span>
+                  </div>
+                  {boss.isMaxBattle && boss.mpCost ? (
+                    <div className="event-kpi-cell">
+                      <span className="event-kpi-label">{ui.mpCostLabel}</span>
+                      <span className="event-kpi-value">{boss.mpCost} MP</span>
+                    </div>
+                  ) : (
+                    <div className="event-kpi-cell">
+                      <span className="event-kpi-label">{ui.hundoLv25}</span>
+                      <span className="event-kpi-value gold-hundo-text">{boss.cpLv25} CP</span>
+                    </div>
+                  )}
+                  {boss.weatherBoosts.length > 0 && !boss.isMaxBattle && (
+                    <div className="event-kpi-cell">
+                      <span className="event-kpi-label">{ui.weatherLabel}</span>
+                      <span className="event-kpi-value">{boss.weatherBoosts.join(' • ')}</span>
+                    </div>
+                  )}
+                  <div className="event-kpi-cell">
+                    <span className="event-kpi-label">{ui.lobbyLabel}</span>
+                    <span className="event-kpi-value">{boss.recommendedTrainers}</span>
+                  </div>
+                </div>
+
+                <p className="event-weakness-row">
+                  <strong>{ui.weaknessesLabel}</strong> {boss.weaknesses.join(', ')}
+                  {boss.pveSummary && (
+                    <>
+                      {' '}
+                      • <strong>PvE:</strong> {boss.pveSummary}
+                    </>
+                  )}
+                  {boss.maxSummary && (
+                    <>
+                      {' '}
+                      • <strong>Max:</strong> {boss.maxSummary}
+                    </>
+                  )}
                 </p>
 
                 {boss.counters.length > 0 && (
-                  <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                  <div className="event-counter-table-wrap">
+                    <table className="event-counter-table">
                       <thead>
-                        <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left', color: 'var(--text-muted)' }}>
-                          <th style={{ padding: '6px 8px' }}>#</th>
-                          <th style={{ padding: '6px 8px' }}>{validLang === 'cs' ? 'Doporučený Counter' : validLang === 'ja' ? '対策ポケモン' : validLang === 'ru' ? 'Контр-покемон' : 'Top Counter'}</th>
-                          <th style={{ padding: '6px 8px' }}>{validLang === 'cs' ? 'Rychlý útok (Fast)' : validLang === 'ja' ? 'ノーマルアタック' : validLang === 'ru' ? 'Быстрая атака' : 'Fast Move'}</th>
-                          <th style={{ padding: '6px 8px' }}>{validLang === 'cs' ? 'Nabíjecí útok (Charged)' : validLang === 'ja' ? 'スペシャルアタック' : validLang === 'ru' ? 'Заряженная атака' : 'Charged Move'}</th>
+                        <tr>
+                          <th>#</th>
+                          <th>{ui.counterCol}</th>
+                          <th>{ui.fastMoveCol}</th>
+                          <th>{ui.chargedMoveCol}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {boss.counters.map((c, idx) => (
-                          <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                            <td style={{ padding: '6px 8px', fontWeight: 700 }}>{idx + 1}</td>
-                            <td style={{ padding: '6px 8px', fontWeight: 700 }}>
-                              <Link href={`/${validLang}/pokedex/${c.slug}`} style={{ color: 'var(--cyan-accent)', textDecoration: 'none' }}>
-                                {c.localizedName}
+                          <tr key={idx}>
+                            <td style={{ fontWeight: 700 }}>{idx + 1}</td>
+                            <td>
+                              <Link href={`/${validLang}/pokedex/${c.slug}`} className="event-counter-poke-cell">
+                                <PokemonArtworkImg
+                                  src={c.imageUrl}
+                                  fallbackSrc={c.fallbackUrl}
+                                  pokemonName={c.name}
+                                  alt={c.localizedName}
+                                  width={28}
+                                  height={28}
+                                />
+                                <span>{c.localizedName}</span>
                               </Link>
                             </td>
-                            <td style={{ padding: '6px 8px' }}>{c.fastMove}</td>
-                            <td style={{ padding: '6px 8px' }}>{c.chargedMove}</td>
+                            <td>{c.fastMove}</td>
+                            <td>{c.chargedMove}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -719,273 +987,254 @@ export default async function EventPage({ params }: EventPageProps) {
         </section>
       )}
 
-      {/* Featured Pokémon Meta Profiles, Recommended Megas & Filter Strings */}
-      {intel.spawnBreakdowns.length > 0 && (
-        <section
-          className="card"
-          style={{
-            padding: '22px 24px',
-            borderRadius: '16px',
-            border: '1px solid var(--border-color)',
-            backgroundColor: 'var(--bg-card)',
-          }}
-        >
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 14px 0', color: 'var(--text-primary)' }}>
-            🎯{' '}
-            {validLang === 'cs'
-              ? 'Hlavní Pokémoni události: PvE/PvP hodnocení, Mega bonusy a Vyhledávací filtry'
-              : validLang === 'ja'
-                ? '注目ポケモンのPvE/PvP評価・おすすめメガシンカ・検索文字列'
-                : validLang === 'ru'
-                  ? 'Ключевые покемоны события: оценка в PvE/PvP, Мега-бонусы и строки поиска'
-                  : 'Featured Event Pokémon: PvE/PvP Meta Value, Mega Boosts & Search Strings'}
+      {/* ── 1★ / 3★ RAID & 1★–3★ DYNAMAX COMPACT ROWS (No counter tables, no lobby bloat) ── */}
+      {intel.compactBosses.length > 0 && (
+        <section className="standalone-event-card">
+          <h2 className="event-section-heading">
+            {intel.archetype === 'max' ? `⚡ ${ui.compactMaxTitle}` : `🛡️ ${ui.compactBossTitle}`}
           </h2>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-              gap: '14px',
-              alignItems: 'start',
-            }}
-          >
+          <div className="event-compact-boss-list">
+            {intel.compactBosses.map((b) => (
+              <Link
+                key={`${b.dexId}-${b.name}`}
+                href={`/${validLang}/pokedex/${b.slug}`}
+                className="event-compact-boss-row"
+              >
+                <PokemonArtworkImg
+                  src={b.imageUrl}
+                  fallbackSrc={b.fallbackUrl}
+                  pokemonName={b.name}
+                  alt={b.localizedName}
+                  width={50}
+                  height={50}
+                />
+                <div className="event-compact-boss-info">
+                  <div className="event-compact-boss-top">
+                    <span className={`event-trait-badge ${b.isMaxBattle ? 'tier-max' : 'tier-boss'}`}>
+                      {b.tierLabel}
+                    </span>
+                    <span className="event-compact-boss-name">
+                      {b.localizedName} {b.canBeShiny ? '✨' : ''}
+                    </span>
+                  </div>
+                  <div className="event-compact-boss-stats">
+                    100% IV: <strong className="gold-hundo-text">{b.cpLv20} CP</strong>
+                    {b.isMaxBattle && b.mpCost
+                      ? ` • ${b.mpCost} MP`
+                      : ` / ${b.cpLv25} CP (WB)`}
+                  </div>
+                  {b.traits.badges.length > 0 && (
+                    <div className="event-badges-row">
+                      {b.traits.badges
+                        .filter((badge) => !(b.isMaxBattle && badge.type === 'special-form'))
+                        .map((badge, idx) => (
+                          <span key={idx} className={`event-trait-badge ${badge.type}`}>
+                            {badge.label[validLang] || badge.label.en}
+                          </span>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── FEATURED ATTACKS (Factual Move Strip) ───────────────────────── */}
+      {intel.featuredAttacks.length > 0 && (
+        <section className="standalone-event-card">
+          <h2 className="event-section-heading">⚡ {ui.attacksTitle}</h2>
+          <div className="event-attacks-grid">
+            {intel.featuredAttacks.map((fa, idx) => {
+              const inner = (
+                <>
+                  <PokemonArtworkImg
+                    src={fa.imageUrl}
+                    fallbackSrc={fa.fallbackUrl}
+                    pokemonName={fa.pokemonName}
+                    alt={fa.localizedName}
+                    width={42}
+                    height={42}
+                  />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                      {fa.localizedName}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--cyan-accent)', fontWeight: 700 }}>
+                      {fa.moveName}
+                      {fa.isEliteMove ? ` (${ui.eliteMoveTag})` : ''}
+                    </div>
+                  </div>
+                </>
+              );
+              return fa.slug ? (
+                <Link key={`${fa.pokemonName}-${idx}`} href={`/${validLang}/pokedex/${fa.slug}`} className="event-attack-chip">
+                  {inner}
+                </Link>
+              ) : (
+                <div key={`${fa.pokemonName}-${idx}`} className="event-attack-chip">
+                  {inner}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ── TIER A (HIGH-META) & TIER B (UNIQUE) HIGHLIGHT CARDS (Tier C Omitted!) ── */}
+      {intel.spawnBreakdowns.length > 0 && (
+        <section className="standalone-event-card">
+          <h2 className="event-section-heading">🎯 {ui.highlightsTitle}</h2>
+          <div className="event-highlights-grid">
             {intel.spawnBreakdowns.map((sp) => (
               <div
-                key={sp.dexId}
-                style={{
-                  padding: '16px',
-                  borderRadius: '14px',
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                }}
+                key={`${sp.dexId}-${sp.name}`}
+                className={`event-highlight-card ${sp.tier === 'high-meta' ? 'tier-a' : ''}`}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-                  <img
-                    src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${sp.dexId}.png`}
+                <div className="event-highlight-head">
+                  <PokemonArtworkImg
+                    src={sp.imageUrl}
+                    fallbackSrc={sp.fallbackUrl}
+                    pokemonName={sp.name}
                     alt={sp.localizedName}
                     width={52}
                     height={52}
-                    style={{ objectFit: 'contain' }}
                   />
-                  <div>
-                    <h3 style={{ fontSize: '1.02rem', fontWeight: 800, margin: 0 }}>
-                      <Link href={`/${validLang}/pokedex/${sp.slug}`} style={{ color: 'var(--text-primary)', textDecoration: 'none' }}>
-                        {sp.localizedName} (#{sp.dexId}) {sp.canBeShiny ? '✨' : ''}
+                  <div style={{ minWidth: 0 }}>
+                    <h3 style={{ fontSize: '0.98rem', fontWeight: 800, margin: '0 0 2px 0' }}>
+                      <Link
+                        href={`/${validLang}/pokedex/${sp.slug}`}
+                        style={{ color: 'var(--text-primary)', textDecoration: 'none' }}
+                      >
+                        {sp.localizedName} {sp.canBeShiny ? '✨' : ''}
                       </Link>
                     </h3>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                      {sp.localizedTypes.join(' / ')} • Max CP (Lv 50): <strong>{sp.cpLv50}</strong>
+                    <div style={{ fontSize: '0.77rem', color: 'var(--text-muted)' }}>
+                      {sp.localizedTypes.join(' / ')} • Lv 50: <strong>{sp.cpLv50} CP</strong>
                     </div>
                   </div>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div>
-                    <strong>100% IV CP:</strong> Research (Lv 15) <strong>{sp.cpLv15} CP</strong> • Egg/Raid (Lv 20) <strong>{sp.cpLv20} CP</strong>
-                  </div>
-                  <div>
-                    <strong>PvE Moveset:</strong> {sp.pveSummary}
-                  </div>
-                  <div>
-                    <strong>PvP Meta:</strong> {sp.pvpSummary}
-                  </div>
-                  <div>
-                    <strong>
-                      {validLang === 'cs'
-                        ? 'Doporučená Mega evoluce pro extra Candy:'
-                        : validLang === 'ja'
-                          ? 'アメ追加のおすすめメガシンカ:'
-                          : validLang === 'ru'
-                            ? 'Лучшая Мега для бонусных конфет:'
-                            : 'Best Mega for Bonus Candy:'}
-                    </strong>{' '}
-                    <span style={{ color: 'var(--accent-color)', fontWeight: 700 }}>{sp.recommendedMegas.join(', ')}</span>
-                  </div>
-                  <div style={{ marginTop: '4px', padding: '8px 10px', borderRadius: '8px', backgroundColor: 'rgba(0,0,0,0.25)', fontFamily: 'monospace', fontSize: '0.78rem' }}>
-                    <div><strong>100% IV (Hundo):</strong> {sp.hundoFilterString}</div>
-                    <div><strong>PvP IV (GL/UL):</strong> {sp.pvpFilterString}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
-      {/* GO Battle League Active Cup Meta Tier List */}
-      {intel.gblBreakdowns.length > 0 && (
-        <section
-          className="card"
-          style={{
-            padding: '22px 24px',
-            borderRadius: '16px',
-            border: '1px solid var(--border-color)',
-            backgroundColor: 'var(--bg-card)',
-          }}
-        >
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 14px 0', color: 'var(--text-primary)' }}>
-            🏆{' '}
-            {validLang === 'cs'
-              ? 'Doporučené Meta Týmy a TOP Pokémoni pro aktivní GO Battle League rotaci'
-              : validLang === 'ja'
-                ? 'GOバトルリーグ対象リーグの環境トップポケモン＆おすすめ技'
-                : validLang === 'ru'
-                  ? 'Лучшие мета-покемоны для активной ротации GO Battle League'
-                  : 'Top Meta Pokémon & Movesets for Active GO Battle League Rotation'}
-          </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px', alignItems: 'start' }}>
-            {intel.gblBreakdowns.map((lg) => (
-              <div
-                key={lg.leagueKey}
-                style={{
-                  padding: '16px',
-                  borderRadius: '14px',
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                }}
-              >
-                <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: '0 0 10px 0', color: 'var(--cyan-accent)' }}>
-                  {lg.leagueTitle}
-                </h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {lg.topPicks.map((p) => (
-                    <div
-                      key={p.dexId}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        padding: '8px 10px',
-                        borderRadius: '10px',
-                        backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                        border: '1px solid rgba(255, 255, 255, 0.05)',
-                        fontSize: '0.84rem',
-                      }}
-                    >
-                      <div>
-                        <strong>#{p.rank}</strong>{' '}
-                        <Link href={`/${validLang}/pokedex/${p.slug}`} style={{ color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none' }}>
-                          {p.localizedName}
-                        </Link>
-                        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{p.moveset}</div>
-                      </div>
-                      <span style={{ fontWeight: 800, color: '#4ade80' }}>{p.score} pt</span>
-                    </div>
+                <div className="event-badges-row">
+                  {sp.traits.highMetaReasons[validLang].map((reason, idx) => (
+                    <span key={`r-${idx}`} className="event-trait-badge meta">
+                      ⚡ {reason}
+                    </span>
+                  ))}
+                  {sp.badges.map((badge, idx) => (
+                    <span key={`b-${idx}`} className={`event-trait-badge ${badge.type}`}>
+                      {badge.label[validLang] || badge.label.en}
+                    </span>
                   ))}
                 </div>
+
+                {sp.tier === 'high-meta' && (
+                  <div className="event-highlight-meta">
+                    {sp.pveSummary && (
+                      <div>
+                        <strong>PvE:</strong> {sp.pveSummary}
+                      </div>
+                    )}
+                    {sp.pvpSummary && (
+                      <div>
+                        <strong>PvP:</strong> {sp.pvpSummary}
+                      </div>
+                    )}
+                    {sp.maxSummary && (
+                      <div>
+                        <strong>Max:</strong> {sp.maxSummary}
+                      </div>
+                    )}
+                    <div>
+                      <strong>{ui.hundoLabel}</strong> Lv 15 <strong>{sp.cpLv15}</strong> • Lv 20{' '}
+                      <strong className="gold-hundo-text">{sp.cpLv20}</strong>
+                    </div>
+                    <div className="event-filter-chip">{sp.hundoFilterString}</div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {/* Interactive Single-Event Infographic & Export Card */}
-      <section aria-label="Interactive Event Infographic">
-        <EventCard
-          event={sanitizedEventForCard}
-          lang={validLang}
-          defaultExpanded={true}
-          useInline={true}
-          priority={true}
-          ssrSpecialDetails={sanitizedDetailsForCard}
-          hideStandaloneLink={true}
-        />
-      </section>
-
-      {/* Event FAQ Section */}
-      {intel.faqs.length > 0 && (
-        <section
-          className="card"
-          style={{
-            padding: '22px 24px',
-            borderRadius: '16px',
-            border: '1px solid var(--border-color)',
-            backgroundColor: 'var(--bg-card)',
-          }}
-        >
-          <h2 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 14px 0' }}>
-            ❓{' '}
-            {validLang === 'cs'
-              ? `Často kladené otázky (FAQ) k události ${title}`
-              : validLang === 'ja'
-                ? `「${title}」に関するよくある質問 (FAQ)`
-                : validLang === 'ru'
-                  ? `Часто задаваемые вопросы (FAQ): ${title}`
-                  : `Frequently Asked Questions (FAQ): ${title}`}
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {intel.faqs.map((faq, idx) => (
-              <div
-                key={idx}
-                style={{
-                  padding: '14px 16px',
-                  borderRadius: '12px',
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                }}
-              >
-                <h3 style={{ fontSize: '0.94rem', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
-                  {faq.question}
-                </h3>
-                <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                  {faq.answer}
-                </p>
-              </div>
-            ))}
+      {/* ── COMPACT WILD SPAWN ROSTER CHIPS (Includes Tier C mons cleanly without card bloat) ── */}
+      {intel.archetype === 'full-event' && spawns.length > 0 && (
+        <section className="standalone-event-card">
+          <h2 className="event-section-heading">🌿 {ui.wildSpawnsTitle}</h2>
+          <div className="event-spawn-chips-grid">
+            {spawns.map((s, idx) => {
+              const chipBody = (
+                <>
+                  <PokemonArtworkImg
+                    src={s.imageUrl}
+                    fallbackSrc={s.fallbackUrl}
+                    pokemonName={s.rawName}
+                    alt={s.name}
+                    width={32}
+                    height={32}
+                  />
+                  <span>
+                    {s.name}
+                    {s.canBeShiny ? ' ✨' : ''}
+                  </span>
+                </>
+              );
+              return s.slug ? (
+                <Link
+                  key={`${s.rawName}-${idx}`}
+                  href={`/${validLang}/pokedex/${s.slug}`}
+                  className="event-spawn-chip"
+                >
+                  {chipBody}
+                </Link>
+              ) : (
+                <span key={`${s.rawName}-${idx}`} className="event-spawn-chip">
+                  {chipBody}
+                </span>
+              );
+            })}
           </div>
         </section>
       )}
 
       {/* Related Events Internal Navigation */}
       {relatedEvents.length > 0 && (
-        <section
-          className="card"
-          style={{
-            padding: '22px 24px',
-            borderRadius: '16px',
-            border: '1px solid var(--border-color)',
-            backgroundColor: 'var(--bg-card)',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-            <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>
-              🗓️{' '}
-              {validLang === 'cs'
-                ? 'Další probíhající a nadcházející události v Pokémon GO'
-                : validLang === 'ja'
-                  ? 'その他の開催中・今後のイベント'
-                  : validLang === 'ru'
-                    ? 'Другие текущие и предстоящие события'
-                    : 'More Live & Upcoming Pokémon GO Events'}
-            </h2>
-            <Link href={`/${validLang}`} style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--accent-color)', textDecoration: 'none' }}>
-              {validLang === 'cs' ? 'Zobrazit kompletní kalendář →' : 'View Full Calendar →'}
-            </Link>
-          </div>
+        <section className="standalone-event-card">
           <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-              gap: '12px',
-              alignItems: 'start',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '12px',
+              flexWrap: 'wrap',
+              gap: '8px',
             }}
           >
+            <h2 className="event-section-heading" style={{ margin: 0 }}>
+              🗓️ {ui.relatedTitle}
+            </h2>
+            <Link
+              href={`/${validLang}`}
+              style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--accent-color)', textDecoration: 'none' }}
+            >
+              {ui.viewFullCalendar}
+            </Link>
+          </div>
+          <div className="event-related-grid">
             {relatedEvents.map((rel) => (
               <Link
                 key={rel.eventID}
                 href={`/${validLang}/events/${rel.eventID}`}
-                style={{
-                  display: 'block',
-                  padding: '12px 14px',
-                  borderRadius: '12px',
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                  textDecoration: 'none',
-                  color: 'inherit',
-                }}
+                className="event-related-card"
               >
-                <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--cyan-accent)', marginBottom: '4px' }}>
-                  {rel.heading || rel.eventType} • {rel.start?.slice(0, 10)}
+                <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--cyan-accent)', marginBottom: '4px' }}>
+                  {getLocalizedEventHeading(rel, validLang)} • {rel.start?.slice(0, 10)}
                 </div>
-                <div style={{ fontSize: '0.92rem', fontWeight: 750, color: 'var(--text-primary)' }}>{rel.name}</div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 750, color: 'var(--text-primary)' }}>
+                  {rel.localizedName?.[validLang] || rel.name}
+                </div>
               </Link>
             ))}
           </div>

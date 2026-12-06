@@ -14,129 +14,129 @@ interface FooterProps {
 
 export const InstagramLogo = ({ size = 15, color = '#ffffff' }: { size?: number; color?: string }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'inline-block', verticalAlign: 'middle' }}>
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-    <circle cx="17.5" cy="6.5" r="1" fill={color}/>
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <circle cx="17.5" cy="6.5" r="1" fill={color} />
   </svg>
 );
 
 export const TikTokLogo = ({ size = 15, color = '#ffffff' }: { size?: number; color?: string }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill={color} style={{ flexShrink: 0, display: 'inline-block', verticalAlign: 'middle' }}>
-    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .56.04.82.11V9.32a6.33 6.33 0 0 0-1-.08 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.05a8.27 8.27 0 0 0 4.96 1.63V7.23a4.85 4.85 0 0 1-1-.54z"/>
+    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .56.04.82.11V9.32a6.33 6.33 0 0 0-1-.08 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.05a8.27 8.27 0 0 0 4.96 1.63V7.23a4.85 4.85 0 0 1-1-.54z" />
   </svg>
 );
 
-export const Footer: React.FC<FooterProps> = ({ lang, onOpenTab, onOpenLegalModal }) => {
+export const Footer: React.FC<FooterProps> = ({ lang }) => {
   const getTranslation = (key: string) => {
     const labels: Record<string, Record<Language, string>> = {
       brandDesc: {
-        cs: "Kompletní neoficiální průvodce a real-time tracker událostí, raidů, rocket lídrů a statistik pro hru Pokémon GO.",
-        en: "Ultimate unofficial real-time tracker and master guide for Pokémon GO events, raid bosses, Rocket lineups, and PvE stats.",
-        ja: "Pokémon GOのイベント、レイド、ロケット団、PvE統計のリアルタイム追跡＆完全攻略ガイド。",
-        ru: "Неофициальный реальный трекер и гайд по ивентам, рейдам, Ракете и PvE статистике для Pokémon GO."
+        cs: 'Kompletní neoficiální průvodce a real-time tracker událostí, raidů, rocket lídrů a statistik pro hru Pokémon GO.',
+        en: 'Independent unofficial real-time tracker and editorial strategy guide for Pokémon GO events, raid bosses, Rocket lineups, and PvE/PvP stats.',
+        ja: 'Pokémon GOのイベント、レイド、ロケット団、PvE/PvP統計のリアルタイム追跡＆完全攻略ガイド。',
+        ru: 'Независимый неофициальный трекер и редакционный гайд по ивентам, рейдам, Команде R и PvE/PvP статистике для Pokémon GO.',
       },
       navigation: {
-        cs: "Navigace",
-        en: "Navigation",
-        ja: "ナビゲーション",
-        ru: "Навигация"
+        cs: 'Navigace',
+        en: 'Navigation',
+        ja: 'ナビゲーション',
+        ru: 'Навигация',
       },
       navEvents: {
-        cs: "Události",
-        en: "Events",
-        ja: "イベント",
-        ru: "События"
+        cs: 'Události',
+        en: 'Events',
+        ja: 'イベント',
+        ru: 'События',
       },
       navRaids: {
-        cs: "Raid Bossové",
-        en: "Raid Bosses",
-        ja: "レイドボス",
-        ru: "Рейд-боссы"
+        cs: 'Raid Bossové',
+        en: 'Raid Bosses',
+        ja: 'レイドボス',
+        ru: 'Рейд-боссы',
       },
       navRocket: {
-        cs: "Team GO Rocket",
-        en: "Team GO Rocket",
-        ja: "Team GO Rocket",
-        ru: "Team GO Rocket"
+        cs: 'Team GO Rocket',
+        en: 'Team GO Rocket',
+        ja: 'Team GO Rocket',
+        ru: 'Team GO Rocket',
       },
       navRankings: {
-        cs: "PvE Žebříčky",
-        en: "PvE Rankings",
-        ja: "PvEランキング",
-        ru: "PvE Рейтинги"
+        cs: 'PvE & PvP Žebříčky',
+        en: 'PvE & PvP Rankings',
+        ja: 'PvE & PvPランキング',
+        ru: 'PvE и PvP Рейтинги',
       },
       guides: {
-        cs: "Průvodce & Články",
-        en: "Guides & Articles",
-        ja: "ガイド & 記事",
-        ru: "Гайды и Статьи"
+        cs: 'Průvodce & Články',
+        en: 'Guides & Articles',
+        ja: 'ガイド & 記事',
+        ru: 'Гайды и Статьи',
       },
       allGuides: {
-        cs: "Všechny články",
-        en: "All Articles",
-        ja: "すべての記事",
-        ru: "Все статьи"
+        cs: 'Všechny články',
+        en: 'All Articles',
+        ja: 'すべての記事',
+        ru: 'Все статьи',
       },
       guideRocket: {
-        cs: "Návod na Team GO Rocket",
-        en: "Team GO Rocket Guide",
-        ja: "GOロケット団攻略ガイド",
-        ru: "Гайд по Команде GO Ракета"
+        cs: 'Návod na Team GO Rocket',
+        en: 'Team GO Rocket Guide',
+        ja: 'GOロケット団攻略ガイド',
+        ru: 'Гайд по Команде GO Ракета',
       },
       guideRaid: {
-        cs: "Strategie na Raidy & 100% IV",
-        en: "Raid Counter Strategy",
-        ja: "レイドカウンター戦略",
-        ru: "Стратегии в рейдах"
+        cs: 'Strategie na Raidy & 100% IV',
+        en: 'Raid Counter Strategy',
+        ja: 'レイドカウンター戦略',
+        ru: 'Стратегии в рейдах',
       },
       socials: {
-        cs: "Sledujte Nás",
-        en: "Follow Us",
-        ja: "フォローする",
-        ru: "Мы в соцсетях"
+        cs: 'Sledujte Nás',
+        en: 'Follow Us',
+        ja: 'フォローする',
+        ru: 'Мы в соцсетях',
       },
       about: {
-        cs: "O projektu",
-        en: "About Project",
-        ja: "プロジェクト概要",
-        ru: "О проекте"
+        cs: 'O projektu',
+        en: 'About Project',
+        ja: 'プロジェクト概要',
+        ru: 'О проекте',
       },
       privacy: {
-        cs: "Zásady ochrany soukromí",
-        en: "Privacy Policy",
-        ja: "プライバシーポリシー",
-        ru: "Конфиденциальность"
+        cs: 'Zásady ochrany soukromí',
+        en: 'Privacy Policy',
+        ja: 'プライバシーポリシー',
+        ru: 'Конфиденциальность',
       },
       terms: {
-        cs: "Podmínky použití",
-        en: "Terms of Use",
-        ja: "利用規約",
-        ru: "Условия использования"
+        cs: 'Podmínky použití',
+        en: 'Terms of Use',
+        ja: '利用規約',
+        ru: 'Условия использования',
       },
       disclaimer: {
-        cs: "Právní doložka",
-        en: "Disclaimer",
-        ja: "免責事項",
-        ru: "Отказ от ответственности"
+        cs: 'Právní doložka & Licence',
+        en: 'Disclaimer & Licenses',
+        ja: '免責事項・ライセンス',
+        ru: 'Отказ от ответственности',
       },
       contact: {
-        cs: "Kontakt",
-        en: "Contact",
-        ja: "お問い合わせ",
-        ru: "Контакты"
+        cs: 'Kontakt',
+        en: 'Contact',
+        ja: 'お問い合わせ',
+        ru: 'Контакты',
       },
       tagline: {
-        cs: "Vytvořeno s vášní pro trenéry po celém světě.",
-        en: "Built with passion for trainers worldwide.",
-        ja: "世界中のトレーナーのために作成。",
-        ru: "Создано с любовью для тренеров по всему миру."
+        cs: 'Open-source reference: PvPoke (MIT) & PokéAPI (BSD-3-Clause).',
+        en: 'Open-source data attributions: PvPoke (MIT) & PokéAPI (BSD-3-Clause).',
+        ja: 'オープンソース帰属：PvPoke（MIT）・PokéAPI（BSD-3-Clause）。',
+        ru: 'Открытые источники данных: PvPoke (MIT) и PokéAPI (BSD-3-Clause).',
       },
       copyrightNotice: {
-        cs: "© 2026 PoGo Events. Neoficiální fanouškovská komunitní aplikace. Všechna práva k ochranným známkám Pokémon náleží společnostem Nintendo, Game Freak, The Pokémon Company & Niantic / Scopely.",
-        en: "© 2026 PoGo Events. Unofficial fan application. Pokémon and Pokémon character names are trademarks of Nintendo, Game Freak, The Pokémon Company & Niantic / Scopely.",
-        ja: "© 2026 PoGo Events. 非公式ファンアプリケーション。Pokémonおよびポケモンキャラクター名は任天堂、ゲームフリーク、株式会社ポケモン、Niantic / Scopelyの商標です。",
-        ru: "© 2026 PoGo Events. Неофициальное фан-приложение. Торговые марки Pokémon принадлежат Nintendo, Game Freak, The Pokémon Company и Niantic / Scopely."
-      }
+        cs: '© 2026 PoGo Events. Neoficiální fanouškovská komunitní aplikace. Všechna práva k ochranným známkám Pokémon náleží společnostem Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company & Niantic / Scopely.',
+        en: '© 2026 PoGo Events. Unofficial fan application. Pokémon and Pokémon character names are trademarks of Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company & Niantic / Scopely.',
+        ja: '© 2026 PoGo Events. 非公式ファンアプリケーション。Pokémonおよびポケモンキャラクター名は任天堂、クリーチャーズ、ゲームフリーク、株式会社ポケモン、Niantic / Scopelyの商標です。',
+        ru: '© 2026 PoGo Events. Неофициальное фан-приложение. Торговые марки Pokémon принадлежат Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company и Niantic / Scopely.',
+      },
     };
     return labels[key]?.[lang] || labels[key]?.en || '';
   };
@@ -177,9 +177,9 @@ export const Footer: React.FC<FooterProps> = ({ lang, onOpenTab, onOpenLegalModa
             <h4>{getTranslation('socials')}</h4>
             <ul>
               <li>
-                <a 
-                  href="https://www.instagram.com/pogoevents/" 
-                  target="_blank" 
+                <a
+                  href="https://www.instagram.com/pogoevents/"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="social-tab-link"
                 >
@@ -188,9 +188,9 @@ export const Footer: React.FC<FooterProps> = ({ lang, onOpenTab, onOpenLegalModa
                 </a>
               </li>
               <li>
-                <a 
-                  href="https://www.tiktok.com/@pogoevents2?lang=en" 
-                  target="_blank" 
+                <a
+                  href="https://www.tiktok.com/@pogoevents2?lang=en"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="social-tab-link"
                 >

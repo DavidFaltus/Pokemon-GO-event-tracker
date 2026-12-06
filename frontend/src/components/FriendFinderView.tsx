@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import QRCode from 'qrcode';
 import { translations, type Language } from '../data/translations';
 import { apiFetch } from '../config';
 import { 
@@ -62,9 +63,36 @@ export const VIVILLON_PATTERNS = [
   { id: 'polar', name: { cs: 'Polar (Kanada/Aljaška)', en: 'Polar (Canada/Alaska)', ja: 'せつげん（カナダ）', ru: 'Polar' }, emoji: '🧊', rare: false },
 ];
 
+const VIVILLON_PALETTES: Record<string, [string, string, string]> = {
+  continental: ['#facc15', '#eab308', '#78350f'],
+  sandstorm: ['#fde68a', '#d97706', '#92400e'],
+  sun: ['#facc15', '#f97316', '#dc2626'],
+  ocean: ['#38bdf8', '#f97316', '#facc15'],
+  tundra: ['#bae6fd', '#38bdf8', '#1d4ed8'],
+  'icy-snow': ['#f8fafc', '#cbd5e1', '#64748b'],
+  meadow: ['#f9a8d4', '#ec4899', '#be185d'],
+  garden: ['#86efac', '#16a34a', '#166534'],
+  marine: ['#38bdf8', '#2563eb', '#1e3a8a'],
+  elegant: ['#c084fc', '#9333ea', '#581c87'],
+  jungle: ['#4ade80', '#15803d', '#14532d'],
+  monsoon: ['#94a3b8', '#38bdf8', '#334155'],
+  savanna: ['#38bdf8', '#facc15', '#15803d'],
+  archipelago: ['#fb923c', '#b45309', '#fde047'],
+  river: ['#fbbf24', '#0284c7', '#92400e'],
+  'high-plains': ['#fb923c', '#ea580c', '#451a03'],
+  modern: ['#f87171', '#2563eb', '#f8fafc'],
+  polar: ['#1e3a8a', '#3b82f6', '#e0f2fe'],
+};
+
+/**
+ * Generates a crisp, 100% self-contained SVG butterfly emblem tinted to each Vivillon region pattern.
+ * Zero external image hotlinks.
+ */
 export const getVivillonSpriteUrl = (patternId: string): string => {
   const clean = patternId.toLowerCase().trim();
-  return `https://img.pokemondb.net/sprites/home/normal/vivillon-${clean}.png`;
+  const [c1, c2, c3] = VIVILLON_PALETTES[clean] || ['#a855f7', '#38bdf8', '#1e293b'];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><path d="M32 30C24 14 10 10 6 20c-3 8 4 16 14 16-8 4-10 12-4 17 6 5 14-2 16-14 2 12 10 19 16 14 6-5 4-13-4-17 10 0 17-8 14-16-4-10-18-6-26 10z" fill="${c1}" stroke="${c3}" stroke-width="2.5"/><path d="M32 30C25 19 15 16 12 22c-1.5 3.5 2 8 8 9 4-1 8-1 12-1zm0 0c7-11 17-14 20-8 1.5 3.5-2 8-8 9-4-1-8-1-12-1z" fill="${c2}" opacity="0.85"/><rect x="30" y="20" width="4" height="26" rx="2" fill="#0f172a"/><circle cx="32" cy="18" r="3.5" fill="#0f172a"/><rect x="14" y="23" width="5" height="5" rx="1" fill="#ffffff" opacity="0.75"/><rect x="45" y="23" width="5" height="5" rx="1" fill="#ffffff" opacity="0.75"/></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 };
 
 interface FriendFinderViewProps {
@@ -85,6 +113,7 @@ export const FriendFinderView: React.FC<FriendFinderViewProps> = ({ lang }) => {
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showQrModal, setShowQrModal] = useState<FriendListing | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [showPostModal, setShowPostModal] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -118,6 +147,34 @@ export const FriendFinderView: React.FC<FriendFinderViewProps> = ({ lang }) => {
       };
     }
   }, [showPostModal, showQrModal]);
+
+  // 100% client-side offline QR code generation (zero third-party QR API calls)
+  useEffect(() => {
+    if (!showQrModal) {
+      setQrDataUrl('');
+      return;
+    }
+    let cancelled = false;
+    const digits = showQrModal.trainerCode.replace(/\s/g, '');
+    QRCode.toDataURL(digits, {
+      width: 240,
+      margin: 2,
+      color: {
+        dark: '#0f1015',
+        light: '#ffffff',
+      },
+      errorCorrectionLevel: 'M',
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showQrModal]);
 
   // Helper to get or generate a persistent client owner token for managing own listing
   const getOrCreateOwnerToken = (): string => {
@@ -1005,14 +1062,33 @@ export const FriendFinderView: React.FC<FriendFinderViewProps> = ({ lang }) => {
 
             <div className="qr-box-container">
               <div className="qr-code-canvas-wrapper">
-                {/* SVG QR Code generation via standard QR API */}
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(showQrModal.trainerCode.replace(/\s/g, ''))}&bgcolor=ffffff&color=0f1015&margin=2`}
-                  alt={`QR Code for ${showQrModal.trainerName}`}
-                  className="qr-image"
-                  width={220}
-                  height={220}
-                />
+                {/* 100% offline client-side QR code rendered via qrcode */}
+                {qrDataUrl ? (
+                  <img
+                    src={qrDataUrl}
+                    alt={`QR Code for ${showQrModal.trainerName}`}
+                    className="qr-image"
+                    width={220}
+                    height={220}
+                  />
+                ) : (
+                  <div
+                    className="qr-image"
+                    style={{
+                      width: 220,
+                      height: 220,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: '#ffffff',
+                      color: '#0f172a',
+                      borderRadius: 12,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {showQrModal.trainerCode}
+                  </div>
+                )}
               </div>
               <div className="qr-trainer-name">{showQrModal.trainerName}</div>
               <div className="qr-code-number">{showQrModal.trainerCode}</div>

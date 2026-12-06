@@ -5959,3 +5959,115 @@ body.light-mode .payout-cell.best-cell {
 
 
 
+
+
+/* Stylized Collectible Location Card / Special Background Markers (Zero Wikia Hotlinks) */
+.guide-collectible-bg-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(23, 25, 33, 0.94) 0%, rgba(30, 27, 54, 0.88) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.34);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.guide-collectible-bg-card.kind-location {
+  border-color: rgba(56, 189, 248, 0.38);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(23, 37, 64, 0.86) 100%);
+}
+
+.guide-collectible-bg-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(168, 85, 247, 0.6);
+}
+
+.collectible-card-art {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.collectible-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.collectible-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.collectible-card-kind-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(168, 85, 247, 0.2);
+  color: #e9d5ff;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+.guide-collectible-bg-card.kind-location .collectible-card-kind-pill {
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.collectible-card-year-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(250, 204, 21, 0.16);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+}
+
+.collectible-card-title {
+  font-size: 0.94rem;
+  font-weight: 750;
+  color: #f8fafc;
+  line-height: 1.4;
+}
+
+body.light-mode .guide-collectible-bg-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+body.light-mode .collectible-card-kind-pill {
+  background: #f3e8ff;
+  color: #6b21a8;
+  border-color: #d8b4fe;
+}
+
+body.light-mode .guide-collectible-bg-card.kind-location .collectible-card-kind-pill {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #7dd3fc;
+}
+
+body.light-mode .collectible-card-year-pill {
+  background: #fef9c3;
+  color: #a16207;
+  border-color: #fde047;
+}
+
+body.light-mode .collectible-card-title {
+  color: #0f172a;
+}

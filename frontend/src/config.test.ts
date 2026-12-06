@@ -15,7 +15,7 @@ describe('apiFetch', () => {
   it('returns response when primary endpoint succeeds', async () => {
     const mockSuccessResponse = new Response(JSON.stringify([{ name: 'Rayquaza' }]), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json' },
     });
 
     global.fetch = vi.fn().mockResolvedValue(mockSuccessResponse);
@@ -29,7 +29,7 @@ describe('apiFetch', () => {
   it('falls back to Cloud Run when primary endpoint throws network error', async () => {
     const mockCloudRunResponse = new Response(JSON.stringify([{ name: 'Mewtwo' }]), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json' },
     });
 
     global.fetch = vi.fn().mockImplementation((url: string) => {
@@ -48,15 +48,17 @@ describe('apiFetch', () => {
     expect(data[0].name).toBe('Mewtwo');
   });
 
-  it('falls back to ScrapedDuck CDN when primary and Cloud Run fail', async () => {
-    const mockCdnResponse = new Response(JSON.stringify([{ name: 'Groudon' }]), {
+  it('falls back to self-hosted /fallback/*.json (never ScrapedDuck CDN) when primary and Cloud Run fail', async () => {
+    const mockFallbackResponse = new Response(JSON.stringify([{ name: 'Groudon' }]), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json' },
     });
 
+    const calledUrls: string[] = [];
     global.fetch = vi.fn().mockImplementation((url: string) => {
-      if (url.includes('jsdelivr.net') || url.includes('githubusercontent.com')) {
-        return Promise.resolve(mockCdnResponse);
+      calledUrls.push(String(url));
+      if (String(url).startsWith('/fallback/raids.json')) {
+        return Promise.resolve(mockFallbackResponse);
       }
       return Promise.reject(new TypeError('Failed to fetch'));
     });
@@ -65,6 +67,7 @@ describe('apiFetch', () => {
     expect(res.ok).toBe(true);
     const data = await res.json();
     expect(data[0].name).toBe('Groudon');
+    expect(calledUrls.some((u) => /jsdelivr|scrapedduck/i.test(u))).toBe(false);
   });
 
   it('throws network error when all endpoints fail', async () => {

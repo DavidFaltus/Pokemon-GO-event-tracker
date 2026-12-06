@@ -3,6 +3,7 @@ import Script from 'next/script';
 import { Outfit } from 'next/font/google';
 import { NavigatorProvider } from '@/hooks/useAppNavigate';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { AdSenseScript } from '@/components/AdSenseScript';
 import '../index.css';
 import '../App.css';
 import './globals.css';
@@ -50,11 +51,6 @@ export default function RootLayout({
         <meta name="google-adsense-account" content="ca-pub-8800056915088711" />
         <link rel="describedby" href="/llms.txt" type="text/plain" title="LLM Context & Agent API" />
         <link rel="alternate" type="text/markdown" href="https://pogoevents.app/api/agent/events.md" title="Pokémon GO Live Events (Markdown)" />
-        {/* Preconnect & DNS prefetch for image CDNs to accelerate LCP & asset downloads */}
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://raw.githubusercontent.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://img.pokemondb.net" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://fastly.jsdelivr.net" />
         {/* Google Consent Mode v2 defaults for EEA/UK/CH prior to Google tags and IAB TCF v2.2 CMP */}
         <Script
           id="google-consent-mode-v2"
@@ -75,21 +71,18 @@ export default function RootLayout({
             `,
           }}
         />
-        {/* Load Google AdSense after hydration so show_ads_impl.js never mutates <head> child order during React 19 hydration */}
+        {/* Sync <html lang> and theme cleanly before hydration to avoid locale mismatch on /cs, /ja, /ru */}
         <Script
-          id="google-adsense"
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8800056915088711"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
-        <Script
-          id="theme-init"
+          id="theme-and-lang-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
                 try {
+                  var seg = (window.location.pathname || '').split('/')[1];
+                  if (seg === 'cs' || seg === 'en' || seg === 'ja' || seg === 'ru') {
+                    document.documentElement.setAttribute('lang', seg);
+                  }
                   var saved = localStorage.getItem('pogo_tracker_theme');
                   if (saved === 'light') {
                     document.documentElement.setAttribute('data-theme', 'light');
@@ -121,6 +114,7 @@ export default function RootLayout({
         <div id="root">
           <NavigatorProvider>
             <ThemeProvider>
+              <AdSenseScript />
               {children}
             </ThemeProvider>
           </NavigatorProvider>

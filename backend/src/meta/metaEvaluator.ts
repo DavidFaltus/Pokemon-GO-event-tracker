@@ -1,5 +1,9 @@
 import { SpecialEventDetails, EventHighlights } from '../types';
 import { evaluateBonusImpact } from './bonusWeights';
+import {
+  formatFeaturedAttackHighlightCs,
+  sanitizeCzechTextFromCyrillic
+} from '../ingest/eventDataNormalization';
 
 export interface PokemonMetaInfo {
   name: string;
@@ -74,7 +78,7 @@ export function evaluateEventMetaAndHighlights(
   if (details.featuredAttacks && details.featuredAttacks.length > 0) {
     details.featuredAttacks.forEach((att) => {
       scorePoints += 2;
-      mustDoBonuses.push(`⚔️ Speciální útok: ${att.pokemonName} získá útok ${att.moveName} při evoluci`);
+      mustDoBonuses.push(formatFeaturedAttackHighlightCs(att.pokemonName, att.moveName));
     });
   }
 
@@ -89,14 +93,15 @@ export function evaluateEventMetaAndHighlights(
 
   allBonuses.forEach((b) => {
     const textEn = b.text?.en || '';
-    const textCs = b.text?.cs || '';
+    const textCs = sanitizeCzechTextFromCyrillic(b.text?.cs || '', textEn);
     const evaluated = evaluateBonusImpact(textEn, textCs);
 
     if (evaluated.weight > 0) {
       scorePoints += evaluated.weight;
-      if (!seenBonusCategories.has(evaluated.highlightCs)) {
-        seenBonusCategories.add(evaluated.highlightCs);
-        mustDoBonuses.push(evaluated.highlightCs);
+      const cleanHighlight = sanitizeCzechTextFromCyrillic(evaluated.highlightCs, textEn);
+      if (!seenBonusCategories.has(cleanHighlight)) {
+        seenBonusCategories.add(cleanHighlight);
+        mustDoBonuses.push(cleanHighlight);
       }
     }
   });

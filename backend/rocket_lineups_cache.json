@@ -17,7 +17,7 @@
           "types": [
             "Normal"
           ],
-          "image": "https://img.pokemondb.net/sprites/home/normal/persian.png"
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/53.png"
         }
       ],
       "slot2": [
@@ -26,7 +26,7 @@
           "types": [
             "Normal"
           ],
-          "image": "https://img.pokemondb.net/sprites/home/normal/kangaskhan.png"
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/115.png"
         },
         {
           "name": "Rhyperior",
@@ -34,14 +34,14 @@
             "Ground",
             "Rock"
           ],
-          "image": "https://img.pokemondb.net/sprites/home/normal/rhyperior.png"
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/464.png"
         },
         {
           "name": "Machamp",
           "types": [
             "Fighting"
           ],
-          "image": "https://img.pokemondb.net/sprites/home/normal/machamp.png"
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png"
         }
       ],
       "slot3": [
@@ -51,7 +51,7 @@
             "Dragon",
             "Fire"
           ],
-          "image": "https://img.pokemondb.net/sprites/home/normal/reshiram.png"
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/643.png"
         }
       ]
     },
@@ -77,82 +77,6 @@
   },
   "leaders": [
     {
-      "name": "Giovanni",
-      "avatar": "👑",
-      "reward": {
-        "name": "Reshiram",
-        "pveRating": "None",
-        "pvpRating": "None",
-        "worthGrinding": false,
-        "reason": "Shadow Reshiram je užitečný pokémon do hry.",
-        "hubRating": ""
-      },
-      "lineup": {
-        "slot1": [
-          {
-            "name": "Persian",
-            "types": [
-              "Normal"
-            ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/persian.png"
-          }
-        ],
-        "slot2": [
-          {
-            "name": "Kangaskhan",
-            "types": [
-              "Normal"
-            ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/kangaskhan.png"
-          },
-          {
-            "name": "Rhyperior",
-            "types": [
-              "Ground",
-              "Rock"
-            ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/rhyperior.png"
-          },
-          {
-            "name": "Machamp",
-            "types": [
-              "Fighting"
-            ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/machamp.png"
-          }
-        ],
-        "slot3": [
-          {
-            "name": "Reshiram",
-            "types": [
-              "Dragon",
-              "Fire"
-            ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/reshiram.png"
-          }
-        ]
-      },
-      "counters": {
-        "megaCounters": [
-          "Mega Rayquaza",
-          "Mega Garchomp",
-          "Primal Kyogre"
-        ],
-        "advancedCounters": [
-          "Kyogre (Waterfall/Surf)",
-          "Palkia (Dragon Tail/Spacial Rend)",
-          "Terrakion (Double Kick/Sacred Sword)",
-          "Zekrom (Dragon Breath/Outrage)"
-        ],
-        "budgetCounters": [
-          "Dragonite (Dragon Breath/Outrage)",
-          "Swampert (Water Gun/Hydro Cannon)",
-          "Garchomp (Dragon Tail/Outrage)",
-          "Machamp (Counter/Dynamic Punch)"
-        ]
-      }
-    },
-    {
       "name": "Cliff",
       "avatar": "💪",
       "reward": {
@@ -170,7 +94,7 @@
             "types": [
               "Dragon"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/axew.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/610.png"
           }
         ],
         "slot2": [
@@ -179,7 +103,7 @@
             "types": [
               "Normal"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/snorlax.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png"
           },
           {
             "name": "Golurk",
@@ -187,7 +111,7 @@
               "Ground",
               "Ghost"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/golurk.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/623.png"
           },
           {
             "name": "Galarian Weezing",
@@ -195,7 +119,7 @@
               "Poison",
               "Fairy"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/weezing-galarian.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/110.png"
           }
         ],
         "slot3": [
@@ -205,7 +129,7 @@
               "Rock",
               "Dark"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/tyranitar.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/248.png"
           },
           {
             "name": "Camerupt",
@@ -213,7 +137,7 @@
               "Fire",
               "Ground"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/camerupt.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/323.png"
           },
           {
             "name": "Gallade",
@@ -221,7 +145,7 @@
               "Psychic",
               "Fighting"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/gallade.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/475.png"
           }
         ]
       },
@@ -264,7 +188,7 @@
               "Rock",
               "Dragon"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/tyrunt.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/696.png"
           }
         ],
         "slot2": [
@@ -274,7 +198,7 @@
               "Steel",
               "Ground"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/steelix.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/208.png"
           },
           {
             "name": "Golurk",
@@ -282,7 +206,7 @@
               "Ground",
               "Ghost"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/golurk.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/623.png"
           },
           {
             "name": "Slowbro",
@@ -290,7 +214,7 @@
               "Water",
               "Psychic"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/slowbro.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/80.png"
           }
         ],
         "slot3": [
@@ -299,7 +223,7 @@
             "types": [
               "Psychic"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/alakazam.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/65.png"
           },
           {
             "name": "Charizard",
@@ -307,7 +231,7 @@
               "Fire",
               "Flying"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/charizard.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
           },
           {
             "name": "Scizor",
@@ -315,7 +239,7 @@
               "Bug",
               "Steel"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/scizor.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/212.png"
           }
         ]
       },
@@ -358,7 +282,7 @@
               "Rock",
               "Ice"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/amaura.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/698.png"
           }
         ],
         "slot2": [
@@ -367,7 +291,7 @@
             "types": [
               "Water"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/blastoise.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png"
           },
           {
             "name": "Flygon",
@@ -375,7 +299,7 @@
               "Ground",
               "Dragon"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/flygon.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/330.png"
           },
           {
             "name": "Ferrothorn",
@@ -383,7 +307,7 @@
               "Grass",
               "Steel"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/ferrothorn.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/598.png"
           }
         ],
         "slot3": [
@@ -392,7 +316,7 @@
             "types": [
               "Water"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/milotic.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/350.png"
           },
           {
             "name": "Houndoom",
@@ -400,7 +324,7 @@
               "Dark",
               "Fire"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/houndoom.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/229.png"
           },
           {
             "name": "Steelix",
@@ -408,7 +332,7 @@
               "Steel",
               "Ground"
             ],
-            "image": "https://img.pokemondb.net/sprites/home/normal/steelix.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/208.png"
           }
         ]
       },

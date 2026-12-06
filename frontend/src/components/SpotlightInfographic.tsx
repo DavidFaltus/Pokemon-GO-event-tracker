@@ -41,7 +41,7 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
     if (lower.includes('stardust')) {
       return {
         title: lang === 'cs' ? '2× Stardust za chycení' : '2× Catch Stardust',
-        iconUrl: 'https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Today%20View/TodayView_Icon_Stardust.png',
+        iconUrl: '/images/items/stardust.svg',
         iconEmoji: '🧪',
         color: '#f39c12'
       };
@@ -49,7 +49,7 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
     if (lower.includes('xp') && lower.includes('evolve')) {
       return {
         title: lang === 'cs' ? '2× XP za vývoj' : '2× Evolve XP',
-        iconUrl: 'https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Today%20View/TodayView_Icon_Evolve.png',
+        iconUrl: '/images/items/evolve-badge.svg',
         iconEmoji: '⚡',
         color: '#9b59b6'
       };
@@ -57,7 +57,7 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
     if (lower.includes('xp')) {
       return {
         title: lang === 'cs' ? '2× XP za chycení' : '2× Catch XP',
-        iconUrl: 'https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Today%20View/TodayView_Icon_XP.png',
+        iconUrl: '/images/items/xp-badge.svg',
         iconEmoji: '⭐',
         color: '#3498db'
       };

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Metadata } from 'next';
 import { RocketGuide } from '@/components/RocketGuide';
 import { SectionEditorialGuide } from '@/components/SectionEditorialGuide';
@@ -53,14 +55,34 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+function readLocalRocketFallback() {
+  const candidates = [
+    path.resolve(process.cwd(), 'public', 'fallback', 'rocket.json'),
+    path.resolve(process.cwd(), '..', 'backend', 'data', 'rocket.json'),
+    path.resolve(process.cwd(), '..', 'backend', 'rocket_cache.json'),
+    path.resolve(process.cwd(), 'backend', 'data', 'rocket.json'),
+  ];
+  for (const filePath of candidates) {
+    try {
+      if (!fs.existsSync(filePath)) continue;
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      if (parsed && parsed.giovanni) return parsed;
+    } catch {
+      // ignore invalid cache file
+    }
+  }
+  return undefined;
+}
+
 async function getInitialRocketData() {
   try {
     const res = await fetch(`${API_BASE_URL}/api/rocket`, { next: { revalidate: 300 } });
     if (res.ok) {
-      return await res.json();
+      const data = await res.json();
+      if (data && data.giovanni) return data;
     }
-  } catch (err) {}
-  return undefined;
+  } catch {}
+  return readLocalRocketFallback();
 }
 
 export default async function RocketPage({ params }: PageProps) {
@@ -78,7 +100,7 @@ export default async function RocketPage({ params }: PageProps) {
         name: 'Team GO Rocket Lineups & Counters Database (Giovanni, Cliff, Sierra, Arlo, Grunts)',
         description: 'Live Team GO Rocket lineups, Shadow Pokémon encounter rewards, and optimal counter teams in Pokémon GO.',
         url: canonicalUrl,
-        license: 'https://creativecommons.org/licenses/by-nc/4.0/',
+        license: `https://pogoevents.app/${lang}/terms`,
         creator: {
           '@type': 'Organization',
           name: 'PoGo Events Tracker',

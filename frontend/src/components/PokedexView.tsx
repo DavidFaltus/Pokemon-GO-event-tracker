@@ -21,6 +21,12 @@ import {
 import { translations, type Language } from '../data/translations';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import { UnifiedTypeBadge } from '../utils/typeBadgeHelper';
+import {
+  getOfficialArtworkUrl,
+  getHomeSpriteUrl,
+  getDefaultSpriteUrl,
+  LOCAL_POKEBALL_FALLBACK
+} from '../utils/imageResolver';
 import './PokedexView.css';
 
 const ALL_TYPES: PokemonType[] = [
@@ -245,7 +251,7 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
           return variant.spriteOverrides.goAsset;
         }
       }
-      return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${shiny ? 'shiny/' : ''}${poke.dexId}.png`;
+      return getOfficialArtworkUrl(poke.dexId, shiny);
     },
     []
   );
@@ -256,20 +262,21 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
       const target = e.currentTarget;
       const currentSrc = target.src;
 
-      // 1. If PokeAPI official artwork failed, try HOME 3D
+      // 1. If official artwork failed, try HOME 3D
       if (currentSrc.includes('official-artwork')) {
-        target.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${shiny ? 'shiny/' : ''}${poke.dexId}.png`;
+        target.src = getHomeSpriteUrl(poke.dexId, shiny);
         return;
       }
 
-      // 2. If HOME 3D failed, try pokemon-go-api GO model
+      // 2. If HOME 3D failed, try standard 2D sprite
       if (currentSrc.includes('/home/')) {
-        target.src = `https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm${poke.dexId}.icon.png`;
+        target.src = getDefaultSpriteUrl(poke.dexId, shiny);
         return;
       }
 
-      // 3. Last fallback
-      target.src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
+      // 3. Last fallback: clean local SVG Pokéball
+      target.onerror = null;
+      target.src = LOCAL_POKEBALL_FALLBACK;
     },
     []
   );

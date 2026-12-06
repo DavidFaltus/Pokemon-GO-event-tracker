@@ -1,0 +1,211 @@
+[
+  {
+    "distance": "2 km",
+    "title": {
+      "cs": "2 km Vajíčka",
+      "en": "2 km Eggs",
+      "ja": "2 km タマゴ",
+      "ru": "Яйца 2 km"
+    },
+    "eggs": [
+      {
+        "name": "Pichu",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/172.png",
+        "canBeShiny": true,
+        "minCp": 240,
+        "maxCp": 270,
+        "rarity": 1,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": false
+      },
+      {
+        "name": "Togepi",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/175.png",
+        "canBeShiny": true,
+        "minCp": 339,
+        "maxCp": 375,
+        "rarity": 1,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": false
+      },
+      {
+        "name": "Larvesta",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/636.png",
+        "canBeShiny": true,
+        "minCp": 800,
+        "maxCp": 855,
+        "rarity": 5,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": false
+      }
+    ]
+  },
+  {
+    "distance": "5 km",
+    "title": {
+      "cs": "5 km Vajíčka",
+      "en": "5 km Eggs",
+      "ja": "5 km タマゴ",
+      "ru": "Яйца 5 km"
+    },
+    "eggs": [
+      {
+        "name": "Munchlax",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/446.png",
+        "canBeShiny": true,
+        "minCp": 1017,
+        "maxCp": 1081,
+        "rarity": 1,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": false
+      },
+      {
+        "name": "Riolu",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/447.png",
+        "canBeShiny": true,
+        "minCp": 522,
+        "maxCp": 567,
+        "rarity": 3,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": false
+      }
+    ]
+  },
+  {
+    "distance": "7 km",
+    "title": {
+      "cs": "7 km Vajíčka (Dárky od přátel)",
+      "en": "7 km Eggs (Gift Exchange)",
+      "ja": "7 km タマゴ（ギフト）",
+      "ru": "Яйца 7 км (Подарки)"
+    },
+    "eggs": [
+      {
+        "name": "Alolan Sandshrew",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/27.png",
+        "canBeShiny": true,
+        "minCp": 688,
+        "maxCp": 739,
+        "rarity": 1,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": true
+      },
+      {
+        "name": "Galarian Meowth",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png",
+        "canBeShiny": true,
+        "minCp": 546,
+        "maxCp": 591,
+        "rarity": 1,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": true
+      }
+    ]
+  },
+  {
+    "distance": "10 km",
+    "title": {
+      "cs": "10 km Vajíčka",
+      "en": "10 km Eggs",
+      "ja": "10 km タマゴ",
+      "ru": "Яйца 10 km"
+    },
+    "eggs": [
+      {
+        "name": "Frigibax",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/996.png",
+        "canBeShiny": true,
+        "minCp": 662,
+        "maxCp": 712,
+        "rarity": 3,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": false
+      },
+      {
+        "name": "Dreepy",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/885.png",
+        "canBeShiny": false,
+        "minCp": 398,
+        "maxCp": 438,
+        "rarity": 4,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": false
+      }
+    ]
+  },
+  {
+    "distance": "12 km",
+    "title": {
+      "cs": "12 km Temná vajíčka (Team GO Rocket)",
+      "en": "12 km Strange Eggs (Team GO Rocket)",
+      "ja": "12 km タマゴ（GOロケット団）",
+      "ru": "Странные яйца 12 км (Команда GO Rocket)"
+    },
+    "eggs": [
+      {
+        "name": "Larvitar",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/246.png",
+        "canBeShiny": true,
+        "minCp": 548,
+        "maxCp": 594,
+        "rarity": 1,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": false
+      },
+      {
+        "name": "Pawniard",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/624.png",
+        "canBeShiny": true,
+        "minCp": 765,
+        "maxCp": 819,
+        "rarity": 1,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": false
+      },
+      {
+        "name": "Sandile",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/551.png",
+        "canBeShiny": true,
+        "minCp": 546,
+        "maxCp": 592,
+        "rarity": 2,
+        "isAdventureSync": false,
+        "isRegional": false,
+        "isGiftExchange": false
+      }
+    ]
+  },
+  {
+    "distance": "Adventure Sync (10 km)",
+    "title": {
+      "cs": "Adventure Sync (10 km) Odměny",
+      "en": "Adventure Sync (10 km) Rewards",
+      "ja": "Adventure Sync (10 km) リワード",
+      "ru": "Награды Adventure Sync (10 km)"
+    },
+    "eggs": [
+      {
+        "name": "Beldum",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/374.png",
+        "canBeShiny": true,
+        "minCp": 513,
+        "maxCp": 558,
+        "rarity": 1,
+        "isAdventureSync": true,
+        "isRegional": false,
+        "isGiftExchange": false
+      }
+    ]
+  }
+]

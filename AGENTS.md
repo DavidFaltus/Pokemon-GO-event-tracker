@@ -10,8 +10,8 @@ Authoritative architecture, design system, and development guidelines for Pokém
   - Generates 4,900+ Static Site Generated (SSG) pages under `out/` synced to `dist/`.
   - Hosted on **Firebase Hosting Edge CDN** with instant sub-50ms TTFB responses.
 - **Backend**: Node.js, Express, TypeScript.
-  - Multi-CDN ingestion pipeline for ScrapedDuck data (`eggs`, `raids`, `research`, `rocket`).
-  - Web scraper with caching layers in `backend/data/`.
+  - Official Pokémon GO News (`pokemongo.com/en/news`) + Gemini 2.5 Hybrid Ingest with ETag / SHA-256 deduplication and Rotation Manager + Crowdsourcing Hub (`raids`, `rocket`, `eggs`, `research`).
+  - Persisted caches and PvPoke Gamemaster / PokéAPI datasets in `backend/data/`.
   - Token-efficient Markdown endpoints for AI bots and LLMs (`/api/agent/*.md`).
 - **Platform / OS Environment**:
   - **OS**: Windows.
@@ -170,7 +170,7 @@ export interface GuideArticle {
   id: string;               // Unique slug identifier, e.g. 'galarian-birds-encounter-catch-guide'
   slug: string;             // URL slug used in routes: /{lang}/guides/{slug}
   iconName: string;         // Lucide icon name ('Target', 'Award', 'Sparkles', 'Swords', etc.)
-  imageUrl: string;         // High-res hero image (official artwork or LeekDuck item)
+  imageUrl: string;         // High-res hero image (official PokeAPI artwork or local original SVG)
   featured?: boolean;       // Set true for flagship guides (displays with large badge on /guides)
   author: string;           // E.g. 'PoGo Events Team'
   readTime: string;         // E.g. '8 min'
@@ -212,7 +212,7 @@ Flagship articles MUST NOT be just static walls of text. They must feature an in
      - Step-by-step numbered visual workflow (e.g., 4 steps with rounded number badges).
    - **Side-by-Side Comparative Cards**:
      - 2-column comparative layout (e.g. Referee vs Referrer, Regular vs Shiny, Normal vs Shadow).
-     - Real official artwork (`PokeAPI`) or item icons (`LeekDuck`).
+     - Real official artwork (`PokeAPI`) or local original SVG item icons (`/images/items/*.svg`).
      - Bottom strategy strip (`.milestone-tip-strip`) with `Zap` icon and actionable speedrun advice.
    - **Interactive Calculators & Catch Simulators**:
      - Sliders or number inputs (like the Galarian Catch Odds Simulator).
@@ -220,14 +220,20 @@ Flagship articles MUST NOT be just static walls of text. They must feature an in
 
 ### C. Standard Image & Asset URLs
 
-Always use high-resolution CDN assets with fallback caching:
+Always use compliant CC0 sprites, self-hosted CDN overrides, or local original SVG assets — NEVER hotlink unauthorized third-party image CDNs (`cdn.leekduck.com`, `img.pokemondb.net`, `local.pokemon.jp/img/`, `static.wikia.nocookie.net`, `ZeChrales`, `PokeMiners`, `pokemon-go-api/assets`, `duiker101`, or `images.unsplash.com`):
 
-- **Official Pokémon Artwork**:  
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${dexId}.png`  
-  Shiny: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${dexId}.png`
-- **Official Pokémon GO Items**:  
-  `https://cdn.leekduck.com/assets/img/items/${Item%20Name}.png`  
-  (e.g., `Poke%20Ball.png`, `Super%20Incubator.png`, `Premium%20Battle%20Pass.png`, `Rare%20Candy.png`, `Mega%20Energy.png`, `Lucky%20Egg.png`)
+- **Official Pokémon Artwork (PokeAPI CC0 + Custom CDN Override)**:  
+  Resolved via `getPokemonIconUrl()` / `resolvePokemonSprite()` (`frontend/src/utils/imageResolver.ts`) or `resolvePokemonAsset()` (`backend/src/assets/assetResolver.ts`).  
+  Set `NEXT_PUBLIC_SPRITES_CDN_BASE` (frontend) / `SPRITES_CDN_BASE` (backend) to point to a self-hosted Firebase Storage / GCS WebP CDN; defaults to `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites`:
+  - Normal: `${SPRITES_CDN_BASE}/pokemon/other/official-artwork/${dexId}.png`
+  - Shiny: `${SPRITES_CDN_BASE}/pokemon/other/official-artwork/shiny/${dexId}.png`
+  - Fallback: `/images/items/poke-ball.svg`
+- **Local Original SVG Event Banners (`frontend/public/images/banners/`)**:  
+  `/images/banners/raid-hour.svg`, `/images/banners/rocket.svg`, `/images/banners/community-day.svg`, `/images/banners/spotlight.svg`, `/images/banners/mega.svg`, `/images/banners/max-battle.svg`, `/images/banners/pokelid-japan.svg`, `/images/banners/default.svg`
+- **Local Original SVG Item & Status Icons (`frontend/public/images/items/`)**:  
+  `/images/items/poke-ball.svg`, `/images/items/super-incubator.svg`, `/images/items/premium-battle-pass.svg`, `/images/items/rare-candy.svg`, `/images/items/mega-energy.svg`, `/images/items/lucky-egg.svg`, `/images/items/star-piece.svg`, `/images/items/incense.svg`, `/images/items/lure-module.svg`, `/images/items/stardust.svg`, `/images/items/shadow-badge.svg`, `/images/items/mega-badge.svg`, `/images/items/primal-badge.svg`
+- **18 Original Inline SVG Pokémon Type Icons**:  
+  Use `<TypeIcon type="fire" size={16} />` from `frontend/src/components/icons/TypeIcons.tsx`.
 
 ### D. Multi-Language (i18n) Mandate
 

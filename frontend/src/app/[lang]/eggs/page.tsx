@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import type { Language } from '@/data/translations';
+import { buildAlternates } from '@/utils/seoHelper';
 
 export const revalidate = 300;
 
@@ -20,14 +21,12 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const unwrappedParams = await params;
   const lang = unwrappedParams.lang || 'cs';
-  const canonicalUrl = `https://pogoevents.app/${lang}/guides/egg-hatching-guide`;
 
   return {
     title: 'Egg Hatching Guide | Pokémon GO Event Tracker',
     description: 'Current 2km, 5km, 7km, 10km, and 12km egg pools and hatching guide.',
-    alternates: {
-      canonical: canonicalUrl,
-    },
+    robots: { index: false, follow: true },
+    alternates: buildAlternates(lang, '/guides/egg-hatching-guide'),
   };
 }
 
@@ -36,4 +35,3 @@ export default async function EggsPage({ params }: PageProps) {
   const lang = unwrappedParams.lang || 'cs';
   redirect(`/${lang}/guides/egg-hatching-guide`);
 }
-

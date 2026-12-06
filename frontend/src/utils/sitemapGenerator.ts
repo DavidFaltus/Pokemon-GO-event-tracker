@@ -1,4 +1,6 @@
-import { API_BASE_URL } from '../config';
+import fs from 'node:fs';
+import path from 'node:path';
+import { API_BASE_URL, CLOUD_RUN_BACKEND_URL } from '../config';
 import { GUIDES_DATA } from '../data/guidesData';
 import { POKEDEX_CATALOG } from '../data/pokedexCatalog';
 import { isTopMetaPokedexEntry } from './pokedexSeoHelper';
@@ -43,8 +45,12 @@ interface SimpleEvent {
   eventID?: string;
   id?: string;
   eventType?: string;
+  start?: string;
   end?: string;
   name?: { cs?: string; en?: string } | string;
+  bonuses?: any[];
+  spawns?: any[];
+  extraData?: any;
 }
 
 export function escapeXml(unsafe: string): string {
@@ -198,7 +204,6 @@ export async function getGuidesSitemapXml(now: Date = new Date()): Promise<strin
   }
 
   const allGuides = Array.from(mergedMap.values());
-
   const entries: SitemapUrlEntry[] = [];
 
   LANGUAGES.forEach((lang) => {
@@ -217,36 +222,77 @@ export async function getGuidesSitemapXml(now: Date = new Date()): Promise<strin
   return renderUrlsetXml(entries);
 }
 
-export async function getEventsSitemapXml(now: Date = new Date()): Promise<string> {
-  let eventSlugs: string[] = [];
-
-  const eventSources = [
-    `${API_BASE_URL}/api/events`,
-    'https://pogo-tracker-backend-1084389140873.europe-west3.run.app/api/events',
-    'https://cdn.jsdelivr.net/gh/bigfoott/ScrapedDuck@data/events.min.json',
-    'https://fastly.jsdelivr.net/gh/bigfoott/ScrapedDuck@data/events.min.json',
-    'https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json',
+function readLocalEventsCache(): SimpleEvent[] {
+  const candidates = [
+    path.resolve(process.cwd(), '..', 'backend', '.cache', 'events_list.json'),
+    path.resolve(process.cwd(), '..', 'backend', '.cache', 'events_list_cache.json'),
+    path.resolve(process.cwd(), 'public', 'fallback', 'events.json'),
+    path.resolve(process.cwd(), '..', 'backend', 'data', 'events.json'),
+    path.resolve(process.cwd(), '..', 'backend', 'events_list_cache.json'),
+    path.resolve(process.cwd(), '..', 'backend', 'custom_events.json'),
+    path.resolve(process.cwd(), 'backend', '.cache', 'events_list.json'),
+    path.resolve(process.cwd(), 'backend', 'data', 'events.json'),
+    path.resolve(process.cwd(), 'backend', 'events_list_cache.json'),
   ];
+  const merged: SimpleEvent[] = [];
+  const seen = new Set<string>();
+  for (const filePath of candidates) {
+    try {
+      if (!fs.existsSync(filePath)) continue;
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      const list: SimpleEvent[] = Array.isArray(parsed) ? parsed : parsed?.events || parsed?.data || [];
+      if (!Array.isArray(list)) continue;
+      for (const item of list) {
+        const id = item?.eventID || item?.id;
+        if (id && !seen.has(id)) {
+          seen.add(id);
+          merged.push(item);
+        }
+      }
+    } catch {
+      // ignore missing/invalid local cache files
+    }
+  }
+  return merged;
+}
+
+export async function getEventsSitemapXml(now: Date = new Date()): Promise<string> {
+  const slugSet = new Set<string>();
+
+  // Always include sitemap-worthy events from local snapshots/caches so SSG matches sitemap
+  const localEvents = readLocalEventsCache();
+  localEvents
+    .filter(isSitemapWorthyEvent)
+    .forEach((e) => {
+      const id = e.eventID || e.id || '';
+      if (id) slugSet.add(id);
+    });
+
+  const eventSources = Array.from(
+    new Set([`${API_BASE_URL}/api/events`, `${CLOUD_RUN_BACKEND_URL}/api/events`])
+  );
 
   for (const src of eventSources) {
     try {
       const res = await fetch(src, { next: { revalidate: 3600 } });
       if (res.ok) {
         const data = await res.json();
-        const events: SimpleEvent[] = data.events || data || [];
+        const events: SimpleEvent[] = Array.isArray(data) ? data : data.events || [];
         const foundSlugs = events
           .filter(isSitemapWorthyEvent)
           .map((e) => e.eventID || e.id || '')
           .filter(Boolean);
         if (foundSlugs.length > 0) {
-          eventSlugs = Array.from(new Set(foundSlugs));
+          foundSlugs.forEach((s) => slugSet.add(s));
           break;
         }
       }
     } catch {
-      // Continue to next mirror
+      // Continue to next source
     }
   }
+
+  const eventSlugs = Array.from(slugSet);
 
   const entries: SitemapUrlEntry[] = [];
 
@@ -268,10 +314,11 @@ export async function getEventsSitemapXml(now: Date = new Date()): Promise<strin
 
 export function getRaidsRocketSitemapXml(now: Date = new Date()): string {
   const entries: SitemapUrlEntry[] = [];
+  const indexableRankingCategories = RANKING_CATEGORIES.filter((c) => !c.startsWith('attackers-'));
 
   LANGUAGES.forEach((lang) => {
-    // 1. Dedicated Rankings Subpages
-    RANKING_CATEGORIES.forEach((category) => {
+    // 1. Indexable Dedicated Rankings Subpages (excludes noindex attackers-* routes)
+    indexableRankingCategories.forEach((category) => {
       const suffix = `/rankings/${category}`;
       entries.push({
         url: `${BASE_URL}/${lang}${suffix}`,
@@ -282,7 +329,7 @@ export function getRaidsRocketSitemapXml(now: Date = new Date()): string {
       });
     });
 
-    // 2. Curated Featured Raid Boss Counter Subpages (keeps programmatic URL ratio disciplined)
+    // 2. Curated Featured Raid Boss Counter Subpages
     FEATURED_SITEMAP_RAID_BOSSES.forEach((boss) => {
       const suffix = `/raids/${boss}-counters`;
       entries.push({
