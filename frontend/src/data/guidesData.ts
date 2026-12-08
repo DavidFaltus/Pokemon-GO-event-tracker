@@ -2080,7 +2080,7 @@ export const GUIDES_DATA: GuideArticle[] = [
     imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/122.png",
     author: "David Faltus",
     readTime: "15 min",
-    updatedAt: "2026-08-24",
+    updatedAt: "2026-12-08",
     category: {
       cs: "Regionální Pokémoni",
       en: "Regional Exclusives",
@@ -2088,16 +2088,16 @@ export const GUIDES_DATA: GuideArticle[] = [
       ru: "Региональные Покемоны"
     },
     title: {
-      cs: "Komplexní průvodce regionálními Pokémony v Pokémon GO 2026",
-      en: "Comprehensive 2026 Guide to Regional Exclusive Pokémon in Pokémon GO",
-      ja: "2026年版 ポケモンGO 地域限定ポケモン完全ガイド",
-      ru: "Подробный гайд по региональным эксклюзивам в Pokémon GO 2026"
+      cs: "Regionální Pokémoni v Pokémon GO (2026 Mapa & Seznam)",
+      en: "All Regional Pokémon in Pokémon GO (2026 Map & List)",
+      ja: "ポケモンGO 地域限定ポケモン一覧＆出現マップ【2026最新版】",
+      ru: "Все региональные покемоны в Pokémon GO: Карта и список (2026)"
     },
     subtitle: {
-      cs: "Vše, co potřebujete vědět o lokacích, rotacích hemisfér a způsobech získání regionálních Pokémonů bez cestování.",
-      en: "Everything you need to know about locations, hemisphere rotations, and how to get regional Pokémon without traveling.",
-      ja: "出現場所、半球ローテーション、そして旅行せずに地域限定ポケモンを入手する方法に関する全情報。",
-      ru: "Все, что нужно знать о локациях, ротациях полушарий и способах получить региональных покемонов без путешествий."
+      cs: "Kompletní 2026 mapa a seznam všech regionálních Pokémonů (Gen 1–9), rotace hemisfér, Vivillon & Oricorio a jak je získat bez cestování.",
+      en: "Complete 2026 world map & continent list of all Regional Exclusive Pokémon (Gen 1–9), hemisphere swaps, and how to catch them without traveling.",
+      ja: "【2026最新版】第1〜9世代の全地域限定ポケモン出現マップ・大陸別リスト、東西半球ローテーション、旅行せずに入手する方法を網羅。",
+      ru: "Полная карта и список всех региональных покемонов 2026 (Ген 1–9), ротации полушарий и способы получить эксклюзивы без путешествий."
     },
     sections: [
       {
@@ -2240,7 +2240,7 @@ export const GUIDES_DATA: GuideArticle[] = [
     featured: true,
     author: "David Faltus",
     readTime: "11 min",
-    updatedAt: "2026-09-24",
+    updatedAt: "2026-12-08",
     category: {
       cs: "Dobrodružné efekty & Mechaniky",
       en: "Adventure Effects & Mechanics",
@@ -2248,16 +2248,16 @@ export const GUIDES_DATA: GuideArticle[] = [
       ru: "Эффекты Приключений и Механики"
     },
     title: {
-      cs: "Dobrodružné efekty (Adventure Effects): Kompletní přehled všech 11 Pokémonů, schopností a mechanik na mapě",
-      en: "Adventure Effects: Complete Master Guide to All 11 Pokémon & Field Mechanics",
-      ja: "アドベンチャーエフェクト完全攻略：全11匹のフィールド能力、効果、発動仕様一覧",
-      ru: "Adventure Effects: Полный гайд по всем 11 покемонам, эффектам и механикам карты"
+      cs: "Všechny Adventure Effects: Žebříček, ceny & efekty (2026)",
+      en: "All Adventure Effects Ranked, Costs & Moves (2026)",
+      ja: "アドベンチャーエフェクト全11種ランキング・コスト＆効果一覧【2026】",
+      ru: "Все Adventure Effects: Рейтинг, цены и способности (2026)"
     },
     subtitle: {
-      cs: "Vše o Origin Dialze, Palkii, Necrozmě, Kyuremu, Zacianovi a dalších: Zmrazení časovačů předmětů, 4× větší rádius chytání, denní/noční evoluce a bojové buffy.",
-      en: "Exhaustive breakdown of Origin Dialga, Palkia, Necrozma, Kyurem, Zacian & more: Consumable timer freeze, 4x catch radius, day/night evolution bypass, and combat overhauls.",
-      ja: "オリジンディアルガ、パルキア、ネクロズマ、キュレム、ザシアン他の完全攻略：アイテム時間停止、捕獲範囲4倍、昼夜進化解放、戦闘強化まで。",
-      ru: "Полный разбор Origin Dialga, Palkia, Necrozma, Kyurem, Zacian и других: заморозка таймеров, радиус 4x, дневные/ночные эволюции и боевые усиления."
+      cs: "Žebříček všech 11 Adventure Effects (2026) s cenou Stardustu a Candy: Origin Dialga, Palkia, Necrozma, Kyurem, Zacian — zmrazení času, 4× rádius & buffy.",
+      en: "All 11 Pokémon GO Adventure Effects ranked with Stardust & Candy costs: Origin Dialga, Palkia, Necrozma, Kyurem & Zacian—timer freeze, 4x radius & buffs.",
+      ja: "【2026最新】全11種のアドベンチャーエフェクト徹底比較＆コスト一覧。オリジンディアルガ・パルキア・ネクロズマ・キュレム・ザシアンの活用法。",
+      ru: "Рейтинг всех 11 Adventure Effects (2026) с ценой в пыли и конфетах: Origin Dialga, Palkia, Necrozma, Kyurem, Zacian — заморозка таймеров и баффы."
     },
     sections: [
       {
@@ -2681,7 +2681,7 @@ export const GUIDES_DATA: GuideArticle[] = [
     featured: true,
     author: "David Faltus",
     readTime: "12 min",
-    updatedAt: "2026-09-27",
+    updatedAt: "2026-12-08",
     category: {
       cs: "Vzácné Karty & Sběratelství",
       en: "Rare Cards & Collectibles",
@@ -2689,16 +2689,16 @@ export const GUIDES_DATA: GuideArticle[] = [
       ru: "Редкие карты и Коллекционирование"
     },
     title: {
-      cs: "Speciální Pozadí a Lokační Karty v Pokémon GO: Kompletní velký průvodce",
-      en: "Special Backgrounds & Location Cards in Pokémon GO: Ultimate Master Guide",
-      ja: "スペシャル背景＆ロケーションカード完全ガイド：全入手方法と合体・トレード仕様",
-      ru: "Специальные Фоны и Карточки Локаций в Pokémon GO: Полный мастер-гайд"
+      cs: "Speciální Pozadí & Lokační Karty: Kompletní seznam (2026)",
+      en: "Special Backgrounds & Location Cards List (2026)",
+      ja: "スペシャル背景＆ロケーションカード全一覧・合体ルール【2026最新】",
+      ru: "Специальные Фоны и Карточки Локаций: Полный список (2026)"
     },
     subtitle: {
-      cs: "Kompletní velký rozbor všech 66 historických pozadí (35 in-person městských lokačních karet a 31 globálních speciálních pozadí). Včetně fotek všech karet, seznamu dostupných Pokémonů a pravidel fúzí Necrozmy a Kyuremu.",
-      en: "Comprehensive breakdown of all 66 historical backgrounds (35 in-person city location cards & 31 global special backgrounds). Complete with photos of all backdrops, featured Pokémon rosters, and fusion genetics for Necrozma & Kyurem.",
-      ja: "歴代全66種類の記念背景（都市限定ロケーションカード35種＋グローバルスペシャル背景31種）を完全網羅。全背景の写真、登場ポケモン、合体・トレード仕様まで徹底解説。",
-      ru: "Полный разбор всех 66 исторических фонов (35 городских карточек локаций и 31 глобальный специальный фон). Включает фотографии, списки покемонов и генетику слияний Некрозмы и Кюрема."
+      cs: "Vizuální katalog všech 66 Speciálních pozadí a městských Lokačních karet (35 in-person + 31 globálních), pravidla výměn a fúze Necrozmy a Kyuremu.",
+      en: "Full visual list of all 66 Special Backgrounds & City Location Cards (35 in-person + 31 global), trade costs, and Necrozma/Kyurem fusion background rules.",
+      ja: "【2026最新】歴代全66種のスペシャル背景（31種）＆都市ロケーションカード（35種）を写真付きで網羅。交換コストやネクロズマ・キュレム合体仕様も解説。",
+      ru: "Полный визуальный список всех 66 специальных фонов и карточек локаций (35 городских + 31 глобальный), правила обменов и слияний Некрозмы и Кюрема."
     },
     sections: [
       {
@@ -3133,7 +3133,7 @@ export const GUIDES_DATA: GuideArticle[] = [
     "featured": false,
     "author": "David Faltus",
     "readTime": "9 min",
-    "updatedAt": "2026-10-31",
+    "updatedAt": "2026-12-08",
     "category": {
       "cs": "Divočina & Maskování",
       "en": "Wild & Disguises",
@@ -3141,16 +3141,16 @@ export const GUIDES_DATA: GuideArticle[] = [
       "ru": "Дикая природа и маскировка"
     },
     "title": {
-      "cs": "Ditto v Pokémon GO: Aktuální masky, kruhový paradox BCR a pravidla pro Shiny",
-      "en": "Ditto in Pokémon GO: Current Disguises, BCR Ring Tell & Shiny Mechanics",
-      "ja": "メタモン完全攻略：最新擬態リスト・捕獲サークルの見分け方・色違いの絶対法則",
-      "ru": "Дитто в Pokémon GO: Актуальные маскировки, парадокс BCR и правила Шайни"
+      "cs": "Aktuální Ditto masky (Prosinec 2026) & Shiny šance",
+      "en": "Current Ditto Disguises (Dec 2026) & Shiny Odds",
+      "ja": "メタモン最新擬態リスト【2026年12月】見分け方＆色違い確率",
+      "ru": "Актуальные маскировки Дитто (Декабрь 2026) и шансы Шайни"
     },
     "subtitle": {
-      "cs": "Kompletní rozbor maskovacího enginu, jak odhalit Ditta před hodem podle BCR 16 %, pravidlo 'Shiny disguise = nikdy Ditto' a bojová transformace v Gymech.",
-      "en": "Full disguise mechanics breakdown, identifying Dittos pre-throw via the 16% BCR tell, the 'Shiny Disguise = Never Ditto' law, and Gym combat transforms.",
-      "ja": "擬態エンジンの仕様、16%の基礎捕獲率（BCR）による事前判別法、「擬態が色違いならメタモンではない」絶対法則、ジムバトルでの変身仕様。",
-      "ru": "Полный разбор маскировок, вычисление Дитто до броска по кольцу BCR 16%, закон 'Шайни маскировка = не Дитто' и трансформация в гимах."
+      "cs": "Aktuální seznam masek Ditta pro prosinec 2026, šance na Shiny Ditta (1/64), jak poznat Ditta před hodem podle 16% BCR kruhu a pravidlo Shiny masky.",
+      "en": "Updated December 2026 Ditto disguises list, 1/64 Shiny Ditto odds, pre-throw 16% catch-ring tell, and the Shiny Disguise rule explained.",
+      "ja": "【2026年12月最新】ポケモンGOのメタモン変身（擬態）対象一覧、色違い確率1/64、捕獲サークル（BCR16%）による事前判別法を解説。",
+      "ru": "Актуальный список маскировок Дитто (Декабрь 2026), шанс Шайни Дитто 1/64, определение до броска по кольцу BCR 16% и правило шайни-маскировки."
     },
     "sections": [
       {
@@ -3622,7 +3622,7 @@ export const GUIDES_DATA: GuideArticle[] = [
     "featured": false,
     "author": "David Faltus",
     "readTime": "9 min",
-    "updatedAt": "2026-10-31",
+    "updatedAt": "2026-12-08",
     "category": {
       "cs": "Výzkumy & Úkoly",
       "en": "Field Research & Quests",
@@ -3630,16 +3630,16 @@ export const GUIDES_DATA: GuideArticle[] = [
       "ru": "Полевые исследования"
     },
     "title": {
-      "cs": "Polní výzkum v Pokémon GO: Úkoly, fronta 100 pokémonů (Stacking) a Spinda",
-      "en": "Field Research in Pokémon GO: Quest Matrix, 100-Stacking Bank & Spinda",
-      "ja": "フィールドリサーチ完全攻略：最新タスク・100匹ストック裏技・パッチール模様",
-      "ru": "Полевые исследования в Pokémon GO: Квесты, стак до 100 покемонов и Спинда"
+      "cs": "Polní výzkum (Field Research) Prosinec 2026: Odměny & Shiny",
+      "en": "Field Research Tasks & Rewards (Dec 2026) – Shiny Check",
+      "ja": "フィールドリサーチ最新タスク＆報酬一覧【2026年12月】色違い・パッチール",
+      "ru": "Полевые исследования (Декабрь 2026): Квесты, награды и Шайни"
     },
     "subtitle": {
-      "cs": "Jak funguje ukládání až 100 odměn do neviditelné fronty pro zisk milionu Stardustu, 100% Hundo CP tabulka a Spinda vzory z 5 Great Curveball hodů.",
-      "en": "Mastering the 100-encounter stacking bank for 1,000,000 Stardust windfalls, Level 15 Hundo CPs, and Spinda 5-streak throw mechanics.",
-      "ja": "最大100匹のリワードストックによる砂ミリオン獲得術、PL15個体値100%確定CP一覧、カーブ5連続グレートのパッチール厳選。",
-      "ru": "Трюк со стаком до 100 покемонов для фарма 1 000 000 пыли, таблица 100% Hundo CP и формы Спинды за 5 крученых бросков."
+      "cs": "Aktuální prosinec 2026 Field Research úkoly a Shiny odměny, Level 15 100% Hundo CP, aktuální vzor Spindy a trik s frontou 100 odměn (Stacking).",
+      "en": "Current December 2026 Field Research tasks, Pokémon encounters & Shiny checks, Level 15 Hundo CP chart, Spinda pattern & the 100-stacking Stardust bank.",
+      "ja": "【2026年12月最新】フィールドリサーチの全タスク＆色違い対象リワード、PL15個体値100%CP、今月のパッチール模様、100匹ストック裏技を解説。",
+      "ru": "Актуальные квесты и награды Field Research (Декабрь 2026), проверка Шайни, 100% Hundo CP 15 уровня, форма Спинды и трюк со стаком до 100 покемонов."
     },
     "sections": [
       {
@@ -3867,7 +3867,7 @@ export const GUIDES_DATA: GuideArticle[] = [
     "featured": false,
     "author": "David Faltus",
     "readTime": "9 min",
-    "updatedAt": "2026-10-31",
+    "updatedAt": "2026-12-08",
     "category": {
       "cs": "Zdroje & Farma Stardustu",
       "en": "Resources & Stardust Farming",
@@ -3875,16 +3875,16 @@ export const GUIDES_DATA: GuideArticle[] = [
       "ru": "Ресурсы и фарминг пыли"
     },
     "title": {
-      "cs": "Extra Stardust Pokémoni: Kompletní přehled 23 druhů, počasí a násobiče",
-      "en": "Extra Stardust Pokémon: All 23 Species, Weather Boosts & Multipliers",
-      "ja": "ほしのすな増量ポケモン完全ガイド：全23種・天候ブースト・かけら倍率",
-      "ru": "Покемоны с повышенной пылью: Все 23 вида, погода и умножение наград"
+      "cs": "Extra Stardust Pokémoni: Seznam 500–2 100 Dustu (2026)",
+      "en": "Stardust Boosted Pokémon List: 500–2,100 Dust (2026)",
+      "ja": "ほしのすな増量ポケモン一覧：500〜2,100砂の全23種【2026最新】",
+      "ru": "Покемоны с бонусом пыли: Список 500–2 100 Stardust (2026)"
     },
     "subtitle": {
-      "cs": "Kteří Pokémoni dávají až 2 100 Stardustu za odchyt (3 938 se Star Piece), jak funguje počasí a kde najít hnízda Shelldera a Parase.",
-      "en": "Which wild Pokémon yield up to 2,100 base Stardust (3,938 with Star Piece), weather boost interactions, and farming Shellder/Paras nests.",
-      "ja": "捕獲で最大2,100砂（天候＋かけらで3,938砂）獲得できる対象ポケモン、天候相性、パラスやシェルダーの巣の周回術。",
-      "ru": "Какие покемоны дают до 2 100 базовой пыли (3 938 со Star Piece), влияние погоды и фарм в гнездах Shellder и Paras."
+      "cs": "Kompletní seznam všech 23 Extra Stardust Pokémonů (Audino 2 100, Shellder 1 000, Paras 500 Dustu), násobiče Star Piece + počasí (až 3 938 Dustu) a hnízda.",
+      "en": "Complete 2026 list of all 23 Stardust-boosted Pokémon (Audino 2,100, Shellder 1,000, Paras 500), Star Piece & Weather multipliers up to 3,938 Dust.",
+      "ja": "【2026最新】捕獲で500〜2,100のほしのすなを落とす全23種一覧（タブンネ2,100・シェルダー1,000・パラス500）。天候＋ほしのかけらで最大3,938砂。",
+      "ru": "Полный список 23 покемонов с бонусной пылью (Audino 2 100, Shellder 1 000, Paras 500), множители Star Piece и погоды до 3 938 Stardust."
     },
     "sections": [
       {

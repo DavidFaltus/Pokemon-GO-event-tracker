@@ -29,17 +29,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonicalUrl = `https://pogoevents.app/${lang}/rocket`;
 
   const titles: Record<Language, string> = {
-    cs: 'Team GO Rocket Průvodce (Giovanni, Lídeři & Grunti) | Pokémon GO Event Tracker',
-    en: 'Team GO Rocket Lineups & Counters (Giovanni, Leaders & Grunts) | Pokémon GO',
-    ja: 'GOロケット団 対策ガイド（サカキ・リーダー・したっぱの手持ち一覧）| Pokémon GO',
-    ru: 'Команда GO Rocket – Составы и контр-покемоны (Джованни, Лидеры, Пехотинцы) | Pokémon GO',
+    cs: 'Team GO Rocket Sestavy & Counters (Prosinec 2026) | PoGo',
+    en: 'Team GO Rocket Lineups & Counters (December 2026) | PoGo',
+    ja: 'GOロケット団 対策・手持ち一覧【2026年12月最新】サカキ＆リーダー',
+    ru: 'Команда GO Rocket: Составы и контры (Декабрь 2026) | PoGo',
   };
 
   const descriptions: Record<Language, string> = {
-    cs: 'Aktuální sestavy, slabosti a nejlepší protihráči (counters) pro Giovanniho, Cliffa, Sierru, Arla a řadové Rakeťáky v Pokémon GO.',
-    en: 'Current lineups, weaknesses, and counter guide for Giovanni, Cliff, Sierra, Arlo, and Team GO Rocket Grunts in Pokémon GO.',
-    ja: 'Pokémon GOのGOロケット団ボス（サカキ）、リーダー（クリフ・シエラ・アルロ）、したっぱの最新手持ちポケモンとおすすめ対策パーティ。',
-    ru: 'Актуальные составы, слабости и лучшие контр-покемоны против Джованни, Клиффа, Сиерры, Арло и пехотинцев Команды R в Pokémon GO.',
+    cs: 'Aktuální sestavy Team GO Rocket (Prosinec 2026): nejlepší counters na Giovanniho, Cliffa, Sierru, Arla i řadové Grunty, slabosti a Shiny Shadow odměny.',
+    en: 'Updated December 2026 Team GO Rocket lineups & best counters for Giovanni, Cliff, Sierra, Arlo & Grunts. Beat shields fast and farm Shiny Shadow Pokémon.',
+    ja: '【2026年12月最新】ポケモンGOのGOロケット団ボス（サカキ）、リーダー（クリフ・シエラ・アルロ）、したっぱの手持ちと最強対策パーティ、色違いシャドウ報酬を網羅。',
+    ru: 'Актуальные составы Team GO Rocket (Декабрь 2026): лучшие контр-покемоны против Джованни, Клиффа, Сиерры, Арло и пехотинцев, слабости и шайни-награды.',
   };
 
   return {

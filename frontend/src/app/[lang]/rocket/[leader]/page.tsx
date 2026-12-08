@@ -31,8 +31,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     cs: {
       name: 'Giovanni',
       roleBadge: 'Hlavní Boss Team GO Rocket',
-      title: 'Boss Giovanni Sestava, Slabosti & Nejlepší Counters | Pokémon GO',
-      desc: 'Kompletní taktický průvodce na Bosse Giovanniho v Pokémon GO: aktuální sestava (1.–3. slot), jak snadno porazit Persiana, nejlepší counters a Shadow Legendární odměna.',
+      title: 'Giovanni Sestava & Nejlepší Counters (Prosinec 2026)',
+      desc: 'Aktuální sestava Bosse Giovanniho (Prosinec 2026): jak porazit Persiana, nejlepší counters na 2. a 3. slot a tipy na Shadow Legendární odměnu.',
       summary:
         'Giovanni je nejvyšší Boss organizace Team GO Rocket a k jeho vyhledání potřebujete černý Super Rocket Radar ze sezónního Special Research úkolu. Zápas vždy zahajuje s Persianem v 1. slotu, ve 2. slotu vybírá jednoho ze tří obrněných Pokémonů a ve 3. slotu nasazuje aktuálního Shadow Legendárního Pokémona.',
       tacticsParagraph1:
@@ -62,8 +62,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     en: {
       name: 'Giovanni',
       roleBadge: 'Team GO Rocket Supreme Boss',
-      title: 'Giovanni Lineup, Weaknesses & Best Counters Guide | Pokémon GO',
-      desc: 'Complete tactical guide to defeating Team GO Rocket Boss Giovanni in Pokémon GO: current 3-slot lineup, how to beat Persian, top counters, and Shadow Legendary reward.',
+      title: 'Giovanni Best Counters & Lineup (Dec 2026) | Pokémon GO',
+      desc: 'Updated December 2026 Boss Giovanni lineup & best counters: beat Persian fast, break both shields, and counter Slot 2 & the Shadow Legendary reward.',
       summary:
         'Giovanni is the Supreme Boss of Team GO Rocket and requires a black Super Rocket Radar from seasonal Special Research to track down. He always leads with Persian in Slot 1, chooses one of three bulky Pokémon in Slot 2, and finishes with the current rotation Shadow Legendary Pokémon in Slot 3.',
       tacticsParagraph1:
@@ -93,8 +93,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     ja: {
       name: 'サカキ',
       roleBadge: 'GOロケット団 ボス',
-      title: 'サカキの手持ちポケモンと対策・倒し方完全ガイド | Pokémon GO',
-      desc: 'Pokémon GOのGOロケット団ボス「サカキ」の最新手持ち編成（1〜3匹目）、ペルシアンの突破方法、最強対策パーティとシャドウ伝説報酬の解説。',
+      title: 'サカキ対策・最新手持ち一覧【2026最新】ペルシアン＆シャドウ伝説攻略',
+      desc: '【2026年12月最新】ポケモンGOのサカキ手持ち（1〜3匹目）と最強対策パーティ。ペルシアン突破法、シールド剥がし、シャドウ伝説捕獲のコツを解説。',
       summary:
         'サカキはGOロケット団の最高幹部（ボス）であり、挑戦するにはスペシャルリサーチ報酬の「スーパーロケットレーダー」が必要です。1匹目は常にペルシアン、2匹目は3種類の候補からランダム、3匹目には現在のシャドウ伝説ポケモンを繰り出してきます。',
       tacticsParagraph1:
@@ -124,8 +124,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     ru: {
       name: 'Джованни',
       roleBadge: 'Босс Team GO Rocket',
-      title: 'Босс Джованни: Состав, слабости и лучшие контр-покемоны | Pokémon GO',
-      desc: 'Полный тактический гайд по победе над Боссом Джованни в Pokémon GO: актуальный состав (1–3 слоты), как победить Персиана и получить теневого легендарного покемона.',
+      title: 'Джованни: Лучшие контры и состав (Декабрь 2026) | PoGo',
+      desc: 'Актуальный состав Босса Джованни (Декабрь 2026): как быстро победить Персиана, лучшие контр-покемоны для 2–3 слотов и теневой легендарный покемон.',
       summary:
         'Джованни — верховный босс Команды GO Rocket, для поиска которого требуется черный Супер Радар Команды R из сезонного спец-исследования. В первом слоте он всегда выпускает Персиана, во втором — одного из трех мощных покемонов, а в третьем — текущего теневого легендарного покемона.',
       tacticsParagraph1:
@@ -157,8 +157,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     cs: {
       name: 'Cliff',
       roleBadge: 'Lídr Team GO Rocket',
-      title: 'Lídr Cliff Sestava, Slabosti & Nejlepší Counters | Pokémon GO',
-      desc: 'Aktuální Pokémoni, slabosti a nejlepší counters na lídra Cliffa (Team GO Rocket) v Pokémon GO. Jak spálit štíty a získat Shadow odměnu a 12km vejce.',
+      title: 'Lídr Cliff Sestava & Nejlepší Counters (Prosinec 2026)',
+      desc: 'Aktuální sestava lídra Cliffa (Prosinec 2026): nejlepší counters a slabosti pro všechny 3 sloty, jak spálit štíty a získat Shiny Shadow & 12km vejce.',
       summary:
         'Lídr Cliff je známý svou hrubou silou a odolnými kamennými, zemními a bojovými Pokémony. K zápasu s ním potřebujete klasický Rocket Radar (poskládaný ze 6 Mysterious Components od řadových Gruntů). Vždy kryje první 2 Charged útoky štítem.',
       tacticsParagraph1:
@@ -188,8 +188,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     en: {
       name: 'Cliff',
       roleBadge: 'Team GO Rocket Leader',
-      title: 'Leader Cliff Lineup, Weaknesses & Best Counters | Pokémon GO',
-      desc: 'Current Pokémon lineup, weaknesses, and best counters to defeat Team GO Rocket Leader Cliff in Pokémon GO, plus Shiny Shadow & 12km Egg tips.',
+      title: 'Leader Cliff Best Counters & Lineup (Dec 2026) | Pokémon GO',
+      desc: 'Updated December 2026 Leader Cliff lineup, weaknesses & best counters for all 3 slots, plus fast shield-breakers, Shiny Shadow odds & 12km Egg tips.',
       summary:
         'Team GO Rocket Leader Cliff specializes in bulky Rock, Ground, and Fighting lineups with heavy Fast Move pressure. Equippable via a standard Rocket Radar (6 Mysterious Components), Cliff always shields your first two Charged Moves.',
       tacticsParagraph1:
@@ -219,8 +219,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     ja: {
       name: 'クリフ',
       roleBadge: 'GOロケット団 リーダー',
-      title: 'リーダー・クリフの手持ちポケモンと対策・弱点ガイド | Pokémon GO',
-      desc: 'Pokémon GOのGOロケット団リーダー「クリフ」の最新手持ち編成、弱点、おすすめ対策パーティと色違いシャドウ・12kmタマゴ報酬の解説。',
+      title: 'クリフ対策・最新手持ち一覧【2026最新】弱点＆おすすめパーティ',
+      desc: '【2026年12月最新】GOロケット団リーダー・クリフの最新手持ち（1〜3匹目）、弱点、最強対策パーティと色違いシャドウ・12kmタマゴ攻略。',
       summary:
         'リーダーのクリフは高耐久・高火力のいわ・じめん・かくとうタイプを中心とした編成を使用します。ロケットレーダーで挑戦でき、最初のゲージ技2回に対して必ずシールドを使用します。',
       tacticsParagraph1:
@@ -250,8 +250,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     ru: {
       name: 'Клифф',
       roleBadge: 'Лидер Team GO Rocket',
-      title: 'Лидер Клифф: Состав, слабости и лучшие контр-покемоны | Pokémon GO',
-      desc: 'Актуальный состав лидера Клиффа в Pokémon GO, уязвимости, лучшие контр-покемоны и советы по получению шайни теневого покемона и 12 км яйца.',
+      title: 'Лидер Клифф: Лучшие контры и состав (Декабрь 2026)',
+      desc: 'Актуальный состав лидера Клиффа (Декабрь 2026): лучшие контр-покемоны на все 3 слота, слабости, быстрый снос щитов, шайни Shadow и 12 км яйцо.',
       summary:
         'Лидер Клифф использует мощных каменных, земляных и боевых покемонов. Для боя с ним нужен стандартный Радар Команды R (из 6 таинственных компонентов), а первые две ваши заряженные атаки он всегда блокирует щитами.',
       tacticsParagraph1:
@@ -283,8 +283,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     cs: {
       name: 'Sierra',
       roleBadge: 'Lídryně Team GO Rocket',
-      title: 'Lídryně Sierra Sestava, Slabosti & Nejlepší Counters | Pokémon GO',
-      desc: 'Aktuální Pokémoni, slabosti a nejlepší counters na lídryni Sierru (Team GO Rocket) v Pokémon GO. Taktika na spálení štítů a získání Shadow odměny.',
+      title: 'Lídryně Sierra Sestava & Nejlepší Counters (Prosinec 2026)',
+      desc: 'Aktuální sestava lídryně Sierry (Prosinec 2026): nejlepší counters a slabosti na všechny 3 sloty, rychlé spálení štítů, Shiny Shadow a 12km vejce.',
       summary:
         'Lídryně Sierra sází na technicky záludné sestavy kombinující zemní, vodní, temné, travní a psychické Pokémony s širokým pokrytím útoků. Stejně jako ostatní lídři vyžaduje Rocket Radar a vždy zablokuje vaše první 2 Charged útoky.',
       tacticsParagraph1:
@@ -314,8 +314,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     en: {
       name: 'Sierra',
       roleBadge: 'Team GO Rocket Leader',
-      title: 'Leader Sierra Lineup, Weaknesses & Best Counters | Pokémon GO',
-      desc: 'Current Pokémon lineup, weaknesses, and best counters to defeat Team GO Rocket Leader Sierra in Pokémon GO.',
+      title: 'Leader Sierra Best Counters & Lineup (Dec 2026) | PoGo',
+      desc: 'Updated December 2026 Leader Sierra lineup, weaknesses & best counters for all 3 slots. Burn shields fast and farm Shiny Shadow Pokémon & 12km Eggs.',
       summary:
         'Team GO Rocket Leader Sierra fields tricky multi-type lineups blending Ground, Water, Dark, Grass, and Psychic Pokémon designed to punish single-type teams. She requires a Rocket Radar and always shields your first two Charged Moves.',
       tacticsParagraph1:
@@ -345,8 +345,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     ja: {
       name: 'シエラ',
       roleBadge: 'GOロケット団 リーダー',
-      title: 'リーダー・シエラの手持ちポケモンと対策・弱点ガイド | Pokémon GO',
-      desc: 'Pokémon GOのGOロケット団リーダー「シエラ」の最新手持ち編成、弱点、おすすめ対策パーティと色違いシャドウ報酬の解説。',
+      title: 'シエラ対策・最新手持ち一覧【2026最新】弱点＆おすすめパーティ',
+      desc: '【2026年12月最新】GOロケット団リーダー・シエラの最新手持ち（1〜3匹目）、弱点、最強対策パーティと色違いシャドウ・12kmタマゴ攻略。',
       summary:
         'リーダーのシエラは弱点が分散したトリッキーな複合タイプ編成を使用します。ロケットレーダーで挑戦可能で、最初のゲージ技2回に必ずシールドを使用します。',
       tacticsParagraph1:
@@ -376,8 +376,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     ru: {
       name: 'Сиерра',
       roleBadge: 'Лидер Team GO Rocket',
-      title: 'Лидер Сиерра: Состав, слабости и лучшие контр-покемоны | Pokémon GO',
-      desc: 'Актуальный состав лидера Сиерры в Pokémon GO, слабости, лучшие контр-покемоны и тактика боя.',
+      title: 'Лидер Сиерра: Лучшие контры и состав (Декабрь 2026)',
+      desc: 'Актуальный состав лидера Сиерры (Декабрь 2026): лучшие контр-покемоны на все 3 слота, слабости, тактика стан-лока, шайни Shadow и 12 км яйцо.',
       summary:
         'Лидер Сиерра использует разнотипные составы (земляные, водные, темные, травяные и психические покемоны), чтобы наказывать однотипные команды игроков. Как и другие лидеры, она блокирует первые две ваши заряженные атаки.',
       tacticsParagraph1:
@@ -409,8 +409,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     cs: {
       name: 'Arlo',
       roleBadge: 'Lídr Team GO Rocket',
-      title: 'Lídr Arlo Sestava, Slabosti & Nejlepší Counters | Pokémon GO',
-      desc: 'Aktuální Pokémoni, slabosti a nejlepší counters na lídra Arla (Team GO Rocket) v Pokémon GO. Jak porazit ocelové a psychické sestavy a získat S-Tier Shadow odměnu.',
+      title: 'Lídr Arlo Sestava & Nejlepší Counters (Prosinec 2026)',
+      desc: 'Aktuální sestava lídra Arla (Prosinec 2026): nejlepší counters a dvojité slabosti pro všechny 3 sloty, rychlé spálení štítů a S-Tier Shadow odměna.',
       summary:
         'Lídr Arlo často přináší ty nejcennější PvE Shadow odměny ze všech tří lídrů (např. Shadow Beldum ➔ Shadow Metagross) a v boji sází na ocelové, psychické, hmyzí a normální Pokémony. Na první 2 Charged útoky vždy použije štít.',
       tacticsParagraph1:
@@ -440,8 +440,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     en: {
       name: 'Arlo',
       roleBadge: 'Team GO Rocket Leader',
-      title: 'Leader Arlo Lineup, Weaknesses & Best Counters | Pokémon GO',
-      desc: 'Current Pokémon lineup, weaknesses, and best counters to defeat Team GO Rocket Leader Arlo in Pokémon GO.',
+      title: 'Leader Arlo Best Counters & Lineup (Dec 2026) | Pokémon GO',
+      desc: 'Updated December 2026 Leader Arlo lineup, weaknesses & best counters for all 3 slots. Exploit double weaknesses and farm Arlo’s Shiny Shadow reward.',
       summary:
         'Team GO Rocket Leader Arlo frequently rewards the most sought-after PvE Shadow Pokémon (such as Shadow Beldum ➔ Shadow Metagross) while fielding Steel, Psychic, Flying, and Normal lineups. He requires a Rocket Radar and shields the first two Charged Moves.',
       tacticsParagraph1:
@@ -471,8 +471,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     ja: {
       name: 'アルロ',
       roleBadge: 'GOロケット団 リーダー',
-      title: 'リーダー・アルロの手持ちポケモンと対策・弱点ガイド | Pokémon GO',
-      desc: 'Pokémon GOのGOロケット団リーダー「アルロ」の最新手持ち編成、弱点、おすすめ対策パーティとSランクシャドウ報酬の解説。',
+      title: 'アルロ対策・最新手持ち一覧【2026最新】弱点＆おすすめパーティ',
+      desc: '【2026年12月最新】GOロケット団リーダー・アルロの最新手持ち（1〜3匹目）、2重弱点、最強対策パーティとSランク色違いシャドウ報酬の攻略。',
       summary:
         'リーダーのアルロは、はがね・エスパー・むし・ノーマルタイプを中心とした編成を使用し、PvEレイドで最強クラスのシャドウポケモン（シャドウダンバル➔メタグロスなど）が報酬として登場することが多い最重要リーダーです。',
       tacticsParagraph1:
@@ -502,8 +502,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     ru: {
       name: 'Арло',
       roleBadge: 'Лидер Team GO Rocket',
-      title: 'Лидер Арло: Состав, слабости и лучшие контр-покемоны | Pokémon GO',
-      desc: 'Актуальный состав лидера Арло в Pokémon GO, уязвимости, лучшие контр-покемоны и получение S-Tier теневой награды.',
+      title: 'Лидер Арло: Лучшие контры и состав (Декабрь 2026)',
+      desc: 'Актуальный состав лидера Арло (Декабрь 2026): лучшие контр-покемоны на 1–3 слоты, двойные слабости и фарм S-Tier шайни теневого покемона.',
       summary:
         'Лидер Арло часто предлагает самые ценные PvE-награды среди всех лидеров (например, Теневой Белдум ➔ Метагросс) и использует стальных, психических и нормальных покемонов.',
       tacticsParagraph1:
@@ -535,8 +535,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     cs: {
       name: 'Řadoví Rakeťáci (Grunts)',
       roleBadge: 'Databáze hlášek & odměn',
-      title: 'Team GO Rocket Grunts Hlášky, Typy & Nejlepší Shadow Odměny | Pokémon GO',
-      desc: 'Kompletní tabulka hlášek řadových Rakeťáků (Team GO Rocket Grunts) v Pokémon GO: jak poznat typ sestavy před bojem, které Grunty se vyplatí farmit a nejlepší Shadow Pokémoni.',
+      title: 'Rocket Grunts Hlášky, Sestavy & Counters (Prosinec 2026)',
+      desc: 'Aktuální hlášky Team GO Rocket Gruntů (Prosinec 2026): tabulka všech typů, nejlepší counters a seznam S-Tier Shadow Pokémonů, které se vyplatí farmit.',
       summary:
         'Řadoví členové Team GO Rocket (Grunts) obsazují PokéStopy a létají v černých balónech každých 6 hodin (o půlnoci, v 6:00, 12:00 a 18:00; během Takeover eventů ještě častěji). Jejich úvodní hláška před zápasem přesně prozrazuje, jaký typ Pokémonů mají v týmu.',
       tacticsParagraph1:
@@ -566,8 +566,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     en: {
       name: 'Rocket Grunts',
       roleBadge: 'Taunts & Shadow Drops Database',
-      title: 'Team GO Rocket Grunts Taunts, Lineups & Best Shadow Drops | Pokémon GO',
-      desc: 'Complete guide to Team GO Rocket Grunt opening phrases, elemental types, counters, and S-Tier Shadow Pokémon rewards to farm in Pokémon GO.',
+      title: 'Rocket Grunts Taunts, Lineups & Counters (Dec 2026)',
+      desc: 'Updated December 2026 Team GO Rocket Grunt quotes, type chart, fast counters, and the best S-Tier Shadow Pokémon drops to farm from PokéStops & balloons.',
       summary:
         'Team GO Rocket Grunts invade PokéStops and appear in hot-air balloons every 6 hours (00:00, 06:00, 12:00, and 18:00 local time, or more frequently during Takeover events). Every Grunt’s pre-battle taunt reveals the exact elemental type of their lineup.',
       tacticsParagraph1:
@@ -597,8 +597,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     ja: {
       name: 'GOロケット団のしたっぱ',
       roleBadge: 'セリフ別タイプ・報酬一覧',
-      title: 'GOロケット団したっぱのセリフ別手持ち・対策と厳選すべきシャドウ一覧 | Pokémon GO',
-      desc: 'Pokémon GOのGOロケット団したっぱのバトル前セリフ一覧、タイプ判別法、おすすめ対策ポケモン、優先して捕獲すべきSランクシャドウポケモンを解説。',
+      title: 'GOロケット団したっぱ セリフ別手持ち・対策一覧【2026最新】',
+      desc: '【2026年12月最新】GOロケット団したっぱのバトル前セリフ一覧、タイプ判別法、最速周回パーティ、優先厳選すべきSランクシャドウ報酬まとめ。',
       summary:
         'GOロケット団のしたっぱはポケストップの侵略や6時間ごとの気球（0時・6時・12時・18時）で出現します。挑戦前のセリフを見ることで、手持ちポケモンのタイプを事前に100%判別することができます。',
       tacticsParagraph1:
@@ -628,8 +628,8 @@ const LEADER_INFO: Record<RocketLeaderSlug, Record<Language, LeaderEditorialInfo
     ru: {
       name: 'Пехотинцы Команды R (Grunts)',
       roleBadge: 'База фраз и теневых наград',
-      title: 'Фразы пехотинцев Команды R (Grunts), составы и лучшие теневые покемоны | Pokémon GO',
-      desc: 'Полная таблица фраз пехотинцев Team GO Rocket в Pokémon GO: как определить тип покемонов до боя, контр-пики и топ-5 теневых покемонов для фарма.',
+      title: 'Пехотинцы Команды R: Фразы, составы и контры (Декабрь 2026)',
+      desc: 'Актуальная таблица фраз пехотинцев Team GO Rocket (Декабрь 2026): определение типа до боя, быстрые контры и лучшие S-Tier теневые награды для фарма.',
       summary:
         'Рядовые пехотинцы Команды GO Rocket захватывают Покестопы и прилетают на воздушных шарах каждые 6 часов (в 00:00, 06:00, 12:00 и 18:00). Их приветственная фраза перед боем точно указывает на тип их команды.',
       tacticsParagraph1:
@@ -755,18 +755,23 @@ export default async function RocketLeaderPage({ params }: PageProps) {
         '@type': 'Article',
         headline: info.title,
         description: info.desc,
+        image: 'https://pogoevents.app/logo-banner.jpg',
         url: canonicalUrl,
-        mainEntityOfPage: canonicalUrl,
-        dateModified: '2026-11-28T12:00:00Z',
+        inLanguage: lang,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+        datePublished: '2026-12-08T12:00:00Z',
+        dateModified: '2026-12-08T12:00:00Z',
         author: { '@type': 'Person', name: 'David Faltus', url: `https://pogoevents.app/${lang}/about` },
         publisher: {
           '@type': 'Organization',
           name: 'PoGo Events Tracker',
+          url: 'https://pogoevents.app',
           logo: { '@type': 'ImageObject', url: 'https://pogoevents.app/logo-icon-1080.png' },
         },
       },
       {
         '@type': 'FAQPage',
+        inLanguage: lang,
         mainEntity: info.faqs.map((faq) => ({
           '@type': 'Question',
           name: faq.question,
@@ -891,7 +896,7 @@ export default async function RocketLeaderPage({ params }: PageProps) {
         <h1 className="tab-seo-title" style={{ margin: '0 0 10px 0', fontSize: '1.55rem', fontWeight: 850 }}>
           {info.title}
         </h1>
-        <EditorialByline lang={lang} updatedAt="2026-11-28" />
+        <EditorialByline lang={lang} updatedAt="2026-12-08" />
         <p style={{ margin: '0 0 16px 0', fontSize: '0.94rem', color: 'var(--text-secondary)', lineHeight: 1.65 }}>
           {info.summary}
         </p>

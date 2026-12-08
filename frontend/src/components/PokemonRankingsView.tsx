@@ -11,11 +11,11 @@ import type { PokemonRankData } from '../data/pokemonRankings';
 import { POKEDEX_MAP } from '../data/pokedexCatalog';
 import { resolveImage, handlePokemonImageError, SHADOW_ICON_URL, MEGA_ICON_URL, PRIMAL_ICON_URL, handleShadowIconError, handleMegaIconError, handlePrimalIconError } from '../utils/imageResolver';
 import { TypeBadge } from './EventCard';
-import { TYPE_COLORS } from '../utils/typeBadgeHelper';
+import { TYPE_COLORS, TYPE_TRANSLATIONS } from '../utils/typeBadgeHelper';
 import { TypeIcon } from './icons/TypeIcons';
 import { useTheme } from '../context/ThemeContext';
 import { getPokemonName, getStatusTagName } from '../utils/pokemonTranslator';
-import { Search, Trophy, Sword, ShieldAlert, Heart, Star, ChevronDown, ChevronUp, Target, Zap, Sparkles, SlidersHorizontal, Clock, Swords, Shield, Flame, ShieldCheck } from 'lucide-react';
+import { Search, Trophy, Sword, ShieldAlert, Heart, Star, ChevronDown, ChevronUp, Target, Zap, Sparkles, SlidersHorizontal, Clock, Swords, Shield, Flame, ShieldCheck, Compass } from 'lucide-react';
 import { PokemonMetaRankingBadges } from './PokemonMetaRankingBadges';
 import metaIndexData from '../data/pokedexMetaIndex.json';
 
@@ -113,6 +113,158 @@ const ALL_TYPES = [
   "Rock", "Ghost", "Dragon", "Dark", "Steel", "Fairy"
 ];
 
+const HUB_ATTACKER_TYPES = [
+  'Fire', 'Water', 'Grass', 'Electric', 'Dragon', 'Ghost',
+  'Dark', 'Fairy', 'Steel', 'Fighting', 'Ice', 'Rock',
+  'Ground', 'Flying', 'Psychic', 'Poison', 'Bug', 'Normal'
+] as const;
+
+const RANKING_HUB_CATEGORIES: {
+  slug: string;
+  icon: 'sparkles' | 'flame' | 'zap' | 'swords' | 'trophy' | 'star' | 'shield';
+  label: Record<Language, string>;
+}[] = [
+  {
+    slug: 'max-battles',
+    icon: 'sparkles',
+    label: {
+      cs: 'Max Battles (Dynamax)',
+      en: 'Max Battles',
+      ja: 'マックスバトル',
+      ru: 'Макс-битвы',
+    },
+  },
+  {
+    slug: 'best-mega',
+    icon: 'flame',
+    label: {
+      cs: 'Nejlepší Mega',
+      en: 'Best Mega',
+      ja: '最強メガシンカ',
+      ru: 'Лучшие Мега',
+    },
+  },
+  {
+    slug: 'best-shadow',
+    icon: 'zap',
+    label: {
+      cs: 'Nejlepší Shadow',
+      en: 'Best Shadow',
+      ja: '最強シャドウ',
+      ru: 'Лучшие Shadow',
+    },
+  },
+  {
+    slug: 'great-league',
+    icon: 'swords',
+    label: {
+      cs: 'Great League (1500)',
+      en: 'Great League (1500)',
+      ja: 'スーパーリーグ',
+      ru: 'Великая Лига (1500)',
+    },
+  },
+  {
+    slug: 'ultra-league',
+    icon: 'swords',
+    label: {
+      cs: 'Ultra League (2500)',
+      en: 'Ultra League (2500)',
+      ja: 'ハイパーリーグ',
+      ru: 'Ультра Лига (2500)',
+    },
+  },
+  {
+    slug: 'master-league',
+    icon: 'trophy',
+    label: {
+      cs: 'Master League',
+      en: 'Master League',
+      ja: 'マスターリーグ',
+      ru: 'Мастер Лига',
+    },
+  },
+  {
+    slug: 'max-cp',
+    icon: 'star',
+    label: {
+      cs: 'Nejvyšší Max CP',
+      en: 'Highest Max CP',
+      ja: '最大CPランキング',
+      ru: 'Макс. CP',
+    },
+  },
+  {
+    slug: 'best-gym-defenders',
+    icon: 'shield',
+    label: {
+      cs: 'Obránci Gymů',
+      en: 'Best Gym Defenders',
+      ja: 'ジム防衛最強',
+      ru: 'Защитники гимов',
+    },
+  },
+];
+
+const RANKING_HUB_COPY: Record<Language, {
+  title: string;
+  subtitle: string;
+  categoriesHeading: string;
+  typesHeading: string;
+  hide: string;
+  show: string;
+  attackersAriaSuffix: string;
+}> = {
+  cs: {
+    title: 'Prozkoumat žebříčky podle kategorií a typů',
+    subtitle: 'Rychlá navigace na PvP ligy, Max Battles, Mega/Shadow žebříčky a nejlepší PvE raidové útočníky všech 18 typů.',
+    categoriesHeading: 'Kategorie & Ligy',
+    typesHeading: 'Nejlepší PvE Raid Útočníci podle typu',
+    hide: 'Sbalit',
+    show: 'Rozbalit',
+    attackersAriaSuffix: 'útočníci do raidů',
+  },
+  en: {
+    title: 'Explore Rankings by Category & Type',
+    subtitle: 'Quick links to PvP leagues, Max Battles, Mega/Shadow tiers, and top PvE raid attackers across all 18 types.',
+    categoriesHeading: 'Categories & Leagues',
+    typesHeading: 'Best PvE Raid Attackers by Type',
+    hide: 'Collapse',
+    show: 'Expand',
+    attackersAriaSuffix: 'raid attackers',
+  },
+  ja: {
+    title: 'カテゴリ・タイプ別ランキングを探索',
+    subtitle: 'PvPリーグ、マックスバトル、メガ・シャドウ最強ランキング、全18タイプのレイドアタッカー一覧へすぐアクセス。',
+    categoriesHeading: 'カテゴリ・リーグ',
+    typesHeading: 'タイプ別 最強レイドアタッカー',
+    hide: '閉じる',
+    show: '開く',
+    attackersAriaSuffix: 'レイドアタッカー',
+  },
+  ru: {
+    title: 'Рейтинги по категориям и типам',
+    subtitle: 'Быстрый переход к PvP-лигам, Макс-битвам, лучшим Мега/Shadow и рейдовым атакующим всех 18 типов.',
+    categoriesHeading: 'Категории и Лиги',
+    typesHeading: 'Лучшие PvE Рейд-атакующие по типам',
+    hide: 'Свернуть',
+    show: 'Развернуть',
+    attackersAriaSuffix: 'рейд-атакующие',
+  },
+};
+
+function renderHubCategoryIcon(icon: 'sparkles' | 'flame' | 'zap' | 'swords' | 'trophy' | 'star' | 'shield') {
+  switch (icon) {
+    case 'sparkles': return <Sparkles size={14} aria-hidden="true" />;
+    case 'flame': return <Flame size={14} aria-hidden="true" />;
+    case 'zap': return <Zap size={14} aria-hidden="true" />;
+    case 'swords': return <Swords size={14} aria-hidden="true" />;
+    case 'trophy': return <Trophy size={14} aria-hidden="true" />;
+    case 'star': return <Star size={14} aria-hidden="true" />;
+    case 'shield': return <Shield size={14} aria-hidden="true" />;
+  }
+}
+
 export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
   lang,
   initialSearchQuery,
@@ -151,7 +303,9 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
   const [rankingMode, setRankingMode] = useState<'er' | 'basic'>('er');
   const [onlyReleased, setOnlyReleased] = useState<boolean>(true);
   const [visibleCount, setVisibleCount] = useState(40);
+  const [isHubExpanded, setIsHubExpanded] = useState(true);
   const [rankingsData] = useState<PokemonRankData[]>(pokemonRankings);
+  const hubCopy = RANKING_HUB_COPY[lang] || RANKING_HUB_COPY.en;
 
   const handleOpenPokemonDetail = useCallback((e: React.MouseEvent, url: string) => {
     const target = e.target as HTMLElement | null;
@@ -1212,6 +1366,86 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
           </div>
         )}
       </div>
+
+      {/* SEO & Quick-Navigation Hub: Categories, Leagues & All 18 PvE Attacker Types */}
+      <nav
+        className="rankings-seo-hub-card"
+        aria-label={hubCopy.title}
+      >
+        <div className="rankings-seo-hub-header">
+          <div className="rankings-seo-hub-heading-wrap">
+            <h2 className="rankings-hub-title">
+              <Compass size={18} className="rankings-hub-title-icon" aria-hidden="true" />
+              <span>{hubCopy.title}</span>
+            </h2>
+            <p className="rankings-hub-subtitle">{hubCopy.subtitle}</p>
+          </div>
+          <button
+            type="button"
+            className="rankings-hub-collapse-btn"
+            onClick={() => setIsHubExpanded(prev => !prev)}
+            aria-expanded={isHubExpanded}
+          >
+            <span>{isHubExpanded ? hubCopy.hide : hubCopy.show}</span>
+            {isHubExpanded ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
+          </button>
+        </div>
+
+        {isHubExpanded && (
+          <div className="rankings-seo-hub-body">
+            <div className="rankings-hub-group">
+              <h3 className="rankings-hub-group-label">{hubCopy.categoriesHeading}</h3>
+              <div className="rankings-hub-pills-row">
+                {RANKING_HUB_CATEGORIES.map((cat) => {
+                  const isActive = selectedCategory === cat.slug || currentLeague === cat.slug;
+                  return (
+                    <Link
+                      key={cat.slug}
+                      href={`/${lang}/rankings/${cat.slug}`}
+                      className={`rankings-hub-pill ${isActive ? 'active' : ''}`}
+                    >
+                      {renderHubCategoryIcon(cat.icon)}
+                      <span>{cat.label[lang] || cat.label.en}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rankings-hub-group">
+              <h3 className="rankings-hub-group-label">{hubCopy.typesHeading}</h3>
+              <div className="rankings-hub-types-grid">
+                {HUB_ATTACKER_TYPES.map((type) => {
+                  const typeLower = type.toLowerCase();
+                  const cfg = TYPE_COLORS[type] || TYPE_COLORS.Normal;
+                  const typeLabel = TYPE_TRANSLATIONS[type]?.[lang] || type;
+                  const isActive = selectedType?.toLowerCase() === typeLower;
+                  return (
+                    <Link
+                      key={type}
+                      href={`/${lang}/rankings/attackers-${typeLower}`}
+                      className={`rankings-hub-type-pill type-${typeLower} ${isActive ? 'active' : ''}`}
+                      aria-label={`${typeLabel} ${hubCopy.attackersAriaSuffix}`}
+                      style={{
+                        '--hub-type-accent': cfg.accent,
+                        '--hub-type-bg': cfg.bg,
+                        '--hub-type-border': cfg.border,
+                      } as React.CSSProperties}
+                    >
+                      <TypeIcon
+                        type={typeLower}
+                        size={14}
+                        className="rankings-hub-type-icon"
+                      />
+                      <span>{typeLabel}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+      </nav>
     </div>
   );
 };

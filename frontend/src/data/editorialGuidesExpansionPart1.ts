@@ -339,7 +339,7 @@ export const EDITORIAL_GUIDES_PART_1: GuideArticle[] = [
     featured: false,
     author: 'David Faltus',
     readTime: '9 min',
-    updatedAt: '2026-11-20',
+    updatedAt: '2026-12-08',
     category: {
       cs: 'Přátelství, Trading & Ekonomika',
       en: 'Friendship, Trading & Resource Economy',
@@ -347,16 +347,16 @@ export const EDITORIAL_GUIDES_PART_1: GuideArticle[] = [
       ru: 'Дружба, обмены и Lucky покемоны',
     },
     title: {
-      cs: 'Trading, Lucky Friends & Lucky Pokémon: Jak získat garantované 12/12/12+ legendy',
-      en: 'Pokémon GO Trading & Lucky Friends Guide: Odds, Guaranteed Lucky Trades & Stardust Costs',
-      ja: 'Pokémon GO 交換・キラフレンド完全ガイド：キラ確率・確定キラ条件・すなコスト表',
-      ru: 'Обмены, Lucky Friends и Lucky покемоны в Pokémon GO: шансы, гарантии и стоимость пыли',
+      cs: 'Lucky Trade šance, garantovaný limit & ceny Stardustu (2026)',
+      en: 'Lucky Trade Odds, Guaranteed Cap & Stardust Costs (2026)',
+      ja: 'キラ交換確率・確定キラ上限＆ほしのすなコスト表【2026最新】',
+      ru: 'Lucky Trade: Шансы, лимит гарантий и стоимость пыли (2026)',
     },
     subtitle: {
-      cs: 'Přesná tabulka šancí na náhodný Lucky Trade podle stáří Pokémona (5 % až 20 %), pravidla garantovaných Lucky výměn ze starých let a sleva 50 % na Stardust.',
-      en: 'Exact random Lucky Trade odds by Pokémon age (5% to 20%), Guaranteed Lucky Trade rules for vintage catches, and the 50% Stardust power-up discount.',
-      ja: '捕獲年数別のキラ確率（5%〜20%）、確定キラ交換の上限ルール、育成ほしのすな50%割引の最大活用法を解説。',
-      ru: 'Точные шансы случайного Lucky Trade по возрасту покемона (5–20%), правила гарантированных Lucky обменов и скидка 50% на звёздную пыль.',
+      cs: 'Aktuální 2026 tabulka šancí na Lucky Trade podle stáří Pokémona (5 %–20 %), limit garantovaných Lucky výměn, Lucky Friends a 50% sleva na Stardust.',
+      en: 'Updated 2026 Lucky Trade odds by Pokémon age (5%–20%), Guaranteed Lucky Trade cap rules, daily Lucky Friends trigger & 50% Stardust savings.',
+      ja: '【2026最新】捕獲年数別のキラ交換確率（5%〜20%）、確定キラ上限ルール、キラフレンド発動条件と育成ほしのすな50%割引の活用術。',
+      ru: 'Актуальные шансы Lucky Trade 2026 по возрасту покемона (5–20%), лимит гарантированных Lucky обменов, Lucky Friends и экономия 50% пыли.',
     },
     sections: [
       {
@@ -449,7 +449,7 @@ export const EDITORIAL_GUIDES_PART_1: GuideArticle[] = [
     featured: false,
     author: 'David Faltus',
     readTime: '9 min',
-    updatedAt: '2026-11-20',
+    updatedAt: '2026-12-08',
     category: {
       cs: 'Buddy systém & Optimalizace Candy XL',
       en: 'Buddy System & Candy XL Optimization',
@@ -457,16 +457,16 @@ export const EDITORIAL_GUIDES_PART_1: GuideArticle[] = [
       ru: 'Система напарника (Buddy) и Best Buddy',
     },
     title: {
-      cs: 'Best Buddy systém & Jak dostat Buddyho do Excited stavu bez Poffinu (Návod 2026)',
-      en: 'Best Buddy Guide: How to Get Your Buddy Excited Without a Poffin & Level 51 CP Boost',
-      ja: '最高の相棒＆ポフィンなしで「大喜び」にする完全手順（CPブースト・アメXL効率化）',
-      ru: 'Система Best Buddy: как сделать напарника Excited без Poffin и получить бонус +1 уровня',
+      cs: 'Jak dostat Buddyho do Excited bez Poffinu (Best Buddy 2026)',
+      en: 'How to Get Buddy Excited Without a Poffin (Best Buddy 2026)',
+      ja: 'ポフィンなしで相棒を「大喜び」にする方法＆最高の相棒ガイド【2026】',
+      ru: 'Как сделать Buddy Excited без Poffin: Гайд Best Buddy (2026)',
     },
     subtitle: {
-      cs: 'Přesný 30minutový postup pro dosažení 32 Emotion Points zdarma, poloviční vzdálenost na Candy/Mega Energii a klíčové Level 51 breakpointy v Master League.',
-      en: 'The exact 30-minute timer loop to hit 32 Emotion Points for free, halve Candy & Mega Energy walking distances, and unlock Master League Level 51 breakpoints.',
-      ja: 'ポフィンを使わず30分ループで感情ポイント32に到達する手順、アメ距離半減、マスターリーグPL51ブレイクポイントを解説。',
-      ru: 'Пошаговый 30-минутный цикл для набора 32 Emotion Points бесплатно, вдвое меньшая дистанция конфет и ключевые брейкпоинты 51-го уровня.',
+      cs: 'Přesný 30minutový postup pro 32 Emotion Points zdarma za ~90 min, poloviční vzdálenost na Candy XL i Mega Energii a Level 51 Best Buddy boost.',
+      en: 'Exact 30-minute timer loop to hit 32 Emotion Points free in ~90 mins, halve Candy XL & Mega Energy walking distance, and unlock Level 51 CP boosts.',
+      ja: 'ポフィン不要の30分タイマー手順で90分以内に感情ポイント32（大喜び）達成！アメXL距離半減と最高の相棒PL51ブーストを徹底解説。',
+      ru: 'Точный 30-минутный цикл на 32 Emotion Points бесплатно за ~90 минут: вдвое короче дистанция Candy XL и бонус +1 уровня Best Buddy.',
     },
     sections: [
       {

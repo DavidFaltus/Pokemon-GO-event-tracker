@@ -8,6 +8,63 @@
     ],
     "cleanUrls": true,
     "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/ditto",
+        "destination": "/en/guides/ditto-disguises-guide",
+        "type": 301
+      },
+      {
+        "source": "/cs/ditto",
+        "destination": "/cs/guides/ditto-disguises-guide",
+        "type": 301
+      },
+      {
+        "source": "/en/ditto",
+        "destination": "/en/guides/ditto-disguises-guide",
+        "type": 301
+      },
+      {
+        "source": "/ja/ditto",
+        "destination": "/ja/guides/ditto-disguises-guide",
+        "type": 301
+      },
+      {
+        "source": "/ru/ditto",
+        "destination": "/ru/guides/ditto-disguises-guide",
+        "type": 301
+      },
+      {
+        "source": "/rocket",
+        "destination": "/en/rocket",
+        "type": 301
+      },
+      {
+        "source": "/rankings",
+        "destination": "/en/rankings",
+        "type": 301
+      },
+      {
+        "source": "/friends",
+        "destination": "/en/friends",
+        "type": 301
+      },
+      {
+        "source": "/filter",
+        "destination": "/en/filter",
+        "type": 301
+      },
+      {
+        "source": "/download",
+        "destination": "/en/download",
+        "type": 301
+      },
+      {
+        "source": "/raids",
+        "destination": "/en/raids",
+        "type": 301
+      }
+    ],
     "headers": [
       {
         "source": "**",

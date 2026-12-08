@@ -314,11 +314,10 @@ export async function getEventsSitemapXml(now: Date = new Date()): Promise<strin
 
 export function getRaidsRocketSitemapXml(now: Date = new Date()): string {
   const entries: SitemapUrlEntry[] = [];
-  const indexableRankingCategories = RANKING_CATEGORIES.filter((c) => !c.startsWith('attackers-'));
 
   LANGUAGES.forEach((lang) => {
-    // 1. Indexable Dedicated Rankings Subpages (excludes noindex attackers-* routes)
-    indexableRankingCategories.forEach((category) => {
+    // 1. Indexable Dedicated Rankings Subpages (including all 18 PvE type attacker pages)
+    RANKING_CATEGORIES.forEach((category) => {
       const suffix = `/rankings/${category}`;
       entries.push({
         url: `${BASE_URL}/${lang}${suffix}`,

@@ -68,6 +68,44 @@ function getGuideMarkdownEndpoint(slug: string): string | undefined {
   return undefined;
 }
 
+function buildGuideMetaTitle(rawTitle: string, lang: Language): string {
+  const trimmed = rawTitle.trim();
+  if (/pogo events/i.test(trimmed)) return trimmed;
+  // Keep titles crisp so Google never truncates mid-hook (~50-62 chars Latin/Cyrillic, ~30-36 chars JA)
+  if (lang === 'ja') {
+    return trimmed.length <= 24 ? `${trimmed} | PoGo Events` : trimmed;
+  }
+  return trimmed.length <= 48 ? `${trimmed} | PoGo Events` : trimmed;
+}
+
+function toPlainFaqText(input: string): string {
+  return input
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/[•👉🇯🇵⚡🔥❄️✨🏆]/g, ' ')
+    .replace(/\r?\n+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function truncateAtSentence(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  const slice = text.slice(0, maxLen);
+  const lastSentence = Math.max(
+    slice.lastIndexOf('. '),
+    slice.lastIndexOf('! '),
+    slice.lastIndexOf('? '),
+    slice.lastIndexOf('。'),
+  );
+  if (lastSentence >= Math.floor(maxLen * 0.55)) {
+    return slice.slice(0, lastSentence + 1).trim();
+  }
+  const lastSpace = slice.lastIndexOf(' ');
+  return (lastSpace > Math.floor(maxLen * 0.6) ? slice.slice(0, lastSpace) : slice).trim();
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const unwrappedParams = await params;
   const validLanguages: Language[] = ['cs', 'en', 'ja', 'ru'];
@@ -77,13 +115,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const guide = await getGuide(guideId);
   if (!guide) {
     return {
-      title: 'Guide Not Found | Pokémon GO Event Tracker',
+      title: 'Guide Not Found | PoGo Events',
       description: 'Guide not found.',
       robots: { index: false, follow: false },
     };
   }
 
   const title = guide.title[lang] || guide.title.en;
+  const metaTitle = buildGuideMetaTitle(title, lang);
   const subtitle = guide.subtitle[lang] || guide.subtitle.en;
   const canonicalUrl = `https://pogoevents.app/${lang}/guides/${guide.slug}`;
 
@@ -92,11 +131,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : 'https://pogoevents.app/logo-banner.jpg';
 
   return {
-    title: `${title} | Pokémon GO Guide`,
+    title: metaTitle,
     description: subtitle,
     alternates: buildAlternates(lang, `/guides/${guide.slug}`, getGuideMarkdownEndpoint(guide.slug)),
     openGraph: {
-      title: `${title} | Pokémon GO Guide`,
+      title: metaTitle,
       description: subtitle,
       url: canonicalUrl,
       type: 'article',
@@ -124,79 +163,109 @@ export default async function IndividualGuidePage({ params }: PageProps) {
   }
 
   const title = guide.title[lang] || guide.title.en;
+  const subtitle = guide.subtitle[lang] || guide.subtitle.en;
   const canonicalUrl = `https://pogoevents.app/${lang}/guides/${guide.slug}`;
 
-  const faqItems = guide.sections.map(sec => ({
-    '@type': 'Question',
-    name: sec.heading[lang] || sec.heading.en,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: (sec.content[lang] || sec.content.en).replace(/\n/g, ' ') + 
-        (sec.tips && sec.tips[lang] ? ' Tip: ' + sec.tips[lang].join(' ') : '')
-    }
-  }));
+  const tipPrefix: Record<Language, string> = {
+    cs: 'Tip:',
+    en: 'Tip:',
+    ja: 'ポイント：',
+    ru: 'Совет:',
+  };
+
+  const faqItems = (guide.sections || [])
+    .filter((sec) => (sec.heading?.[lang] || sec.heading?.en) && (sec.content?.[lang] || sec.content?.en))
+    .slice(0, 4)
+    .map((sec) => {
+      const rawHeading = (sec.heading[lang] || sec.heading.en).replace(/^\d+\.\s*/, '').trim();
+      const bodyPlain = toPlainFaqText(sec.content[lang] || sec.content.en);
+      const tipsArr = sec.tips?.[lang] || sec.tips?.en;
+      const firstTip = tipsArr && tipsArr.length > 0 ? toPlainFaqText(tipsArr[0]) : '';
+      const combined = firstTip && bodyPlain.length < 240
+        ? `${bodyPlain} ${tipPrefix[lang]} ${firstTip}`
+        : bodyPlain;
+
+      return {
+        '@type': 'Question',
+        name: rawHeading,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: truncateAtSentence(combined, 380),
+        },
+      };
+    });
 
   const ogImageUrl = guide.imageUrl
     ? (guide.imageUrl.startsWith('http') ? guide.imageUrl : `https://pogoevents.app${guide.imageUrl}`)
     : 'https://pogoevents.app/logo-banner.jpg';
 
-  const isoDate = guide.updatedAt ? `${guide.updatedAt}T12:00:00Z` : '2026-04-01T12:00:00Z';
+  const isoDate = guide.updatedAt ? `${guide.updatedAt}T12:00:00Z` : '2026-12-08T12:00:00Z';
+
+  const graphNodes: Record<string, unknown>[] = [
+    {
+      '@type': 'Article',
+      headline: title,
+      description: subtitle,
+      image: ogImageUrl,
+      url: canonicalUrl,
+      datePublished: isoDate,
+      dateModified: isoDate,
+      inLanguage: lang,
+      author: {
+        '@type': 'Person',
+        name: guide.author || 'David Faltus',
+        url: `https://pogoevents.app/${lang}/about`,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Pokémon GO Event Tracker',
+        url: 'https://pogoevents.app',
+        logo: {
+          '@type': 'ImageObject',
+          url: 'https://pogoevents.app/logo-icon-1080.png',
+        },
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': canonicalUrl,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: getBreadcrumbLabel('home', lang),
+          item: `https://pogoevents.app/${lang}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: getBreadcrumbLabel('guides', lang),
+          item: `https://pogoevents.app/${lang}/guides`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: title,
+          item: canonicalUrl,
+        },
+      ],
+    },
+  ];
+
+  if (faqItems.length > 0) {
+    graphNodes.push({
+      '@type': 'FAQPage',
+      inLanguage: lang,
+      mainEntity: faqItems,
+    });
+  }
 
   const jsonLdGraph = {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article',
-        headline: title,
-        description: guide.subtitle[lang] || guide.subtitle.en,
-        image: ogImageUrl,
-        url: canonicalUrl,
-        datePublished: isoDate,
-        dateModified: isoDate,
-        inLanguage: lang,
-        author: {
-          '@type': 'Person',
-          name: guide.author || 'David Faltus',
-          url: `https://pogoevents.app/${lang}/about`,
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'Pokémon GO Event Tracker',
-          logo: {
-            '@type': 'ImageObject',
-            url: 'https://pogoevents.app/logo-icon-1080.png'
-          }
-        },
-        mainEntityOfPage: canonicalUrl,
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: faqItems
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: getBreadcrumbLabel('home', lang),
-            item: `https://pogoevents.app/${lang}`
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: getBreadcrumbLabel('guides', lang),
-            item: `https://pogoevents.app/${lang}/guides`
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: title,
-            item: canonicalUrl
-          }
-        ]
-      }
-    ]
+    '@graph': graphNodes,
   };
 
   return (

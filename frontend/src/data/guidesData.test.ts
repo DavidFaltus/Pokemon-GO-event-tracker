@@ -47,4 +47,31 @@ describe('GUIDES_DATA editorial quality & zero unauthorized hotlinking', () => {
       expect(resolved.startsWith('/images/') || resolved.startsWith('https://raw.githubusercontent.com/PokeAPI/sprites/')).toBe(true);
     }
   });
+
+  it('keeps top 12 striking-distance guides fresh (2026-12-08) with crisp non-truncated CTR titles across all 4 languages', () => {
+    const top12Slugs = [
+      'field-research-tasks-guide',
+      'pokemon-go-lucky-friends-trading-guide',
+      'regional-pokemon-world-guide',
+      'pokemon-go-buddy-best-buddy-excite-guide',
+      'extra-stardust-pokemon-guide',
+      'pokemon-go-candy-xl-rare-candy-farming-guide',
+      'adventure-effects-master-guide',
+      'pokemon-go-routes-zygarde-cells-guide',
+      'ditto-disguises-guide',
+      'special-backgrounds-location-cards-guide',
+      'pokemon-go-showcase-xxl-size-scoring-guide',
+      'pokemon-go-max-battles-dynamax-gigantamax-strategy-guide',
+    ];
+
+    for (const slug of top12Slugs) {
+      const guide = GUIDES_DATA.find((g) => g.slug === slug);
+      expect(guide, `Missing guide: ${slug}`).toBeDefined();
+      expect(guide!.updatedAt).toBe('2026-12-08');
+      expect(guide!.title.en.length).toBeLessThanOrEqual(62);
+      expect(guide!.title.ja.length).toBeLessThanOrEqual(38);
+      expect(guide!.title.cs.length).toBeLessThanOrEqual(65);
+      expect(guide!.title.ru.length).toBeLessThanOrEqual(65);
+    }
+  });
 });

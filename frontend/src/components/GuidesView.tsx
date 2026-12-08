@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
 import './GuidesView.css';
 import { GUIDES_DATA, type GuideArticle } from '../data/guidesData';
@@ -17,27 +18,32 @@ import {
   handleMegaIconError
 } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
-import { DittoEggsView } from './DittoEggsView';
-import { FieldResearchView } from './FieldResearchView';
-import { GalarianBirdsInteractiveWidget } from './GalarianBirdsInteractiveWidget';
-import { ReferralProgramInteractiveWidget } from './ReferralProgramInteractiveWidget';
-import { RocketLeadersInteractiveWidget } from './RocketLeadersInteractiveWidget';
-import { RaidCountersInteractiveWidget } from './RaidCountersInteractiveWidget';
-import { IvAppraisalInteractiveWidget } from './IvAppraisalInteractiveWidget';
-import { MegaDynamaxInteractiveWidget } from './MegaDynamaxInteractiveWidget';
-import { EventMasteryInteractiveWidget } from './EventMasteryInteractiveWidget';
-import { DittoHunterInteractiveWidget } from './DittoHunterInteractiveWidget';
-import { EggHatchingInteractiveWidget } from './EggHatchingInteractiveWidget';
-import { FieldResearchInteractiveWidget } from './FieldResearchInteractiveWidget';
-import { ExtraStardustInteractiveWidget } from './ExtraStardustInteractiveWidget';
-import { EvolutionQuestsInteractiveWidget } from './EvolutionQuestsInteractiveWidget';
-import { VivillonPatternsInteractiveWidget } from './VivillonPatternsInteractiveWidget';
-import { WeeklyMiniEventsInteractiveWidget } from './WeeklyMiniEventsInteractiveWidget';
-import { RegionalPokemonInteractiveWidget } from './RegionalPokemonInteractiveWidget';
-import { AdventureEffectsInteractiveWidget } from './AdventureEffectsInteractiveWidget';
-import { PokelidStampRallyInteractiveWidget } from './PokelidStampRallyInteractiveWidget';
-import { SpecialBackgroundsInteractiveWidget } from './SpecialBackgroundsInteractiveWidget';
-import { TrainerLevelsInteractiveWidget } from './TrainerLevelsInteractiveWidget';
+const DittoEggsView = dynamic(() => import('./DittoEggsView').then(m => ({ default: m.DittoEggsView })));
+const FieldResearchView = dynamic(() => import('./FieldResearchView').then(m => ({ default: m.FieldResearchView })));
+const GalarianBirdsInteractiveWidget = dynamic(() => import('./GalarianBirdsInteractiveWidget').then(m => ({ default: m.GalarianBirdsInteractiveWidget })));
+const ReferralProgramInteractiveWidget = dynamic(() => import('./ReferralProgramInteractiveWidget').then(m => ({ default: m.ReferralProgramInteractiveWidget })));
+const RocketLeadersInteractiveWidget = dynamic(() => import('./RocketLeadersInteractiveWidget').then(m => ({ default: m.RocketLeadersInteractiveWidget })));
+const RaidCountersInteractiveWidget = dynamic(() => import('./RaidCountersInteractiveWidget').then(m => ({ default: m.RaidCountersInteractiveWidget })));
+const IvAppraisalInteractiveWidget = dynamic(() => import('./IvAppraisalInteractiveWidget').then(m => ({ default: m.IvAppraisalInteractiveWidget })));
+const MegaDynamaxInteractiveWidget = dynamic(() => import('./MegaDynamaxInteractiveWidget').then(m => ({ default: m.MegaDynamaxInteractiveWidget })));
+const EventMasteryInteractiveWidget = dynamic(() => import('./EventMasteryInteractiveWidget').then(m => ({ default: m.EventMasteryInteractiveWidget })));
+const DittoHunterInteractiveWidget = dynamic(() => import('./DittoHunterInteractiveWidget').then(m => ({ default: m.DittoHunterInteractiveWidget })));
+const EggHatchingInteractiveWidget = dynamic(() => import('./EggHatchingInteractiveWidget').then(m => ({ default: m.EggHatchingInteractiveWidget })));
+const FieldResearchInteractiveWidget = dynamic(() => import('./FieldResearchInteractiveWidget').then(m => ({ default: m.FieldResearchInteractiveWidget })));
+const ExtraStardustInteractiveWidget = dynamic(() => import('./ExtraStardustInteractiveWidget').then(m => ({ default: m.ExtraStardustInteractiveWidget })));
+const EvolutionQuestsInteractiveWidget = dynamic(() => import('./EvolutionQuestsInteractiveWidget').then(m => ({ default: m.EvolutionQuestsInteractiveWidget })));
+const VivillonPatternsInteractiveWidget = dynamic(() => import('./VivillonPatternsInteractiveWidget').then(m => ({ default: m.VivillonPatternsInteractiveWidget })));
+const WeeklyMiniEventsInteractiveWidget = dynamic(() => import('./WeeklyMiniEventsInteractiveWidget').then(m => ({ default: m.WeeklyMiniEventsInteractiveWidget })));
+const RegionalPokemonInteractiveWidget = dynamic(() => import('./RegionalPokemonInteractiveWidget').then(m => ({ default: m.RegionalPokemonInteractiveWidget })));
+const AdventureEffectsInteractiveWidget = dynamic(() => import('./AdventureEffectsInteractiveWidget').then(m => ({ default: m.AdventureEffectsInteractiveWidget })));
+const PokelidStampRallyInteractiveWidget = dynamic(() => import('./PokelidStampRallyInteractiveWidget').then(m => ({ default: m.PokelidStampRallyInteractiveWidget })));
+const SpecialBackgroundsInteractiveWidget = dynamic(() => import('./SpecialBackgroundsInteractiveWidget').then(m => ({ default: m.SpecialBackgroundsInteractiveWidget })));
+const TrainerLevelsInteractiveWidget = dynamic(() => import('./TrainerLevelsInteractiveWidget').then(m => ({ default: m.TrainerLevelsInteractiveWidget })));
+const BuddyExciteInteractiveWidget = dynamic(() => import('./BuddyExciteInteractiveWidget').then(m => ({ default: m.BuddyExciteInteractiveWidget })));
+const LuckyFriendsInteractiveWidget = dynamic(() => import('./LuckyFriendsInteractiveWidget').then(m => ({ default: m.LuckyFriendsInteractiveWidget })));
+const CandyXlInteractiveWidget = dynamic(() => import('./CandyXlInteractiveWidget').then(m => ({ default: m.CandyXlInteractiveWidget })));
+const ZygardeRoutesInteractiveWidget = dynamic(() => import('./ZygardeRoutesInteractiveWidget').then(m => ({ default: m.ZygardeRoutesInteractiveWidget })));
+const ShowcaseXxlInteractiveWidget = dynamic(() => import('./ShowcaseXxlInteractiveWidget').then(m => ({ default: m.ShowcaseXxlInteractiveWidget })));
 import { 
   BookOpen, 
   Search, 
@@ -76,8 +82,213 @@ import {
   Gift,
   Share2,
   Check,
-  Copy
+  Copy,
+  Users,
+  SlidersHorizontal,
+  ArrowUpRight
 } from 'lucide-react';
+
+type GuideToolId = 'friends' | 'filter' | 'rankings' | 'max-battles' | 'raids' | 'rocket' | 'pokedex';
+
+interface GuideLiveTool {
+  id: GuideToolId;
+  path: string;
+  accent: string;
+  title: Record<Language, string>;
+  description: Record<Language, string>;
+}
+
+const GUIDE_LIVE_TOOLS: Record<GuideToolId, GuideLiveTool> = {
+  friends: {
+    id: 'friends',
+    path: '/friends',
+    accent: '#38bdf8',
+    title: {
+      cs: 'Kódy přátel & Vivillon',
+      en: 'Friend Codes & Vivillon',
+      ja: 'フレンドコード＆ビビヨン',
+      ru: 'Коды друзей и Вивильон',
+    },
+    description: {
+      cs: 'Najděte aktivní trenéry z celého světa pro dárky, XP, Lucky trady a 18 vzorů Vivillon.',
+      en: 'Connect with global trainers for daily gifts, Lucky trades, XP grinds, and all 18 Vivillon patterns.',
+      ja: '世界中のトレーナーとフレンド交換してギフト・キラ交換・全18種のビビヨンを集めよう。',
+      ru: 'Находите активных тренеров по всему миру для подарков, Удачных обменов и 18 узоров Вивильона.',
+    },
+  },
+  filter: {
+    id: 'filter',
+    path: '/filter',
+    accent: '#a855f7',
+    title: {
+      cs: 'Generátor Search Stringů',
+      en: 'Search String Builder',
+      ja: '検索文字列ビルダー',
+      ru: 'Конструктор фильтров поиска',
+    },
+    description: {
+      cs: 'Sestavte si vlastní vyhledávací filtry pro úklid boxu, 4* Hundo, PvP IV, Shiny i XXL Pokémony.',
+      en: 'Build custom storage filters for mass transfers, 4* Hundos, PvP IVs, Shinies, and Showcase XXL picks.',
+      ja: 'ボックス整理、個体値100%、PvP個体、色違い、おひろめXXL用の検索文字列を瞬時に作成。',
+      ru: 'Создавайте строки поиска для чистки хранилища, 4* Hundo, PvP IV, Шайни и XXL-покемонов.',
+    },
+  },
+  rankings: {
+    id: 'rankings',
+    path: '/rankings',
+    accent: '#facc15',
+    title: {
+      cs: 'PvE & PvP Žebříčky',
+      en: 'PvE & PvP Rankings',
+      ja: 'PvE & PvP 最強ランキング',
+      ru: 'Рейтинги PvE и PvP',
+    },
+    description: {
+      cs: 'Aktuální tier list nejlepších raidových útočníků podle ER/DPS i PvP lig (Great, Ultra, Master).',
+      en: 'Live tier lists for top raid attackers by ER/DPS alongside Great, Ultra, and Master League PvP.',
+      ja: 'ER/DPS基準のレイドアタッカーからスーパー・ハイパー・マスターリーグ最強順位まで網羅。',
+      ru: 'Актуальный тир-лист лучших атакующих для рейдов (ER/DPS) и всех PvP-лиг.',
+    },
+  },
+  'max-battles': {
+    id: 'max-battles',
+    path: '/rankings/max-battles',
+    accent: '#c084fc',
+    title: {
+      cs: 'Max Battles Žebříček',
+      en: 'Max Battles Tier List',
+      ja: 'マックスバトル最強一覧',
+      ru: 'Рейтинг Макс-битв',
+    },
+    description: {
+      cs: 'Nejlepší Dynamax a Gigantamax útočníci i tanci pro Power Spot Max Battles.',
+      en: 'Top Dynamax & Gigantamax attackers and tanks ranked for Power Spot Max Battles.',
+      ja: 'パワースポット攻略に最適なダイマックス・キョダイマックスのアタッカーとタンク。',
+      ru: 'Лучшие Динамакс и Гигантамакс атакующие и танки для Power Spot битв.',
+    },
+  },
+  raids: {
+    id: 'raids',
+    path: '/raids',
+    accent: '#f87171',
+    title: {
+      cs: 'Aktuální Raid Bossové',
+      en: 'Live Raid Bosses',
+      ja: '開催中のレイドボス一覧',
+      ru: 'Текущие Рейд-боссы',
+    },
+    description: {
+      cs: 'Živá rotace 5★, Mega a Shadow raidů s nejlepšími countery a 100% IV CP tabulkou.',
+      en: 'Current 5★, Mega, and Shadow raid rotation with top counters and 100% IV CP ranges.',
+      ja: '現在の伝説・メガ・シャドウレイドの最適対策ポケモンと個体値100% CP表。',
+      ru: 'Живая ротация 5★, Мега и Shadow рейдов с контерами и таблицей 100% IV CP.',
+    },
+  },
+  rocket: {
+    id: 'rocket',
+    path: '/rocket',
+    accent: '#fb7185',
+    title: {
+      cs: 'Team GO Rocket Tracker',
+      en: 'Team GO Rocket Tracker',
+      ja: 'GOロケット団対策トラッカー',
+      ru: 'Трекер Team GO Rocket',
+    },
+    description: {
+      cs: 'Aktuální sestavy Cliffa, Arla, Sierry, Giovanniho i Gruntů včetně ideálních counterů.',
+      en: 'Live lineups and optimal counters for Giovanni, Arlo, Cliff, Sierra, and all Rocket Grunts.',
+      ja: 'サカキ・アルロ・クリフ・シエラと下っ端の最新パーティ構成と最適対策ポケモン。',
+      ru: 'Актуальные составы Джованни, Арло, Клиффа, Сьерры и грантов с лучшими контерами.',
+    },
+  },
+  pokedex: {
+    id: 'pokedex',
+    path: '/pokedex',
+    accent: '#4ade80',
+    title: {
+      cs: 'Kompletní Pokédex',
+      en: 'Full Pokédex Database',
+      ja: '完全ポケモン図鑑',
+      ru: 'Полный Покедекс',
+    },
+    description: {
+      cs: 'Statistiky, evoluce, nejlepší movesety a meta odznaky všech Pokémonů v Pokémon GO.',
+      en: 'Base stats, evolutions, optimal movesets, and PvE/PvP meta badges for every Pokémon.',
+      ja: '全ポケモンの種族値、進化条件、最適技構成、PvE・PvP評価バッジを一覧チェック。',
+      ru: 'Статы, эволюции, оптимальные атаки и мета-значки всех покемонов в Pokémon GO.',
+    },
+  },
+};
+
+const GUIDE_TOOLS_STRIP_COPY: Record<Language, { heading: string; subtitle: string; openLabel: string }> = {
+  cs: {
+    heading: 'Související živé nástroje a trackery',
+    subtitle: 'Aplikujte tento návod ihned v praxi pomocí našich živých trackerů, filtrů a žebříčků.',
+    openLabel: 'Otevřít nástroj',
+  },
+  en: {
+    heading: 'Related Live Tools & Trackers',
+    subtitle: 'Put this guide into action with our live Pokémon GO trackers, filters, and tier lists.',
+    openLabel: 'Open tool',
+  },
+  ja: {
+    heading: '関連ライブツール＆トラッカー',
+    subtitle: 'このガイドの内容をリアルタイムツール、検索フィルター、最強ランキングで今すぐ活用しましょう。',
+    openLabel: 'ツールを開く',
+  },
+  ru: {
+    heading: 'Связанные инструменты и трекеры',
+    subtitle: 'Применяйте гайд на практике с нашими живыми трекерами, фильтрами и рейтингами.',
+    openLabel: 'Открыть инструмент',
+  },
+};
+
+function getRelatedToolIdsForGuide(slug: string): GuideToolId[] {
+  const s = (slug || '').toLowerCase();
+
+  if (
+    s.includes('buddy') ||
+    s.includes('candy-xl') ||
+    s.includes('lucky') ||
+    s.includes('vivillon') ||
+    s.includes('referral') ||
+    s.includes('party-play') ||
+    s.includes('evolution') ||
+    s.includes('trainer-level')
+  ) {
+    return ['friends', 'filter', 'rankings', 'pokedex'];
+  }
+
+  if (
+    s.includes('raid') ||
+    s.includes('max-battles') ||
+    s.includes('dynamax') ||
+    s.includes('mega') ||
+    s.includes('shadow') ||
+    s.includes('breakpoint') ||
+    s.includes('adventure-effect') ||
+    s.includes('fusion') ||
+    s.includes('pvp') ||
+    s.includes('iv-cp') ||
+    s.includes('budget-meta')
+  ) {
+    return ['rankings', 'max-battles', 'raids', 'filter'];
+  }
+
+  return ['rocket', 'rankings', 'friends', 'filter'];
+}
+
+function renderGuideToolIcon(id: GuideToolId) {
+  switch (id) {
+    case 'friends': return <Users size={18} aria-hidden="true" />;
+    case 'filter': return <SlidersHorizontal size={18} aria-hidden="true" />;
+    case 'rankings': return <Trophy size={18} aria-hidden="true" />;
+    case 'max-battles': return <Sparkles size={18} aria-hidden="true" />;
+    case 'raids': return <Swords size={18} aria-hidden="true" />;
+    case 'rocket': return <Shield size={18} aria-hidden="true" />;
+    case 'pokedex': return <BookOpen size={18} aria-hidden="true" />;
+  }
+}
 
 interface GuidesViewProps {
   lang: Language;
@@ -543,6 +754,31 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
       return <ExtraStardustInteractiveWidget lang={lang} />;
     }
 
+    // Best Buddy & 32-EP Excited Buddy Tracker + 30-Min Cooldown Timer
+    if (slug === 'pokemon-go-buddy-best-buddy-excite-guide') {
+      return <BuddyExciteInteractiveWidget lang={lang} />;
+    }
+
+    // Lucky Friends & Trading Odds + Stardust Trade Cost Matrix
+    if (slug === 'pokemon-go-lucky-friends-trading-guide') {
+      return <LuckyFriendsInteractiveWidget lang={lang} />;
+    }
+
+    // Candy XL & Rare Candy XL Level 40-50 Calculator + Mega Drop Simulator
+    if (slug === 'pokemon-go-candy-xl-rare-candy-farming-guide') {
+      return <CandyXlInteractiveWidget lang={lang} />;
+    }
+
+    // Zygarde 250-Cell Form Progress Tracker & Daily Route ETA Planner
+    if (slug === 'pokemon-go-routes-zygarde-cells-guide') {
+      return <ZygardeRoutesInteractiveWidget lang={lang} />;
+    }
+
+    // PokéStop Showcases & XXL Exact Point Formula Calculator + Pikachu Ph.D. Tracker
+    if (slug === 'pokemon-go-showcase-xxl-size-scoring-guide') {
+      return <ShowcaseXxlInteractiveWidget lang={lang} />;
+    }
+
     return null;
   };
 
@@ -850,6 +1086,57 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
               </section>
             ))}
           </div>
+
+          {/* Contextual Related Live Tools & Trackers Strip */}
+          {(() => {
+            const stripCopy = GUIDE_TOOLS_STRIP_COPY[lang] || GUIDE_TOOLS_STRIP_COPY.en;
+            const relatedTools = getRelatedToolIdsForGuide(selectedArticle.slug).map(
+              (id) => GUIDE_LIVE_TOOLS[id]
+            );
+            return (
+              <section
+                className="guide-related-tools-section"
+                aria-label={stripCopy.heading}
+              >
+                <div className="guide-related-tools-header">
+                  <div className="guide-related-tools-heading-wrap">
+                    <h2 className="guide-related-tools-title">
+                      <Compass size={18} className="guide-related-tools-title-icon" aria-hidden="true" />
+                      <span>{stripCopy.heading}</span>
+                    </h2>
+                    <p className="guide-related-tools-subtitle">{stripCopy.subtitle}</p>
+                  </div>
+                </div>
+                <div className="guide-related-tools-grid">
+                  {relatedTools.map((tool) => (
+                    <Link
+                      key={tool.id}
+                      href={`/${lang}${tool.path}`}
+                      className="guide-related-tool-card"
+                      style={{ '--tool-accent': tool.accent } as React.CSSProperties}
+                    >
+                      <div className="guide-tool-card-top">
+                        <span className="guide-tool-icon-badge">
+                          {renderGuideToolIcon(tool.id)}
+                        </span>
+                        <span className="guide-tool-card-title">
+                          {tool.title[lang] || tool.title.en}
+                        </span>
+                        <ArrowUpRight size={15} className="guide-tool-card-arrow" aria-hidden="true" />
+                      </div>
+                      <p className="guide-tool-card-desc">
+                        {tool.description[lang] || tool.description.en}
+                      </p>
+                      <span className="guide-tool-card-cta">
+                        {stripCopy.openLabel}
+                        <ChevronRight size={13} aria-hidden="true" />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            );
+          })()}
 
           {/* Lightbox Image Preview Modal (Rendered via Portal directly to body for fixed viewport positioning) */}
           {isMounted && typeof document !== 'undefined' && lightboxGallery && createPortal(

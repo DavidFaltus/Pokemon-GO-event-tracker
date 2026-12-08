@@ -993,13 +993,19 @@ const SECTION_EDITORIAL_CONTENT: Record<EditorialSectionId, Record<Language, Edi
   },
 };
 
-export const SectionEditorialGuide: React.FC<{ section: EditorialSectionId; lang: Language }> = ({ section, lang }) => {
+export const SectionEditorialGuide: React.FC<{
+  section: EditorialSectionId;
+  lang: Language;
+  includeFaqSchema?: boolean;
+}> = ({ section, lang, includeFaqSchema = true }) => {
   const content = SECTION_EDITORIAL_CONTENT[section]?.[lang] || SECTION_EDITORIAL_CONTENT[section]?.en;
   if (!content) return null;
 
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    name: content.heading,
+    inLanguage: lang,
     mainEntity: content.faqs.map((f) => ({
       '@type': 'Question',
       name: f.question,
@@ -1021,10 +1027,12 @@ export const SectionEditorialGuide: React.FC<{ section: EditorialSectionId; lang
         backgroundColor: 'var(--bg-card)',
       }}
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      {includeFaqSchema && content.faqs.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
 
       <div style={{ marginBottom: '16px' }}>
         <span
@@ -1129,7 +1137,7 @@ interface EditorialBylineProps {
 export const EditorialByline: React.FC<EditorialBylineProps> = ({
   lang,
   author = 'David Faltus',
-  updatedAt = '2026-11-28',
+  updatedAt = '2026-12-08',
   sourceNote,
 }) => {
   const defaultSourceNote: Record<Language, string> = {

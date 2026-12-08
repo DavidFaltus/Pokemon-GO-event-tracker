@@ -1,0 +1,1092 @@
+/* Lucky Friends & Trading Interactive Widget Styles */
+
+.lf-widget-container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  margin-top: 14px;
+  margin-bottom: 32px;
+  color: var(--text-primary, #f8fafc);
+}
+
+/* Hero Header */
+.lf-hero-card {
+  background: linear-gradient(135deg, rgba(48, 36, 16, 0.88) 0%, rgba(22, 24, 38, 0.96) 60%, rgba(38, 22, 58, 0.92) 100%);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-radius: 16px;
+  padding: 24px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.lf-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.lf-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  color: #facc15;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.lf-hero-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lf-hero-svg-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(250, 204, 21, 0.3));
+}
+
+.lf-hero-title {
+  font-size: 1.38rem;
+  font-weight: 850;
+  color: var(--text-primary, #f8fafc);
+  margin: 0 0 8px 0;
+  line-height: 1.3;
+}
+
+.lf-hero-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted, #cbd5e1);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* Main Panels */
+.lf-panel {
+  background: var(--bg-card, #171921);
+  border: 1px solid var(--border-color, #242836);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+.lf-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.lf-panel-header h3 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text-primary, #f8fafc);
+  margin: 0;
+}
+
+.lf-panel-svg {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.lf-inline-svg {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.lf-icon-gold {
+  color: #facc15;
+  flex-shrink: 0;
+}
+
+.lf-icon-accent {
+  color: var(--accent-color, #aa3bff);
+  flex-shrink: 0;
+}
+
+.lf-icon-green {
+  color: #4ade80;
+  flex-shrink: 0;
+}
+
+.lf-text-gold {
+  color: #facc15;
+}
+
+.lf-text-warn {
+  color: #f59e0b;
+}
+
+.lf-text-green {
+  color: #4ade80;
+}
+
+/* Section 1: Lucky Odds Calculator Grid */
+.lf-odds-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.lf-odds-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lf-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lf-control-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 750;
+  color: var(--text-secondary, #e2e8f0);
+}
+
+.lf-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.lf-pill-btn {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, #2b3042);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary, #e2e8f0);
+  font-size: 0.8rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.lf-pill-btn:hover {
+  background: var(--bg-card-hover, rgba(255, 255, 255, 0.08));
+  border-color: rgba(250, 204, 21, 0.45);
+  transform: translateY(-1px);
+}
+
+.lf-pill-btn.is-vintage {
+  border-color: rgba(250, 204, 21, 0.35);
+  color: #fde047;
+}
+
+.lf-pill-btn.is-active {
+  background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+  border-color: transparent;
+  color: #0f172a;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.38);
+}
+
+/* Slider Card */
+.lf-slider-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color, #242836);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.lf-slider-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.lf-slider-label {
+  font-size: 0.82rem;
+  font-weight: 750;
+  color: var(--text-secondary, #e2e8f0);
+}
+
+.lf-slider-counter {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.lf-slider-counter strong {
+  font-size: 1rem;
+  font-weight: 850;
+}
+
+.lf-slider-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted, #94a3b8);
+  font-weight: 600;
+}
+
+.lf-range-input {
+  width: 100%;
+  accent-color: #facc15;
+  height: 6px;
+  cursor: pointer;
+}
+
+.lf-slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  color: var(--text-muted, #94a3b8);
+  font-weight: 600;
+}
+
+/* Toggle Pills */
+.lf-toggles-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lf-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, #2b3042);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary, #e2e8f0);
+  font-size: 0.8rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.lf-toggle-pill:hover {
+  background: var(--bg-card-hover, rgba(255, 255, 255, 0.07));
+  border-color: rgba(250, 204, 21, 0.4);
+}
+
+.lf-toggle-pill.is-gold-active {
+  background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+  border-color: transparent;
+  color: #0f172a;
+  box-shadow: 0 4px 14px rgba(250, 204, 21, 0.35);
+}
+
+.lf-toggle-pill.is-accent-active {
+  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #ec4899 100%));
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.35);
+}
+
+.lf-toggle-full {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Live Odds Output Column */
+.lf-odds-output {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lf-odds-hero-box {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(15, 23, 42, 0.55) 100%);
+  border: 1px solid var(--border-color, #2b3042);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lf-odds-hero-box.is-guaranteed {
+  background: linear-gradient(145deg, rgba(250, 204, 21, 0.16) 0%, rgba(245, 158, 11, 0.06) 100%);
+  border-color: rgba(250, 204, 21, 0.6);
+  box-shadow: 0 6px 24px rgba(250, 204, 21, 0.16);
+}
+
+.lf-odds-hero-box.is-cap-warn {
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.lf-odds-caption {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted, #94a3b8);
+}
+
+.lf-odds-big-value {
+  font-size: 2.85rem;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #facc15;
+  text-shadow: 0 2px 16px rgba(250, 204, 21, 0.28);
+}
+
+.lf-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.lf-status-chip.chip-guaranteed {
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #facc15;
+}
+
+.lf-status-chip.chip-warn {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.lf-status-chip.chip-regular {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+}
+
+.lf-odds-reason {
+  margin: 4px 0 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted, #cbd5e1);
+  line-height: 1.45;
+}
+
+/* Lucky Stats Trio */
+.lf-lucky-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.lf-mini-stat-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color, #242836);
+  border-radius: 12px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.lf-mini-stat-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted, #94a3b8);
+}
+
+.lf-mini-stat-val {
+  font-size: 1.05rem;
+  font-weight: 850;
+}
+
+.lf-mini-stat-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted, #94a3b8);
+}
+
+/* Section 2: Stardust Trade Cost Matrix */
+.lf-matrix-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.lf-matrix-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lf-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+
+.lf-tier-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #2b3042);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary, #e2e8f0);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+}
+
+.lf-tier-btn:hover {
+  background: var(--bg-card-hover, rgba(255, 255, 255, 0.07));
+  border-color: rgba(170, 59, 255, 0.45);
+}
+
+.lf-tier-btn.is-active {
+  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #ec4899 100%));
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.32);
+}
+
+.lf-tier-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.lf-tier-meta {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.lf-category-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lf-category-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #2b3042);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary, #e2e8f0);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+}
+
+.lf-category-btn:hover {
+  background: var(--bg-card-hover, rgba(255, 255, 255, 0.07));
+  border-color: rgba(250, 204, 21, 0.45);
+}
+
+.lf-category-btn.is-active {
+  background: rgba(250, 204, 21, 0.14);
+  border-color: rgba(250, 204, 21, 0.65);
+  color: #facc15;
+}
+
+.lf-cat-name {
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.lf-cat-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted, #94a3b8);
+  white-space: nowrap;
+}
+
+.lf-category-btn.is-active .lf-cat-desc {
+  color: #fde68a;
+}
+
+/* Matrix Output */
+.lf-matrix-output {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lf-cost-spotlight {
+  background: linear-gradient(145deg, rgba(170, 59, 255, 0.12) 0%, rgba(15, 23, 42, 0.6) 100%);
+  border: 1px solid rgba(170, 59, 255, 0.35);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lf-cost-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lf-cost-caption {
+  font-size: 0.76rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted, #cbd5e1);
+}
+
+.lf-trade-type-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.lf-trade-type-pill.is-special {
+  background: rgba(250, 204, 21, 0.16);
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+}
+
+.lf-trade-type-pill.is-standard {
+  background: rgba(74, 222, 128, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.lf-cost-value-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lf-cost-dust-svg {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.lf-cost-number {
+  font-size: 2.15rem;
+  font-weight: 900;
+  color: var(--text-primary, #ffffff);
+  line-height: 1.1;
+}
+
+.lf-cost-unit {
+  font-size: 0.95rem;
+  font-weight: 750;
+  color: #c084fc;
+}
+
+.lf-cost-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text-muted, #cbd5e1);
+}
+
+.lf-discount-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.18);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+/* 4-Tier Comparison Card */
+.lf-comparison-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color, #242836);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lf-comparison-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lf-comparison-header strong {
+  font-size: 0.85rem;
+  color: var(--text-primary, #f8fafc);
+}
+
+.lf-savings-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.14);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #4ade80;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.lf-savings-muted {
+  font-size: 0.75rem;
+  color: var(--text-muted, #94a3b8);
+}
+
+.lf-comparison-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lf-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
+}
+
+.lf-bar-row.is-selected {
+  background: rgba(250, 204, 21, 0.08);
+  border-color: rgba(250, 204, 21, 0.4);
+}
+
+.lf-bar-label-col {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.lf-bar-tier-name {
+  font-weight: 750;
+  color: var(--text-secondary, #e2e8f0);
+}
+
+.lf-bar-cost {
+  font-weight: 850;
+  color: var(--text-primary, #f8fafc);
+}
+
+.lf-bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.lf-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.lf-bar-fill.tier-fill-good {
+  background: linear-gradient(90deg, #f87171 0%, #ef4444 100%);
+}
+
+.lf-bar-fill.tier-fill-great {
+  background: linear-gradient(90deg, #fb923c 0%, #f59e0b 100%);
+}
+
+.lf-bar-fill.tier-fill-ultra {
+  background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+}
+
+.lf-bar-fill.tier-fill-best {
+  background: linear-gradient(90deg, #4ade80 0%, #facc15 100%);
+}
+
+/* Section 3: 1-Click Copyable Filters */
+.lf-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.lf-filter-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border-color, #2b3042);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.lf-filter-card.is-gold-border {
+  border-color: rgba(250, 204, 21, 0.38);
+}
+
+.lf-filter-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lf-filter-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-primary, #f8fafc);
+}
+
+.lf-filter-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  color: #facc15;
+  word-break: break-all;
+}
+
+.lf-filter-desc {
+  font-size: 0.74rem;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.4;
+}
+
+.lf-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  background: rgba(250, 204, 21, 0.14);
+  color: #facc15;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.lf-copy-btn:hover {
+  background: rgba(250, 204, 21, 0.26);
+  color: #ffffff;
+}
+
+.lf-copy-btn.is-copied {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: rgba(34, 197, 94, 0.5);
+  color: #4ade80;
+}
+
+/* Section 4: Bottom Speedrun Strategy Strip */
+.lf-speedrun-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.13) 0%, rgba(170, 59, 255, 0.1) 100%);
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+
+.lf-speedrun-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(250, 204, 21, 0.2);
+  color: #facc15;
+  flex-shrink: 0;
+}
+
+.lf-speedrun-body {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-secondary, #e2e8f0);
+}
+
+.lf-speedrun-label {
+  color: #facc15;
+  letter-spacing: 0.04em;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+  .lf-odds-layout,
+  .lf-matrix-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .lf-hero-card,
+  .lf-panel {
+    padding: 16px;
+  }
+
+  .lf-lucky-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lf-tier-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lf-filter-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ========================================================
+   FULL LIGHT MODE OVERRIDES (body.light-mode)
+   ======================================================== */
+body.light-mode .lf-widget-container {
+  color: #0f172a;
+}
+
+body.light-mode .lf-hero-card {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #f5f3ff 100%);
+  border-color: rgba(217, 119, 6, 0.35);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+}
+
+body.light-mode .lf-badge-pill {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(217, 119, 6, 0.4);
+  color: #b45309;
+}
+
+body.light-mode .lf-hero-title,
+body.light-mode .lf-panel-header h3,
+body.light-mode .lf-comparison-header strong,
+body.light-mode .lf-filter-title,
+body.light-mode .lf-cost-number,
+body.light-mode .lf-bar-cost {
+  color: #0f172a;
+}
+
+body.light-mode .lf-hero-desc,
+body.light-mode .lf-odds-reason,
+body.light-mode .lf-slider-sub,
+body.light-mode .lf-slider-ticks,
+body.light-mode .lf-mini-stat-top,
+body.light-mode .lf-mini-stat-sub,
+body.light-mode .lf-cost-caption,
+body.light-mode .lf-cost-subrow,
+body.light-mode .lf-savings-muted,
+body.light-mode .lf-filter-desc,
+body.light-mode .lf-cat-desc {
+  color: #475569;
+}
+
+body.light-mode .lf-control-label,
+body.light-mode .lf-slider-label,
+body.light-mode .lf-bar-tier-name,
+body.light-mode .lf-speedrun-body {
+  color: #1e293b;
+}
+
+body.light-mode .lf-panel {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+}
+
+body.light-mode .lf-pill-btn,
+body.light-mode .lf-toggle-pill,
+body.light-mode .lf-tier-btn,
+body.light-mode .lf-category-btn {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #1e293b;
+}
+
+body.light-mode .lf-pill-btn:hover,
+body.light-mode .lf-toggle-pill:hover,
+body.light-mode .lf-tier-btn:hover,
+body.light-mode .lf-category-btn:hover {
+  background: #f1f5f9;
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+body.light-mode .lf-pill-btn.is-vintage {
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.4);
+  background: #fffbeb;
+}
+
+body.light-mode .lf-pill-btn.is-active,
+body.light-mode .lf-toggle-pill.is-gold-active {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+body.light-mode .lf-toggle-pill.is-accent-active,
+body.light-mode .lf-tier-btn.is-active {
+  background: var(--accent-gradient, linear-gradient(135deg, #9333ea 0%, #db2777 100%));
+  border-color: transparent;
+  color: #ffffff;
+}
+
+body.light-mode .lf-category-btn.is-active {
+  background: #fffbeb;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+body.light-mode .lf-category-btn.is-active .lf-cat-desc {
+  color: #b45309;
+}
+
+body.light-mode .lf-slider-card,
+body.light-mode .lf-mini-stat-card,
+body.light-mode .lf-comparison-card,
+body.light-mode .lf-filter-card {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+body.light-mode .lf-filter-card.is-gold-border {
+  border-color: rgba(217, 119, 6, 0.4);
+}
+
+body.light-mode .lf-odds-hero-box {
+  background: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+body.light-mode .lf-odds-hero-box.is-guaranteed {
+  background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: rgba(217, 119, 6, 0.55);
+}
+
+body.light-mode .lf-odds-big-value,
+body.light-mode .lf-text-gold,
+body.light-mode .lf-icon-gold,
+body.light-mode .lf-filter-code,
+body.light-mode .lf-speedrun-label {
+  color: #b45309;
+  text-shadow: none;
+}
+
+body.light-mode .lf-text-green,
+body.light-mode .lf-icon-green {
+  color: #15803d;
+}
+
+body.light-mode .lf-status-chip.chip-guaranteed {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #92400e;
+}
+
+body.light-mode .lf-status-chip.chip-warn {
+  background: rgba(234, 88, 12, 0.12);
+  border-color: rgba(234, 88, 12, 0.35);
+  color: #c2410c;
+}
+
+body.light-mode .lf-status-chip.chip-regular {
+  background: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.3);
+  color: #0369a1;
+}
+
+body.light-mode .lf-cost-spotlight {
+  background: linear-gradient(145deg, #faf5ff 0%, #f3e8ff 100%);
+  border-color: rgba(147, 51, 234, 0.28);
+}
+
+body.light-mode .lf-cost-unit {
+  color: #7e22ce;
+}
+
+body.light-mode .lf-trade-type-pill.is-special {
+  background: rgba(245, 158, 11, 0.15);
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+body.light-mode .lf-trade-type-pill.is-standard {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.35);
+}
+
+body.light-mode .lf-discount-tag,
+body.light-mode .lf-savings-pill {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.35);
+}
+
+body.light-mode .lf-bar-row.is-selected {
+  background: #fffbeb;
+  border-color: rgba(217, 119, 6, 0.4);
+}
+
+body.light-mode .lf-bar-track {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+body.light-mode .lf-copy-btn {
+  background: #fffbeb;
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #b45309;
+}
+
+body.light-mode .lf-copy-btn:hover {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+body.light-mode .lf-copy-btn.is-copied {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(22, 163, 74, 0.45);
+  color: #15803d;
+}
+
+body.light-mode .lf-speedrun-strip {
+  background: linear-gradient(135deg, #fffbeb 0%, #f5f3ff 100%);
+  border-color: rgba(217, 119, 6, 0.38);
+}
+
+body.light-mode .lf-speedrun-icon-wrap {
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+}

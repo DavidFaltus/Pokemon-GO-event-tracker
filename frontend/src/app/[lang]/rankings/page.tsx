@@ -26,17 +26,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonicalUrl = `https://pogoevents.app/${lang}/rankings`;
 
   const titles: Record<Language, string> = {
-    cs: 'PvP & PvE Žebříčky Pokémonů | Pokémon GO Event Tracker',
-    en: 'PvP & PvE Pokémon Rankings & IV Chart | Pokémon GO Event Tracker',
-    ja: '最強ポケモンランキング & 個体値表 | Pokémon GO',
-    ru: 'Рейтинг покемонов PvP & PvE | Pokémon GO',
+    cs: 'Pokémon GO PvE Tier List & Nejlepší Útočníci do Raidů (2026)',
+    en: 'Pokémon GO PvE Tier List & Best Raid Attackers (2026)',
+    ja: 'ポケモンGO 最強ランキング（PvEレイド・PvP・マックスバトル 2026）',
+    ru: 'Pokémon GO PvE Тир-лист и лучшие атакующие для рейдов (2026)',
   };
 
   const descriptions: Record<Language, string> = {
-    cs: 'Žebříčky PvP Pokémonů (Great, Ultra, Master League), nejlepší útočníci do raidů podle ER/DPS a tabulka 100% IV CP hodnot.',
-    en: 'PvP Pokémon rankings for Great League, Ultra League, Master League, top raid attackers ranked by ER/DPS, and 100% IV CP charts.',
-    ja: 'スーパー・ハイパー・マスターリーグの最強ポケモンランキングとレイド対策まとめ。',
-    ru: 'Рейтинг покемонов для PvP и рейдов в Pokémon GO, таблицы 100% IV.',
+    cs: 'Aktuální 2026 Pokémon GO PvE Tier List nejlepších útočníků do raidů (ER/DPS), Mega, Shadow, Max Battles, PvP žebříčky (Great/Ultra/Master) a 100% IV CP.',
+    en: 'Updated 2026 Pokémon GO PvE Tier List & Best Raid Attackers ranked by ER/DPS, plus Mega, Shadow, Max Battles, PvP League rankings & 100% IV CP charts.',
+    ja: '【2026最新】ポケモンGO最強ランキング完全版。PvEレイドアタッカー（ER/DPS順）、メガ・シャドウ、マックスバトル、PvP各リーグ最強個体と100%個体値CP表を網羅。',
+    ru: 'Актуальный тир-лист Pokémon GO (2026): лучшие PvE атакующие для рейдов по ER/DPS, Мега, Shadow, Max Battles, рейтинги PvP лиг и таблицы 100% IV CP.',
   };
 
   return {

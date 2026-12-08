@@ -41,9 +41,11 @@ describe('sitemapGenerator', () => {
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="cs" href="https://pogoevents.app/cs"/>');
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="en" href="https://pogoevents.app/en"/>');
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://pogoevents.app/en"/>');
+    expect(xml).toContain('<loc>https://pogoevents.app/en/friends</loc>');
+    expect(xml).toContain('<loc>https://pogoevents.app/cs/friends</loc>');
+    expect(xml).toContain('<loc>https://pogoevents.app/en/filter</loc>');
+    expect(xml).toContain('<loc>https://pogoevents.app/ja/filter</loc>');
     expect(xml).not.toContain('/pokedle</loc>');
-    expect(xml).not.toContain('/filter</loc>');
-    expect(xml).not.toContain('/friends</loc>');
   });
 
   it('generates curated pokedex sitemap containing top meta released pokemon and excluding unreleased entries', () => {
@@ -57,10 +59,17 @@ describe('sitemapGenerator', () => {
     expect(xml).not.toContain('<loc>https://pogoevents.app/cs/pokedex/pecharunt</loc>');
   });
 
-  it('generates raids and rocket sitemap with ranking categories, featured raid bosses, rocket leaders, and no duplicate types', () => {
+  it('generates raids and rocket sitemap with all ranking categories (including 18 attackers-* types), featured raid bosses, rocket leaders, and no duplicate types', () => {
     const xml = getRaidsRocketSitemapXml(new Date('2026-11-01T12:00:00.000Z'));
     expect(xml).toContain('rankings/great-league');
+    expect(xml).toContain('rankings/max-battles');
+    expect(xml).toContain('<loc>https://pogoevents.app/en/rankings/attackers-fire</loc>');
+    expect(xml).toContain('<loc>https://pogoevents.app/ja/rankings/attackers-dragon</loc>');
+    expect(xml).toContain('<loc>https://pogoevents.app/cs/rankings/attackers-normal</loc>');
+    const attackerMatches = xml.match(/<loc>https:\/\/pogoevents\.app\/en\/rankings\/attackers-[a-z]+<\/loc>/g) || [];
+    expect(attackerMatches).toHaveLength(18);
     expect(xml).not.toContain('types/fire');
+    expect(xml).not.toContain('/pokedex/');
     expect(xml).toContain('rocket/giovanni');
     expect(xml).toContain('raids/kyurem-counters');
   });
