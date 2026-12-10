@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Witch Hat accessory -->
+  <!-- Wide curved brim -->
+  <ellipse cx="32" cy="48" rx="26" ry="8" fill="#1e1b4b" stroke="#0b1020" stroke-width="3"/>
+  <path d="M10 48 C18 44 46 44 54 48" stroke="#4338ca" stroke-width="2" stroke-linecap="round"/>
+  <!-- Pointed crooked cone -->
+  <path d="M18 46 L27 16 C29 10 38 7 47 11 C40 14 39 19 41 25 L46 46 C38 49 26 49 18 46 Z" fill="#312e81" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Purple ribbon band -->
+  <path d="M20 39 C27 42 37 42 44 39 L45.5 45 C37 48 27 48 18.5 45 Z" fill="#a855f7" stroke="#0b1020" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Golden buckle -->
+  <rect x="27" y="38.5" width="10" height="8" rx="2" fill="#facc15" stroke="#0b1020" stroke-width="2.4"/>
+  <rect x="30" y="41" width="4" height="3" rx="0.8" fill="#1e1b4b"/>
+  <!-- Sparkle stars -->
+  <path d="M14 23 L15.5 26 L18.5 27.5 L15.5 29 L14 32 L12.5 29 L9.5 27.5 L12.5 26 Z" fill="#facc15" stroke="#0b1020" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

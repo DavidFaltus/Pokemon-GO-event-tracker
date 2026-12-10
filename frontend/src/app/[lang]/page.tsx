@@ -122,12 +122,33 @@ async function getInitialEvents() {
   return [];
 }
 
+function slimEventsForInitialProps(events: any[], lang: Language): any[] {
+  return events.map((ev) => {
+    const slim: Record<string, any> = {
+      eventID: ev.eventID,
+      name: ev.name,
+      eventType: ev.eventType,
+      heading: ev.heading,
+      link: ev.link,
+      image: ev.image,
+      start: ev.start,
+      end: ev.end,
+    };
+    if (ev.officialLink) slim.officialLink = ev.officialLink;
+    if (ev.localizedName?.[lang]) {
+      slim.localizedName = { [lang]: ev.localizedName[lang] };
+    }
+    if (ev.extraData) slim.extraData = ev.extraData;
+    return slim;
+  });
+}
+
 export default async function HomePage({ params }: PageProps) {
   const unwrappedParams = await params;
   const rawLang = unwrappedParams.lang || 'cs';
   const validLanguages: Language[] = ['cs', 'en', 'ja', 'ru'];
   const lang: Language = validLanguages.includes(rawLang as Language) ? (rawLang as Language) : 'cs';
-  const initialEvents = await getInitialEvents();
+  const initialEvents = slimEventsForInitialProps(await getInitialEvents(), lang);
   const featuredGuides = GUIDES_DATA.filter((g) => g.featured).slice(0, 8);
   const canonicalUrl = `https://pogoevents.app/${lang}`;
 

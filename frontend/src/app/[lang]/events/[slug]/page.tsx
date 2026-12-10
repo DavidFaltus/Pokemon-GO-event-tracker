@@ -4,6 +4,9 @@ import { notFound } from 'next/navigation';
 import type { EventData } from '@/components/EventCard';
 import { EventInfographicDrawer } from '@/components/EventInfographicDrawer';
 import { PokemonArtworkImg, EventHeroBannerImg } from '@/components/PokemonArtworkImg';
+import { BonusIconPill } from '@/components/BonusIconPill';
+import { TypeIcon } from '@/components/icons/TypeIcons';
+import type { SpecialEventResearchRewardItem } from '@/types';
 import {
   EVENT_BANNER_MAP,
   getPokemonArtworkWithFallback,
@@ -13,7 +16,7 @@ import {
 import { getPokemonName } from '@/utils/pokemonTranslator';
 import { POKEDEX_MAP } from '@/data/pokedexCatalog';
 import type { Language } from '@/data/translations';
-import { getSpecialEventDetails } from '@/data/specialEvents';
+import { resolveSpecialEventDetails } from '@/data/specialEvents';
 import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
 import {
   buildEventIntelligence,
@@ -57,6 +60,9 @@ function getFallbackBannerForType(eventType?: string): string {
   if (t.includes('spotlight')) return EVENT_BANNER_MAP.spotlight;
   if (t.includes('community')) return EVENT_BANNER_MAP.communityDay;
   if (t.includes('max') || t.includes('dynamax')) return EVENT_BANNER_MAP.maxBattle;
+  if (t === 'go-fest' || t === 'pokemon-go-tour' || t === 'wild-area' || t === 'event') {
+    return EVENT_BANNER_MAP.specialEvent;
+  }
   return EVENT_BANNER_MAP.default;
 }
 
@@ -439,8 +445,7 @@ export default async function EventPage({ params }: EventPageProps) {
   const bannerImage = resolveImage(event.image, event.eventType, event.name);
   const hasRealBanner = isUsableHeroBanner(event.image);
   const heroBannerSrc = hasRealBanner ? event.image : getFallbackBannerForType(event.eventType);
-  const staticSpecial = getSpecialEventDetails(event.eventID, event.name);
-  const mergedDetails = staticSpecial || rawDetails || {};
+  const mergedDetails: any = resolveSpecialEventDetails(event.eventID, event.name, rawDetails) || {};
 
   // Clean bonuses: filter out corrupted Cyrillic leaks on Czech pages
   const preLocalizedBonuses = Array.isArray(event.localizedBonuses?.[validLang])
@@ -496,12 +501,26 @@ export default async function EventPage({ params }: EventPageProps) {
     .filter((s) => Boolean(s.name));
 
   const rawResearch: any[] = mergedDetails?.research || [];
-  const researchTasks: { task: string; reward: string }[] = rawResearch
+  const researchTasks: {
+    task: string;
+    reward: string;
+    image?: string;
+    isShinyAvailable?: boolean;
+    rewardItems?: SpecialEventResearchRewardItem[];
+  }[] = rawResearch
     .map((r) => ({
       task: extractLocalizedText(r?.task, validLang),
       reward: extractLocalizedText(r?.reward, validLang),
+      image: typeof r?.image === 'string' ? r.image : undefined,
+      isShinyAvailable: Boolean(r?.isShinyAvailable),
+      rewardItems: Array.isArray(r?.rewardItems) ? r.rewardItems : undefined,
     }))
     .filter((r) => Boolean(r.task));
+
+  const structuredBonusItems: any[] =
+    rawBonuses.length > 0 && rawBonuses.some((b) => typeof b === 'object' && b !== null && (b.iconAsset || b.valueBadge || b.shortLabel || b.text))
+      ? rawBonuses
+      : bonuses;
 
   const intel = buildEventIntelligence(event, mergedDetails, validLang);
   const heroSpotlightPokemon =
@@ -611,29 +630,62 @@ export default async function EventPage({ params }: EventPageProps) {
 
             {heroSpotlightPokemon.length > 0 && (
               <div className="event-hero-spotlight-strip" aria-label="Featured Pokémon">
-                {heroSpotlightPokemon.map((fp) => (
-                  <Link
-                    key={fp.key}
-                    href={`/${validLang}/pokedex/${fp.slug}`}
-                    className="event-hero-mon-pedestal"
-                    title={fp.localizedName}
-                  >
-                    <PokemonArtworkImg
-                      src={fp.imageUrl}
-                      fallbackSrc={fp.fallbackUrl}
-                      pokemonName={fp.name}
-                      alt={fp.localizedName}
-                      width={60}
-                      height={60}
-                      priority={true}
-                      className="event-hero-mon-img"
-                    />
-                    <span className="event-hero-mon-name">
-                      {fp.localizedName}
-                      {fp.canBeShiny ? ' ✨' : ''}
-                    </span>
-                  </Link>
-                ))}
+                {heroSpotlightPokemon.map((fp) => {
+                  const entry = POKEDEX_MAP[fp.dexId];
+                  const monTypes = entry?.types?.slice(0, 2) || [];
+                  const topMetaBadge =
+                    fp.traits?.pve?.typeRank && fp.traits.pve.typeRank <= 15
+                      ? `#${fp.traits.pve.typeRank} ${fp.traits.pve.attackType}`
+                      : fp.traits?.pvp?.bestLeague && fp.traits.pvp.bestRank && fp.traits.pvp.bestRank <= 50
+                        ? `${fp.traits.pvp.bestLeague === 'great' ? 'GL' : fp.traits.pvp.bestLeague === 'ultra' ? 'UL' : 'ML'} #${fp.traits.pvp.bestRank}`
+                        : null;
+                  const hundoCp =
+                    fp.role === 'boss'
+                      ? fp.traits?.cp?.lv20 || entry?.maxCp?.lv20
+                      : fp.role === 'research'
+                        ? fp.traits?.cp?.lv15 || entry?.maxCp?.lv15
+                        : null;
+
+                  return (
+                    <Link
+                      key={fp.key}
+                      href={`/${validLang}/pokedex/${fp.slug}`}
+                      className="event-hero-mon-pedestal"
+                      title={fp.localizedName}
+                    >
+                      <PokemonArtworkImg
+                        src={fp.imageUrl}
+                        fallbackSrc={fp.fallbackUrl}
+                        pokemonName={fp.name}
+                        alt={fp.localizedName}
+                        width={60}
+                        height={60}
+                        priority={true}
+                        className="event-hero-mon-img"
+                      />
+                      <span className="event-hero-mon-name">
+                        {fp.localizedName}
+                        {fp.canBeShiny ? ' ✨' : ''}
+                      </span>
+                      {monTypes.length > 0 && (
+                        <span className="event-hero-mon-types">
+                          {monTypes.map((tp) => (
+                            <TypeIcon key={tp} type={tp} size={12} />
+                          ))}
+                        </span>
+                      )}
+                      {(topMetaBadge || hundoCp) && (
+                        <span className="event-hero-mon-stat">
+                          {topMetaBadge || (
+                            <span className="gold-hundo-text">
+                              {fp.role === 'research' ? 'L15' : 'L20'} {hundoCp}
+                            </span>
+                          )}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -809,29 +861,70 @@ export default async function EventPage({ params }: EventPageProps) {
         </section>
       )}
 
-      {/* ── CONFIRMED BONUSES & RESEARCH (All non-spotlight archetypes when populated) ── */}
+      {/* ── CONFIRMED BONUSES & RESEARCH (Visual BonusIconPill Grid + Reward Thumbnails) ── */}
       {intel.archetype !== 'spotlight' &&
-        (bonuses.length > 0 || researchTasks.length > 0) && (
+        (structuredBonusItems.length > 0 || researchTasks.length > 0) && (
           <section className="standalone-event-card">
             <div className="event-facts-grid">
-              {bonuses.length > 0 && (
+              {structuredBonusItems.length > 0 && (
                 <div className="event-fact-box">
                   <h2 className="event-fact-box-title green">🎁 {ui.bonusesTitle}</h2>
-                  <ul className="event-fact-list">
-                    {bonuses.map((b, i) => (
-                      <li key={i}>{b}</li>
+                  <div className="event-bonus-pills-web-grid">
+                    {structuredBonusItems.map((b, i) => (
+                      <BonusIconPill key={i} bonus={b} lang={validLang} theme="web" />
                     ))}
-                  </ul>
+                  </div>
                 </div>
               )}
 
               {researchTasks.length > 0 && (
                 <div className="event-fact-box">
                   <h2 className="event-fact-box-title gold">📋 {ui.researchTitle}</h2>
-                  <ul className="event-fact-list">
+                  <ul className="event-research-visual-list">
                     {researchTasks.slice(0, 8).map((r, i) => (
-                      <li key={i}>
-                        <strong>{r.task}</strong> → {r.reward}
+                      <li key={i} className="event-research-visual-row">
+                        <span className="event-research-visual-task">{r.task}</span>
+                        {r.rewardItems && r.rewardItems.length > 0 ? (
+                          <div className="event-research-reward-chips">
+                            {r.rewardItems.slice(0, 4).map((item, ri) => (
+                              <span key={ri} className="event-research-reward-pill">
+                                <PokemonArtworkImg
+                                  src={
+                                    item.kind === 'item'
+                                      ? item.image
+                                      : getPokemonArtworkWithFallback(item.name, false).imageUrl
+                                  }
+                                  fallbackSrc={item.image}
+                                  pokemonName={item.name}
+                                  alt={item.name}
+                                  width={24}
+                                  height={24}
+                                />
+                                <span>
+                                  {item.kind === 'pokemon'
+                                    ? getPokemonName(item.name, validLang)
+                                    : item.name}
+                                  {item.isShinyAvailable ? ' ✨' : ''}
+                                </span>
+                                {item.l15MaxCp && (
+                                  <strong className="gold-hundo-text event-research-l15">
+                                    L15 {item.l15MaxCp}
+                                  </strong>
+                                )}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="event-research-reward-pill">
+                            {r.image && (
+                              <img src={r.image} alt="" width={20} height={20} style={{ objectFit: 'contain' }} />
+                            )}
+                            <span>
+                              {r.reward}
+                              {r.isShinyAvailable ? ' ✨' : ''}
+                            </span>
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>

@@ -371,15 +371,23 @@ function inferEventTypeAndHeading(
   if (lower.includes('choose your path') || lower.includes('choose-your-path')) {
     return { eventType: 'choose-your-path', heading: 'Choose Your Path' };
   }
-  if (
-    lower.includes('research day') ||
-    lower.includes('timed research') ||
-    lower.includes('duolingo')
-  ) {
+  if (lower.includes('hatch day') || lower.includes('hatch-day')) {
+    return { eventType: 'hatch-day', heading: 'Hatch Day' };
+  }
+  if (lower.includes('catch mastery') || lower.includes('catch-mastery')) {
+    return { eventType: 'catch-mastery', heading: 'Catch Mastery' };
+  }
+  if (lower.includes('research day') || lower.includes('research-day')) {
+    return { eventType: 'research-day', heading: 'Research Day' };
+  }
+  if (lower.includes('timed research') || lower.includes('duolingo')) {
     return { eventType: 'research', heading: 'Research' };
   }
   if (lower.includes('team go rocket') || lower.includes('taken over')) {
     return { eventType: 'team-go-rocket', heading: 'Team GO Rocket Takeover' };
+  }
+  if (lower.includes('wild area') || lower.includes('wild-area')) {
+    return { eventType: 'go-wild-area', heading: 'Pokémon GO Wild Area' };
   }
   if (lower.includes('go fest')) {
     return { eventType: 'go-fest', heading: 'Pokémon GO Fest' };
@@ -599,9 +607,57 @@ export function extractEventDatesFromText(
   return { start: null, end: null };
 }
 
+function localizeCommonBonus(enBonus: string, lang: 'ja' | 'ru'): string {
+  const b = (enBonus || '').trim();
+  if (!b) return b;
+  const lower = b.toLowerCase();
+
+  const rules: Array<[RegExp, { ja: string; ru: string }]> = [
+    [/1\/2\s*(?:egg\s*)?hatch\s*distance/i, { ja: 'タマゴのふか距離が1/2', ru: '1/2 расстояния вылупления яиц' }],
+    [/1\/4\s*(?:egg\s*)?hatch\s*distance/i, { ja: 'タマゴのふか距離が1/4', ru: '1/4 расстояния вылупления яиц' }],
+    [/2[×x]\s*catch\s*stardust/i, { ja: '捕獲時のほしのすな2倍', ru: '2× Звёздной пыли за поимку' }],
+    [/3[×x]\s*catch\s*stardust/i, { ja: '捕獲時のほしのすな3倍', ru: '3× Звёздной пыли за поимку' }],
+    [/2[×x]\s*catch\s*xp/i, { ja: '捕獲時のXP2倍', ru: '2× XP за поимку' }],
+    [/3[×x]\s*catch\s*xp/i, { ja: '捕獲時のXP3倍', ru: '3× XP за поимку' }],
+    [/2[×x]\s*catch\s*candy/i, { ja: '捕獲時のアメ2倍', ru: '2× конфет за поимку' }],
+    [/2[×x]\s*hatch\s*candy/i, { ja: 'タマゴふか時のアメ2倍', ru: '2× конфет за вылупление' }],
+    [/2[×x]\s*transfer\s*candy/i, { ja: '博士送り時のアメ2倍', ru: '2× конфет за перенос' }],
+    [/2[×x]\s*evolv(?:e|ution)\s*xp/i, { ja: '進化時のXP2倍', ru: '2× XP за эволюцию' }],
+    [/seasonal mega raid/i, { ja: 'シーズン限定メガレイド＆新登場', ru: 'Сезонные Мега-рейды и дебюты' }],
+    [/seasonal dynamax/i, { ja: 'ダイマックス＆キョダイマックスバトル', ru: 'Сезонные Динамакс и Гигантамакс битвы' }],
+    [/seasonal go pass/i, { ja: 'シーズンGOパス＆デラックス報酬', ru: 'Сезонный GO Pass и Deluxe награды' }],
+    [/monthly community day/i, { ja: '毎月のコミュニティ・デイ開催', ru: 'Ежемесячные Дни Сообщества' }],
+    [/worldwide pok[eé]mon go tour/i, { ja: '全世界対象のPokémon GO Tour開催', ru: 'Глобальный праздник Pokémon GO Tour' }],
+    [/regional raids, habitats/i, { ja: '地域限定レイド・生息地・色違い初登場', ru: 'Региональные рейды, биомы и дебюты Shiny' }],
+    [/exclusive special research/i, { ja: '限定スペシャルリサーチ＆色違い確率アップ', ru: 'Эксклюзивный квест и повышенный шанс Shiny' }],
+    [/in-person live event/i, { ja: '現地リアルイベント開催', ru: 'Офлайн-событие на месте проведения' }],
+    [/frustration/i, { ja: 'わざマシンスペシャルで「やつあたり」消去可能', ru: 'Можно снять Frustration с помощью Charged TM' }]
+  ];
+
+  for (const [re, trans] of rules) {
+    if (re.test(lower)) return trans[lang];
+  }
+
+  if (lang === 'ja') {
+    return b
+      .replace(/\bStardust\b/gi, 'ほしのすな')
+      .replace(/\bCandy XL\b/gi, 'アメXL')
+      .replace(/\bCandy\b/gi, 'アメ')
+      .replace(/\bRaid Pass(?:es)?\b/gi, 'レイドパス')
+      .replace(/\bShiny\b/gi, '色違い')
+      .replace(/\bEggs?\b/gi, 'タマゴ');
+  }
+  return b
+    .replace(/\bStardust\b/gi, 'Звёздная пыль')
+    .replace(/\bCandy XL\b/gi, 'Конфеты XL')
+    .replace(/\bCandy\b/gi, 'конфеты')
+    .replace(/\bRaid Pass(?:es)?\b/gi, 'рейд-пассы')
+    .replace(/\bEggs?\b/gi, 'яйца');
+}
+
 /**
- * Generates 100% original 4-language (cs/en/ja/ru) editorial summaries & localized fields
- * purely from extracted structured facts (zero verbatim Niantic copy).
+ * Generates 100% original, concise 4-language (cs/en/ja/ru) taglines, summaries & localized fields
+ * purely from extracted structured facts (zero verbatim Niantic copy, zero filler boilerplate).
  */
 export function buildOriginalLocalizedEventCopy(params: {
   name: string;
@@ -614,16 +670,20 @@ export function buildOriginalLocalizedEventCopy(params: {
   featuredMoves: string[];
 }): {
   localizedName: Record<Language, string>;
+  shortTagline: Record<Language, string>;
   editorialSummary: Record<Language, string>;
   localizedBonuses: Record<Language, string[]>;
 } {
   const { name, heading, start, end, bonusesEn, spawns, featuredMoves } = params;
 
   const bonusesCs = bonusesEn.map(b => translateTextToCs(b));
-  const topSpawnsStr = spawns.slice(0, 5).join(', ');
-  const topMovesStr = featuredMoves.slice(0, 3).join(', ');
-  const dateInfoEn = start && end ? `${start.slice(0, 10)} to ${end.slice(0, 10)}` : 'upcoming schedule';
-  const dateInfoCs = start && end ? `od ${start.slice(0, 10)} do ${end.slice(0, 10)}` : 'dle aktuálního harmonogramu';
+  const bonusesJa = bonusesEn.map(b => localizeCommonBonus(b, 'ja'));
+  const bonusesRu = bonusesEn.map(b => localizeCommonBonus(b, 'ru'));
+
+  const topSpawnsStr = spawns.slice(0, 4).join(', ');
+  const topMovesStr = featuredMoves.slice(0, 2).join(', ');
+  const dateInfoEn = start && end ? `${start.slice(0, 10)} – ${end.slice(0, 10)}` : 'TBA';
+  const dateInfoCs = start && end ? `${start.slice(0, 10)} – ${end.slice(0, 10)}` : 'brzy';
 
   const localizedName: Record<Language, string> = {
     cs: translateTextToCs(name) || name,
@@ -632,41 +692,41 @@ export function buildOriginalLocalizedEventCopy(params: {
     ru: `${name} (${heading})`
   };
 
+  const firstBonusCs = bonusesCs[0] || heading;
+  const firstBonusEn = bonusesEn[0] || heading;
+  const firstBonusJa = bonusesJa[0] || heading;
+  const firstBonusRu = bonusesRu[0] || heading;
+
+  const shortTagline: Record<Language, string> = {
+    cs: (topSpawnsStr ? `${topSpawnsStr} • ${firstBonusCs}` : `${localizedName.cs} • ${firstBonusCs}`).slice(0, 68),
+    en: (topSpawnsStr ? `${topSpawnsStr} • ${firstBonusEn}` : `${name} • ${firstBonusEn}`).slice(0, 68),
+    ja: (topSpawnsStr ? `${topSpawnsStr}・${firstBonusJa}` : `${name}・${firstBonusJa}`).slice(0, 60),
+    ru: (topSpawnsStr ? `${topSpawnsStr} • ${firstBonusRu}` : `${name} • ${firstBonusRu}`).slice(0, 68)
+  };
+
   const editorialSummary: Record<Language, string> = {
-    cs: [
-      `Událost ${localizedName.cs} (${dateInfoCs}) přináší pro trenéry Pokémon GO specifické herní bonusy a příležitost rozšířit svůj tým.`,
-      topSpawnsStr
-        ? `Hlavní pozornost v divočině si zaslouží ${topSpawnsStr}${topMovesStr ? ` a exkluzivní útoky (${topMovesStr})` : ''}. Doporučujeme připravit Mega evoluci stejného typu pro maximalizaci Candy a XL Candy.`
-        : `Sledujte aktivní bonusy (${bonusesCs.slice(0, 3).join('; ') || 'viz přehled události'}) a naplánujte si zásobu Pokéballů, Pinap Berry a Star Piece předem.`
-    ].join('\n\n'),
-    en: [
-      `${name} (${dateInfoEn}) brings targeted gameplay bonuses and strategic farming opportunities for Pokémon GO trainers.`,
-      topSpawnsStr
-        ? `Key featured spawns include ${topSpawnsStr}${topMovesStr ? `, paired with featured attacks (${topMovesStr})` : ''}. Activate a matching-type Mega Evolution before hunting to boost Catch Candy and XL Candy yield.`
-        : `Prioritize the active event bonuses (${bonusesEn.slice(0, 3).join('; ') || 'see event breakdown'}) and stock up on Poké Balls, Pinap Berries, and Star Pieces ahead of time.`
-    ].join('\n\n'),
-    ja: [
-      `${name}（${dateInfoEn}）は、Pokémon GOトレーナー向けに戦略的なボーナスと厳選チャンスを提供する公式イベントです。`,
-      topSpawnsStr
-        ? `注目の出現ポケモンは ${topSpawnsStr}${topMovesStr ? `、特別なわざは ${topMovesStr}` : ''} です。同タイプのメガシンカを発動してアメとアメXLの獲得効率を高めましょう。`
-        : `イベントボーナスを最大限に活かすため、事前にボール・パイルのみ・ほしのかけらを準備して参加することをおすすめします。`
-    ].join('\n\n'),
-    ru: [
-      `Событие ${name} (${dateInfoEn}) предлагает тренерам Pokémon GO целевые игровые бонусы и отличные возможности для фарма.`,
-      topSpawnsStr
-        ? `Среди ключевых покемонов события — ${topSpawnsStr}${topMovesStr ? `, а также особые атаки (${topMovesStr})` : ''}. Активируйте Мега-эволюцию подходящего типа, чтобы увеличить получение конфет и XL-конфет.`
-        : `Заранее подготовьте Покеболы, ягоды Пинап и Звёздные осколки, чтобы максимально эффективно использовать активные бонусы события.`
-    ].join('\n\n')
+    cs: topSpawnsStr
+      ? `${localizedName.cs} (${dateInfoCs}): hlavní cíle ${topSpawnsStr}${topMovesStr ? `, útoky ${topMovesStr}` : ''}${bonusesCs[0] ? ` a bonus ${bonusesCs[0]}` : ''}.`
+      : `${localizedName.cs} (${dateInfoCs}): ${bonusesCs.slice(0, 2).join('; ') || heading}.`,
+    en: topSpawnsStr
+      ? `${name} (${dateInfoEn}): featured ${topSpawnsStr}${topMovesStr ? `, moves ${topMovesStr}` : ''}${bonusesEn[0] ? `, plus ${bonusesEn[0]}` : ''}.`
+      : `${name} (${dateInfoEn}): ${bonusesEn.slice(0, 2).join('; ') || heading}.`,
+    ja: topSpawnsStr
+      ? `${name}（${dateInfoEn}）：注目は${topSpawnsStr}${topMovesStr ? `、特別わざ${topMovesStr}` : ''}${bonusesJa[0] ? `、${bonusesJa[0]}` : ''}。`
+      : `${name}（${dateInfoEn}）：${bonusesJa.slice(0, 2).join('・') || heading}。`,
+    ru: topSpawnsStr
+      ? `${name} (${dateInfoEn}): ключевые покемоны — ${topSpawnsStr}${topMovesStr ? `, атаки ${topMovesStr}` : ''}${bonusesRu[0] ? `, бонус: ${bonusesRu[0]}` : ''}.`
+      : `${name} (${dateInfoEn}): ${bonusesRu.slice(0, 2).join('; ') || heading}.`
   };
 
   const localizedBonuses: Record<Language, string[]> = {
     cs: bonusesCs,
     en: bonusesEn,
-    ja: bonusesEn,
-    ru: bonusesEn
+    ja: bonusesJa,
+    ru: bonusesRu
   };
 
-  return { localizedName, editorialSummary, localizedBonuses };
+  return { localizedName, shortTagline, editorialSummary, localizedBonuses };
 }
 
 /**
@@ -701,7 +761,7 @@ export function parseOfficialNewsArticleDeterministic(article: {
     .map(a => `${a.pokemonName}: ${a.moveName}`)
     .filter(Boolean);
 
-  const { localizedName, editorialSummary, localizedBonuses } = buildOriginalLocalizedEventCopy({
+  const { localizedName, shortTagline, editorialSummary, localizedBonuses } = buildOriginalLocalizedEventCopy({
     name: article.title,
     eventType,
     heading,
@@ -732,6 +792,7 @@ export function parseOfficialNewsArticleDeterministic(article: {
       eventID,
       officialLink: officialUrl,
       localizedName,
+      shortTagline,
       editorialSummary,
       localizedBonuses,
       contentHash,
@@ -751,6 +812,7 @@ export function parseOfficialNewsArticleDeterministic(article: {
       start,
       end,
       localizedName: details.localizedName || localizedName,
+      shortTagline: details.shortTagline || shortTagline,
       editorialSummary: details.editorialSummary || editorialSummary,
       localizedBonuses: details.localizedBonuses || localizedBonuses,
       contentHash,
@@ -1149,8 +1211,10 @@ export async function ingestSingleOfficialArticle(
         start: geminiResult.start,
         end: geminiResult.end,
         localizedName: geminiResult.localizedName,
+        ...(geminiResult.shortTagline ? { shortTagline: geminiResult.shortTagline } : {}),
         editorialSummary: geminiResult.editorialSummary,
         localizedBonuses: geminiResult.localizedBonuses,
+        ...(geminiResult.scope ? { scope: geminiResult.scope } : {}),
         contentHash,
         source: 'pokemongo.com'
       });

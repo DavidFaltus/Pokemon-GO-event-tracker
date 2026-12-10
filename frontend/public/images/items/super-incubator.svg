@@ -1,19 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="cap" x1="16" y1="8" x2="48" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#a855f7"/>
-      <stop offset="100%" stop-color="#6d28d9"/>
-    </linearGradient>
-    <linearGradient id="glass" x1="20" y1="18" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/>
-      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.25"/>
-    </linearGradient>
-  </defs>
-  <rect x="16" y="14" width="32" height="36" rx="14" fill="url(#glass)" stroke="#c084fc" stroke-width="2.5"/>
-  <ellipse cx="32" cy="33" rx="9" ry="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-  <circle cx="29" cy="30" r="2.2" fill="#f59e0b"/>
-  <circle cx="35" cy="36" r="1.8" fill="#f59e0b"/>
-  <rect x="18" y="8" width="28" height="9" rx="4.5" fill="url(#cap)"/>
-  <rect x="14" y="47" width="36" height="9" rx="4.5" fill="url(#cap)"/>
-  <circle cx="32" cy="51.5" r="2.5" fill="#38bdf8"/>
+  <!-- Top capsule crown -->
+  <path d="M25 9.5C25 7.57 26.57 6 28.5 6H35.5C37.43 6 39 7.57 39 9.5V12H25V9.5Z" fill="#ffffff"/>
+  <!-- Domed glass capsule shell -->
+  <path d="M17 38.5V26C17 17.72 23.72 11 32 11C40.28 11 47 17.72 47 26V38.5H17Z" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Glowing center egg core halo & core -->
+  <path d="M32 18C36.8 18 40.5 24 40.5 29.8C40.5 34.4 36.8 37.5 32 37.5C27.2 37.5 23.5 34.4 23.5 29.8C23.5 24 27.2 18 32 18Z" fill="#ffffff" fill-opacity="0.32"/>
+  <path d="M32 21C35.2 21 37.5 25.2 37.5 29.6C37.5 33 35.1 35.2 32 35.2C28.9 35.2 26.5 33 26.5 29.6C26.5 25.2 28.8 21 32 21Z" fill="#ffffff"/>
+  <!-- Crisp glass specular arc -->
+  <path d="M21.8 24.5C22.2 20.4 24.6 17.2 28 15.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.85"/>
+  <!-- Incubator base bars -->
+  <rect x="12" y="43" width="40" height="5.5" rx="2.75" fill="#ffffff"/>
+  <rect x="17" y="52" width="30" height="5.5" rx="2.75" fill="#ffffff" fill-opacity="0.72"/>
 </svg>

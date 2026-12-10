@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Sunglasses accessory -->
+  <!-- Top frame & bridge -->
+  <path d="M6 24 L27 24 L32 29 L37 24 L58 24 L56 30 L52 42 C50 46 45 47 40 46 L35 44 C33 43 31 43 29 44 L24 46 C19 47 14 46 12 42 L8 30 Z" fill="#0f172a" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Left tinted lens -->
+  <path d="M10 27 L27 27 L25 41 C23 43 17 44 14 40 Z" fill="#1e293b" stroke="#facc15" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Right tinted lens -->
+  <path d="M54 27 L37 27 L39 41 C41 43 47 44 50 40 Z" fill="#1e293b" stroke="#facc15" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Cyan glossy glare streaks -->
+  <path d="M14 30 L21 30 L16 39 L13 38 Z" fill="#38bdf8"/>
+  <path d="M41 30 L48 30 L43 39 L40 38 Z" fill="#38bdf8"/>
+  <!-- Gold bridge bar -->
+  <path d="M27 26 H37" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+</svg>

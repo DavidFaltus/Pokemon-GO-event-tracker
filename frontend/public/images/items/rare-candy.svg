@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="candy" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#60a5fa"/>
-      <stop offset="50%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#818cf8"/>
-    </linearGradient>
-  </defs>
-  <path d="M11 21l11 7-6 8-10-4 5-11zM53 43l-11-7 6-8 10 4-5 11z" fill="#38bdf8" opacity="0.8"/>
-  <circle cx="32" cy="32" r="16" fill="url(#candy)" stroke="#e0f2fe" stroke-width="2.5"/>
-  <path d="M24 27c2-4 7-6 12-4" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
-  <path d="M32 23l2 4.5 4.8.6-3.5 3.3.8 4.8-4.1-2.2-4.1 2.2.8-4.8-3.5-3.3 4.8-.6 2-4.5z" fill="#facc15"/>
+  <!-- Round faceted crystal candy base -->
+  <circle cx="30" cy="35" r="21" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="3"/>
+  <!-- Upper lit crystal bezel facets -->
+  <path d="M30 14L48.2 24.5L40.4 29L30 23V14Z" fill="#ffffff" fill-opacity="0.48"/>
+  <path d="M30 14L11.8 24.5L19.6 29L30 23V14Z" fill="#ffffff" fill-opacity="0.72"/>
+  <path d="M11.8 24.5L11.8 45.5L19.6 41V29L11.8 24.5Z" fill="#ffffff" fill-opacity="0.52"/>
+  <path d="M11.8 45.5L30 56V47L19.6 41L11.8 45.5Z" fill="#ffffff" fill-opacity="0.34"/>
+  <!-- Crisp inner facet spoke lines -->
+  <path d="M30 14V23M48.2 24.5L40.4 29M48.2 45.5L40.4 41M30 56V47M11.8 45.5L19.6 41M11.8 24.5L19.6 29" stroke="#ffffff" stroke-width="2" stroke-opacity="0.8"/>
+  <!-- Center faceted crystal table -->
+  <path d="M30 23L40.4 29V41L30 47L19.6 41V29L30 23Z" fill="#ffffff" fill-opacity="0.92"/>
+  <!-- Top-right crisp 4-point sparkle -->
+  <path d="M51 6Q52.2 11.8 58 13Q52.2 14.2 51 20Q49.8 14.2 44 13Q49.8 11.8 51 6Z" fill="#ffffff"/>
 </svg>

@@ -859,3 +859,110 @@ body.light-mode .event-trait-badge.special-form,
   color: #c2410c !important;
   background: rgba(249, 115, 22, 0.12) !important;
 }
+
+/* ── Hero Spotlight Type & Meta Mini-Row ────────────────────────────────── */
+.event-hero-mon-types {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.event-hero-mon-stat {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 6px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Visual Bonus Pills Grid & Research Reward Chips ────────────────────── */
+.event-bonus-pills-web-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+
+.event-research-visual-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.event-research-visual-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+}
+
+.event-research-visual-task {
+  font-size: 0.84rem;
+  font-weight: 750;
+  color: var(--text-primary);
+}
+
+.event-research-reward-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.event-research-reward-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.event-research-l15 {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+body.light-mode .event-research-visual-row,
+[data-theme='light'] .event-research-visual-row {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+body.light-mode .event-research-reward-pill,
+[data-theme='light'] .event-research-reward-pill {
+  background: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #1e293b !important;
+}
+
+/* Pure-white transparent item SVG contrast on Light Mode standalone web sections (dark hero & posters stay white) */
+body.light-mode .event-research-reward-pill img[src^="/images/items/"],
+[data-theme='light'] .event-research-reward-pill img[src^="/images/items/"],
+body.light-mode .event-spawn-chip img[src^="/images/items/"],
+[data-theme='light'] .event-spawn-chip img[src^="/images/items/"],
+body.light-mode .event-highlight-card img[src^="/images/items/"],
+[data-theme='light'] .event-highlight-card img[src^="/images/items/"],
+body.light-mode .event-compact-boss-row img[src^="/images/items/"],
+[data-theme='light'] .event-compact-boss-row img[src^="/images/items/"],
+body.light-mode .event-boss-card img[src^="/images/items/"],
+[data-theme='light'] .event-boss-card img[src^="/images/items/"],
+body.light-mode .event-attack-chip img[src^="/images/items/"],
+[data-theme='light'] .event-attack-chip img[src^="/images/items/"],
+body.light-mode .event-gbl-pick-row img[src^="/images/items/"],
+[data-theme='light'] .event-gbl-pick-row img[src^="/images/items/"] {
+  filter: brightness(0) saturate(100%) opacity(0.85) !important;
+}

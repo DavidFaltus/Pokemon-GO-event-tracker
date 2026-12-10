@@ -22,11 +22,12 @@ import { translations, type Language } from '../data/translations';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import { UnifiedTypeBadge } from '../utils/typeBadgeHelper';
 import {
-  getOfficialArtworkUrl,
   getHomeSpriteUrl,
   getDefaultSpriteUrl,
   LOCAL_POKEBALL_FALLBACK
 } from '../utils/imageResolver';
+import { getLocalizedCostumeBadge, resolveCostumeVisual } from '../utils/costumeVisualResolver';
+import { PokemonCostumeArtwork } from './PokemonCostumeArtwork';
 import './PokedexView.css';
 
 const ALL_TYPES: PokemonType[] = [
@@ -48,7 +49,7 @@ const GENERATION_NAMES: Record<number, { cs: string; en: string; ja: string; ru:
 };
 
 type SortOption = 'dex_asc' | 'dex_desc' | 'cp' | 'atk' | 'def' | 'sta' | 'name';
-type VariantFilter = 'all' | 'gigantamax' | 'dynamax' | 'mega' | 'shadow' | 'regional' | 'fusions_forms';
+type VariantFilter = 'all' | 'gigantamax' | 'dynamax' | 'mega' | 'shadow' | 'regional' | 'fusions_forms' | 'costume';
 
 interface PokedexViewProps {
   lang: Language;
@@ -192,6 +193,11 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
               return false;
             }
             break;
+          case 'costume':
+            if (!poke.hasCostumes && !poke.variants.some((v) => v.category === 'costume')) {
+              return false;
+            }
+            break;
         }
       }
 
@@ -237,21 +243,20 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
     [lang]
   );
 
-  // Asset Sprite Resolver with Multi-tier Cascade
-  const resolveArtwork = useCallback(
-    (poke: PokedexCatalogEntry, variant?: PokedexVariant | null, shiny = false) => {
-      if (variant?.spriteOverrides) {
-        if (shiny && variant.spriteOverrides.shinyArtwork) {
-          return variant.spriteOverrides.shinyArtwork;
-        }
-        if (variant.spriteOverrides.officialArtwork) {
-          return variant.spriteOverrides.officialArtwork;
-        }
-        if (variant.spriteOverrides.goAsset) {
-          return variant.spriteOverrides.goAsset;
-        }
+  // Verified Variant Override Resolver (for PokeAPI mainline forms & custom spriteOverrides)
+  const getVariantOverrideUrl = useCallback(
+    (variant?: PokedexVariant | null, shiny = false): string | undefined => {
+      if (!variant?.spriteOverrides) return undefined;
+      if (shiny && variant.spriteOverrides.shinyArtwork) {
+        return variant.spriteOverrides.shinyArtwork;
       }
-      return getOfficialArtworkUrl(poke.dexId, shiny);
+      if (variant.spriteOverrides.officialArtwork) {
+        return variant.spriteOverrides.officialArtwork;
+      }
+      if (variant.spriteOverrides.goAsset) {
+        return variant.spriteOverrides.goAsset;
+      }
+      return undefined;
     },
     []
   );
@@ -461,6 +466,13 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
           >
             {t.pokedex_filter_form_fusions || '✨ Fúze & formy'}
           </button>
+          <button
+            type="button"
+            className={`pokedex-pill variant-costume ${selectedVariant === 'costume' ? 'active' : ''}`}
+            onClick={() => setSelectedVariant(selectedVariant === 'costume' ? 'all' : 'costume')}
+          >
+            {t.pokedex_filter_form_costume || '🎭 Kostýmy'}
+          </button>
         </div>
 
         {/* 3. Elemental Types Selector with Soft Glassmorphic Badges */}
@@ -560,6 +572,11 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
               if (firstSpecial) {
                 activeVariantId = firstSpecial.id;
               }
+            } else if (!activeVariantId && selectedVariant === 'costume') {
+              const firstCostume = poke.variants.find((v) => v.category === 'costume');
+              if (firstCostume) {
+                activeVariantId = firstCostume.id;
+              }
             }
 
             const activeVariant = poke.variants.find((v) => v.id === activeVariantId) || null;
@@ -568,18 +585,34 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
             const currentTypes = activeVariant ? activeVariant.types : poke.types;
             const currentCp = activeVariant ? activeVariant.maxCp : poke.maxCp.lv50;
             const currentStats = activeVariant ? activeVariant.stats : poke.stats;
-            const spriteUrl = resolveArtwork(poke, activeVariant, isShinyMaster);
+            const variantOverrideUrl = getVariantOverrideUrl(activeVariant, isShinyMaster);
+            const activeCostumeVisual =
+              activeVariant?.category === 'costume'
+                ? resolveCostumeVisual({
+                    pokemonName: activeVariant.name.en,
+                    costumeLabel: activeVariant.costumeLabel,
+                    costumeSlug: activeVariant.costumeSlug,
+                    forceCostume: true,
+                  })
+                : null;
+            const activeCostumeBadge = getLocalizedCostumeBadge(activeCostumeVisual, lang, 'short');
 
             let variantClass = '';
             if (activeVariant?.category === 'shadow') variantClass = 'variant-shadow';
             else if (activeVariant?.category === 'dynamax') variantClass = 'variant-dynamax';
             else if (activeVariant?.category === 'gigantamax') variantClass = 'variant-gigantamax';
             else if (activeVariant?.category === 'fusion') variantClass = 'variant-fusion';
+            else if (activeVariant?.category === 'costume') variantClass = 'variant-costume';
+
+            const linkParams = new URLSearchParams();
+            if (isShinyMaster) linkParams.set('shiny', '1');
+            if (activeVariant) linkParams.set('variant', activeVariant.id);
+            const linkQuery = linkParams.toString() ? `?${linkParams.toString()}` : '';
 
             return (
               <Link
                 key={poke.dexId}
-                href={`/${lang}/pokedex/${poke.slug}${isShinyMaster ? '?shiny=1' : ''}`}
+                href={`/${lang}/pokedex/${poke.slug}${linkQuery}`}
                 className={`pokedex-card ${variantClass}`}
                 style={{ textDecoration: 'none', color: 'inherit' }}
               >
@@ -597,6 +630,8 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
                           ? '⚔️ Forma'
                           : activeVariant.category === 'alternate_form'
                           ? '🔄 Forma'
+                          : activeVariant.category === 'costume'
+                          ? `🎭 ${activeCostumeBadge || t.pokedex_costume_badge || 'Kostým'}`
                           : activeVariant.category}
                       </span>
                     )}
@@ -608,14 +643,22 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
                   </div>
                 </div>
 
-                {/* Sprite Render */}
+                {/* Sprite Render (3-tier cascade: Custom upload -> PokeAPI costume -> Base + SVG overlay) */}
                 <div className="pokedex-card-sprite-container">
-                  <img
-                    src={spriteUrl}
-                    alt={poke.names.en}
-                    className="pokedex-card-sprite"
-                    loading="lazy"
-                    onError={(e) => handleImageError(e, poke, isShinyMaster)}
+                  <PokemonCostumeArtwork
+                    name={activeVariant ? activeVariant.name.en : poke.names.en}
+                    dexId={poke.dexId}
+                    costumeSlug={activeVariant?.costumeSlug}
+                    costumeLabel={activeVariant?.costumeLabel}
+                    isCostume={activeVariant?.category === 'costume'}
+                    isShiny={isShinyMaster}
+                    verifiedOverrideUrl={variantOverrideUrl}
+                    alt={getPokeTitle(poke, activeVariant)}
+                    imgClassName="pokedex-card-sprite"
+                    size="lg"
+                    theme="web"
+                    lang={lang}
+                    onImgError={(e) => handleImageError(e, poke, isShinyMaster)}
                   />
                 </div>
 
@@ -676,6 +719,17 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
                         else if (v.category === 'alternate_form') {
                           const parts = v.id.split('_');
                           shortLabel = parts[parts.length - 1] || 'FORM';
+                        } else if (v.category === 'costume') {
+                          const vVisual = resolveCostumeVisual({
+                            pokemonName: v.name.en,
+                            costumeLabel: v.costumeLabel,
+                            costumeSlug: v.costumeSlug,
+                            forceCostume: true,
+                          });
+                          shortLabel =
+                            v.costumeLabel && v.costumeLabel.length <= 14
+                              ? v.costumeLabel.toUpperCase()
+                              : getLocalizedCostumeBadge(vVisual, lang, 'short') || 'COSTUME';
                         }
 
                         return (

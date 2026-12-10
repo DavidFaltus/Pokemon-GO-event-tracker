@@ -1,99 +1,112 @@
 [
   {
     "eventID": "duolingo-2026",
-    "name": "Duolingo Collaboration",
+    "name": "Pokémon GO and Duolingo Collaboration",
     "eventType": "research",
-    "heading": "Collaboration Event",
+    "heading": "Timed Research & Rewards",
     "link": "https://pokemongo.com/en/news/duolingo-2026",
     "image": "https://lh3.googleusercontent.com/-_Ix4OwH-le4xoPjgtOle-FoWhXXjNx-NoMqZN2uQ5Xuu7X5JW2n4r3CLLCoH78dwKdWS9QCXnAJXFS3AVaq7GPly9sgUZrWlAXSdkWB7A=s0-e365",
     "start": "2026-11-17T10:00:00.000",
     "end": "2026-12-31T23:59:00.000",
     "localizedName": {
-      "cs": "Spolupráce s Duolingo",
-      "en": "Duolingo Collaboration",
-      "ja": "Duolingoコラボレーション",
-      "ru": "Сотрудничество с Duolingo"
+      "cs": "Spolupráce Pokémon GO a Duolingo",
+      "en": "Pokémon GO and Duolingo Collaboration",
+      "ja": "『Pokémon GO』× Duolingoコラボレーション",
+      "ru": "Коллаборация Pokémon GO и Duolingo"
     },
     "editorialSummary": {
-      "cs": "Tato jedinečná spolupráce s Duolingo nabízí trenérům šanci získat exkluzivní časově omezený výzkum, který odměňuje setkáními s Pokémonem s lesklou možností, jako je Pikachu, Meowth, Chatot a Lucario. Kromě toho, že je to skvělá příležitost pro sběratele lesklých Pokémonů, výzkum také poskytuje cenné XP a Hvězdný prach, což z něj činí užitečnou aktivitu pro celkový pokrok ve hře. Nový jazykový štítek pro Pokémony je zajímavým doplňkem pro ty, kteří se zajímají o vícejazyčné aspekty hry.\n\nPro trenéry, kteří se chtějí zapojit do PvP nebo PvE, je Lucario s jeho silným útokem a odolností cenným přírůstkem do týmu. I když se nejedná o přímý bonus k síle Pokémonů, možnost získat Lucaria prostřednictvím výzkumu je vždy vítaná. Celkově je tato událost zaměřena na sběr a získávání zdrojů, s přidaným bonusem v podobě učení se jazyků, což z ní činí zábavný a obohacující zážitek pro širokou škálu hráčů.",
-      "en": "This unique collaboration with Duolingo offers trainers a chance to earn exclusive Timed Research, rewarding encounters with shiny-eligible Pokémon like Pikachu, Meowth, Chatot, and Lucario. Beyond being a great opportunity for shiny collectors, the research also provides valuable XP and Stardust, making it a worthwhile activity for overall game progression. The new language tag for Pokémon is an interesting addition for those curious about the multilingual aspects of the game.\n\nFor trainers looking to engage in PvP or PvE, Lucario, with its strong attack and resilience, is a valuable addition to a team. While not a direct power-up to Pokémon, the chance to acquire Lucario through research is always welcome. Overall, this event is geared towards collection and resource gathering, with the added bonus of language learning, making it a fun and enriching experience for a wide range of players.",
-      "ja": "Duolingoとのこのユニークなコラボレーションは、トレーナーに限定のタイムチャレンジリサーチを獲得する機会を提供します。このリサーチでは、ピカチュウ、ニャース、ペラップ、ルカリオといった色違いの可能性があるポケモンと出会うことができます。色違いコレクターにとって素晴らしい機会であるだけでなく、リサーチは貴重なXPとほしのすなも提供し、ゲーム全体の進行にとって価値のある活動となります。ポケモンの新しい言語タグは、ゲームの多言語側面に興味がある人にとって興味深い追加機能です。\n\nPvPやPvEに参加したいトレーナーにとって、強力な攻撃力と耐久性を持つルカリオはチームにとって貴重な追加となります。ポケモンを直接強化するものではありませんが、リサーチを通じてルカリオを獲得するチャンスは常に歓迎されます。全体として、このイベントはコレクションとリソースの収集に焦点を当てており、語学学習という追加のボーナスがあり、幅広いプレイヤーにとって楽しく豊かな体験となるでしょう。",
-      "ru": "Это уникальное сотрудничество с Duolingo предлагает тренерам шанс получить эксклюзивное Временное исследование, награждающее встречами с покемонами, которые могут быть блестящими, такими как Пикачу, Мяут, Чатот и Лукарио. Помимо того, что это отличная возможность для коллекционеров блестящих покемонов, исследование также предоставляет ценный опыт и Звездную пыль, что делает его стоящим занятием для общего прогресса в игре. Новый языковой тег для покемонов — интересное дополнение для тех, кто интересуется многоязычными аспектами игры.\n\nДля тренеров, желающих участвовать в PvP или PvE, Лукарио с его сильной атакой и устойчивостью является ценным дополнением к команде. Хотя это не прямое усиление покемонов, шанс получить Лукарио через исследование всегда приветствуется. В целом, это событие ориентировано на сбор и накопление ресурсов, с дополнительным бонусом в виде изучения языков, что делает его увлекательным и обогащающим опытом для широкого круга игроков."
+      "cs": "Tato vzrušující spolupráce propojuje svět Pokémonů s učením nových jazyků prostřednictvím aplikace Duolingo. Splněním lekcí v Duolingu můžete získat exkluzivní odměny pro avatary a přístup ke speciální Timed Research v Pokémon GO.\n\nBěhem plnění úkolů v Timed Research si můžete vyzkoušet vybraný cizí jazyk přímo ve hře a setkat se s Pokémony s jedinečným pozadím (Special Background) a novým jazykovým štítkem (Language Tag). Nenechte si ujít šanci ulovit Shiny varianty vzácnějších druhů, jako je Chatot nebo Lucario, a zároveň procvičit své mozkové závity.",
+      "en": "This unique cross-app collaboration bridges the worlds of gaming and language learning by teaming up with Duolingo. By completing daily lessons in Duolingo, players can unlock avatar items and an exclusive offer code for in-game Timed Research.\n\nParticipating in this Timed Research lets you put your foreign language skills to the test right inside Pokémon GO while encountering event-themed Pokémon featuring Special Backgrounds and the brand-new Language Tag. It is a fantastic opportunity to add valuable Pokémon like Chatot and Lucario to your collection while boosting your XP and Stardust reserves.",
+      "ja": "人気 language 学習アプリ「Duolingo」との画期的なコラボレーションが開催されます。Duolingoで毎日のレッスンをこなすことで、アバター用の特別な衣装や、『Pokémon GO』内で挑戦できるタイムチャレンジのプロモーションコードを獲得できます。\n\n本イベントのタイムチャレンジでは、外国語を学びながらゲームを進めることができ、特別な背景や新機能「言語タグ」を持ったポケモンたちに出会えます。ChatotやLucarioの色違いを狙う絶好のチャンスであるだけでなく、XPやほしのすなを効率よく稼ぐためにも見逃せないイベントです。",
+      "ru": "Эта увлекательная коллаборация объединяет мир мобильных игр и изучение языков с помощью приложения Duolingo. Выполняя ежедневные уроки в Duolingo, тренеры могут разблокировать уникальные костюмы для аватаров и специальный промокод для внутриигровых Timed Research.\n\nПрохождение этой Timed Research позволит вам проверить свои знания иностранных языков прямо в Pokémon GO, а также встретить тематических покемонов со специальным фоном и новым языковым тегом (Language Tag). Это отличная возможность пополнить коллекцию редкими покемонами, такими как Chatot и Lucario, включая их блестящие (Shiny) формы, и заработать ценный опыт и Звездную пыль."
     },
     "localizedBonuses": {
       "cs": [
-        "Exkluzivní časově omezený výzkum prostřednictvím Duolingo",
-        "Setkání s Pokémony se speciálním pozadím",
-        "Možnost získat lesklého Pikachu, Meowtha, Chatota a Lucaria",
-        "Odměny XP a Hvězdného prachu z časově omezeného výzkumu",
-        "Nový jazykový štítek pro Pokémony"
+        "Získejte Timed Research zadáním kódu z Duolinga",
+        "Setkání s eventovými Pokémony se Special Background",
+        "Představení nového Language Tagu na stránce Pokémona",
+        "Odměny v podobě XP a Stardust"
       ],
       "en": [
-        "Exclusive Timed Research via Duolingo",
-        "Encounters with Pokémon featuring a Special Background",
-        "Chance to encounter Shiny Pikachu, Meowth, Chatot, and Lucario",
-        "XP and Stardust rewards from Timed Research",
-        "New Language Tag feature for Pokémon"
+        "Unlock Timed Research via Duolingo offer code",
+        "Encounters with event-themed Pokémon featuring Special Backgrounds",
+        "Introduction of the new Language Tag on Pokémon summary pages",
+        "Earn XP and Stardust from research tasks"
       ],
       "ja": [
-        "Duolingo経由で限定のタイムチャレンジリサーチ",
-        "特別な背景を持つポケモンとの出会い",
-        "色違いのピカチュウ、ニャース、ペラップ、ルカリオと出会うチャンス",
-        "タイムチャレンジリサーチからのXPとほしのすなの報酬",
-        "ポケモンに新しい言語タグ機能"
+        "Duolingoのコードでタイムチャレンジをアンロック",
+        "特別な背景を持ったイベントポケモンの登場",
+        "ポケモンの詳細画面に新しい「言語タグ」を追加",
+        "リサーチタスク報酬でXPとほしのすなを獲得"
       ],
       "ru": [
-        "Эксклюзивное Временное исследование через Duolingo",
-        "Встречи с покемонами с особым фоном",
-        "Шанс встретить блестящих Пикачу, Мяута, Чатота и Лукарио",
-        "Награды в виде опыта и Звездной пыли за Временное исследование",
-        "Новая функция языкового тега для покемонов"
+        "Разблокировка Timed Research с помощью промокода Duolingo",
+        "Встречи с тематическими покемонами со специальным фоном",
+        "Появление нового языкового тега на странице покемона",
+        "Награды в виде опыта (XP) и Звездной пыли"
       ]
     },
     "contentHash": "7fd862e8b66bae1cf8130ad8c909efbeb7a37939790dba4103bde8e1a5944ceb",
-    "source": "pokemongo.com"
-  },
-  {
-    "eventID": "tropical-paradise-2026",
-    "name": "Tropical Paradise",
-    "eventType": "event",
-    "heading": "Tropical Paradise Event",
-    "link": "https://pokemongo.com/en/news/tropical-paradise-2026",
-    "image": "https://lh3.googleusercontent.com/Xm5QFepUKlbitWVqkoEagfdpPBIe5aUjss60XUhm906VD8qBcckn4LeWbbgCf_wuVyMwbMgIeeO66cxrGEhT-niFpxq-_ASpDHP5eJDtitg=s0-e365",
-    "start": "2026-12-01T10:00:00.000",
-    "end": "2026-12-07T20:00:00.000",
-    "localizedName": {
-      "cs": "Tropický ráj",
-      "en": "Tropical Paradise",
-      "ja": "トロピカルパラダイス",
-      "ru": "Тропический рай"
+    "source": "pokemongo.com",
+    "summaryArchetype": "hatch-research",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     },
-    "editorialSummary": {
-      "cs": "Trenéři, připravte se na událost Tropický ráj, která přináší debut Pyukumuku a novou úroveň Super Max pro Mega Slowbro. Pyukumuku je zajímavý pro sběratele a může mít budoucí PvP využití díky novému útoku Soak. Mega Slowbro získává silný útok Chilling Water+, který je skvělý pro PvP, jelikož snižuje útok soupeře, a také pro PvE s vysokým poškozením, což z něj dělá cenného vodního útočníka. Nezapomeňte také na bonusy za XP z raidů a Mega energii, které vám pomohou posílit váš tým.\n\nUdálost je také skvělou příležitostí k lovu shiny Pokémonů jako Slowpoke, Shellder, Snorlax a Alolan Exeggutor. S GO Passem můžete získat další setkání s Pokémony, Lucky Egg, Rare Candy a Mega energii pro Slowbro. Pro ty, kteří chtějí maximalizovat odměny, je k dispozici GO Pass Deluxe s dalšími předměty a rychlejším postupem. Využijte zvýšené šance na setkání s Pokémony v divočině a získejte odměny z Field Research úkolů, které zahrnují Mega energii.",
-      "en": "Trainers, get ready for the Tropical Paradise event, featuring the debut of Pyukumuku and the new Super Max level for Mega Slowbro. Pyukumuku is an interesting addition for collectors and may have future PvP utility with its new Fast Attack, Soak. Mega Slowbro gains a powerful Charged Attack, Chilling Water+, which is excellent for PvP due to its Attack debuff and also strong for PvE with high damage, making it a valuable Water-type attacker. Don't miss out on the Raid XP and Mega Energy bonuses to power up your team.\n\nThis event is also a prime opportunity to hunt for shiny Pokémon like Slowpoke, Shellder, Snorlax, and Alolan Exeggutor. The GO Pass offers additional Pokémon encounters, Lucky Eggs, Rare Candy, and Slowbro Mega Energy. For those looking to maximize rewards, the GO Pass Deluxe provides extra items and faster progression. Take advantage of the increased wild spawns and complete Field Research tasks for rewards, including Mega Energy, to enhance your gameplay experience.",
-      "ja": "トレーナーの皆さん、「トロピカルパラダイス」イベントで、Pyukumukuの初登場とメガヤドランのスーパーマックスレベル解放に備えましょう。Pyukumukuはコレクターにとって興味深いポケモンであり、新しいわざ「しめりけ」で将来のPvPでの活躍が期待されます。メガヤドランは強力なスペシャルアタック「ひやみず＋」を習得し、PvPでは相手の攻撃を下げ、PvEでは高いダメージを与えるため、貴重なみずタイプのアタッカーとなります。レイドXPとメガエナジーのボーナスも活用して、チームを強化しましょう。\n\nこのイベントは、ヤドン、シェルダー、カビゴン、アローラナッシーなどの色違いポケモンを狙う絶好の機会でもあります。GOパスでは、追加のポケモンとの出会い、しあわせタマゴ、ふしぎなアメ、ヤドランのメガエナジーを獲得できます。報酬を最大限に活用したい場合は、GOパスデラックスで追加アイテムと迅速な進行が可能です。野生での出現率がアップしたポケモンを捕まえ、フィールドリサーチタスクを完了して、メガエナジーを含む報酬を手に入れ、ゲーム体験を向上させましょう。",
-      "ru": "Тренеры, приготовьтесь к событию «Тропический рай», которое принесет дебют Пикукумуку и новый уровень Супер Макс для Мега Слоубро. Пикукумуку интересен для коллекционеров и может найти применение в PvP благодаря новой быстрой атаке Soak. Мега Слоубро получает мощную заряженную атаку Chilling Water+, которая отлично подходит для PvP из-за снижения атаки противника, а также сильна в PvE с высоким уроном, что делает его ценным водным атакующим. Не упустите бонусы к опыту за рейды и Мега-энергии, чтобы усилить свою команду.\n\nЭто событие также является отличной возможностью для охоты на шайни покемонов, таких как Слоупок, Шелдер, Снорлакс и Алола-Экзеггутор. GO Pass предлагает дополнительные встречи с покемонами, Счастливые яйца, Редкие конфеты и Мега-энергию для Слоубро. Для тех, кто хочет максимизировать награды, доступен GO Pass Deluxe с дополнительными предметами и более быстрым прогрессом. Воспользуйтесь увеличенным количеством покемонов в дикой природе и выполняйте задания полевых исследований, чтобы получить награды, включая Мега-энергию, и улучшить свой игровой опыт."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "2× XP za raidy (od 10. úrovně GO Passu)",
-        "5× Mega energie při průzkumu s Slowpoke, Slowbro nebo Slowking jako vaším parťákem (po alespoň jedné Mega evoluci Slowbro, od 20. úrovně GO Passu)"
-      ],
-      "en": [
-        "2× Raid XP (from GO Pass Rank 10)",
-        "5× Mega Energy when exploring with Slowpoke, Slowbro, or Slowking as your buddy (after Mega Evolving Slowbro at least once, from GO Pass Rank 20)"
-      ],
-      "ja": [
-        "レイドXPが2倍 (GOパスランク10から)",
-        "ヤドン、ヤドラン、ヤドキングを相棒にして探索するとメガエナジーが5倍 (ヤドランを一度でもメガシンカさせた後、GOパスランク20から)"
-      ],
-      "ru": [
-        "2× XP за рейды (с 10-го ранга GO Pass)",
-        "5× Мега-энергии при исследовании с Слоупоком, Слоубро или Слоукингом в качестве вашего бадди (после хотя бы одной мега-эволюции Слоубро, с 20-го ранга GO Pass)"
-      ]
-    },
-    "contentHash": "18e7454a59e53a142f72c2c34b91bc89cbc55cae617ba83f9898a7e998fd3155",
-    "source": "pokemongo.com"
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Lucario",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/448.png",
+            "isShinyAvailable": true,
+            "badge": "S Fighting"
+          },
+          {
+            "name": "Pikachu",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+            "isShinyAvailable": true,
+            "badge": "S Electric"
+          },
+          {
+            "name": "Chatot",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/441.png",
+            "isShinyAvailable": true
+          },
+          {
+            "name": "Meowth",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "✨+",
+            "iconAsset": "/images/items/shiny-sparkle.svg",
+            "shortLabel": {
+              "cs": "Shiny šance",
+              "en": "Shiny Odds",
+              "ja": "色違い確率",
+              "ru": "Шанс Shiny"
+            },
+            "category": "shiny"
+          },
+          {
+            "iconAsset": "/images/items/ticket-pass.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 42,
+        "scopeType": "global",
+        "summaryArchetype": "hatch-research"
+      }
+    }
   },
   {
     "eventID": "go-pass-december-2026",
@@ -107,55 +120,94 @@
     "localizedName": {
       "cs": "GO Pass: Prosinec",
       "en": "GO Pass: December",
-      "ja": "GOパス：12月",
+      "ja": "GO Pass：12月",
       "ru": "GO Pass: Декабрь"
     },
     "editorialSummary": {
-      "cs": "Prosincový GO Pass přináší řadu bonusů a odměn, které mohou výrazně ovlivnit vaši hru. Pro PvE hráče je klíčové setkání s Kyuremem, který je silným ledovým a dračím útočníkem, ideálním pro raidové bitvy proti drakům a létajícím Pokémonům. Zvýšené XP z přátelství a bonusové poškození v raidech pro přátele usnadní získávání zkušeností a efektivnější porážení raid bossů. Ti, kdo se zaměřují na PvP, ocení možnost získat Rare Candy XL pro posílení svých Pokémonů pro Master League.\n\nPro ty, kteří se zajímají o sbírání shiny Pokémonů, je Kyurem s potenciálem být shiny lákavou odměnou. Bonusy pro otevírání a posílání dárků jsou skvělé pro získávání předmětů a stardustu, zatímco prodloužená doba Daily Adventure Incense pomůže najít vzácné Pokémony. Zvýšené XP a Stardust z líhnutí vajec, zejména s Timed Incubator, jsou ideální pro rychlý pokrok a získávání cenných zdrojů. Celkově je GO Pass skvělou příležitostí k optimalizaci herního zážitku a získání exkluzivních odměn.",
-      "en": "The December GO Pass offers a wealth of bonuses and rewards that can significantly impact your gameplay. For PvE players, the encounter with Kyurem is a highlight, as it's a powerful Ice and Dragon-type attacker, excellent for raid battles against Dragon and Flying-type Pokémon. The increased XP from Friendship levels and bonus damage in raids with friends will facilitate faster experience gain and more efficient raid boss takedowns. PvP enthusiasts will appreciate the opportunity to earn Rare Candy XL to power up their Pokémon for the Master League.\n\nFor those focused on shiny hunting, Kyurem's potential to be shiny makes it an enticing reward. The bonuses for opening and sending Gifts are excellent for item acquisition and Stardust, while the extended Daily Adventure Incense duration helps in finding rare Pokémon. Increased XP and Stardust from hatching Eggs, especially with the Timed Incubator, are ideal for rapid progression and gaining valuable resources. Overall, the GO Pass is a fantastic opportunity to optimize your gameplay experience and secure exclusive rewards.",
-      "ja": "12月のGOパスは、ゲームプレイに大きな影響を与える可能性のある豊富なボーナスと報酬を提供します。PvEプレイヤーにとって、キュレムとの遭遇はハイライトであり、ドラゴンタイプやひこうタイプのポケモンに対するレイドバトルで優れた強力なこおり・ドラゴンタイプのアタッカーです。フレンドシップレベルからのXP増加とフレンドとのレイドでのボーナスダメージは、より速い経験値獲得と効率的なレイドボスの撃破を促進します。PvP愛好家は、マスターリーグ用のポケモンを強化するためにアメXLを獲得する機会を高く評価するでしょう。\n\n色違いポケモンを狙うトレーナーにとって、キュレムの色違いの可能性は魅力的な報酬です。ギフトの開封と送信に関するボーナスは、アイテムの獲得とほしのすなにとって優れており、デイリーおこうの持続時間の延長は珍しいポケモンを見つけるのに役立ちます。特にタイムドインキュベーターを使用した場合のタマゴ孵化からのXPとほしのすなの増加は、迅速な進行と貴重なリソースの獲得に理想的です。全体として、GOパスはゲームプレイ体験を最適化し、限定報酬を確保するための素晴らしい機会です。",
-      "ru": "Декабрьский GO Pass предлагает множество бонусов и наград, которые могут значительно повлиять на ваш игровой процесс. Для PvE-игроков встреча с Кюремом является изюминкой, так как это мощный атакующий покемон ледяного и драконьего типа, отлично подходящий для рейдовых битв против драконов и летающих покемонов. Увеличенный опыт за повышение уровня дружбы и бонусный урон в рейдах с друзьями ускорят набор опыта и более эффективное уничтожение рейдовых боссов. Энтузиасты PvP оценят возможность получить Rare Candy XL для усиления своих покемонов для Мастер-лиги.\n\nДля тех, кто сосредоточен на поиске шайни-покемонов, потенциал Кюрема быть шайни делает его заманчивой наградой. Бонусы за открытие и отправку подарков отлично подходят для получения предметов и звездной пыли, а увеличенная продолжительность Daily Adventure Incense помогает находить редких покемонов. Увеличенный опыт и звездная пыль от вылупления яиц, особенно с Timed Incubator, идеально подходят для быстрого прогресса и получения ценных ресурсов. В целом, GO Pass — это фантастическая возможность оптимизировать ваш игровой опыт и получить эксклюзивные награды."
+      "cs": "Připravte se na měsíční přísun odměn s prosincovým GO Pasem, který přináší exkluzivní setkání s legendárním Pokémonem Kyurem a šanci na jeho lesklou (shiny) variantu. Postupováním v žebříčku odemknete cenné bonusy, jako je zvýšené XP za přátelství, delší výdrž denního kadidla a vylepšené odměny za líhnutí vajíček.\n\nZakoupením vylepšené verze GO Pass Deluxe navíc získáte přístup k užitečnému Časovému inkubátoru s neomezeným použitím a dalším prémiovým předmětům. Nezapomeňte plnit úkoly a vyzvednout si všechny odměny včas, abyste maximalizovali svůj zisk zkušeností, vzácných bonbónů a materiálů na vylepšení.",
+      "en": "Get ready for a month-long reward journey with the December GO Pass, featuring exciting encounters with the legendary Pokémon Kyurem and a chance to catch its Shiny form. Advancing through the ranks unlocks powerful passive bonuses, including boosted XP from friendship levels, increased Daily Adventure Incense duration, and better hatch rewards.\n\nUpgrading to the GO Pass Deluxe unlocks exclusive perks like a Timed Incubator and extra premium items to supercharge your gameplay. Complete your pass tasks daily to claim all rewards before they expire and make the absolute most of this extended seasonal event.",
+      "ja": "12月の「GOパス」では、伝説のポケモン「キュレム」との遭遇や色違いに出会えるチャンスなど、盛りだくさんの報酬が登場します。ランクを上げていくことで、フレンドシップXPの増加、おこうの効果時間延長、タマゴ孵化のボーナスなど、強力な恩恵を受けられます。\n\nさらに「GO Pass Deluxe」にアップグレードすると、期間限定の無制限孵化装置や豪華なアイテムが手に入り、効率的な育成が可能になります。期間中はタスクをしっかりこなして、すべての報酬を期限内に受け取りましょう。",
+      "ru": "Приготовьтесь к месяцу наград с декабрьским GO Pass, который предлагает встречи с легендарным покемоном Кюремом и шанс поймать его в сияющей (Shiny) форме. Продвигаясь по рангам, вы разблокируете ценные бонусы, включая повышенный опыт за дружбу, увеличенную длительность ежедневного благовония и улучшенные награды за вылупление яиц.\n\nПокупка улучшенной версии GO Pass Deluxe открывает доступ к временному инкубатору с неограниченным использованием и премиум-предметам. Выполняйте задания вовремя, чтобы забрать все награды и максимально эффективно прокачать своего тренера."
     },
     "localizedBonuses": {
       "cs": [
-        "Zvýšené XP z přátelství",
-        "2× bonusové poškození přátelstvím v raidech",
-        "Otevřete až 40 dárků denně (50 s Deluxe)",
-        "Získejte až 125 dárků denně z PokéStopů a Gymů (150 s Deluxe)",
-        "Udržujte o 10 více dárků v batohu (20 s Deluxe)",
-        "2× delší trvání Daily Adventure Incense",
-        "Zvýšené XP a Stardust z líhnutí vajec"
+        "Zvýšené XP z navyšování úrovně přátelství",
+        "2× bonusové poškození od přátel v raidech",
+        "Možnost otevírat až 40 (nebo s Deluxe 50) dárků denně",
+        "Získat až 125 (nebo s Deluxe 150) dárků denně z PokéStopů",
+        "2× delší trvání Denního dobrodružného kadidla",
+        "Zvýšené XP a Hvězdný prach z líhnutí vajíček"
       ],
       "en": [
         "Increased XP from going up a Friendship level",
         "2× Friendship bonus damage in raids",
-        "Open up to 40 Gifts per day (50 with Deluxe)",
-        "Receive up to 125 Gifts per day from spinning PokéStop and Gym Photo Discs (150 with Deluxe)",
-        "Hold 10 more Gifts in your Item Bag (20 with Deluxe)",
+        "Open up to 40 (or 50 with Deluxe) Gifts per day",
+        "Receive up to 125 (or 150 with Deluxe) Gifts per day from PokéStops",
         "2× Daily Adventure Incense duration",
         "Increased XP and Stardust from hatching Eggs"
       ],
       "ja": [
-        "フレンドシップレベルアップからのXP増加",
-        "レイドでのフレンドシップボーナスダメージ2倍",
-        "1日に最大40個のギフトを開封可能（デラックスで50個）",
-        "ポケストップやジムのフォトディスクを回して1日に最大125個のギフトを受け取り可能（デラックスで150個）",
-        "アイテムバッグにギフトを10個多く保持可能（デラックスで20個）",
-        "デイリーおこうの持続時間2倍",
-        "タマゴ孵化からのXPとほしのすな増加"
+        "フレンドレベルアップ時のXP増加",
+        "レイドバトルでのフレンドボーナスダメージ2倍",
+        "1日に開けられるギフトの上限が40個（Deluxeは50個）に増加",
+        "ポケストップから獲得できるギフトの上限が125個（Deluxeは150個）に増加",
+        "おこう（おさんぽおこう）の効果時間が2倍",
+        "タマゴ孵化時のXPとほしのすなが増加"
       ],
       "ru": [
         "Увеличенный опыт за повышение уровня дружбы",
-        "2× бонус урона от дружбы в рейдах",
-        "Открывайте до 40 подарков в день (50 с Deluxe)",
-        "Получайте до 125 подарков в день, вращая диски Покестопов и Гильдий (150 с Deluxe)",
-        "Держите на 10 подарков больше в сумке (20 с Deluxe)",
-        "2× продолжительность Daily Adventure Incense",
-        "Увеличенный опыт и звездная пыль от вылупления яиц"
+        "Двойной бонус урона от дружбы в рейдах",
+        "Открывайте до 40 (или 50 с Deluxe) подарков в день",
+        "Получайте до 125 (или 150 с Deluxe) подарков в день с покестопов",
+        "Двойная длительность Ежедневного приключенческого благовония",
+        "Увеличенный опыт и звездная пыль за вылупление яиц"
       ]
     },
     "contentHash": "7824eccc48fd2fdf8d926255eba1c584a86ae0238acf106bae4cadf54ff8349f",
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "optional-ticket"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Kyurem",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/646.png",
+            "isShinyAvailable": true,
+            "badge": "S Ice"
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/xp-badge.svg",
+            "shortLabel": {
+              "cs": "XP z raidů",
+              "en": "Raid XP",
+              "ja": "レイドXP",
+              "ru": "XP за рейды"
+            },
+            "category": "xp"
+          },
+          {
+            "iconAsset": "/images/items/super-incubator.svg",
+            "shortLabel": {
+              "cs": "Líhnutí vajec",
+              "en": "Hatch Dist.",
+              "ja": "タマゴふか",
+              "ru": "Инкубаторы"
+            },
+            "category": "hatch"
+          }
+        ],
+        "grindScore": 42,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
+      }
+    }
   },
   {
     "eventID": "season-daydream-destinations-2026",
@@ -204,149 +256,40 @@
         "Monthly Community Day & Community Day Classic events"
       ]
     },
-    "source": "pokemongo.com"
-  },
-  {
-    "eventID": "gbl-2026-12-01-great-league-mega-edition",
-    "name": "GO Battle League: Great League: Mega Edition & Ultra League: Mega Edition & Master League: Mega Edition",
-    "eventType": "go-battle-league",
-    "heading": "GO Battle League",
-    "link": "https://pokemongo.com/en/news/go-battle-league-daydream-destinations",
-    "image": "https://lh3.googleusercontent.com/N8oLchahv_q6blX3rtRIIGGXLq5cuYIDtZB1r3Gx8hk_P83pYFdwaM8NrBLtJ1tdVcZ96hYp0jQ2JcHb8UqSFhdt9iK32PFjsB49hOWiAxE=s0-e365",
-    "start": "2026-12-01T21:00:00.000Z",
-    "end": "2026-12-08T21:00:00.000Z",
-    "localizedName": {
-      "cs": "GO Battle League: Great League: Mega Edition & Ultra League: Mega Edition & Master League: Mega Edition",
-      "en": "GO Battle League: Great League: Mega Edition & Ultra League: Mega Edition & Master League: Mega Edition",
-      "ja": "GOバトルリーグ：Great League: Mega Edition & Ultra League: Mega Edition & Master League: Mega Edition",
-      "ru": "Лига Боевых Тренеров: Great League: Mega Edition & Ultra League: Mega Edition & Master League: Mega Edition"
-    },
-    "editorialSummary": {
-      "cs": "Týdenní rotace GO Battle League (December 1 - December 8) otevírá formáty Great League: Mega Edition & Ultra League: Mega Edition & Master League: Mega Edition.\n\nBěhem tohoto týdne platí bonus 4× Stardust za výhry v zápasech — ideální okno pro použití Star Piece a intenzivní farmení Stardustu v PvP.",
-      "en": "This weekly GO Battle League rotation (December 1 - December 8) features Great League: Mega Edition & Ultra League: Mega Edition & Master League: Mega Edition.\n\nWin rewards grant 4× Stardust all week long — an optimal window to stack Star Pieces and farm PvP Stardust.",
-      "ja": "今週のGOバトルリーグ（December 1 - December 8）では Great League: Mega Edition & Ultra League: Mega Edition & Master League: Mega Edition が開催されます。\n\n勝利リワードのほしのすなが4倍になるため、ほしのかけらを活用して効率よくほしのすなを集める絶好のチャンスです。",
-      "ru": "Еженедельная ротация GO Battle League (December 1 - December 8) включает форматы: Great League: Mega Edition & Ultra League: Mega Edition & Master League: Mega Edition.\n\nВ течение недели действует бонус 4× Звёздной пыли за победы — идеальное время для активации Звёздного осколка и фарма в PvP."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "4× Stardust za výhry v zápasech (nezahrnuje odměnu za konec setu)"
-      ],
-      "en": [
-        "4× Stardust from win rewards (excludes end-of-set rewards)"
-      ],
-      "ja": [
-        "勝利リワードのほしのすな4倍（セット終了リワードは対象外）"
-      ],
-      "ru": [
-        "4× Звёздная пыль за победы в боях (не включая награду за серию)"
-      ]
-    },
     "source": "pokemongo.com",
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "optional-ticket"
+    },
     "extraData": {
-      "gbl": {
-        "leagues": [
-          "Great League: Mega Edition",
-          "Ultra League: Mega Edition",
-          "Master League: Mega Edition"
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          },
+          {
+            "iconAsset": "/images/items/ticket-pass.svg",
+            "shortLabel": {
+              "cs": "Ticket / GO Pass",
+              "en": "Ticket / Pass",
+              "ja": "チケット特典",
+              "ru": "Билет / Pass"
+            },
+            "category": "ticket"
+          }
         ],
-        "stardustBonus4x": true,
-        "dateLabel": "December 1 - December 8"
-      }
-    }
-  },
-  {
-    "eventID": "raid-rotation-5-2026-12-02-regidrago",
-    "name": "Regidrago in 5-Star Raid Battles",
-    "eventType": "raid-battles",
-    "heading": "Raid Battles",
-    "link": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/895.png",
-    "start": "2026-12-02T06:00:00.000",
-    "end": "2026-12-08T22:00:00.000",
-    "localizedName": {
-      "cs": "Regidrago v 5★ Raidech",
-      "en": "Regidrago in 5-Star Raid Battles",
-      "ja": "伝説レイドバトル：Regidrago",
-      "ru": "Regidrago в 5★ рейдах"
-    },
-    "editorialSummary": {
-      "cs": "Regidrago se objevuje v 5★ Raidech od 2026-12-02 do 2026-12-08.\n\nZkontrolujte nejlepší typové countery v sekci Raidy a využijte denní bezplatné Raid Passy.",
-      "en": "Regidrago features in 5-Star Raid Battles from 2026-12-02 to 2026-12-08.\n\nCheck optimal type counters in the Raids tab and maximize your daily free Raid Passes.",
-      "ja": "2026-12-02〜2026-12-08の期間中、伝説レイドバトルに Regidrago が登場します。\n\nレイド対策ポケモンを準備して高個体値や色違いを狙いましょう。",
-      "ru": "Regidrago появляется в 5★ рейдах с 2026-12-02 по 2026-12-08.\n\nПодберите лучших контр-покемонов во вкладке Рейды и используйте ежедневные бесплатные пассы."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "Aktivní rotace: Regidrago (5★ Raidech)"
-      ],
-      "en": [
-        "Active rotation: Regidrago (5-Star Raid Battles)"
-      ],
-      "ja": [
-        "登場ボス：Regidrago（伝説レイドバトル）"
-      ],
-      "ru": [
-        "Активная ротация: Regidrago (5★ рейдах)"
-      ]
-    },
-    "source": "pokemongo.com",
-    "extraData": {
-      "raidbattles": {
-        "bosses": [
-          {
-            "name": "Regidrago",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/895.png",
-            "canBeShiny": false
-          }
-        ]
-      }
-    }
-  },
-  {
-    "eventID": "raid-rotation-mega-2026-12-02-mega-slowbro",
-    "name": "Mega Slowbro in Mega Raids",
-    "eventType": "raid-battles",
-    "heading": "Raid Battles",
-    "link": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10071.png",
-    "start": "2026-12-02T06:00:00.000",
-    "end": "2026-12-08T22:00:00.000",
-    "localizedName": {
-      "cs": "Mega Slowbro v Mega Raidech",
-      "en": "Mega Slowbro in Mega Raids",
-      "ja": "メガレイド：Mega Slowbro",
-      "ru": "Mega Slowbro в Мега-рейдах"
-    },
-    "editorialSummary": {
-      "cs": "Mega Slowbro se objevuje v Mega Raidech od 2026-12-02 do 2026-12-08.\n\nSbírejte Mega Energy pro aktivaci Mega evoluce a posílení útoků i Candy bonusů celého týmu.",
-      "en": "Mega Slowbro features in Mega Raids from 2026-12-02 to 2026-12-08.\n\nFarm Mega Energy to unlock Mega Evolution boosts for both raid damage and extra Catch Candy.",
-      "ja": "2026-12-02〜2026-12-08の期間中、メガレイドに Mega Slowbro が登場します。\n\nレイド対策ポケモンを準備して高個体値や色違いを狙いましょう。",
-      "ru": "Mega Slowbro появляется в Мега-рейдах с 2026-12-02 по 2026-12-08.\n\nПодберите лучших контр-покемонов во вкладке Рейды и используйте ежедневные бесплатные пассы."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "Aktivní rotace: Mega Slowbro (Mega Raidech)"
-      ],
-      "en": [
-        "Active rotation: Mega Slowbro (Mega Raids)"
-      ],
-      "ja": [
-        "登場ボス：Mega Slowbro（メガレイド）"
-      ],
-      "ru": [
-        "Активная ротация: Mega Slowbro (Мега-рейдах)"
-      ]
-    },
-    "source": "pokemongo.com",
-    "extraData": {
-      "raidbattles": {
-        "bosses": [
-          {
-            "name": "Mega Slowbro",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10071.png",
-            "canBeShiny": true
-          }
-        ]
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
     }
   },
@@ -395,156 +338,256 @@
             "canBeShiny": true
           }
         ]
-      }
-    }
-  },
-  {
-    "eventID": "max-monday-2026-12-07-dynamax-deino",
-    "name": "Dynamax Deino during Max Monday",
-    "eventType": "max-mondays",
-    "heading": "Max Mondays",
-    "link": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/633.png",
-    "start": "2026-12-07T06:00:00.000",
-    "end": "2026-12-07T21:00:00.000",
-    "localizedName": {
-      "cs": "Max Monday: Dynamax Deino",
-      "en": "Dynamax Deino during Max Monday",
-      "ja": "マックスマンデー：Dynamax Deino",
-      "ru": "Макс-понедельник: Dynamax Deino"
-    },
-    "editorialSummary": {
-      "cs": "Pondělní Max Monday (2026-12-07, 06:00–21:00) zaplaví Power Spoty souboji Max Battles s Dynamax Deino.\n\nPřipravte si zásobu Max Particles a tým silných Dynamax counterů pro rychlý grind Candy a vysokého IV.",
-      "en": "Max Monday (2026-12-07, 6:00 a.m. – 9:00 p.m. local time) features Dynamax Deino taking over Power Spots in Max Battles.\n\nBank Max Particles beforehand and bring upgraded Dynamax counters to farm high-IV encounters and Candy efficiently.",
-      "ja": "月曜日のマックスマンデー（2026-12-07 06:00〜21:00）では、パワースポットに Dynamax Deino のマックスバトルが登場します。\n\nマックス粒子を事前に貯めておき、強化したダイマックスポケモンで挑みましょう。",
-      "ru": "Макс-понедельник (2026-12-07, 06:00–21:00) заполняет Power Spots Макс-битвами против Dynamax Deino.\n\nЗаранее накопите Max Particles и подготовьте усиленных Dynamax-покемонов для быстрого фарма."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "Dynamax Deino na Power Spotech během Max Monday (06:00–21:00)"
-      ],
-      "en": [
-        "Dynamax Deino appearing at Power Spots during Max Monday (6:00 a.m. – 9:00 p.m.)"
-      ],
-      "ja": [
-        "06:00〜21:00にパワースポットでDynamax Deinoが登場"
-      ],
-      "ru": [
-        "Dynamax Deino на Power Spots в течение Max Monday (06:00–21:00)"
-      ]
-    },
-    "source": "pokemongo.com",
-    "extraData": {
-      "maxbattles": {
-        "bosses": [
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
           {
-            "name": "Dynamax Deino",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/633.png",
-            "canBeShiny": true
+            "name": "Shadow Dialga",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/483.png",
+            "isShinyAvailable": true,
+            "badge": "S Dragon"
           }
-        ]
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 42,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
     "eventID": "pokemon-go-summer-splash-2026",
     "name": "Summer Splash 2026",
     "eventType": "event",
-    "heading": "Regional Celebration",
+    "heading": "In-Game Event",
     "link": "https://pokemongo.com/en/news/pokemon-go-summer-splash-2026",
     "image": "https://lh3.googleusercontent.com/wNlWlc2KImF4pv2E5qTwSfMtnb0A8SXVv5uitCB9hNLgUg_tam2YMpIJOpKMSKw6nB6Gsig2WB5NbR8ZBhyds86qfxn4yLxIaxu9Yzrd0FE=s0-e365",
     "start": "2026-12-07T10:00:00.000",
     "end": "2027-01-31T20:00:00.000",
     "localizedName": {
-      "cs": "Letní čvachtání 2026",
+      "cs": "Letní Splash 2026",
       "en": "Summer Splash 2026",
       "ja": "サマースプラッシュ 2026",
       "ru": "Летний всплеск 2026"
     },
     "editorialSummary": {
-      "cs": "Trénujteři na jižní polokouli se mohou těšit na speciální event plný vodních Pokémonů, který oslavuje letní sezónu v zemích jako Austrálie, Argentina, Brazílie a další. Akce přináší rozvětvený časovaný výzkum s odměnami jako XP, Stardust a setkání s oblíbenými vodními druhy včetně Psyducka, Marilla a Squirtla v párty čepici.\n\nDíky postupnému otevírání nových fází výzkumu v prosinci a lednu si hráči zajistí dlouhodobou motivaci k aktivitě. Speciální lokální scavenger hody ve vybraných městech navíc motivují k objevování reálného světa a poskytují exkluzivní setkání, což z této akce dělá skvělou příležitost pro sběratele i lovce lesklých variant.",
-      "en": "Trainers in the Southern Hemisphere can dive into a vibrant water-themed celebration honoring the summer season across regions like Australia, New Zealand, Argentina, Brazil, and surrounding countries. This extensive event features branching Timed Research packed with valuable XP, Stardust, and exciting encounters with iconic Water-type Pokémon like Psyduck, Marill, and party-hat-wearing Squirtle.\n\nRolled out in stages throughout December and January, the research keeps players engaged over the long holiday break. Combined with exclusive real-world location scavenger hunts in select major cities, this event offers fantastic collection value and unique photo opportunities for dedicated Trainers.",
-      "ja": "南半球のトレーナーの皆様に向けた、水タイプポケモン中心の夏季限定イベントが開催されます。オーストラリア、ニュージーランド、ブラジルやアルゼンチンなど対象地域のプレイヤーは、XPやほしのすな、コダックやマリル、そしてパーティーハットをかんだゼニガメなどと出会えるタイムチャレンジを楽しめます。\n\n12月から1月にかけて段階的にアンロックされるリサーチにより、長期の休暇中もゲームを存分に満喫できます。特定都市でのリアル探索イベントも含め、コレクターや熱心なトレーナーにとって見逃せないイベントとなっています。",
-      "ru": "Тренеры в Южном полушарии могут насладиться масштабным тематическим событием, посвященным летнему сезону в таких странах, как Австралия, Бразилия, Аргентина и Новая Зеландия. Игроков ждет разветвленное временное исследование с наградами в виде опыта, звездной пыли и встреч с популярными водными покемонами, включая Псайдака, Марилла и Сквиртла в праздничном колпаке.\n\nПоэтапное открытие новых стадий исследования в течение декабря и января обеспечивает постоянный интерес к игре на протяжении всех каникул. Дополнительные поисковые квесты в знаковых городах стимулируют активное исследование реального мира и предлагают уникальные коллекционные награды."
+      "cs": "Trénujte s vodními Pokémony, zatímco na jižní polokouli vrcholí léto! Tato exkluzivní akce přináší rozvětvený časovaný výzkum plný odměn v podobě XP, prachu a setkání s oblíbenými tvory jako Psyduck, Marill či Squirtle v párty čepici.\n\nAť už plníte úkoly v Argentině, Austrálii, Brazílii nebo dalších vybraných zemích, nenechte si ujít ani speciální městský lov pokladů v Melbourne, Riu de Janeiru, Buenos Aires a Santiagu. Jde o skvělou příležitost získat cenné zdroje a vzácné tématické odměny.",
+      "en": "Celebrate the scorching summer season in the Southern Hemisphere with a wave of Water-type Pokémon! Trainers in selected regions can dive into branching Timed Research featuring encounters with Psyduck, Marill, and party-hat-wearing Squirtle, alongside generous XP and Stardust bonuses.\n\nIn addition to the multi-stage research rolling out through December and January, urban explorers in Melbourne, Rio de Janeiro, Buenos Aires, and Santiago can embark on exclusive city scavenger hunts. Gear up to maximize your resources and secure rare event-themed rewards.",
+      "ja": "南半球の熱い夏をウォータータイプのポケモンたちと一緒にお祝いしましょう！対象地域のトレーナーは、コダック、マリル、そしてパーティハットをかんだゼニガメなどに出会える分岐型のタイムチャレンジに挑戦できます。\n\n12月から1月にわたって段階的に解放されるリサーチに加え、メルボルン、リオデジャネイロ、ブエノスアイレス、サンティアゴの都市では特別なスカベンジャーハントも開催されます。XPやほしのすなを大量にゲットし、限定の遭遇報酬を手に入れましょう。",
+      "ru": "Встречайте жаркое лето в Южном полушарии вместе с водными покемонами! Тренеров из выбранных регионов ждет разветвленные временные исследования со встречами с Псайдаком, Мариллом и Сквиртлом в праздничной шляпе.\n\nПомимо поэтапно открывающихся заданий с щедрыми наградами в виде опыта и звездной пыли, жителей и гостей Мельбурна, Рио-де-Жанейро, Буэнос-Айреса и Сантьяго ждет городской поиск сокровищ. Это отличная возможность запастись ресурсами и редкими покемонами."
     },
     "localizedBonuses": {
       "cs": [
-        "Časovaný výzkum zaměřený na vodní Pokémony",
-        "Setkání se Squirtlem s párty čepicí",
-        "Lokální scavenger hody ve vybraných městech"
+        "Rozvětvený časovaný výzkum pro vybrané země jižní polokoule",
+        "Odměny v podobě XP a Stardust",
+        "Exkluzivní setkání s party-hat Squirtlem a dalšími vodními Pokémony",
+        "Městský lov pokladů v Melbourne, Riu, Buenos Aires a Santiagu"
       ],
       "en": [
-        "Water-type focused Timed Research",
-        "Encounters with party-hat-wearing Squirtle",
-        "City-specific scavenger hunts"
+        "Branching Timed Research for selected Southern Hemisphere regions",
+        "XP and Stardust rewards",
+        "Encounters with party-hat Squirtle and Water-type Pokémon",
+        "City scavenger hunts in Melbourne, Rio de Janeiro, Buenos Aires, and Santiago"
       ],
       "ja": [
-        "水ポケモンに焦点を当てたタイムチャレンジ",
-        "パーティーハットをかんだゼニガメとの遭遇",
-        "特定都市でのリアル探索イベント"
+        "南半球の対象地域向けの分岐型タイムチャレンジ",
+        "XPとほしのすなの報酬",
+        "パーティハットをかんだゼニガメや水タイプポケモンとの遭遇",
+        "メルボルン、リオデジャネイロ、ブエノスアイレス、サンティアゴでの都市型スカベンジャーハント"
       ],
       "ru": [
-        "Временное исследование, посвященное водным покемонам",
-        "Встречи со Сквиртлом в праздничном колпаке",
-        "Поисковые квесты в определенных городах"
+        "Временные исследования для выбранных регионов Южного полушария",
+        "Награды в виде опыта и звездной пыли",
+        "Встречи со Сквиртлом в праздничной шляпе и водными покемонами",
+        "Городской поиск сокровищ в Мельбурне, Рио-де-Жанейро, Буэнос-Айресе и Сантьяго"
       ]
     },
-    "contentHash": "50168fabdf205a27b525dfbd82cfbe1a4f81934fd9d006f510e5329e90134e25",
-    "source": "pokemongo.com"
+    "contentHash": "3cfe274554e864fc591e7bd71c69499a1ac02c9bff28eb0fc92f93f4854634d6",
+    "source": "pokemongo.com",
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "regional",
+      "regions": [
+        "Southern Hemisphere"
+      ],
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Party-hat Squirtle",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png",
+            "isShinyAvailable": true,
+            "badge": "S Water"
+          },
+          {
+            "name": "Squirtle",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png",
+            "isShinyAvailable": true,
+            "badge": "S Water"
+          },
+          {
+            "name": "Marill",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/183.png",
+            "isShinyAvailable": true,
+            "badge": "GL #29"
+          },
+          {
+            "name": "Psyduck",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/54.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/stardust.svg",
+            "shortLabel": {
+              "cs": "Stardust",
+              "en": "Stardust",
+              "ja": "ほしのすな",
+              "ru": "Звёздная пыль"
+            },
+            "category": "stardust"
+          }
+        ],
+        "grindScore": 50,
+        "scopeType": "regional",
+        "summaryArchetype": "seasonal-mini"
+      }
+    }
   },
   {
     "eventID": "pokemon-champions-celebration-event-2026",
     "name": "Pokémon Champions Celebration Event",
     "eventType": "event",
-    "heading": "Collaboration Celebration",
+    "heading": "Celebration Event",
     "link": "https://pokemongo.com/en/news/pokemon-champions-celebration-event-2026",
     "image": "https://lh3.googleusercontent.com/9c67O7XVZjVfvANIgmgMm2lqhIXp_5UGC1sYS9TAVvhbzBsE59bsRSS6nR-DSoqylugJSXcvX6RGZvpTRUG5CiL-B1vFOyj9JO4Gq3muoAJW=s0-e365",
     "start": "2026-12-08T10:00:00.000",
     "end": "2026-12-14T20:00:00.000",
     "localizedName": {
-      "cs": "Oslava šampionů Pokémonů",
+      "cs": "Oslava Pokémon Champions",
       "en": "Pokémon Champions Celebration Event",
-      "ja": "ポケモンチャンピオンズセレブレーションイベント",
-      "ru": "Праздник Чемпионов Покемонов"
+      "ja": "ポケモンプルミエールチャンピオンズお祝いイベント",
+      "ru": "Праздничное событие Pokémon Champions"
     },
     "editorialSummary": {
-      "cs": "Tato událost je skvělou příležitostí pro trenéry, kteří se zaměřují na PvE, zejména díky bonusu 3 000 XP za dokončení raidů a možnosti získat až dva bezplatné Raid Passy denně. S osmi různými legendárními Pokémony v pětihvězdičkových raidech, včetně Latias, Latios a Heatran, je to ideální čas na posílení vašich raidových týmů a sbírání vzácných XL Candy z GO Passu Deluxe. Navíc, zvýšená šance na setkání s Kecleonem u PokéStopů nabízí jedinečnou příležitost pro dokončení sbírky.\n\nPro PvP a sběratele shiny Pokémonů je událost lákavá díky zvýšenému výskytu Pokémonů jako Charmander, Gible a Absol, kteří jsou všichni dostupní jako shiny. Garchomp a Rillaboom v tříhvězdičkových raidech nabízejí silné PvP možnosti, zatímco Bagon a Frigibax v jedno-hvězdičkových raidech jsou cenní pro jejich silné evoluce. GO Pass Deluxe navíc poskytuje Elite Charged TM, což je klíčový předmět pro optimalizaci PvP Pokémonů s exkluzivními útoky.",
-      "en": "This event offers a fantastic opportunity for PvE-focused trainers, particularly with the 3,000 additional XP bonus for completing Raid Battles and the chance to earn up to two free Raid Passes daily. With eight different Legendary Pokémon in five-star raids, including Latias, Latios, and Heatran, it's an ideal time to power up your raid teams and collect valuable Rare Candy XL from the GO Pass Deluxe. Furthermore, the increased chance to encounter Kecleon at PokéStops provides a unique opportunity for collection completion.\n\nFor PvP enthusiasts and shiny collectors, the event is appealing due to the boosted wild spawns of Pokémon like Charmander, Gible, and Absol, all of which can be shiny. Garchomp and Rillaboom in three-star raids offer strong PvP options, while Bagon and Frigibax in one-star raids are valuable for their powerful evolutions. The GO Pass Deluxe also provides an Elite Charged TM, a crucial item for optimizing PvP Pokémon with exclusive moves.",
-      "ja": "このイベントは、特にレイドバトル完了時の3,000XPボーナスと、1日最大2枚の無料レイドパスを獲得できる機会があるため、PvEに注力するトレーナーにとって素晴らしい機会です。ラティアス、ラティオス、ヒードランを含む8種類の伝説のポケモンが5つ星レイドに登場するため、レイドチームを強化し、GOパスデラックスから貴重なアメXLを集める絶好の機会です。さらに、ポケストップでのカクレオンの出現率増加は、コレクションを完成させるためのユニークな機会を提供します。\n\nPvP愛好家や色違いコレクターにとって、このイベントはヒトカゲ、フカマル、アブソルなどの野生出現率がアップし、すべて色違いの可能性があるため魅力的です。3つ星レイドのガブリアスとゴリランダーは強力なPvPオプションを提供し、1つ星レイドのタツベイとセビエは強力な進化形のために価値があります。GOパスデラックスは、限定技を持つPvPポケモンを最適化するための重要なアイテムであるすごいわざマシンスペシャルも提供します。",
-      "ru": "Это событие предоставляет фантастическую возможность для тренеров, ориентированных на PvE, особенно благодаря бонусу в 3000 дополнительных XP за завершение рейдов и возможности получать до двух бесплатных Рейд-пропусков в день. С восемью различными Легендарными Покемонами в пятизвездочных рейдах, включая Латиас, Латиос и Хитран, это идеальное время для усиления ваших рейдовых команд и сбора ценных XL конфет из GO Pass Deluxe. Кроме того, увеличенный шанс встретить Кеклеона у Покестопов предоставляет уникальную возможность для завершения коллекции.\n\nДля любителей PvP и коллекционеров шайни Покемонов событие привлекательно благодаря увеличенному появлению в дикой природе таких Покемонов, как Чармандер, Гибл и Абсол, все из которых могут быть шайни. Гачомп и Риллабум в трехзвездочных рейдах предлагают сильные PvP-опции, в то время как Багон и Фригибакс в однозвездочных рейдах ценны своими мощными эволюциями. GO Pass Deluxe также предоставляет Элитную Заряженную ТМ, ключевой предмет для оптимизации PvP Покемонов с эксклюзивными атаками."
+      "cs": "Připravte se na exkluzivní herní událost spojenou s titulem Pokémon Champions, která přináší speciální pozadí u vybraných raidových bossů a šanci ulovit vzácné lesklé (Shiny) formy. Sledujte také výskyt Kecleona na PokéStopech a využijte unikátní odměny z nového systému GO Pass.\n\nTento event nabízí skvělé bonusy pro PvE hráče a sběratele, včetně navýšené candy za chytání a obrovského množství XP z raidů po dosažení vyšších ranků v GO Passu. Nezapomeňte využít možnost přenosu Pokémonů do HOME a maximalizujte své zásoby Rare Candy skrze tématický Field Research.",
+      "en": "Get ready for an epic crossover event celebrating Pokémon Champions, featuring special event backgrounds on select raid bosses and boosted shiny hunting opportunities. Keep your eyes peeled for increased Kecleon spawns at PokéStops and make the most of the brand-new GO Pass progression system.\n\nThis celebration brings massive value for both PvE grinders and collectors alike, offering doubled catch candy and huge XP boosts from raids upon leveling up your GO Pass tiers. Don't miss out on transfer rewards and consistent Rare Candy farms through event-exclusive Field Research.",
+      "ja": "「ポケモンチャンピオンズ」の発売を記念した特別なコラボレーションイベントが開催されます。一部のレイドボスには特別な背景がつき、色違いを狙う絶好のチャンスです。ポケストップでのカクレオンの出現率アップや、新登場のGOパスを活用しましょう。\n\n今回のイベントは、育成リソースやXPを稼ぎたいトレーナーにとって見逃せない内容です。GOパスのランクを進めることで、捕獲時のアメが2倍になったり、レイド完了時の追加XPを獲得できます。フィールドリサーチをこなしてふしぎなアメもたくさん集めましょう。",
+      "ru": "Приготовьтесь к масштабному праздничному событию в честь Pokémon Champions, которое принесло игрокам уникальные фоны для рейдовых боссов и отличные шансы встретить редких шайни-покемонов. Обратите внимание на учащенное появление Кеклеона на покестопах и оцените новую прогрессивную систему GO Pass.\n\nЭто событие чрезвычайно выгодно для коллекционеров и PvE-энтузиастов благодаря двойным конфетам за пойманых покемонов и щедрым бонусам к XP за рейды при прокачке рангов GO Pass. Обязательно выполняйте полевые исследования ради ценных редких конфет и используйте кросс-проектные переводы в HOME."
     },
     "localizedBonuses": {
       "cs": [
-        "Zvýšená šance na setkání s Kecleonem u PokéStopů.",
-        "7× GO Transporter Energy získané za hodinu pro odeslání Pokémona z Pokémon GO do Pokémon HOME (Tier 1 GO Pass Bonus).",
-        "2× Candy za chytání Pokémonů (Tier 2 GO Pass Bonus).",
-        "3 000 dodatečných XP z dokončení Raid Battles (Tier 3 GO Pass Bonus).",
-        "Až dva bezplatné Raid Passy denně z točení Gym Photo Discs (Tier 3 GO Pass Deluxe Bonus)."
+        "Zvýšená šance na setkání s Kecleonem na PokéStopech",
+        "7× rychlejší obnova GO Transporter Energy pro Pokémon HOME",
+        "2× Candy za chytání Pokémonů (od Ranku 10 v GO Passu)",
+        "3 000 dodatečných XP z raidů (od Ranku 20 v GO Passu)",
+        "Až dva volné Raid Passy denně za otáčení disků v Gymech (s GO Pass Deluxe)"
       ],
       "en": [
-        "Increased chance to encounter Kecleon at PokéStops.",
-        "7× GO Transporter Energy gained per hour to send a Pokémon from Pokémon GO to Pokémon HOME (Tier 1 GO Pass Bonus).",
-        "2× Candy for catching Pokémon (Tier 2 GO Pass Bonus).",
-        "3,000 additional XP from completing Raid Battles (Tier 3 GO Pass Bonus).",
-        "Receive up to two free Raid Passes per day from spinning Gym Photo Discs (Tier 3 GO Pass Deluxe Bonus)."
+        "Increased chance to encounter Kecleon at PokéStops",
+        "7× GO Transporter Energy gained per hour for Pokémon HOME transfers",
+        "2× Candy for catching Pokémon (starting at Rank 10)",
+        "3,000 additional XP from completing Raid Battles (starting at Rank 20)",
+        "Up to two free Raid Passes per day from Gyms with GO Pass Deluxe"
       ],
       "ja": [
-        "ポケストップでカクレオンに遭遇する確率がアップ。",
-        "ポケモンGOからポケモンHOMEにポケモンを送る際に、1時間あたり7倍のGO転送エネルギーを獲得（GOパスティア1ボーナス）。",
-        "ポケモンを捕まえた際のポケモンのアメが2倍（GOパスティア2ボーナス）。",
-        "レイドバトル完了時に3,000XPを追加で獲得（GOパスティア3ボーナス）。",
-        "ジムのフォトディスクを回すと、1日最大2枚の無料レイドパスを獲得（GOパスデラックスティア3ボーナス）。"
+        "ポケストップでの「カクレオン」の出現率アップ",
+        "「Pokémon HOME」へ送るための「GOトランスポーターエネルギー」の回復速度が7倍",
+        "ポケモン捕獲時の「アメ」が2倍（GOパスランク10以降）",
+        "レイドバトル完了時の追加XPが3,000（GOパスランク20以降）",
+        "GO Pass Deluxeでジムのフォトディスクから毎日最大2枚の無料レイドパスを獲得"
       ],
       "ru": [
-        "Повышенный шанс встретить Кеклеона у Покестопов.",
-        "7× GO Transporter Energy, получаемой в час, для отправки Покемона из Pokémon GO в Pokémon HOME (бонус GO Pass Уровень 1).",
-        "2× Конфеты за поимку Покемонов (бонус GO Pass Уровень 2).",
-        "3 000 дополнительных XP за завершение Рейд-битв (бонус GO Pass Уровень 3).",
-        "Получайте до двух бесплатных Рейд-пропусков в день, вращая фотодиски Гима (бонус GO Pass Deluxe Уровень 3)."
+        "Повышенный шанс встретить Кеклеона на покестопах",
+        "Ускоренное в 7 раз восстановление энергии GO Transporter для Pokémon HOME",
+        "Двойные конфеты за поимку покемонов (начиная с 10 ранга GO Pass)",
+        "Дополнительные 3 000 XP за прохождение рейдов (начиная с 20 ранга GO Pass)",
+        "До двух бесплатных рейдовых пропусков в день с GO Pass Deluxe"
       ]
     },
     "contentHash": "ebddf26bd99271d835940bbfcd527786c9094442d1dfdb693a85589af3f08efb",
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "festival",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Garchomp",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/445.png",
+            "isShinyAvailable": true,
+            "badge": "S Ground"
+          },
+          {
+            "name": "Latios",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/381.png",
+            "isShinyAvailable": true,
+            "badge": "S Psychic"
+          },
+          {
+            "name": "Gible",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/443.png",
+            "isShinyAvailable": true,
+            "badge": "S Ground"
+          },
+          {
+            "name": "Bagon",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/371.png",
+            "isShinyAvailable": true,
+            "badge": "S Flying"
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/rare-candy.svg",
+            "shortLabel": {
+              "cs": "Candy za chytání",
+              "en": "Catch Candy",
+              "ja": "捕獲アメ",
+              "ru": "Конфеты за поимку"
+            },
+            "category": "candy"
+          },
+          {
+            "valueBadge": "+3,000",
+            "iconAsset": "/images/items/xp-badge.svg",
+            "shortLabel": {
+              "cs": "XP z raidů",
+              "en": "Raid XP",
+              "ja": "レイドXP",
+              "ru": "XP за рейды"
+            },
+            "category": "xp"
+          }
+        ],
+        "grindScore": 75,
+        "scopeType": "global",
+        "summaryArchetype": "festival"
+      }
+    }
   },
   {
     "eventID": "gbl-2026-12-08-great-league-mega-edition",
@@ -590,12 +633,35 @@
         ],
         "stardustBonus4x": false,
         "dateLabel": "December 8 - December 15"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
-    "eventID": "raid-rotation-5-2026-12-09-unannounced",
-    "name": "Unannounced in 5-Star Raid Battles",
+    "eventID": "raid-rotation-5-2026-12-09-",
+    "name": "??? in 5-Star Raid Battles",
     "eventType": "raid-battles",
     "heading": "Raid Battles",
     "link": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
@@ -603,29 +669,29 @@
     "start": "2026-12-09T06:00:00.000",
     "end": "2026-12-15T22:00:00.000",
     "localizedName": {
-      "cs": "Unannounced v 5★ Raidech",
-      "en": "Unannounced in 5-Star Raid Battles",
-      "ja": "伝説レイドバトル：Unannounced",
-      "ru": "Unannounced в 5★ рейдах"
+      "cs": "??? v 5★ Raidech",
+      "en": "??? in 5-Star Raid Battles",
+      "ja": "伝説レイドバトル：???",
+      "ru": "??? в 5★ рейдах"
     },
     "editorialSummary": {
-      "cs": "Unannounced se objevuje v 5★ Raidech od 2026-12-09 do 2026-12-15.\n\nZkontrolujte nejlepší typové countery v sekci Raidy a využijte denní bezplatné Raid Passy.",
-      "en": "Unannounced features in 5-Star Raid Battles from 2026-12-09 to 2026-12-15.\n\nCheck optimal type counters in the Raids tab and maximize your daily free Raid Passes.",
-      "ja": "2026-12-09〜2026-12-15の期間中、伝説レイドバトルに Unannounced が登場します。\n\nレイド対策ポケモンを準備して高個体値や色違いを狙いましょう。",
-      "ru": "Unannounced появляется в 5★ рейдах с 2026-12-09 по 2026-12-15.\n\nПодберите лучших контр-покемонов во вкладке Рейды и используйте ежедневные бесплатные пассы."
+      "cs": "??? se objevuje v 5★ Raidech od 2026-12-09 do 2026-12-15.\n\nZkontrolujte nejlepší typové countery v sekci Raidy a využijte denní bezplatné Raid Passy.",
+      "en": "??? features in 5-Star Raid Battles from 2026-12-09 to 2026-12-15.\n\nCheck optimal type counters in the Raids tab and maximize your daily free Raid Passes.",
+      "ja": "2026-12-09〜2026-12-15の期間中、伝説レイドバトルに ??? が登場します。\n\nレイド対策ポケモンを準備して高個体値や色違いを狙いましょう。",
+      "ru": "??? появляется в 5★ рейдах с 2026-12-09 по 2026-12-15.\n\nПодберите лучших контр-покемонов во вкладке Рейды и используйте ежедневные бесплатные пассы."
     },
     "localizedBonuses": {
       "cs": [
-        "Aktivní rotace: Unannounced (5★ Raidech)"
+        "Aktivní rotace: ??? (5★ Raidech)"
       ],
       "en": [
-        "Active rotation: Unannounced (5-Star Raid Battles)"
+        "Active rotation: ??? (5-Star Raid Battles)"
       ],
       "ja": [
-        "登場ボス：Unannounced（伝説レイドバトル）"
+        "登場ボス：???（伝説レイドバトル）"
       ],
       "ru": [
-        "Активная ротация: Unannounced (5★ рейдах)"
+        "Активная ротация: ??? (5★ рейдах)"
       ]
     },
     "source": "pokemongo.com",
@@ -633,12 +699,44 @@
       "raidbattles": {
         "bosses": [
           {
-            "name": "Unannounced",
+            "name": "???",
             "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
             "canBeShiny": false
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Type",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/772.png"
+          },
+          {
+            "name": "???",
+            "image": "/images/items/poke-ball.svg"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -686,12 +784,42 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Mega Gengar",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10038.png",
+            "isShinyAvailable": true,
+            "badge": "S Poison"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 25,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
-    "eventID": "raid-hour-2026-12-09-unannounced",
-    "name": "Unannounced Raid Hour",
+    "eventID": "raid-hour-2026-12-09-",
+    "name": "??? Raid Hour",
     "eventType": "raid-hour",
     "heading": "Raid Hour",
     "link": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
@@ -699,16 +827,16 @@
     "start": "2026-12-09T18:00:00.000",
     "end": "2026-12-09T19:00:00.000",
     "localizedName": {
-      "cs": "Raid Hour: Unannounced",
-      "en": "Unannounced Raid Hour",
-      "ja": "レイドアワー：Unannounced",
-      "ru": "Час рейдов: Unannounced"
+      "cs": "Raid Hour: ???",
+      "en": "??? Raid Hour",
+      "ja": "レイドアワー：???",
+      "ru": "Час рейдов: ???"
     },
     "editorialSummary": {
-      "cs": "Středeční Raid Hour (2026-12-09, 18:00–19:00) přináší zvýšený výskyt 5★ Raidů s Unannounced na většině Gymů.\n\nIdeální příležitost pro rychlé farmení XL Candy a 100% IV s lokální komunitou nebo Party Play bonusem.",
-      "en": "Wednesday's Raid Hour (2026-12-09, 6:00 p.m. – 7:00 p.m. local time) spawns 5-Star Raids featuring Unannounced across almost every Gym.\n\nTeam up with local trainers and activate Party Play to chain raids quickly for XL Candy and Hundo hunting.",
-      "ja": "水曜日のレイドアワー（2026-12-09 18:00〜19:00）では、ほとんどのジムに Unannounced の伝説レイドが出現します。\n\nチームコラボを活用して高個体値とアメXLを効率よく狙いましょう。",
-      "ru": "Час рейдов по средам (2026-12-09, 18:00–19:00) открывает массовые 5★ рейды на Unannounced почти на всех гимах.\n\nОтличная возможность быстро пофармить XL-конфеты и 100% IV в компании с Party Play."
+      "cs": "Středeční Raid Hour (2026-12-09, 18:00–19:00) přináší zvýšený výskyt 5★ Raidů s ??? na většině Gymů.\n\nIdeální příležitost pro rychlé farmení XL Candy a 100% IV s lokální komunitou nebo Party Play bonusem.",
+      "en": "Wednesday's Raid Hour (2026-12-09, 6:00 p.m. – 7:00 p.m. local time) spawns 5-Star Raids featuring ??? across almost every Gym.\n\nTeam up with local trainers and activate Party Play to chain raids quickly for XL Candy and Hundo hunting.",
+      "ja": "水曜日のレイドアワー（2026-12-09 18:00〜19:00）では、ほとんどのジムに ??? の伝説レイドが出現します。\n\nチームコラボを活用して高個体値とアメXLを効率よく狙いましょう。",
+      "ru": "Час рейдов по средам (2026-12-09, 18:00–19:00) открывает массовые 5★ рейды на ??? почти на всех гимах.\n\nОтличная возможность быстро пофармить XL-конфеты и 100% IV в компании с Party Play."
     },
     "localizedBonuses": {
       "cs": [
@@ -729,67 +857,160 @@
       "raidbattles": {
         "bosses": [
           {
-            "name": "Unannounced",
+            "name": "???",
             "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
             "canBeShiny": false
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "???",
+            "image": "/images/items/poke-ball.svg"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
     "eventID": "pikachus-indonesia-journey-2026",
-    "name": "Pikachu's Indonesia Journey 2026",
+    "name": "Pikachu's Indonesia Journey: 2026",
     "eventType": "event",
-    "heading": "In-Person & Regional Event",
+    "heading": "Special Event",
     "link": "https://pokemongo.com/en/news/pikachus-indonesia-journey-2026",
     "image": "https://lh3.googleusercontent.com/yWZX8ddRbxeq2Ct97-2ShQ5KociALS5fNZPXNmpCE9aDz4AnsvGUh4rZkHaW5surKjxRMjTCOBdS1aTPAeZ-UJ3IZJ1bAGA1on_bzY5E1A=s0-e365",
     "start": "2026-12-10T10:00:00.000",
     "end": "2026-12-20T20:00:00.000",
     "localizedName": {
-      "cs": "Pikachu's Indonesia Journey 2026",
-      "en": "Pikachu's Indonesia Journey 2026",
-      "ja": "ピカチュウのインドネシア紀行 2026",
-      "ru": "Pikachu's Indonesia Journey 2026"
+      "cs": "Pikachu’s Indonesia Journey: 2026",
+      "en": "Pikachu’s Indonesia Journey: 2026",
+      "ja": "ピカチュウのインドネシア・ジャーニー 2026",
+      "ru": "Индонезийское путешествие Пикачу: 2026"
     },
     "editorialSummary": {
-      "cs": "Oslavte speciální událost v Indonésii s exkluzivním Pikachu v batikované košili, Eevee a Meltanem. Využijte 3× bonus na bonbóny při chytání vybraných Pokémonů a exkluzivní časovaný výzkum pro získání prémiových předmětů a vzácných setkání.\n\nNávštěvníci v Central Park Mall v Jakartě si navíc užijí prodloužené Lure moduly, zvýšenou šanci na Shiny formy a exkluzivní raid bosse. Jde o skvělou příležitost pro sběratele doplnit si chybějící regionální a lesklé varianty.",
-      "en": "Celebrate the Indonesia regional event featuring the exclusive Pikachu wearing a batik shirt, Eevee, and Meltan encounters. Take advantage of 3x catch Candy for Pikachu and Eevee to boost your resource stockpile while completing extended Timed Research for valuable rewards.\n\nTrainers attending the physical Jakarta location at Central Park Mall can benefit from 2-hour Lure Modules, increased Shiny rates near lures, and exclusive on-site raids. Don't miss this unique opportunity to secure rare costume variants and valuable XP.",
-      "ja": "バティックシャツを着た特別なピカチュウやイーブイ、メルタンに出会えるインドネシア限定イベントが開催されます。ピカチュウやイーブイの捕獲時のアメが3倍になるボーナスを活用し、タイムチャレンジを進めてプレミアムレイドパスやXPをたくさん手に入れましょう。\n\nジャカルタのセントラルパークモール現地会場では、ルアーモジュールの効果が2時間に延長されるほか、色違いの出現率アップや現地限定のレイドバトルも楽しめます。色違いや限定衣装のコレクションを埋める絶好のチャンスです。",
-      "ru": "Празднуйте региональное событие в Индонезии с эксклюзивным Пикачу в батиковой рубашке, Иви и Мелтаном. Воспользуйтесь бонусом в виде тройных конфет за поимку ключевых персонажей и выполните временные исследования для получения ценных наград и пропусков.\n\nТренеры, посетившие торговый центр Central Park Mall в Джакарте, смогут воспользоваться 2-часовыми приманками, повышенным шансом встретить Шани-покемонов и эксклюзивными рейдами. Это отличная возможность пополнить коллекцию редкими костюмами."
+      "cs": "Vydejte se do Indonésie na exkluzivní oslavu plnou jedinečných Pokémonů, v jejímž čele stojí Pikachu v batikované košili, Eevee a vzácný Meltan. Tato akce přináší skvělé příležitosti pro sběratele shiny variant a lovce bonbónů díky trojnásobnému zisku Candy za chytání hlavních maskotů.\n\nAť už se účastníte osobně v Jakartě, nebo sledujete bonusy lokálně, nenechte si ujít časově omezené úkoly (Timed Research) a speciální raidy. Přítomnost lákavých bonusů z Lure Modulů a odměn v podobě prémiových lístků dělá z této události skvělou šanci na vylepšení vašeho inventáře a rozšíření pokedexu o cenné kousky.",
+      "en": "Embark on an incredible celebration featuring Pikachu wearing a batik shirt, Eevee, and Meltan during this special Indonesian journey. Collectors and shiny hunters will want to maximize the 3x catch Candy bonus for Pikachu and Eevee to power up their best specimens.\n\nWhether attending the on-site experience in Jakarta or utilizing event bonuses, Trainers can look forward to lucrative Timed Research rewards, special Lure Module attractions, and exclusive raid bosses. Don't miss out on securing rare costume spawns and expanding your collection with unique regional event Pokémon.",
+      "ja": "インドネシアで開催される特別なイベントで、バティックシャツを着たピカチュウやイーブイ、メルタンに出会えるまたとないチャンスです。ピカチュウとイーブイの捕獲時飴3倍ボーナスを活かして、お気に入りの個体を育成しましょう。\n\nジャカルタでの現地参加やイベントボーナスを活用して、豪華なタイムリサーチ報酬や特別なルアーモジュール効果、限定レイドボスをぜひ手に入れてください。色違いや限定コスチュームのポケモンを集める絶好の機会です。",
+      "ru": "Отправляйтесь в увлекательное индонезийское путешествие вместе с Пикачу в батиkовой рубашке, Иви и Мелтаном. Коллекционеры и охотники за шайни смогут отлично прокачать своих покемонов благодаря бонусу в виде тройных конфет за поимку ключевых героев.\n\nНезависимо от того, участвуете ли вы лично в Джакарте или пользуетесь бонусами мероприятия, вас ждут выгодные временные исследования, привлекательные приманки и эксклюзивные рейдовые боссы. Не упустите шанс пополнить коллекцию редкими костюмированными покемонами."
     },
     "localizedBonuses": {
       "cs": [
-        "3× bonbóny za chycení Pikachu nebo Eevee",
-        "Lure moduly trvají 2 hodiny (pouze v Jakartě)",
-        "Překvapivá setkání při focení (pouze v Jakartě)",
-        "Zásobovací balón každou hodinu (pouze v Jakartě)",
-        "Zvýšená šance na Shiny Pokémony u Lure modulů (pouze v Jakartě)"
+        "3× Candy za chytání Pokémonů Pikachu nebo Eevee",
+        "Lure Moduly trvají 2 hodiny (pouze na místě v Jakartě)",
+        "Překvapivá setkání při focení Snapshot (pouze na místě v Jakartě)",
+        "Zásobovací balón každou hodinu (pouze na místě v Jakartě)",
+        "Zvýšená šance na Shiny kousky z Lure Modulů (pouze na místě v Jakartě)"
       ],
       "en": [
         "3× Candy for catching Pikachu or Eevee",
-        "2 hour Lure Module duration (Jakarta only)",
-        "Surprise snapshot encounters (Jakarta only)",
-        "Supply Balloon once an hour (Jakarta only)",
-        "Increased chance of Shiny Pokémon from Lure Modules (Jakarta only)"
+        "2 hour Lure Module duration (Jakarta on-site only)",
+        "Surprise snapshot encounters (Jakarta on-site only)",
+        "Supply Balloon once an hour (Jakarta on-site only)",
+        "Increased chance of Shiny Pokémon from Lure Modules (Jakarta on-site only)"
       ],
       "ja": [
-        "ピカチュウまたはイーブイを捕まえた時のアメが3倍",
-        "ルアーモジュールの効果が2時間に延長（ジャカルタ限定）",
-        "GOスナップショットでサプライズ発生（ジャカルタ限定）",
-        "補給バルーンが1時間に1回出現（ジャカルタ限定）",
-        "ルアーモジュールで色違いのポケモンと出会う確率がアップ（ジャカルタ限定）"
+        "ピカチュウまたはイーブイを捕獲時のアメが3倍",
+        "ルアーモジュールの効果が2時間に延長（ジャカルタ現地限定）",
+        "GOスナップショットでサプライズ遭遇（ジャカルタ現地限定）",
+        "補給バルーンが1時間に1回出現（ジャカルタ現地限定）",
+        "ルアーモジュールで色違いのポケモンと出会う確率がアップ（ジャカルタ現地限定）"
       ],
       "ru": [
         "3× конфет за поимку Пикачу или Иви",
-        "Длительность приманок 2 часа (только в Джакарте)",
-        "Сюрприз при создании снимка (только в Джакарте)",
-        "Снабженческий шар каждый час (только в Джакарте)",
-        "Повышенный шанс встретить Шани-покемонов у приманок (только в Джакарте)"
+        "Длительность приманок 2 часа (только на площадке в Джакарте)",
+        "Неожиданные встречи при создании фото (только на площадке в Джакарте)",
+        "Снабженческий шар каждый час (только на площадке в Джакарте)",
+        "Повышенный шанс встретить Shiny покемонов от приманок (только на площадке в Джакарте)"
       ]
     },
     "contentHash": "1cc069c99fa5fa4afb104fd0ce967f8f31365a81f80383d475aa0e78b1c9091d",
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "festival",
+    "scope": {
+      "type": "in-person",
+      "regions": [
+        "Jakarta"
+      ],
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Gyarados",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/130.png",
+            "isShinyAvailable": true,
+            "badge": "S Water"
+          },
+          {
+            "name": "Dratini",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/147.png",
+            "isShinyAvailable": true,
+            "badge": "S Dragon"
+          },
+          {
+            "name": "Eevee",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png",
+            "isShinyAvailable": true,
+            "badge": "GL #25"
+          },
+          {
+            "name": "Pikachu wearing a batik shirt",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+            "isShinyAvailable": true,
+            "badge": "S Electric"
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "3×",
+            "iconAsset": "/images/items/rare-candy.svg",
+            "shortLabel": {
+              "cs": "Candy za chytání",
+              "en": "Catch Candy",
+              "ja": "捕獲アメ",
+              "ru": "Конфеты за поимку"
+            },
+            "category": "candy"
+          },
+          {
+            "valueBadge": "2h",
+            "iconAsset": "/images/items/lure-module.svg",
+            "shortLabel": {
+              "cs": "Lure Moduly",
+              "en": "Lure Modules",
+              "ja": "ルアー効果",
+              "ru": "Приманки"
+            },
+            "category": "lure"
+          }
+        ],
+        "grindScore": 75,
+        "scopeType": "in-person",
+        "summaryArchetype": "festival"
+      }
+    }
   },
   {
     "eventID": "spotlight-2026-12-10-starly",
@@ -833,7 +1054,38 @@
         "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/396.png",
         "canBeShiny": true,
         "bonus": "2× Catch Stardust"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Starly",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/396.png",
+            "isShinyAvailable": true,
+            "badge": "S Flying"
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/stardust.svg",
+            "shortLabel": {
+              "cs": "Stardust za chytání",
+              "en": "Catch Stardust",
+              "ja": "捕獲ほしのすな",
+              "ru": "Пыль за поимку"
+            },
+            "category": "stardust"
+          }
+        ],
+        "grindScore": 33,
+        "scopeType": "global",
+        "summaryArchetype": "single-feature"
       }
+    },
+    "summaryArchetype": "single-feature",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -873,7 +1125,35 @@
     },
     "source": "pokemongo.com",
     "extraData": {
-      "isMonthlyOverview": true
+      "isMonthlyOverview": true,
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Minior",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/774.png"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
+      }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -883,72 +1163,129 @@
     "heading": "Community Day",
     "link": "https://pokemongo.com/en/news/community-day-december-2026",
     "image": "https://lh3.googleusercontent.com/U20hOVDIiWk8lDJuVvR9R_xUJyzaeFnc7cgploqPDPd_mmekMRr-Dg0S3wcKbrTg9rUr3ncm7jOBjiTBr-usJM6vXVY9CTIk8JFZC9vjDQ=s0-e365",
-    "start": "2026-12-12T09:00:00.000",
-    "end": "2026-12-13T21:00:00.000",
+    "start": "2026-12-12T14:00:00.000",
+    "end": "2026-12-13T17:00:00.000",
     "localizedName": {
-      "cs": "Prosincový Komunitní den 2026",
+      "cs": "Prosincový Community Day 2026",
       "en": "December Community Day 2026",
-      "ja": "2026年12月コミュニティ・デイ",
-      "ru": "Декабрьский День Сообщества 2026"
+      "ja": "2026年12月のコミュニティ・デイ",
+      "ru": "Декабрьский День сообщества 2026"
     },
     "editorialSummary": {
-      "cs": "Prosincový Komunitní den je ideální příležitostí k získání mnoha vzácných Pokémonů se speciálními útoky, které byly dostupné jen během jejich původních Komunitních dnů v roce 2026. Prioritou by mělo být chytání Pokémonů s vysokým IV pro PvE a PvP, zejména těch, kteří se vyvinou v silné útočníky nebo obránce s exkluzivními útoky. Nezapomeňte využít bonusy za XP a Stardust pro efektivní levelování a posílení vašeho týmu.\n\nTrenéři by se měli zaměřit na chytání co nejvíce Pokémonů pro bonusy 2x XP a 2x Stardust, což je skvělé pro rychlé získání úrovní a zdroje pro vylepšování Pokémonů. Navíc je to nejlepší šance získat shiny varianty všech Pokémonů z Komunitních dnů roku 2026, což je pro sběratele obrovská hodnota. Využijte také sníženou vzdálenost pro líhnutí vajec a prodloužené Lure Moduly a Incense pro maximalizaci úlovků.",
-      "en": "December Community Day is a prime opportunity to acquire numerous rare Pokémon with special attacks that were only available during their original Community Days in 2026. Prioritize catching high IV Pokémon for both PvE and PvP, especially those that evolve into powerful attackers or defenders with exclusive moves. Don't forget to leverage the XP and Stardust bonuses for efficient leveling and strengthening your team.\n\nTrainers should focus on catching as many Pokémon as possible for the 2x XP and 2x Stardust bonuses, which are excellent for rapid leveling and resource accumulation for powering up Pokémon. Furthermore, this is the best chance to obtain shiny variants of all 2026 Community Day Pokémon, offering immense value for collectors. Also, take advantage of the reduced egg hatch distance and extended Lure Modules and Incense to maximize your catches.",
-      "ja": "12月のコミュニティ・デイは、2026年の各コミュニティ・デイでしか入手できなかった特別な技を持つ多くの珍しいポケモンを獲得する絶好の機会です。PvEとPvPの両方で高個体値のポケモン、特に限定技を持つ強力なアタッカーやディフェンダーに進化するポケモンを捕獲することを優先しましょう。効率的なレベルアップとチーム強化のために、XPとほしのすなのボーナスを最大限に活用するのを忘れないでください。\n\nトレーナーは、2倍のXPとほしのすなボーナスを最大限に活用するために、できるだけ多くのポケモンを捕獲することに集中すべきです。これは、迅速なレベルアップとポケモンの強化に必要なリソースを蓄積するのに最適です。さらに、2026年のすべてのコミュニティ・デイのポケモンの色違いを入手する最大のチャンスであり、コレクターにとっては計り知れない価値があります。卵の孵化距離の短縮や、ルアーモジュールとのおこうの持続時間延長も活用して、捕獲数を最大化しましょう。",
-      "ru": "Декабрьский День Сообщества — это отличная возможность получить множество редких Покемонов со специальными атаками, которые были доступны только во время их оригинальных Дней Сообщества в 2026 году. Отдайте приоритет поимке Покемонов с высокими IV для PvE и PvP, особенно тех, которые эволюционируют в мощных атакующих или защитных Покемонов с эксклюзивными атаками. Не забудьте использовать бонусы на XP и Звездную пыль для эффективного повышения уровня и усиления вашей команды.\n\nТренерам следует сосредоточиться на поимке как можно большего количества Покемонов для получения бонусов 2x XP и 2x Звездной пыли, что отлично подходит для быстрого повышения уровня и накопления ресурсов для усиления Покемонов. Кроме того, это лучший шанс получить шайни-варианты всех Покемонов Дней Сообщества 2026 года, что представляет огромную ценность для коллекционеров. Также воспользуйтесь уменьшенным расстоянием для вылупления яиц и продленными Модулями-приманками и Ладанами, чтобы максимизировать свои уловы."
+      "cs": "Prosincový Community Day uzavírá rok 2026 a přináší skvělou šanci získat všechny exkluzivní útoky a shiny formy Pokémonů, kteří se objevili v průběhu celého roku. Využijte dvojnásobné XP, stardustu a bonbónů k masivnímu vylepšení svých bojových týmů pro PvE i PvP.\n\nTento víkendový event je ideální pro doplnění chybějících Pokémonů do sbírky a získání XL bonbónů. Nezapomeňte včas vyvinout své kousky do nedělního večera, abyste získali ty nejlepší meta-relevantní útoky jako Hydro Cannon či Brutal Swing.",
+      "en": "The December Community Day wraps up 2026 with a massive recap event, offering a prime opportunity to secure all the exclusive legacy moves and shiny variants featured throughout the year. Take full advantage of double XP, Stardust, and Catch Candy to supercharge your roster for Raids and GO Battle League.\n\nMake sure to coordinate your evolutions before Sunday night to lock in powerful meta staples like Hydro Cannon, Blast Burn, and Brutal Swing. With boosted XL Candy chances and halved hatch distances, this is the ultimate weekend to grind efficiently and trade with friends.",
+      "ja": "2026年の集大成となる12月のコミュニティ・デイでは、今年登場したすべての特別な技や色違いのポケモンをまとめてゲットする大チャンスです。獲得XP、ほしのすな、ポケモンのアメが2倍になるボーナスを活かして、レイドやPvP用の戦力を一気に強化しましょう。\n\n日曜日の夜までに進化を済ませて、「ハイドロカノン」や「ブラストバーン」、「ぶんまわす」などの強力な限定技を確実に覚えさせましょう。アメXLの獲得確率アップやタマгоの孵化距離半減を活用して、効率よく周回とフレンドとの交換を進めましょう。",
+      "ru": "Декабрьский День сообщества подводит итог 2026 года, предоставляя отличную возможность заполучить все эксклюзивные атаки и блестящие формы покемонов, появлявшихся в течение года. Используйте двойной опыт, звездную пыль и конфеты для усиления своих команд для рейдов и Боевой лиги GO.\n\nУспейте эволюционировать покемонов до вечера воскресенья, чтобы получить мощные мета-атаки, такие как «Гидропушка», «Огненный взрыв» и «Жестокий мах». Благодаря повышенному шансу получения конфет XL и сокращенной дистанции яиц это идеальные выходные для эффективного фарма и обменов."
     },
     "localizedBonuses": {
       "cs": [
-        "Omezený požadavek na evoluci: Vyviňte Bisharpa na Kingambita po poražení jednoho Raid Bosse Temného nebo Ocelového typu s Bisharpem jako vaším kamarádem.",
-        "2× XP za chytání Pokémonů.",
-        "2× Stardust za chytání Pokémonů.",
-        "1/2 vzdálenost pro líhnutí, když jsou vejce umístěna do inkubátorů během události.",
-        "2× Candy za chytání Pokémonů.",
-        "2× šance pro trenéry úrovně 31 a vyšší získat Candy XL z chytání Pokémonů.",
-        "Incense (kromě Daily Adventure Incense) aktivovaný během události vydrží tři hodiny.",
-        "Lure Moduly aktivované během události vydrží jednu hodinu.",
-        "Až dvě speciální výměny denně.",
-        "Výměny provedené během události budou vyžadovat o 50% méně Stardustu."
+        "2× XP za chytání",
+        "2× Stardust za chytání",
+        "1/2 vzdálenost líhnutí vajíček v inkubátorech",
+        "2× bonbóny za chytání",
+        "2× šance na získání XL bonbónů pro trenéry levelu 31+",
+        "Incense (mimo denního) vydrží 3 hodiny",
+        "Lure moduly vydrží 1 hodinu",
+        "Až 2 speciální výměny denně",
+        "Výměny vyžadují o 50 % méně Stardustu"
       ],
       "en": [
-        "Limited-time Evolution requirement: Evolve Bisharp into Kingambit after defeating one Dark- or Steel-type Raid Boss with Bisharp as your buddy.",
-        "2× XP for catching Pokémon.",
-        "2× Stardust for catching Pokémon.",
-        "1/2 Hatch Distance when Eggs are placed into Incubators during the event period.",
-        "2× Candy for catching Pokémon.",
-        "2× chance for Trainers level 31 and up to receive Candy XL from catching Pokémon.",
-        "Incense (excluding Daily Adventure Incense) activated during the event will last for three hours.",
-        "Lure Modules activated during the event will last for one hour.",
-        "Up to two Special Trades can be made per day.",
-        "Trades made during the event will require 50% less Stardust."
+        "2× XP for catching Pokémon",
+        "2× Stardust for catching Pokémon",
+        "1/2 Hatch Distance when Eggs are placed into Incubators",
+        "2× Candy for catching Pokémon",
+        "2× chance for Trainers level 31+ to receive Candy XL",
+        "Incense (excluding Daily Adventure Incense) lasts for three hours",
+        "Lure Modules last for one hour",
+        "Up to two Special Trades can be made per day",
+        "Trades made during the event require 50% less Stardust"
       ],
       "ja": [
-        "期間限定の進化条件：相棒のキリキザンを連れて、あくタイプまたははがねタイプのレイドボスを1匹倒すと、ドドゲザンに進化できます。",
-        "ポケモンを捕まえた際のXPが2倍。",
-        "ポケモンを捕まえた際のほしのすなが2倍。",
-        "イベント期間中にタマゴを孵化装置に入れた際の孵化距離が1/2。",
-        "ポケモンを捕まえた際のアメが2倍。",
-        "トレーナーレベル31以上のトレーナーは、ポケモンを捕まえた際にアメXLを受け取れる確率が2倍。",
-        "イベント中に起動したおこう（「おさんぽおこう」を除く）の効果が3時間持続。",
-        "イベント中に起動したルアーモジュールの効果が1時間持続。",
-        "1日に2回まで特別な交換が可能。",
-        "イベント中の交換に必要なほしのすなが50%減少。"
+        "ポケモン捕獲時のXP 2倍",
+        "ポケモン捕獲時の「ほしのすな」2倍",
+        "タマゴの孵化距離が1/2",
+        "ポケモン捕獲時の「アメ」が2倍",
+        "レベル31以上のトレーナーが「アメXL」を獲得できる確率が2倍",
+        "おこう（おさんぽおこうを除く）の効果が3時間持続",
+        "ルアーモジュールの効果が1時間持続",
+        "特別な交換が1日最大2回に増加",
+        "交換に必要な「ほしのすな」が50%減少"
       ],
       "ru": [
-        "Временное требование для эволюции: Эволюционируйте Бишарпа в Кингамбита после победы над одним Рейд-боссом Темного или Стального типа, имея Бишарпа в качестве своего приятеля.",
-        "2× XP за поимку Покемонов.",
-        "2× Звездной пыли за поимку Покемонов.",
-        "1/2 расстояния для вылупления, когда яйца помещены в инкубаторы в течение периода события.",
-        "2× Конфет за поимку Покемонов.",
-        "2× шанс для Тренеров уровня 31 и выше получить Конфеты XL за поимку Покемонов.",
-        "Ладан (кроме Ежедневного Приключенческого Ладана), активированный во время события, будет действовать три часа.",
-        "Модули-приманки, активированные во время события, будут действовать один час.",
-        "До двух Специальных Обменов в день.",
-        "Обмены, совершенные во время события, потребуют на 50% меньше Звездной пыли."
+        "Двойной опыт за поимку покемонов",
+        "Двойная звездная пыль за поимку покемонов",
+        "Инкубаторы сокращают дистанцию вылупления яиц вдвое",
+        "Двойные конфеты за поимку покемонов",
+        "Двойной шанс получить конфеты XL для тренеров 31+ уровня",
+        "Ладан (кроме ежедневного) работает 3 часа",
+        "Лур-модули работают 1 час",
+        "До двух специальных обменов в день",
+        "Обмены требуют на 50% меньше звездной пыли"
       ]
     },
     "contentHash": "b13bdd84d017813c51714814cdf5d8b92e6396c130c03d5df2350613742f40b7",
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "single-feature",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Tinkatink",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/957.png",
+            "isShinyAvailable": true,
+            "badge": "S Steel"
+          },
+          {
+            "name": "Tinkaton",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/959.png",
+            "badge": "S Steel"
+          },
+          {
+            "name": "Deino",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/633.png",
+            "isShinyAvailable": true,
+            "badge": "GL #15"
+          },
+          {
+            "name": "Gible",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/443.png",
+            "isShinyAvailable": true,
+            "badge": "S Ground"
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/stardust.svg",
+            "shortLabel": {
+              "cs": "Stardust za chytání",
+              "en": "Catch Stardust",
+              "ja": "捕獲ほしのすな",
+              "ru": "Пыль за поимку"
+            },
+            "category": "stardust"
+          },
+          {
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/candy-xl.svg",
+            "shortLabel": {
+              "cs": "Candy XL",
+              "en": "Candy XL",
+              "ja": "アメXL",
+              "ru": "Конфеты XL"
+            },
+            "category": "xl_candy"
+          }
+        ],
+        "grindScore": 92,
+        "scopeType": "global",
+        "summaryArchetype": "single-feature"
+      }
+    }
   },
   {
     "eventID": "max-monday-2026-12-14-dynamax-eevee",
@@ -995,7 +1332,37 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Dynamax Eevee",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png",
+            "isShinyAvailable": true,
+            "badge": "GL #25"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 25,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1033,7 +1400,32 @@
         "Выбор одного из трёх путей временного исследования: Explore, Catch или Battle"
       ]
     },
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
+      }
+    }
   },
   {
     "eventID": "gbl-2026-12-15-ultra-league-mega-edition",
@@ -1079,7 +1471,30 @@
         ],
         "stardustBonus4x": false,
         "dateLabel": "December 15 - December 22"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1127,7 +1542,37 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Ho-Oh",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png",
+            "isShinyAvailable": true,
+            "badge": "S Fire"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 42,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1175,7 +1620,37 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Mega Skarmory",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10284.png",
+            "isShinyAvailable": true,
+            "badge": "S Flying"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 25,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1223,7 +1698,37 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Ho-Oh",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png",
+            "isShinyAvailable": true,
+            "badge": "S Fire"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 42,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1268,54 +1773,142 @@
         "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/712.png",
         "canBeShiny": true,
         "bonus": "2× Evolution XP"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Bergmite",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/712.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/xp-badge.svg",
+            "shortLabel": {
+              "cs": "XP bonus",
+              "en": "Bonus XP",
+              "ja": "XPボーナス",
+              "ru": "Бонус XP"
+            },
+            "category": "xp"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "single-feature"
       }
+    },
+    "summaryArchetype": "single-feature",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
     "eventID": "clone-special-raid-day-2026",
     "name": "Clone Special Raid Day",
     "eventType": "raid-day",
-    "heading": "Raid Day",
+    "heading": "Raid Day Event",
     "link": "https://pokemongo.com/en/news/clone-special-raid-day-2026",
     "image": "https://lh3.googleusercontent.com/aG9yK7gdGOfhtN-f24ejvJ5EnURdM8-aIBflBnO1Zt7iOm4sbKtMj06Duu9YO5UEh87wZMZFGhtaHkbU8CB9HS7I30hu8hXGG8DCXkTvTrEb=s0-e365",
     "start": "2026-12-19T06:00:00.000",
     "end": "2026-12-19T21:00:00.000",
     "localizedName": {
-      "cs": "Klonovaný speciální raidový den",
+      "cs": "Klonový speciální den raidů",
       "en": "Clone Special Raid Day",
       "ja": "クローン特別レイド・デイ",
-      "ru": "День специальных рейдов с клонами"
+      "ru": "Специальный день рейдов с клонами"
     },
     "editorialSummary": {
-      "cs": "Připravte se na exkluzivní raidový den plný ikonických klonovaných Pokémonů a legendárního Armored Mewtwa. Všichni zachycení Armored Mewtwo budou mít přednostní útok Psystrike, což z nich dělá naprostou nutnost pro PvE souboje a Master League.\n\nAčkoliv v tomto vydání nejsou dostupné lesklé (Shiny) varianty, navýšený limit dálkových raidů a bezplatné raid passy nabízejí obrovskou šanci na získání skvělých IV verzí a cenných XL bonbónů. Využijte lístky a webový obchod pro maximalizaci svých zisků ze Zkušeností a Stardustu.",
-      "en": "Prepare for an exclusive raid day featuring iconic clone Pokémon and the legendary Armored Mewtwo making a grand return. All Armored Mewtwo caught during the event will know the powerful Charged Attack Psystrike, cementing its value as a top-tier contender for Master League PvP and raid battles alike.\n\nWhile shiny variants are unavailable for this specific release, the generous free raid pass allocation and remote raid limit increases provide incredible value for trainers seeking optimal IVs. Take advantage of ticket bonuses to farm XL Candy, XP, and Stardust to supercharge your roster.",
-      "ja": "象徴的なクローン・ポケモンや伝説の「アーマード・ミュウツー」が登場する特別なレイド・デイが開催されます。期間中につかまええたアーマード・ミュウツーはすべて、強力なわざ「サイコブレイク」を覚えており、マスターリーグのPvPやレイドバトルのアタッカーとして非常に強力です。\n\n色違いはこの時点では登場しませんが、無料レイドパスの配布やリモートレイド制限の緩和により、高個体値を狙う絶好のチャンスとなっています。チケットボーナスを活用してXP、ほしのすな、アメXLを大量に獲得し、チームを強化しましょう。",
-      "ru": "Приготовьтесь к эксклюзивному дню рейдов с культовыми клонированными покемонами и легендарным Бронированным Мьюту. Все пойманные Бронированные Мьюту будут знать заряженную атаку «Психоудар», что делает их ценнейшим приобретением для PvP в Мастер-лиге и рейдовых битв.\n\nХотя блестящие формы (Shiny) в этот раз недоступны, увеличенный лимит удаленных рейдов и бесплатные пропускные билеты открывают отличную возможность добыть покемонов с высокими IV. Используйте бонусы билетов для максимального фарма конфет XL, опыта и звездной пыли."
+      "cs": "Připravte se na vzácnou a nostalgickou příležitost ulovit ikonické klonované pokémony a mocného Armored Mewtwo, který se vrací do pětihvězdičkových raidů. Všichni Armored Mewtwo navíc přijdou se svým exkluzivním a vysoce ceněným útokem Psystrike, což z něj činí naprostou nutnost pro PvE souboje a raidové sestavy.\n\nAčkoliv Shiny verze těchto klonovaných variant a Armored Mewtwo tentokrát nebudou k dispozici, událost nabízí štědré bonusy v podobě extra volných raid passů a navýšeného limitu vzdálených raidů. Využijte tuto jedinečnou šanci posílit svůj bojový tým a získat cenné XL bonbóny a zkušenosti.",
+      "en": "Prepare for a rare and nostalgic opportunity to catch iconic clone Pokémon and the formidable Armored Mewtwo returning to five-star raids. Every Armored Mewtwo caught during the event will know its signature, highly coveted charged attack Psystrike, making it an absolute must-have for PvE dominance and raid lineups.\n\nWhile Shiny variants for these clone Pokémon and Armored Mewtwo will not be available this time, the event packs massive value with extra free raid passes and an increased remote raid limit. Capitalize on this special window to bolster your roster, stack up on rare candy XL, and secure top-tier raid attackers.",
+      "ja": "アイコニックなクローンポケモンや、伝説のレイドに帰ってきた「アーマードミュウツー」を捕まえらえるまたとないノスタルジックな機会です。期間中に入手したアーマードミュウツーはすべて、強力で非常に人気の高いスペシャルアタック「サイコブレイク」を覚えているため、PvEやレイドの戦力として絶対に確保しておきたいところです。\n\n今回のイベントではクローンポケモンおよびアーマードミュウツーの色違いは実装されませんが、無料レイドパスの追加やリモートレイド上限の引き上げなど、非常に魅力的なボーナスが用意されています。この特別な機会を活かしてチームを強化し、アメXLや大量のXPを手に入れましょう。",
+      "ru": "Приготовьтесь к редкой и ностальгической возможности поймать культовых клонированных покемонов и грозного Бронированного Мьюту, возвращающегося в пятизвездочные рейды. Каждый пойманный Бронированный Мьюту будет знать свою фирменную и очень ценную атаку Psystrike, что делает его обязательным приобретением для PvE-сражений и рейдовых команд.\n\nХотя блестящие (Shiny) версии этих клонов и Бронированного Мьюту в этот раз недоступны, событие предлагает огромную выгоду в виде дополнительных бесплатных рейдовых пропусков и увеличенного лимита дистанционных рейдов. Воспользуйтесь этим шансом, чтобы усилить свою боевую колоду и получить ценные редкие конфеты XL."
     },
     "localizedBonuses": {
       "cs": [
-        "Limit dálkových raidů navýšen na 20 od 18. do 20. prosince",
-        "Až 6 bezplatných raid passů ze točení fotodisků v Gymech",
-        "Speciální lístek přidává až 14 raid passů, bonusové XL bonbóny, 50% XP a 2× Stardust z raidů"
+        "Až 6 bezplatných raid passů za otáčení fotodisků v Gymech",
+        "Navýšený limit pro vzdálené raidy na 20",
+        "Exkluzivní útok Psystrike pro Armored Mewtwo"
       ],
       "en": [
-        "Remote Raid limit increased to 20 from Dec 18 to Dec 20",
-        "Receive up to six free Raid Passes from spinning Gym Photo Discs",
-        "Ticket offers up to 14 Raid Passes, increased Rare Candy XL, 50% more XP, and 2× Stardust from raids"
+        "Up to six free Raid Passes from spinning Gym Photo Discs",
+        "Remote Raid limit increased to 20",
+        "Armored Mewtwo caught will know Psystrike"
       ],
       "ja": [
-        "12月18日から20日まで、リモートレイドの参加上限が20回に増加",
-        "ジムのフォトディスクを回すことで、無料レイドパスが最大6枚まで受取可能",
-        "有料チケットでレイドパス最大14枚、アメXL確率アップ、XP1.5倍、ほしのすな2倍のボーナス"
+        "ジムのフォトディスクを回すと無料レイドパスが最大6個獲得可能",
+        "リモートレイドの参加回数が上限20回に増加",
+        "捕獲したアーマードミュウツーが「サイコブレイク」を習得"
       ],
       "ru": [
-        "Лимит удаленных рейдов увеличен до 20 с 18 по 20 декабря",
-        "До шести бесплатных рейд-пассов за вращение фотодисков в гимах",
-        "Билет дает до 14 рейд-пассов, повышенный шанс конфет XL, на 50% больше опыта и удвоенную звездную пыль"
+        "До шести бесплатных рейдовых пропусков за вращение фотодисков в гимах",
+        "Лимит удаленных рейдов увеличен до 20",
+        "Пойманный Бронированный Мьюту будет знать атаку Psystrike"
       ]
     },
-    "contentHash": "7ee3ca79cbf2a52c47315aa90938033a285d4c6d69e66d3906027dcc2e244794",
-    "source": "pokemongo.com"
+    "contentHash": "23e399eb9cf32b9e580be188a36ac593803f80ffa20c900779fb6daab51cc183",
+    "source": "pokemongo.com",
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Armored Mewtwo",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png",
+            "badge": "S Fighting"
+          },
+          {
+            "name": "Clone Blastoise",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png",
+            "badge": "S Water"
+          },
+          {
+            "name": "Clone Charizard",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png",
+            "badge": "S Fire"
+          },
+          {
+            "name": "Clone Pikachu",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+            "badge": "S Electric"
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "+6",
+            "iconAsset": "/images/items/premium-battle-pass.svg",
+            "shortLabel": {
+              "cs": "Raid Passy",
+              "en": "Raid Passes",
+              "ja": "レイドパス",
+              "ru": "Рейд-пассы"
+            },
+            "category": "raid_pass"
+          },
+          {
+            "valueBadge": "20 Remote",
+            "iconAsset": "/images/items/premium-battle-pass.svg",
+            "shortLabel": {
+              "cs": "Limit Remote Raidů",
+              "en": "Remote Raid Limit",
+              "ja": "リモート上限",
+              "ru": "Лимит Remote-рейдов"
+            },
+            "category": "raid_pass"
+          }
+        ],
+        "grindScore": 58,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
+      }
+    }
   },
   {
     "eventID": "max-monday-2026-12-21-dynamax-alolan-sandshrew",
@@ -1362,58 +1955,149 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Dynamax Alolan Sandshrew",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10101.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 8,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
     "eventID": "winter-holiday-2026",
-    "name": "Winter Holiday 2026",
+    "name": "Winter Holiday",
     "eventType": "event",
-    "heading": "Winter Holiday",
+    "heading": "In-Game Event",
     "link": "https://pokemongo.com/en/news/winter-holiday-2026",
     "image": "https://lh3.googleusercontent.com/DeMWFKDLWkSmVTJCesyqs8nOdymfEpd9mB2nsdCZHHun8SIu8K7zjt7rFVv6KEsiLG5ntO924dy1t8ty96N31ERL4oIxzehGYmkhBrBTWQ=s0-e365",
     "start": "2026-12-22T10:00:00.000",
     "end": "2026-12-28T20:00:00.000",
     "localizedName": {
-      "cs": "Zimní prázdniny 2026",
-      "en": "Winter Holiday 2026",
-      "ja": "ウィンターホリデー2026",
-      "ru": "Зимние праздники 2026"
+      "cs": "Zimní prázdniny",
+      "en": "Winter Holiday",
+      "ja": "ウィンターホリデー",
+      "ru": "Зимние праздники"
     },
     "editorialSummary": {
-      "cs": "Připravte se na sváteční atmosféru s příchodem nových kostýmovaných Pokémonů jako jsou Tangela, Tangrowth, Paldean Wooper a Clodsire. Poprvé v Pokémon GO se v divočině objevuje také lesklá (Shiny) forma Rolycoly, kterou si rozhodně nenechte ujít.\n\nTento event přináší revoluci v podobě Super Max úrovně pro Mega Glalie a jejího nového exkluzivního útoku Ice Beam+. Využijte poloviční vzdálenost líhnutí v inkubátorech a prozkoumejte nový systém GO Pass pro maximální zisk odměn a Mega Energie.",
-      "en": "Celebrate the festive season with a wave of costumed debuts, including holiday-attired Tangela, Tangrowth, Paldean Wooper, and Clodsire. Shiny hunters can finally encounter Shiny Rolycoly in the wild for the very first time, making this event a must-play for completionists.\n\nMega Glalie takes center stage with the introduction of the Super Max Level and its powerful new charged attack, Ice Beam+. Take advantage of 1/2 hatch distance and the new GO Pass progression tracks to stockpile valuable resources, extra raid passes, and Mega Energy.",
-      "ja": "ホリデー衣装をままとった「モンジャラ」「モジャンボ」「パルデアウパー」「ドクロッグ」などの新コスチュームポケモンが登場します。さらに、色違いの「トロッコ」が『Pokémon GO』に初登場するため、色違いコレクターは見逃せません。\n\nイベントではメガオニゴーリが新要素「スーパーマックスレベル」に到達可能になり、専用の強力なげきりん技「アイスビーム+」を習得します。タマゴふか距離1/2やGOパスを活用して、効率よく報酬やメガエナジーを集めましょう。",
-      "ru": "Встречайте праздничный сезон с новыми костюмированными покемонами, включая Тангелу, Тангроута, Палдейского Упура и Клодсайра в праздничных нарядах. Охотники за блестящими покемонами смогут впервые поймать блестящую (Shiny) Роликоли в дикой природе.\n\nГлавной стратегической особенностью ивента станет введение Супер Макс уровня для Мега Глали и ее новой мощной атаки Ледяной луч+ (Ice Beam+). Воспользуйтесь бонусом половинного расстояния вылупления яиц и системой GO Pass, чтобы получить максимум ресурсов, бонусных рейд-пассов и мега-энергии."
+      "cs": "Připravte se na sváteční atmosféru s novými kostýmovanými Pokémony, jako jsou Tangela, Tangrowth, Paldean Wooper a Clodsire, kteří poprvé obléknou sváteční kabátek. Akce také přináší debut Shiny Rolycolyho a zavedení zbrusu nové Super Max úrovně pro Mega Glalie, která vylepšuje jeho exkluzivní útok Ice Beam+.\n\nBěhem eventu využijte poloviční vzdálenost líhnutí v inkubátorech a postupujte v žebříčku GO Pass pro další bonusy včetně bonusového stardustu a XP. Sledujte divoké spawny a plňte výzkumy, abyste získali Mega energii pro Glalieho a připravili se na náročnější souboje v raidech.",
+      "en": "Get into the festive spirit with brand-new costumed Pokémon debuts, including Tangela, Tangrowth, Paldean Wooper, and Clodsire rocking holiday attire. This event also marks the shiny debut of Rolycoly and introduces the groundbreaking Super Max level for Mega Glalie, empowering its exclusive Ice Beam+ attack to devastating new heights.\n\nTake advantage of 1/2 egg hatch distance bonuses and progress through the event GO Pass to unlock enhanced Stardust, raid XP, and extra raid passes. Hunt down event-themed wild spawns, secure Glalie Mega Energy through field research, and expand your collection with these limited-time festive variants.",
+      "ja": "ホリデー衣装をままとった「タララ」「モジャンボ」「パルデアウパー」「ドクロッグ」などの初登場コスチュームポケモンと一緒に、お祭り気分を盛り上げましょう！さらに「タンドン」の色違いが初実装されるほか、メガオニゴーリには新たな「スーパーマックスレベル」と強力な専用技「れいとうビーム＋」が初登場します。\n\nイベント期間中はふかそうちのタマゴふかまでの距離が1/2になり、GOパスを進めることでほしのすなやレイドXPのボーナスを獲得できます。野生の出現やフィールドリサーチを活用して、オニゴーリのメガエナジーや限定ポケモンをたくさん集めましょう。",
+      "ru": "Окунитесь в праздничную атмосферу с новыми костюмированными покемонами, включая Тангелу, Тангроута, Палдеа Упура и Клодсайра в праздничных нарядах. Это событие также знаменует собой дебют блестящей (Shiny) формы Роликоли и представляет революционный уровень Super Max для Мега Глали, значительно усиливающий его эксклюзивную атаку Ice Beam+.\n\nВоспользуйтесь бонусом в виде уменьшенного вдвое расстояния вылупления яиц и продвигайтесь по шкале события GO Pass, чтобы разблокировать увеличенное количество Звёздной пыли и опыта в рейдах. Охотьтесь на праздничных диких покемонов, собирайте Мега-энергию Глали через полевые исследования и пополняйте свою коллекцию редкими трофеями."
     },
     "localizedBonuses": {
       "cs": [
         "1/2 vzdálenost líhnutí v inkubátorech",
-        "2× Stardust z otevírání dárků (s GO Pass Deluxe)",
-        "1,5× XP z raidů (s GO Pass Deluxe)",
-        "Jeden další volný Raid Pass denně za otočení Gymu (s GO Pass Deluxe)"
+        "2× Stardust za otevírání dárků (GO Pass Deluxe)",
+        "1,5× XP z raidů",
+        "Jeden dodatečný bezplatný Raid Pass denně z točení fotodisků v Gymech (GO Pass Deluxe)"
       ],
       "en": [
         "1/2 Egg Hatch Distance when Eggs are placed in an Incubator",
         "2× Stardust from opening Gifts (GO Pass Deluxe)",
-        "1.5× XP from Raid Battles (GO Pass Deluxe)",
-        "One additional free Raid Pass per day from spinning Gyms (GO Pass Deluxe)"
+        "1.5× XP from Raid Battles",
+        "One additional free Raid Pass per day from spinning Gym Photo Discs (GO Pass Deluxe)"
       ],
       "ja": [
-        "タマゴのふか距離が1/2",
-        "ギフト開封時のほしのすな 2倍（GO Pass Deluxe）",
-        "レイドバトルでのXP 1.5倍（GO Pass Deluxe）",
-        "ジムのフォトディスクから毎日無料レイドパスが1枚追加（GO Pass Deluxe）"
+        "ふかそうちに入れたタマゴのふか距離が1/2",
+        "ギフト開封時の「ほしのすな」が2倍（GO Pass デラックス）",
+        "レイドバトルで獲得できるXPが1.5倍",
+        "ジムのフォトディスクを回すと、1日につきレイドパスがさらに1枚追加で手に入ります（GO Pass デラックス）"
       ],
       "ru": [
         "1/2 расстояния вылупления яиц в инкубаторах",
-        "2× Звездной пыли за открытие подарков (GO Pass Deluxe)",
-        "1,5× Опыта за рейдовые битвы (GO Pass Deluxe)",
-        "Один дополнительный бесплатный рейд-пасс в день за вращение арен (GO Pass Deluxe)"
+        "2x Звёздной пыли за открытие подарков (GO Pass Deluxe)",
+        "1.5x опыта за рейдовые битвы",
+        "Один дополнительный бесплатный рейдовый пропуск в день за вращение фотодисков в гильдиях (GO Pass Deluxe)"
       ]
     },
     "contentHash": "431f28c9c0e452ad440b55d3bac669e33665ac374a943ba5ee4614146e243126",
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "festival",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Charjabug wearing holiday attire",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/737.png",
+            "isShinyAvailable": true,
+            "badge": "COSTUME"
+          },
+          {
+            "name": "Clodsire wearing holiday attire",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/980.png",
+            "isShinyAvailable": true,
+            "badge": "GL #16"
+          },
+          {
+            "name": "Paldean Wooper wearing holiday attire",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10253.png",
+            "isShinyAvailable": true,
+            "badge": "GL #16"
+          },
+          {
+            "name": "Tangrowth wearing holiday attire",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/465.png",
+            "isShinyAvailable": true,
+            "badge": "COSTUME"
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/stardust.svg",
+            "shortLabel": {
+              "cs": "Stardust z dárků",
+              "en": "Gift Stardust",
+              "ja": "ギフトほしのすな",
+              "ru": "Пыль из подарков"
+            },
+            "category": "stardust"
+          },
+          {
+            "valueBadge": "+1",
+            "iconAsset": "/images/items/premium-battle-pass.svg",
+            "shortLabel": {
+              "cs": "Raid Passy",
+              "en": "Raid Passes",
+              "ja": "レイドパス",
+              "ru": "Рейд-пассы"
+            },
+            "category": "raid_pass"
+          }
+        ],
+        "grindScore": 92,
+        "scopeType": "global",
+        "summaryArchetype": "festival"
+      }
+    }
   },
   {
     "eventID": "gbl-2026-12-22-master-league-mega-edition",
@@ -1459,7 +2143,31 @@
         ],
         "stardustBonus4x": true,
         "dateLabel": "December 22 - December 29"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "valueBadge": "4×",
+            "iconAsset": "/images/items/stardust.svg",
+            "shortLabel": {
+              "cs": "Stardust",
+              "en": "Stardust",
+              "ja": "ほしのすな",
+              "ru": "Звёздная пыль"
+            },
+            "category": "stardust"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1507,7 +2215,37 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Lugia",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png",
+            "isShinyAvailable": true,
+            "badge": "S Flying"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 42,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1555,7 +2293,36 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Mega Glalie",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10074.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 8,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1603,7 +2370,37 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Lugia",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png",
+            "isShinyAvailable": true,
+            "badge": "S Flying"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 42,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1648,7 +2445,37 @@
         "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/225.png",
         "canBeShiny": true,
         "bonus": "2× Catch XP"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Delibird",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/225.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/xp-badge.svg",
+            "shortLabel": {
+              "cs": "XP za chytání",
+              "en": "Catch XP",
+              "ja": "捕獲XP",
+              "ru": "XP за поимку"
+            },
+            "category": "xp"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "single-feature"
       }
+    },
+    "summaryArchetype": "single-feature",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1667,17 +2494,17 @@
       "ru": "День вылупления Чинлинга"
     },
     "editorialSummary": {
-      "cs": "Připravte si inkubátory, protože Den líhnutí Chingling přináší skvělou příležitost pro lov tohoto roztomilého Pokémona. Díky poloviční vzdálenosti líhnutí v 2km vajíčkách a zvýšené šanci na zisk Shiny verze jde o ideální událost pro všechny sběratele.\n\nKromě snížené vzdálenosti líhnutí získáte také dvojnásobek bonbónů a snadnější přístup k 2km vajíčkům z PokéStopů. S bezplatným i placeným Timed Research obdržíte cenné odměny jako Super Incubátory a Star Piece, které se vyplatí maximálně využít.",
-      "en": "Get your incubators ready as Chingling Hatch Day brings an incredible opportunity to hunt for this adorable Pokémon. With halved hatch distances for 2 km eggs and an increased shiny encounter rate, it's a must-play event for dedicated collectors.\n\nEnjoy double candy from hatching alongside guaranteed 2 km egg drops from PokéStops to keep your momentum going. Both free and paid Timed Research reward you with valuable items like Super Incubators and a Star Piece, maximizing your distance and progression efficiency.",
-      "ja": "インキュベーターの準備をしましょう。「リーシャンの孵化の日」では、この愛らしいポケモンを狙う絶好の機会が到来します。2kmタマゴの孵化距離が半分になり、色違いの出現率もアップするため、熱心なコレクターにとって見逃せないイベントです。\n\nタマゴ孵化時のアメ2倍ボーナスや、ポケストップからの2kmタマゴドロップ率アップを活用して効率よく歩きましょう。無料および有料のタイムチャレンジでは、スーパーインキュベーターやほしのすななどの豪華報酬が手に入ります。",
-      "ru": "Приготовьте инкубаторы: День вылупления Чинлинга предоставляет отличную возможность пополнить коллекцию этим милым покемоном. Уменьшенная вдвое дистанция вылупления 2-километровых яиц и повышенный шанс встретить блестящую форму делают событие обязательным для посещения.\n\nНаслаждайтесь удвоенными конфетами за вылупление и частым выпадением 2 км яиц из покестопов. Бесплатные и платные временные исследования принесут ценные награды, включая супер-инкубаторы и Звездную пыль, что позволит выжать максимум из вашего прогресса."
+      "cs": "Připravte si inkubátory a vyrazte do ulic, protože Den líhnutí Chingling přináší skvělou příležitost ulovit tohoto vzácného Pokémona ve variantě Shiny. Díky poloviční vzdálenosti pro líhnutí vajec a 2 km vajíčkům padajícím ze Zastávek budete moci roztočit své kilometry na maximum.\n\nKromě zvýšené šance na Shiny podobu na vás čeká i bonus v podobě dvojnásobného množství bonbonů z líhnutí. Pro aktivní hráče je připraveno také bezplatné i placené Timed Research, které nabízí další inkubátory, hvězdný prach a užitečné předměty pro efektivní postup hrou.",
+      "en": "Prepare your incubators and hit the road because Chingling Hatch Day brings a fantastic opportunity to hunt for this elusive Pokémon in its Shiny variant. With halved egg hatch distances and 2 km eggs dropping frequently from Pokéstops, you will be able to maximize your distance efficiency.\n\nAside from the boosted Shiny odds, trainers can also benefit from double candy rewards upon hatching eggs. Active players will find both free and paid Timed Research tracks offering extra incubators, stardust, and valuable items to boost your overall gameplay progress.",
+      "ja": "インキュベーターの準備をして外出しよう！「リーシャン孵化の日」は、色違いのリーシャンに出会える絶好のチャンスです。タマゴの孵化距離が短縮され、ポケストップから2kmタマゴが手に入りやすくなるため、効率よくタマゴを割ることができます。\n\n色違いの出現率アップに加え、孵化時のアメが2倍になるボーナスも魅力的です。無料および有料のタイムチャレンジをこなすことで、さらなるふかそうちやほしのすな、貴重な報酬を獲得し、ゲームの進行を大きく有利にしましょう。",
+      "ru": "Подготовьте инкубаторы и отправляйтесь на улицу: День вылупления Чинлинга предоставляет отличную возможность поймать этого покемона в его редкой сияющей (Shiny) форме. Благодаря уменьшенному вдвое расстоянию для вылупления и 2 км яйцам из покестопов вы сможете максимально эффективно использовать каждый пройденный километр.\n\nПомимо повышенного шанса встретить Shiny-версию, тренеров ждет бонус в виде двойных конфет за вылупление. Бесплатные и платные исследования (Timed Research) предложат дополнительные инкубаторы, звездную пыль и полезные предметы для развития вашей коллекции."
     },
     "localizedBonuses": {
       "cs": [
-        "2× Candy z líhnutí vajíček",
+        "2× Candy za líhnutí vajíček",
         "1/2 vzdálenost pro líhnutí vajíček",
         "Zvýšená šance na vylíhnutí Shiny Chingling",
-        "Zvýšená šance na získání 2km vajíček z PokéStopů"
+        "Zvýšená šance na získání 2 km vajíček z PokéStopů"
       ],
       "en": [
         "2× Candy from hatching Eggs",
@@ -1686,20 +2513,63 @@
         "Increased chance of receiving 2 km Eggs from spinning PokéStops"
       ],
       "ja": [
-        "タマゴ孵化時のアメが2倍",
-        "タマゴの孵化距離が1/2",
-        "色違いの「リーシャン」が孵化しやすくなる",
-        "ポケストップを回した際に2kmタマゴを入手しやすくなる"
+        "タマゴふか時の「アメ」が2倍",
+        "タマゴをかえすのに必要な距離が1/2",
+        "色違いの「リーシャン」と出会いやすくなる",
+        "ポケストップを回した際に「2kmタマゴ」が手に入りやすくなる"
       ],
       "ru": [
         "Двойные конфеты за вылупление яиц",
-        "Половина дистанции вылупления яиц",
-        "Повышенный шанс вылупления блестящего Чинлинга",
-        "Повышенный шанс получения 2 км яиц от покестопов"
+        "Половина расстояния для вылупления яиц",
+        "Повышенный шанс вылупления Shiny Чинлинга",
+        "Повышенный шанс получения 2 км яиц из покестопов"
       ]
     },
     "contentHash": "52361a7a217f5ffaad2cb582c19416988e25629749106c729c7817e69bc516f0",
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "hatch-research",
+    "scope": {
+      "type": "global",
+      "ticketMode": "optional-ticket"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Chingling",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/433.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/super-incubator.svg",
+            "shortLabel": {
+              "cs": "Líhnutí vajec",
+              "en": "Hatch Dist.",
+              "ja": "タマゴふか",
+              "ru": "Инкубаторы"
+            },
+            "category": "hatch"
+          },
+          {
+            "valueBadge": "½",
+            "iconAsset": "/images/items/super-incubator.svg",
+            "shortLabel": {
+              "cs": "Líhnutí vajec",
+              "en": "Hatch Dist.",
+              "ja": "タマゴふか",
+              "ru": "Инкубаторы"
+            },
+            "category": "hatch"
+          }
+        ],
+        "grindScore": 25,
+        "scopeType": "global",
+        "summaryArchetype": "hatch-research"
+      }
+    }
   },
   {
     "eventID": "max-monday-2026-12-28-dynamax-magikarp",
@@ -1746,47 +2616,142 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Dynamax Magikarp",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/129.png",
+            "isShinyAvailable": true,
+            "badge": "S Water"
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 33,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
-    "eventID": "monthly-event-2026-12-29-new-year-s-2027",
-    "name": "New Year's 2027",
+    "eventID": "new-years-2027",
+    "name": "New Year’s 2027",
     "eventType": "event",
-    "heading": "Event",
-    "link": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "image": "https://lh3.googleusercontent.com/bup0wWISTZ3O0vrWPQWqhldwW4KfZ5NK5ryVAi4WH9QbIhTbOruURsTgNo1YkmRqIHNjE8y_1rwotBus0gXX6_F--7Aww_qvO-Aw-yTgw9M=s0-e365",
+    "heading": "In-Game Celebration",
+    "link": "https://pokemongo.com/en/news/new-years-2027",
+    "image": "https://lh3.googleusercontent.com/lrsq_PTmEK_r1yH9-VGIE6V844HtNyec7udZCW7NtHK57TiPZH-edyIO52md6FNDWxwsylzuvgdi21ueTNiG9Ms6cn4Ci5an_aCwspiKhw=s0-e365",
     "start": "2026-12-29T10:00:00.000",
     "end": "2027-01-04T20:00:00.000",
     "localizedName": {
-      "cs": "New Year's 2027",
-      "en": "New Year's 2027",
-      "ja": "New Year's 2027",
-      "ru": "New Year's 2027"
+      "cs": "Nový rok 2027",
+      "en": "New Year’s 2027",
+      "ja": "ニューイヤー 2027",
+      "ru": "Новый год 2027"
     },
     "editorialSummary": {
-      "cs": "Oficiálně oznámená událost New Year's 2027 (2026-12-29 – 2027-01-04) z měsíčního přehledu Pokémon GO.\n\nPodrobný seznam divokých spawnů, raidů a bonusů bude doplněn automaticky po vydání samostatného oficiálního článku.",
-      "en": "Officially announced New Year's 2027 event (2026-12-29 to 2027-01-04) from the Pokémon GO Monthly Content Update.\n\nFull spawn tables, bonuses, and research details will populate automatically once the dedicated announcement goes live.",
-      "ja": "Pokémon GO公式の月間コンテンツアップデートで発表されたイベント「New Year's 2027」（2026-12-29〜2027-01-04）です。\n\n詳細な出現ポケモンやボーナスは公式個別記事の公開後に自動反映されます。",
-      "ru": "Официально анонсированное событие New Year's 2027 (2026-12-29 – 2027-01-04) из ежемесячного обзора Pokémon GO.\n\nПодробный список покемонов и бонусов появится автоматически после выхода отдельного официального анонса."
+      "cs": "Oslavte příchod roku 2027 s touto sváteční událostí, která přináší vylepšené šance na lesklé (Shiny) pokémony z výzkumů a speciální tematické úkoly s odměnami v podobě hromady Hvězdného prachu (Stardust).\n\nNezapomeňte využít zvýšeného limitu garantovaných Lucky pokémonů při výměnách a vylíhnout si 2km vajíčka plná vzácných baby pokémonů. Tato akce je skvělou příležitostí pro posílení vašeho týmu a doplnění sbírky lesklých forem.",
+      "en": "Ring in 2027 with an exciting New Year's event featuring boosted shiny encounters from research tasks and lucrative rewards like 2,027 Stardust per research completion. Trainers should focus on completing the branching timed research paths to target specific shiny species and stock up on valuable candy.\n\nAdditionally, the trade system receives a massive buff with increased guaranteed Lucky Pokémon limits and a retro 2021 storage eligibility window. Combined with 2 km eggs featuring rare baby Pokémon, this event is packed with incredible value for both collectors and competitive players alike.",
+      "ja": "2027年の幕開けを祝う新春イベントが開催！リサーチタスクからの色違い遭遇率アップや、タスク報酬として大量のほしのすなを手に入れるチャンスです。分岐型タイムドリサーチを活用して、お目当てのポケモンを確実にゲットしましょう。\n\nさらに、キラポケモンの確定トレード上限数が引き上げられ、2021年以前のポケモンが対象となる嬉しいボーナスも登場します。2kmタマゴからも人気のベビージーポケモンが多数孵化するため、コレクターにとっても見逃せないイベントとなっています。",
+      "ru": "Встречайте 2027 год с праздничным ивентом, который предлагает повышенные шансы на встречу с сияющими (Shiny) покемонами из полевых и временных исследований, а также щедрые награды в виде Звездной пыли.\n\nОбязательно воспользуйтесь увеличенным лимитом гарантированных Счастливых покемонов (Lucky Pokémon) для обмена покемонов из хранилища 2021 года и ранее. Высиживание 2-километровых яиц с редкими малышами-покемонами делает этот ивент крайне выгодным как для коллекционеров, так и для активных тренеров."
     },
     "localizedBonuses": {
       "cs": [
-        "Potvrzený termín z oficiálního měsíčního kalendáře (2026-12-29 – 2027-01-04)"
+        "Zvýšená šance na setkání s lesklými formami Abry, Aipoma a Popplia z výzkumů.",
+        "Zvýšený limit garantovaných Lucky pokémonů z výměn z 45 na 55.",
+        "Garantované Lucky výměny pro pokémony uložené od roku 2021 nebo dříve."
       ],
       "en": [
-        "Confirmed window from official Monthly Content Update (2026-12-29 to 2027-01-04)"
+        "Increased chance to encounter Shiny Abra, Shiny Aipom, and Shiny Popplio from Field and Timed Research.",
+        "Increased guaranteed Lucky Pokémon trade limit from 45 to 55.",
+        "Guaranteed Lucky trades for Pokémon held in storage since 2021 or earlier."
       ],
       "ja": [
-        "公式月間カレンダー確定日程（2026-12-29〜2027-01-04）"
+        "フィールド・タイムドリサーチで色違いのケーシィ、エイパム、アシマリに出会える確率がアップ。",
+        "確定キラポケモンのトレード上限数が45匹から55匹に増加。",
+        "2021年以前からボックスにいるポケモンを交換すると、必ずキラポケモンに。"
       ],
       "ru": [
-        "Подтверждённые даты из официального календаря (2026-12-29 – 2027-01-04)"
+        "Повышенный шанс встретить сияющих Абру, Эйпома и Попплио в полевых и временных исследованиях.",
+        "Лимит гарантированных Счастливых покемонов при обмене увеличен с 45 до 55.",
+        "Гарантированные Счастливые обмены для покемонов из хранилища с 2021 года и ранее."
       ]
     },
+    "contentHash": "ad726922718a0eec962df4b7d66ee68c472dbdfe014b74d810d1c7d9ba2ebec1",
     "source": "pokemongo.com",
+    "summaryArchetype": "festival",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
+    },
     "extraData": {
-      "isMonthlyOverview": true
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Pikachu wearing a party top hat",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+            "isShinyAvailable": true,
+            "badge": "S Electric"
+          },
+          {
+            "name": "Cleffa",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/173.png",
+            "isShinyAvailable": true
+          },
+          {
+            "name": "Popplio",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/728.png",
+            "isShinyAvailable": true
+          },
+          {
+            "name": "Togepi",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/175.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "✨+",
+            "iconAsset": "/images/items/shiny-sparkle.svg",
+            "shortLabel": {
+              "cs": "Shiny šance",
+              "en": "Shiny Odds",
+              "ja": "色違い確率",
+              "ru": "Шанс Shiny"
+            },
+            "category": "shiny"
+          },
+          {
+            "valueBadge": "Lucky 55",
+            "iconAsset": "/images/items/trade-badge.svg",
+            "shortLabel": {
+              "cs": "Garantovaný Lucky",
+              "en": "Guaranteed Lucky",
+              "ja": "キラ確定上限",
+              "ru": "Гарант. Lucky"
+            },
+            "category": "trade"
+          }
+        ],
+        "grindScore": 83,
+        "scopeType": "global",
+        "summaryArchetype": "festival"
+      }
     }
   },
   {
@@ -1834,7 +2799,31 @@
         ],
         "stardustBonus4x": true,
         "dateLabel": "December 29 - January 5"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "valueBadge": "4×",
+            "iconAsset": "/images/items/stardust.svg",
+            "shortLabel": {
+              "cs": "Stardust",
+              "en": "Stardust",
+              "ja": "ほしのすな",
+              "ru": "Звёздная пыль"
+            },
+            "category": "stardust"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1892,7 +2881,48 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Landorus (Therian Forme)",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10021.png",
+            "isShinyAvailable": true,
+            "badge": "S Ground"
+          },
+          {
+            "name": "Thundurus (Therian Forme)",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10020.png",
+            "isShinyAvailable": true,
+            "badge": "S Electric"
+          },
+          {
+            "name": "Tornadus (Therian Forme)",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10019.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 42,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1940,7 +2970,36 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Mega Falinks",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10303.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1998,7 +3057,48 @@
             "canBeShiny": true
           }
         ]
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Landorus (Therian Forme)",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10021.png",
+            "isShinyAvailable": true,
+            "badge": "S Ground"
+          },
+          {
+            "name": "Thundurus (Therian Forme)",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10020.png",
+            "isShinyAvailable": true,
+            "badge": "S Electric"
+          },
+          {
+            "name": "Tornadus (Therian Forme)",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10019.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 42,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2043,7 +3143,42 @@
         "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/312.png",
         "canBeShiny": true,
         "bonus": "2× Catch Candy"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [
+          {
+            "name": "Minun",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/312.png",
+            "isShinyAvailable": true
+          },
+          {
+            "name": "Plusle",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/311.png",
+            "isShinyAvailable": true
+          }
+        ],
+        "topBonuses": [
+          {
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/rare-candy.svg",
+            "shortLabel": {
+              "cs": "Candy za chytání",
+              "en": "Catch Candy",
+              "ja": "捕獲アメ",
+              "ru": "Конфеты за поимку"
+            },
+            "category": "candy"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "single-feature"
       }
+    },
+    "summaryArchetype": "single-feature",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2083,7 +3218,30 @@
     },
     "source": "pokemongo.com",
     "extraData": {
-      "isSaveTheDate": true
+      "isSaveTheDate": true,
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "single-feature"
+      }
+    },
+    "summaryArchetype": "single-feature",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2130,7 +3288,30 @@
         ],
         "stardustBonus4x": false,
         "dateLabel": "January 5 - January 12"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2170,7 +3351,30 @@
     },
     "source": "pokemongo.com",
     "extraData": {
-      "isSaveTheDate": true
+      "isSaveTheDate": true,
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
+      }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2208,7 +3412,32 @@
         "Выбор одного из трёх путей временного исследования: Explore, Catch или Battle"
       ]
     },
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
+      }
+    }
   },
   {
     "eventID": "gbl-2027-01-12-ultra-league-mega-edition",
@@ -2254,7 +3483,30 @@
         ],
         "stardustBonus4x": false,
         "dateLabel": "January 12 - January 19"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2294,7 +3546,30 @@
     },
     "source": "pokemongo.com",
     "extraData": {
-      "isSaveTheDate": true
+      "isSaveTheDate": true,
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "single-feature"
+      }
+    },
+    "summaryArchetype": "single-feature",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2341,7 +3616,31 @@
         ],
         "stardustBonus4x": true,
         "dateLabel": "January 19 - January 26"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "valueBadge": "4×",
+            "iconAsset": "/images/items/stardust.svg",
+            "shortLabel": {
+              "cs": "Stardust",
+              "en": "Stardust",
+              "ja": "ほしのすな",
+              "ru": "Звёздная пыль"
+            },
+            "category": "stardust"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2381,7 +3680,30 @@
     },
     "source": "pokemongo.com",
     "extraData": {
-      "isSaveTheDate": true
+      "isSaveTheDate": true,
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
+      }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2419,7 +3741,32 @@
         "Выбор одного из трёх путей временного исследования: Explore, Catch или Battle"
       ]
     },
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
+      }
+    }
   },
   {
     "eventID": "gbl-2027-01-26-great-league-mega-edition",
@@ -2466,7 +3813,31 @@
         ],
         "stardustBonus4x": true,
         "dateLabel": "January 26 - February 2"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "valueBadge": "4×",
+            "iconAsset": "/images/items/stardust.svg",
+            "shortLabel": {
+              "cs": "Stardust",
+              "en": "Stardust",
+              "ja": "ほしのすな",
+              "ru": "Звёздная пыль"
+            },
+            "category": "stardust"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2506,7 +3877,30 @@
     },
     "source": "pokemongo.com",
     "extraData": {
-      "isSaveTheDate": true
+      "isSaveTheDate": true,
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
+      }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2553,7 +3947,30 @@
         ],
         "stardustBonus4x": false,
         "dateLabel": "February 2 - February 9"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2593,7 +4010,30 @@
     },
     "source": "pokemongo.com",
     "extraData": {
-      "isSaveTheDate": true
+      "isSaveTheDate": true,
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "single-feature"
+      }
+    },
+    "summaryArchetype": "single-feature",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2641,7 +4081,30 @@
         ],
         "stardustBonus4x": false,
         "dateLabel": "February 9 - February 16"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2681,7 +4144,30 @@
     },
     "source": "pokemongo.com",
     "extraData": {
-      "isSaveTheDate": true
+      "isSaveTheDate": true,
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "raid-max"
+      }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2719,7 +4205,32 @@
         "Выбор одного из трёх путей временного исследования: Explore, Catch или Battle"
       ]
     },
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 0,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
+      }
+    }
   },
   {
     "eventID": "gbl-2027-02-16-master-league-mega-edition",
@@ -2766,7 +4277,31 @@
         ],
         "stardustBonus4x": true,
         "dateLabel": "February 16 - February 23"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "valueBadge": "4×",
+            "iconAsset": "/images/items/stardust.svg",
+            "shortLabel": {
+              "cs": "Stardust",
+              "en": "Stardust",
+              "ja": "ほしのすな",
+              "ru": "Звёздная пыль"
+            },
+            "category": "stardust"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2808,7 +4343,47 @@
         "Exclusive Special Research & boosted Shiny odds"
       ]
     },
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "festival",
+    "scope": {
+      "type": "in-person",
+      "regions": [
+        "Los Angeles",
+        "Kaohsiung"
+      ],
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "valueBadge": "✨+",
+            "iconAsset": "/images/items/shiny-sparkle.svg",
+            "shortLabel": {
+              "cs": "Shiny šance",
+              "en": "Shiny Odds",
+              "ja": "色違い確率",
+              "ru": "Шанс Shiny"
+            },
+            "category": "shiny"
+          },
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 25,
+        "scopeType": "in-person",
+        "summaryArchetype": "festival"
+      }
+    }
   },
   {
     "eventID": "gbl-2027-02-23-great-league-mega-edition",
@@ -2856,7 +4431,31 @@
         ],
         "stardustBonus4x": true,
         "dateLabel": "February 23 - March 2"
+      },
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "valueBadge": "4×",
+            "iconAsset": "/images/items/stardust.svg",
+            "shortLabel": {
+              "cs": "Stardust",
+              "en": "Stardust",
+              "ja": "ほしのすな",
+              "ru": "Звёздная пыль"
+            },
+            "category": "stardust"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2898,6 +4497,42 @@
         "Regional raids, habitats, Special Research & Shiny debuts"
       ]
     },
-    "source": "pokemongo.com"
+    "source": "pokemongo.com",
+    "summaryArchetype": "festival",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
+    },
+    "extraData": {
+      "summaryPreview": {
+        "featuredPokemon": [],
+        "topBonuses": [
+          {
+            "valueBadge": "✨+",
+            "iconAsset": "/images/items/shiny-sparkle.svg",
+            "shortLabel": {
+              "cs": "Shiny šance",
+              "en": "Shiny Odds",
+              "ja": "色違い確率",
+              "ru": "Шанс Shiny"
+            },
+            "category": "shiny"
+          },
+          {
+            "iconAsset": "/images/items/poke-ball.svg",
+            "shortLabel": {
+              "cs": "Event bonus",
+              "en": "Event Bonus",
+              "ja": "イベント特典",
+              "ru": "Бонус события"
+            },
+            "category": "general"
+          }
+        ],
+        "grindScore": 17,
+        "scopeType": "global",
+        "summaryArchetype": "festival"
+      }
+    }
   }
 ]

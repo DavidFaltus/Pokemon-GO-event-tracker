@@ -1,0 +1,351 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import type { EventData } from './EventCard';
+
+const exportAsPngMock = vi.fn(async () => {});
+
+vi.mock('../hooks/useInfographicExport', () => ({
+  useInfographicExport: () => ({
+    posterRef: { current: null },
+    isExporting: false,
+    exportSuccess: false,
+    exportAsPng: exportAsPngMock,
+  }),
+}));
+
+import { EventInfographic } from './EventInfographic';
+
+const sampleSpecialEvent: EventData = {
+  eventID: 'pokemon-go-fest-test-2026',
+  name: 'Pokémon GO Fest Test',
+  eventType: 'event',
+  heading: 'Event',
+  link: 'https://pokemongo.com/en/news/test',
+  image: '/images/banners/default.svg',
+  start: '2026-07-10T10:00:00Z',
+  end: '2026-07-12T18:00:00Z',
+  editorialSummary: {
+    cs: 'Dlouhý odstavcový text který nikdy nepatří na infografiku.',
+    en: 'Long marketing prose paragraph that must NEVER appear on the 4:5 poster summary.',
+    ja: '長文マーケティングテキスト',
+    ru: 'Длинный абзац текста',
+  },
+};
+
+const sampleSpecialDetails = {
+  shortTagline: {
+    cs: 'Globální festival s Mega Rayquazou a 2× Candy',
+    en: 'Global festival with Mega Rayquaza & 2× Candy',
+    ja: 'メガレックウザ＆アメ2倍のグローバルイベント',
+    ru: 'Глобальный фестиваль с Мега Рейквазой и 2× конфет',
+  },
+  scope: {
+    type: 'global' as const,
+    ticketMode: 'optional-ticket' as const,
+  },
+  highlights: {
+    pveTopPicks: ['Mega Rayquaza (Czech legacy prose wall that must NOT be rendered)'],
+    pvpTopPicks: ['Clodsire (Czech legacy prose wall that must NOT be rendered)'],
+    mustDoBonuses: ['2× Catch Candy'],
+    grindScore: 'S' as const,
+    valueMeter: {
+      shinyScore: 3 as const,
+      pvpScore: 2 as const,
+      pveScore: 3 as const,
+      farmScore: 3 as const,
+      shinyCount: 8,
+      debutCount: 2,
+    },
+    priorityTargets: [
+      {
+        name: 'Mega Rayquaza',
+        image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10079.png',
+        isShinyAvailable: true,
+        source: 'raid' as const,
+        reasonTag: 'pve-top' as const,
+        meta: {
+          dexId: 384,
+          types: ['Dragon', 'Flying'],
+          formBadge: 'mega' as const,
+          hundoCp: { l20: 2191, l25: 2739 },
+          pve: { tier: 'S' as const, type: 'Flying', typeRank: 1 },
+        },
+      },
+      {
+        name: 'Paldean Wooper',
+        image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10253.png',
+        isShinyAvailable: true,
+        source: 'wild' as const,
+        reasonTag: 'shiny-debut' as const,
+        meta: {
+          dexId: 194,
+          types: ['Poison', 'Ground'],
+          isShinyDebut: true,
+          pvp: { league: 'GL' as const, rank: 16, score: 92, evolvedFrom: 'Clodsire' },
+        },
+      },
+    ],
+  },
+  bonuses: [
+    {
+      text: { cs: '2× Candy za chytání', en: '2× Catch Candy', ja: '捕獲時のアメ2倍', ru: '2× конфет за поимку' },
+      shortLabel: { cs: 'Candy za chytání', en: 'Catch Candy', ja: '捕獲アメ', ru: 'Конфеты' },
+      valueBadge: '2×',
+      iconAsset: '/images/items/rare-candy.svg',
+      tier: 'free' as const,
+      icon: '🍬',
+    },
+  ],
+  spawns: [
+    {
+      name: 'Pikachu',
+      image: '/images/items/poke-ball.svg',
+      isShinyAvailable: true,
+      habitat: { cs: 'Louka', en: 'Meadow', ja: '草原', ru: 'Луг' },
+      meta: { dexId: 25, types: ['Electric'] },
+    },
+    {
+      name: 'Beldum',
+      image: '/images/items/poke-ball.svg',
+      isShinyAvailable: true,
+      habitat: { cs: 'Les', en: 'Forest', ja: '森', ru: 'Лес' },
+      meta: { dexId: 374, types: ['Steel', 'Psychic'], pve: { tier: 'A' as const, type: 'Steel', typeRank: 5 } },
+    },
+  ],
+  raids: [
+    {
+      tier: 'mega',
+      list: [
+        {
+          name: 'Mega Rayquaza',
+          canBeShiny: true,
+          meta: {
+            dexId: 384,
+            types: ['Dragon', 'Flying'],
+            hundoCp: { l20: 2191, l25: 2739 },
+            raidDifficulty: { tier: 'hard-group', players: '5+ Players', topCounters: ['Mamoswine', 'Baxcalibur'] },
+          },
+        },
+      ],
+    },
+  ],
+  featuredAttacks: [
+    {
+      pokemonName: 'Metagross',
+      moveName: 'Meteor Mash',
+      moveType: 'Steel',
+      acquisition: 'evolve' as const,
+      isEliteMove: true,
+    },
+  ],
+  eggs: [
+    {
+      distance: '7km',
+      contents: [{ name: 'Larvesta', image: '/images/items/poke-ball.svg', isShinyAvailable: true, meta: { dexId: 636, types: ['Bug', 'Fire'], hundoCp: { l20: 848 } } }],
+    },
+  ],
+  research: [
+    {
+      task: { cs: 'Protoč 5 PokéStopů', en: 'Spin 5 PokéStops', ja: 'ポケストップ5回', ru: 'Покрути 5 покестопов' },
+      reward: 'Beldum',
+      rewardItems: [
+        { name: 'Beldum', kind: 'pokemon' as const, image: '/images/items/poke-ball.svg', isShinyAvailable: true, l15MaxCp: 418 },
+      ],
+    },
+  ],
+};
+
+describe('EventInfographic Phase 2 visual-first redesign', () => {
+  beforeEach(() => {
+    exportAsPngMock.mockClear();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('defaults to Overview Summary Cut with ValueMeter, Top Priority Tiles, BonusIconPills, and ZERO prose walls', () => {
+    const { container } = render(
+      <EventInfographic event={sampleSpecialEvent} lang="en" specialDetails={sampleSpecialDetails} />
+    );
+
+    expect(screen.getByRole('button', { name: /1\. Overview & Bonuses/i }).className).toContain('active');
+    // Tagline shown, editorial prose wall NOT shown, old Czech bullet wall NOT shown
+    expect(screen.getByText('Global festival with Mega Rayquaza & 2× Candy')).toBeInTheDocument();
+    expect(screen.queryByText(/Long marketing prose/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Czech legacy prose wall/i)).not.toBeInTheDocument();
+
+    // Value Meter & Priority Targets rendered
+    expect(container.querySelector('.ei-value-meter-bar')).not.toBeNull();
+    expect(screen.getByText('TOP TARGETS TO HUNT')).toBeInTheDocument();
+    expect(screen.getByText('Mega Rayquaza')).toBeInTheDocument();
+    expect(screen.getByText('#1 Flying')).toBeInTheDocument();
+    expect(screen.getByText('GL #16')).toBeInTheDocument();
+    expect(screen.getByText('2×')).toBeInTheDocument();
+    expect(screen.getByText('Catch Candy')).toBeInTheDocument();
+  });
+
+  it('renders localized habitat counts, Mega Raid types + Hundo CP + counters, and visual Research/Attacks with zero Czech leaks', () => {
+    const { container, rerender } = render(
+      <EventInfographic event={sampleSpecialEvent} lang="en" specialDetails={sampleSpecialDetails} />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /2\. Spawns & Habitats/i }));
+    expect(screen.queryByText(/Pokémonů/i)).not.toBeInTheDocument();
+    expect(screen.getAllByText('1 Pokémon').length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /3\. Mega Raids & Bosses/i }));
+    const typesRow = container.querySelector('.ei-mega-types');
+    expect(typesRow?.textContent).toContain('Dragon');
+    expect(typesRow?.textContent).toContain('Flying');
+    expect(screen.getByText(/L20 2191/)).toBeInTheDocument();
+    expect(container.querySelectorAll('.ei-counter-mini-img').length).toBe(2);
+
+    fireEvent.click(screen.getByRole('button', { name: /4\. Research & Moves/i }));
+    expect(screen.queryByText(/získá útok/i)).not.toBeInTheDocument();
+    expect(screen.getByText('Meteor Mash')).toBeInTheDocument();
+    expect(screen.getByText('Evolve')).toBeInTheDocument();
+    expect(screen.getByText('L15 418')).toBeInTheDocument();
+
+    rerender(<EventInfographic event={sampleSpecialEvent} lang="ru" specialDetails={sampleSpecialDetails} />);
+    fireEvent.click(screen.getByRole('button', { name: /2\. Спавны и биомы/i }));
+    expect(screen.getAllByText('1 покемонов').length).toBeGreaterThan(0);
+  });
+
+  it('exports all 4 slides sequentially when clicking Download All Parts', async () => {
+    render(<EventInfographic event={sampleSpecialEvent} lang="en" specialDetails={sampleSpecialDetails} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Download All Parts/i }));
+
+    await waitFor(() => expect(exportAsPngMock).toHaveBeenCalledTimes(4), { timeout: 3000 });
+    const exportedNames = exportAsPngMock.mock.calls.map((c: any) => c[0]);
+    expect(exportedNames[0]).toContain('_overview_4x5');
+    expect(exportedNames[1]).toContain('_spawns_4x5');
+    expect(exportedNames[2]).toContain('_raids_4x5');
+    expect(exportedNames[3]).toContain('_research_4x5');
+  });
+
+  it('applies ei-density-sparse, hero spotlight tiles, and expanded 12-16 preview pool on sparse overview events', () => {
+    const sparseDetails = {
+      highlights: {
+        priorityTargets: [sampleSpecialDetails.highlights.priorityTargets[0]],
+        valueMeter: { shinyScore: 2 as const, pveScore: 3 as const, pvpScore: 0 as const, farmScore: 1 as const },
+      },
+      bonuses: [],
+      spawns: Array.from({ length: 12 }, (_, idx) => ({
+        name: `SpawnMon${idx + 1}`,
+        image: '/images/items/poke-ball.svg',
+        isShinyAvailable: idx % 2 === 0,
+      })),
+      eggs: [
+        {
+          distance: '7km',
+          contents: [
+            { name: 'EggMon1', image: '/images/items/poke-ball.svg', isShinyAvailable: true },
+            { name: 'EggMon2', image: '/images/items/poke-ball.svg', isShinyAvailable: false },
+          ],
+        },
+      ],
+      research: [
+        {
+          task: { en: 'Catch 5 Pokémon' },
+          rewardItems: [
+            { name: 'ResearchMon1', kind: 'pokemon' as const, image: '/images/items/poke-ball.svg', isShinyAvailable: true },
+          ],
+        },
+      ],
+      featuredAttacks: [
+        { pokemonName: 'AttackMon1', moveName: 'Blast Burn', moveType: 'Fire', acquisition: 'evolve' as const },
+      ],
+    };
+
+    const { container } = render(
+      <EventInfographic event={sampleSpecialEvent} lang="en" specialDetails={sparseDetails} />
+    );
+
+    const body = container.querySelector('.ei-body');
+    expect(body).toHaveClass('ei-density-sparse');
+    expect(body?.getAttribute('data-density')).toBe('sparse');
+
+    // Solo priority target scales up to hero variant
+    expect(container.querySelectorAll('.ei-priority-grid .pst-hero').length).toBe(1);
+
+    // Zero bonuses -> expanded 16-slot preview pool pulling spawns, eggs, research rewardItems & featuredAttacks
+    const previewGrid = container.querySelector('.ei-mini-preview-grid');
+    expect(previewGrid?.getAttribute('data-capacity')).toBe('16');
+    expect(container.querySelectorAll('.ei-mini-avatar').length).toBe(16);
+  });
+
+  it('applies ei-density-dense and keeps overview compact and clip-free on dense events', () => {
+    const denseDetails = {
+      highlights: {
+        valueMeter: { shinyScore: 3 as const, pveScore: 3 as const, pvpScore: 3 as const, farmScore: 3 as const },
+        priorityTargets: [
+          { name: 'Rayquaza', isShinyAvailable: true, source: 'raid' as const, reasonTag: 'pve-top' as const, meta: { dexId: 384, types: ['Dragon'] } },
+          { name: 'Groudon', isShinyAvailable: true, source: 'raid' as const, reasonTag: 'pve-top' as const, meta: { dexId: 383, types: ['Ground'] } },
+          { name: 'Kyogre', isShinyAvailable: true, source: 'raid' as const, reasonTag: 'pve-top' as const, meta: { dexId: 382, types: ['Water'] } },
+          { name: 'Mewtwo', isShinyAvailable: true, source: 'raid' as const, reasonTag: 'pve-top' as const, meta: { dexId: 150, types: ['Psychic'] } },
+        ],
+      },
+      bonuses: Array.from({ length: 6 }, (_, i) => ({
+        text: { en: `2× Bonus ${i + 1}` },
+        shortLabel: { en: `Bonus ${i + 1}` },
+        valueBadge: '2×',
+        iconAsset: '/images/items/stardust.svg',
+      })),
+      spawns: Array.from({ length: 15 }, (_, idx) => ({
+        name: `DenseSpawn${idx + 1}`,
+        image: '/images/items/poke-ball.svg',
+        isShinyAvailable: true,
+      })),
+    };
+
+    const { container } = render(
+      <EventInfographic event={sampleSpecialEvent} lang="en" specialDetails={denseDetails} />
+    );
+
+    const body = container.querySelector('.ei-body');
+    expect(body).toHaveClass('ei-density-dense');
+    expect(body?.getAttribute('data-density')).toBe('dense');
+    expect(container.querySelectorAll('.ei-priority-grid .pst-spotlight').length).toBe(4);
+
+    // Dense overview caps preview pool to 6 slots (5 avatars + 1 "+N more" pill)
+    const previewGrid = container.querySelector('.ei-mini-preview-grid');
+    expect(previewGrid?.getAttribute('data-capacity')).toBe('6');
+    expect(container.querySelectorAll('.ei-mini-avatar').length).toBe(5);
+    expect(container.querySelector('.ei-mini-more-pill')).not.toBeNull();
+
+    // Switch to Spawns slide (15 spawns -> dense 4-col compact grid)
+    fireEvent.click(screen.getByRole('button', { name: /2\. Spawns & Habitats/i }));
+    expect(container.querySelector('.ei-body')).toHaveClass('ei-density-dense');
+    expect(container.querySelector('.ei-compact-tiles-grid.cols-4')).not.toBeNull();
+  });
+
+  it('scales detail slides adaptively for sparse raids (1 Mega boss) and sparse spawns (2 spawns)', () => {
+    const sparseDetailSlides = {
+      highlights: { priorityTargets: [sampleSpecialDetails.highlights.priorityTargets[0]] },
+      bonuses: sampleSpecialDetails.bonuses,
+      spawns: [
+        { name: 'Pikachu', image: '/images/items/poke-ball.svg', isShinyAvailable: true },
+        { name: 'Eevee', image: '/images/items/poke-ball.svg', isShinyAvailable: true },
+      ],
+      raids: sampleSpecialDetails.raids,
+    };
+
+    const { container } = render(
+      <EventInfographic event={sampleSpecialEvent} lang="en" specialDetails={sparseDetailSlides} />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /2\. Spawns & Habitats/i }));
+    expect(container.querySelector('.ei-body')).toHaveClass('ei-density-sparse');
+    expect(container.querySelector('.ei-compact-tiles-grid.cols-2')).not.toBeNull();
+    expect(container.querySelectorAll('.ei-section-spawns .pst-hero').length).toBe(2);
+
+    fireEvent.click(screen.getByRole('button', { name: /3\. Mega Raids & Bosses/i }));
+    expect(container.querySelector('.ei-body')).toHaveClass('ei-density-sparse');
+    expect(container.querySelector('.ei-mega-grid.count-1.mega-only')).not.toBeNull();
+  });
+});

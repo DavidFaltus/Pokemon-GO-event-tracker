@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Hero 4-point starburst sparkle -->
+  <path d="M27 12Q29.8 31.2 49 34Q29.8 36.8 27 56Q24.2 36.8 5 34Q24.2 31.2 27 12Z" fill="#ffffff"/>
+  <!-- Medium upper-right 4-point starburst -->
+  <path d="M48 7Q49.4 15.6 58 17Q49.4 18.4 48 27Q46.6 18.4 38 17Q46.6 15.6 48 7Z" fill="#ffffff" fill-opacity="0.85"/>
+  <!-- Small lower-right 4-point starburst -->
+  <path d="M49 42Q50.1 47.9 56 49Q50.1 50.1 49 56Q47.9 50.1 42 49Q47.9 47.9 49 42Z" fill="#ffffff" fill-opacity="0.65"/>
+  <!-- Subtle balancing star glint -->
+  <circle cx="13" cy="17" r="2.4" fill="#ffffff" fill-opacity="0.58"/>
+</svg>

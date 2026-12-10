@@ -2,12 +2,13 @@
 
 import './index.css';
 import './App.css';
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { useNotifications } from './hooks/useNotifications';
 import { EventCard } from './components/EventCard';
 import type { EventData } from './components/EventCard';
-import { NotificationSettings } from './components/NotificationSettings';
 import type { VisibleEventsPreference } from './components/NotificationSettings';
+const NotificationSettings = dynamic(() => import('./components/NotificationSettings').then(m => ({ default: m.NotificationSettings })));
 import { translations } from './data/translations';
 import type { Language } from './data/translations';
 import { apiFetch } from './config';
@@ -20,22 +21,26 @@ import { LegalModals, type LegalModalType } from './components/LegalModals';
 import { RotationReportModal, type RotationCategory } from './components/RotationReportModal';
 import { useTheme } from './context/ThemeContext';
 
-// Direct imports for public SEO views so Next.js SSG renders full semantic HTML without hidden Suspense boundaries
-import { RaidView } from './components/RaidView';
-import { RocketGuide } from './components/RocketGuide';
-import { TimelineView } from './components/TimelineView';
-import { DittoEggsView } from './components/DittoEggsView';
-import { PokemonRankingsView } from './components/PokemonRankingsView';
-import { PokedexView } from './components/PokedexView';
-import { FilterGeneratorView } from './components/FilterGeneratorView';
+// Code-split secondary views via next/dynamic (ssr: true by default so Next.js SSG renders full semantic HTML
+// while keeping the homepage JS bundle lean instead of shipping 12+ MB of Rankings/Pokédex/Guides JSON eagerly).
+const RaidView = dynamic(() => import('./components/RaidView').then(m => ({ default: m.RaidView })));
+const RocketGuide = dynamic(() => import('./components/RocketGuide').then(m => ({ default: m.RocketGuide })));
+const TimelineView = dynamic(() => import('./components/TimelineView').then(m => ({ default: m.TimelineView })));
+const DittoEggsView = dynamic(() => import('./components/DittoEggsView').then(m => ({ default: m.DittoEggsView })));
+const PokemonRankingsView = dynamic(() => import('./components/PokemonRankingsView').then(m => ({ default: m.PokemonRankingsView })));
+const PokedexView = dynamic(() => import('./components/PokedexView').then(m => ({ default: m.PokedexView })));
+const FilterGeneratorView = dynamic(() => import('./components/FilterGeneratorView').then(m => ({ default: m.FilterGeneratorView })));
 import { PokeballLogo } from './components/PokeballLogo';
-import { GuidesView } from './components/GuidesView';
-import { FriendFinderView } from './components/FriendFinderView';
-import { FieldResearchView } from './components/FieldResearchView';
-import { DownloadAppView } from './components/DownloadAppView';
-import { NotFoundView } from './components/NotFoundView';
+const GuidesView = dynamic(() => import('./components/GuidesView').then(m => ({ default: m.GuidesView })));
+const FriendFinderView = dynamic(() => import('./components/FriendFinderView').then(m => ({ default: m.FriendFinderView })));
+const FieldResearchView = dynamic(() => import('./components/FieldResearchView').then(m => ({ default: m.FieldResearchView })));
+const DownloadAppView = dynamic(() => import('./components/DownloadAppView').then(m => ({ default: m.DownloadAppView })));
+const NotFoundView = dynamic(() => import('./components/NotFoundView').then(m => ({ default: m.NotFoundView })));
 
-const AdminPanelView = lazy(() => import('./components/AdminPanelView').then(m => ({ default: m.AdminPanelView })));
+const AdminPanelView = dynamic(
+  () => import('./components/AdminPanelView').then(m => ({ default: m.AdminPanelView })),
+  { ssr: false }
+);
 
 type TabType = 'events' | 'guides' | 'friends' | 'raid' | 'rocket' | 'ditto' | 'eggs' | 'ranking' | 'pokedex' | 'filter' | 'settings' | 'admin' | 'download' | 'research' | '404';
 

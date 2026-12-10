@@ -1,12 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="pass" x1="8" y1="14" x2="56" y2="50" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#22c55e"/>
-      <stop offset="50%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#059669"/>
-    </linearGradient>
-  </defs>
-  <path d="M10 18a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v8a6 6 0 0 0 0 12v8a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4v-8a6 6 0 0 0 0-12v-8z" fill="url(#pass)" stroke="#bbf7d0" stroke-width="2.5"/>
-  <circle cx="32" cy="32" r="10" fill="#064e3b" fill-opacity="0.45" stroke="#ecfdf5" stroke-width="2"/>
-  <path d="M32 25l2.2 4.6 5.1.7-3.7 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.7-3.5 5.1-.7L32 25z" fill="#facc15"/>
+  <!-- Notched premium ticket silhouette with 5-point star & side frame cutouts -->
+  <path fill-rule="evenodd" d="M12 15H52C54.76 15 57 17.24 57 20V26.5C53.96 26.5 51.5 28.96 51.5 32C51.5 35.04 53.96 37.5 57 37.5V44C57 46.76 54.76 49 52 49H12C9.24 49 7 46.76 7 44V37.5C10.04 37.5 12.5 35.04 12.5 32C12.5 28.96 10.04 26.5 7 26.5V20C7 17.24 9.24 15 12 15ZM32 20.5L34.82 28.12L42.94 28.45L36.57 33.48L38.76 41.3L32 36.8L25.24 41.3L27.43 33.48L21.06 28.45L29.18 28.12L32 20.5ZM16.5 21.5C15.67 21.5 15 22.17 15 23V41C15 41.83 15.67 42.5 16.5 42.5C17.33 42.5 18 41.83 18 41V23C18 22.17 17.33 21.5 16.5 21.5ZM47.5 21.5C46.67 21.5 46 22.17 46 23V41C46 41.83 46.67 42.5 47.5 42.5C48.33 42.5 49 41.83 49 41V23C49 22.17 48.33 21.5 47.5 21.5Z" fill="#ffffff"/>
 </svg>

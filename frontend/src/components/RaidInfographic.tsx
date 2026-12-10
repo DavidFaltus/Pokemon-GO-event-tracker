@@ -84,6 +84,7 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
     if (event.eventType === 'raid-hour') return 2; // 2 = Raid Hour
     return 1; // 1 = Raid Rotation
   });
+  const [isBulkExporting, setIsBulkExporting] = useState<boolean>(false);
   const [selectedBossIndex, setSelectedBossIndex] = useState<number>(0);
   const isEditing = isAdmin && editor.isEditing;
 
@@ -175,7 +176,7 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
   const topCountersList = getAccurateRaidCounters(primaryBossName, 7);
 
   // Format dates for Slide 1 (Raid Rotation)
-  const { dateStr, timeStr } = formatEventDateRange(event.start, event.end, 'en');
+  const { dateStr, timeStr } = formatEventDateRange(event.start, event.end, lang);
 
   // Exact Raid Hour Date Calculation for Slide 2 (Raid Hour)
   const getRaidHourInfo = () => {
@@ -183,13 +184,13 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
       const { dateStr: rhDate, timeStr: rhTime } = formatEventDateRange(
         (event.extraData as any).raidHourDate,
         (event.extraData as any).raidHourEnd || (event.extraData as any).raidHourDate,
-        'en'
+        lang
       );
-      return { dateStr: rhDate, timeStr: rhTime || '18:00 - 19:00' };
+      return { dateStr: rhDate, timeStr: rhTime || '18:00 – 19:00' };
     }
 
     if (event.eventType === 'raid-hour') {
-      return { dateStr, timeStr: timeStr || '18:00 - 19:00' };
+      return { dateStr, timeStr: timeStr || '18:00 – 19:00' };
     }
 
     // For multi-day raid rotation, calculate Wednesday 18:00 - 19:00
@@ -201,25 +202,53 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
     }
     if (wednesday > end) wednesday = new Date(start);
 
-    const rhFormatted = formatEventDateRange(wednesday.toISOString(), wednesday.toISOString(), 'en').dateStr;
-    return { dateStr: rhFormatted, timeStr: '18:00 - 19:00' };
+    const rhFormatted = formatEventDateRange(wednesday.toISOString(), wednesday.toISOString(), lang).dateStr;
+    return { dateStr: rhFormatted, timeStr: lang === 'en' ? '6:00 PM – 7:00 PM' : '18:00 – 19:00' };
   };
 
   const raidHourInfo = getRaidHourInfo();
 
-  // Single Slide Download Helper
-  ;
+  const waitForSlideRender = () =>
+    new Promise<void>((resolve) => {
+      if (typeof requestAnimationFrame !== 'undefined') {
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 140)));
+      } else {
+        setTimeout(resolve, 140);
+      }
+    });
+
+  const bossFileSlug = primaryBossName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'boss';
 
   // Download Current Slide
   const handleDownloadCurrent = async () => {
     editor.setIsExporting(true);
-    await exportAsPng(`pogo_raid_${activeSlide}_4x5`);
+    await exportAsPng(`pogo_raid_${bossFileSlug}_slide${activeSlide}_4x5`, { lang });
     editor.setIsExporting(false);
   };
 
-  // Bulk Download All 3 Slides
+  // Bulk Download All 3 Slides Sequentially
   const handleDownloadAll = async () => {
-    await handleDownloadCurrent();
+    if (isExporting || isBulkExporting) return;
+    const previousSlide = activeSlide;
+    const slides = [1, 2, 3];
+    setIsBulkExporting(true);
+    editor.setIsExporting(true);
+    try {
+      for (let i = 0; i < slides.length; i++) {
+        const slideNum = slides[i];
+        setActiveSlide(slideNum);
+        await waitForSlideRender();
+        const isLast = i === slides.length - 1;
+        await exportAsPng(`pogo_raid_${bossFileSlug}_slide${slideNum}_4x5`, {
+          lang,
+          skipSuccessToast: !isLast,
+        });
+      }
+    } finally {
+      setActiveSlide(previousSlide);
+      editor.setIsExporting(false);
+      setIsBulkExporting(false);
+    }
   };
 
   return (
@@ -700,20 +729,28 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
         <button 
           className={`raid-download-btn ${exportSuccess ? 'success' : ''}`}
           onClick={handleDownloadCurrent}
-          disabled={isExporting}
+          disabled={isExporting || isBulkExporting}
         >
           <Download size={15} />
-          {exportSuccess ? (lang === 'cs' ? 'Uloženo!' : 'Saved PNG!') : (lang === 'cs' ? 'Stáhnout Infografiku' : 'Download Infographic')}
+          {exportSuccess
+            ? (lang === 'cs' ? 'Uloženo!' : lang === 'ja' ? '保存しました！' : lang === 'ru' ? 'Сохранено!' : 'Saved PNG!')
+            : (lang === 'cs' ? 'Stáhnout Infografiku' : lang === 'ja' ? 'インフォグラフィック保存' : lang === 'ru' ? 'Скачать инфографику' : 'Download Infographic')}
         </button>
 
         {showTabs && (
           <button 
             className="raid-download-btn bulk"
             onClick={handleDownloadAll}
-            disabled={isExporting}
+            disabled={isExporting || isBulkExporting}
           >
             <Layers size={15} />
-            Download All 3 Infographics (PNG Package)
+            {lang === 'cs'
+              ? 'Stáhnout všechny 3 infografiky (PNG)'
+              : lang === 'ja'
+                ? '全3スライドを保存 (PNG)'
+                : lang === 'ru'
+                  ? 'Скачать все 3 инфографики (PNG)'
+                  : 'Download All 3 Infographics (PNG Package)'}
           </button>
         )}
       </div>

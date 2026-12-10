@@ -51,7 +51,11 @@ describe('Form-Aware Pokémon Artwork & Synthesized Event Details', () => {
     expect(resolveCleanPokemonSprite('Premium Battle Pass, Metagross encounter')).toContain(
       '/official-artwork/376.png'
     );
-    expect(resolveCleanPokemonSprite('Rare Candy')).toContain('/items/rare-candy.png');
+    expect(resolveCleanPokemonSprite('Rare Candy')).toBe('/images/items/rare-candy.svg');
+    expect(resolveCleanPokemonSprite('Super Incubator')).toBe('/images/items/super-incubator.svg');
+    expect(resolveCleanPokemonSprite('Star Piece')).toBe('/images/items/star-piece.svg');
+    expect(resolveCleanPokemonSprite('Premium Battle Pass')).toBe('/images/items/premium-battle-pass.svg');
+    expect(resolveCleanPokemonSprite('Candy XL')).toBe('/images/items/candy-xl.svg');
   });
 
   it('populates images across raids, spawns, debuts, eggs, and research with non-shiny default artwork', async () => {

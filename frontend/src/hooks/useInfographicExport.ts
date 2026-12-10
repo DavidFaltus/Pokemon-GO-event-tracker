@@ -1,29 +1,44 @@
 import { useRef, useState, RefObject } from 'react';
 import { toPng } from 'html-to-image';
-import { getFontEmbedCSS, disableTextClipping } from '../utils/exportPoster';
+import {
+  getFontEmbedCSS,
+  disableTextClipping,
+  resolveFontScriptProfile,
+  getExportFontFamilyStack,
+} from '../utils/exportPoster';
 import { fetchImageAsBase64 } from '../utils/imageResolver';
+import type { Language } from '../data/translations';
+
+export interface ExportAsPngOptions {
+  lang?: Language;
+  /** When exporting multiple slides sequentially, keep isExporting managed by caller or allow chained calls */
+  skipSuccessToast?: boolean;
+}
 
 export interface UseInfographicExportResult {
   /** Ref to attach to the poster container div */
-  posterRef: RefObject<HTMLDivElement>;
+  posterRef: RefObject<HTMLDivElement | null>;
   /** Whether export is currently in progress */
   isExporting: boolean;
-  /** Whether the last export succeeded (resets after 2s) */
+  /** Whether the last export succeeded (resets after 3s) */
   exportSuccess: boolean;
   /** Call this to trigger the PNG export + download */
-  exportAsPng: (filename: string) => Promise<void>;
+  exportAsPng: (filename: string, options?: ExportAsPngOptions) => Promise<void>;
 }
 
 export function useInfographicExport(): UseInfographicExportResult {
   const posterRef = useRef<HTMLDivElement>(null);
+  const isExportingRef = useRef(false);
   const [isExporting, setIsExporting] = useState(false);
   const [exportSuccess, setExportSuccess] = useState(false);
 
-  const exportAsPng = async (filename: string) => {
-    if (!posterRef.current || isExporting) return;
+  const exportAsPng = async (filename: string, options?: ExportAsPngOptions) => {
+    if (!posterRef.current || isExportingRef.current) return;
+    isExportingRef.current = true;
     setIsExporting(true);
-    await new Promise(r => setTimeout(r, 120));
+    await new Promise((r) => setTimeout(r, 120));
     if (!posterRef.current) {
+      isExportingRef.current = false;
       setIsExporting(false);
       return;
     }
@@ -62,13 +77,15 @@ export function useInfographicExport(): UseInfographicExportResult {
       if (!posterRef.current) return;
 
       restoreClipping = disableTextClipping(posterNode);
-      const fontEmbedCSS = await getFontEmbedCSS();
-      
+      const textSample = posterNode.textContent || '';
+      const fontProfile = resolveFontScriptProfile(options?.lang, textSample);
+      const fontEmbedCSS = await getFontEmbedCSS({ lang: options?.lang, textSample });
+
       const rect = posterNode.getBoundingClientRect();
       const w = Math.round(rect.width) || posterNode.offsetWidth || 480;
       const h = Math.round(w * 1.25);
 
-      const dataUrl = await toPng(posterNode, { 
+      const dataUrl = await toPng(posterNode, {
         cacheBust: false,
         skipFonts: !fontEmbedCSS,
         fontEmbedCSS: fontEmbedCSS || undefined,
@@ -98,10 +115,10 @@ export function useInfographicExport(): UseInfographicExportResult {
           height: `${h}px`,
           maxWidth: `${w}px`,
           minWidth: `${w}px`,
-          fontFamily: "'Outfit', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          fontFamily: getExportFontFamilyStack(fontProfile),
           margin: '0',
           transform: 'none',
-        }
+        },
       });
 
       const link = document.createElement('a');
@@ -115,8 +132,10 @@ export function useInfographicExport(): UseInfographicExportResult {
         }
       }, 500);
 
-      setExportSuccess(true);
-      setTimeout(() => setExportSuccess(false), 3000);
+      if (!options?.skipSuccessToast) {
+        setExportSuccess(true);
+        setTimeout(() => setExportSuccess(false), 3000);
+      }
     } catch (err) {
       console.error('Export failed', err);
     } finally {
@@ -127,6 +146,7 @@ export function useInfographicExport(): UseInfographicExportResult {
       if (restoreClipping) {
         restoreClipping();
       }
+      isExportingRef.current = false;
       setIsExporting(false);
     }
   };

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#080b18"/>
+      <stop offset="48%" stop-color="#1e1145"/>
+      <stop offset="100%" stop-color="#0d223d"/>
+    </linearGradient>
+    <radialGradient id="festGlow" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.42"/>
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="78%" stop-color="#facc15" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#060709" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="prism" x1="220" y1="70" x2="420" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#facc15"/>
+      <stop offset="35%" stop-color="#f472b6"/>
+      <stop offset="68%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="320" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#c084fc" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" rx="20" fill="url(#bg)"/>
+  <rect width="640" height="320" rx="20" fill="url(#festGlow)"/>
+  <path d="M0 270 Q170 190 320 230 T640 160" stroke="url(#prism)" stroke-width="2" opacity="0.32"/>
+  <path d="M0 120 Q180 185 320 140 T640 205" stroke="url(#prism)" stroke-width="1.5" opacity="0.22"/>
+  <polygon points="80,320 260,0 320,0 160,320" fill="url(#beam)"/>
+  <polygon points="480,320 360,0 415,0 560,320" fill="url(#beam)"/>
+  <circle cx="320" cy="160" r="96" stroke="url(#prism)" stroke-width="2.5" stroke-dasharray="10 8" opacity="0.72"/>
+  <circle cx="320" cy="160" r="74" fill="#131726" fill-opacity="0.84" stroke="url(#prism)" stroke-width="4"/>
+  <path d="M320 112c4.5 29.5 14.5 43.5 44 48-29.5 4.5-39.5 18.5-44 48-4.5-29.5-14.5-43.5-44-48 29.5-4.5 39.5-18.5 44-48z" fill="url(#prism)"/>
+  <circle cx="320" cy="160" r="14" fill="#131726" stroke="#fef08a" stroke-width="3"/>
+  <circle cx="320" cy="160" r="5" fill="#facc15"/>
+  <path d="M116 74l4.5 11.5 11.5 4.5-11.5 4.5-4.5 11.5-4.5-11.5-11.5-4.5 11.5-4.5 4.5-11.5z" fill="#facc15"/>
+  <path d="M524 82l5 12 12 5-12 5-5 12-5-12-12-5 12-5 5-12z" fill="#38bdf8"/>
+  <path d="M492 232l4 9.5 9.5 4-9.5 4-4 9.5-4-9.5-9.5-4 9.5-4 4-9.5z" fill="#f472b6"/>
+  <path d="M150 226l3.5 8.5 8.5 3.5-8.5 3.5-3.5 8.5-3.5-8.5-8.5-3.5 8.5-3.5 3.5-8.5z" fill="#4ade80"/>
+  <circle cx="198" cy="96" r="4.5" fill="#c084fc" opacity="0.85"/>
+  <circle cx="446" cy="108" r="4" fill="#facc15" opacity="0.8"/>
+  <circle cx="210" cy="242" r="3.5" fill="#38bdf8" opacity="0.8"/>
+  <circle cx="428" cy="248" r="4.5" fill="#4ade80" opacity="0.75"/>
+</svg>

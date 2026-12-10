@@ -21,7 +21,8 @@ export type VariantCategory =
   | 'regional'
   | 'fusion'
   | 'battle_form'
-  | 'alternate_form';
+  | 'alternate_form'
+  | 'costume';
 
 export type RegionalRegion = 'alola' | 'galar' | 'hisui' | 'paldea';
 export type RarityClass = 'standard' | 'starter' | 'baby' | 'legendary' | 'mythical' | 'ultra_beast' | 'paradox';
@@ -71,6 +72,9 @@ export interface PokedexVariant {
   };
   quickMoves?: PokedexMove[];
   cinematicMoves?: PokedexMove[];
+  costumeSlug?: string;
+  costumeLabel?: string;
+  debutEvent?: string;
   spriteOverrides?: {
     officialArtwork?: string;
     shinyArtwork?: string;
@@ -120,6 +124,7 @@ export interface PokedexCatalogEntry {
   hasFusions?: boolean;
   hasBattleForms?: boolean;
   hasAlternateForms?: boolean;
+  hasCostumes?: boolean;
   variants: PokedexVariant[];
   evolutions: EvolutionNode[];
   evolutionChainIds: number[];

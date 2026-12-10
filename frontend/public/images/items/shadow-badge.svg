@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="sh" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#c084fc"/>
-      <stop offset="55%" stop-color="#9333ea"/>
-      <stop offset="100%" stop-color="#4c1d95"/>
-    </linearGradient>
-  </defs>
-  <path d="M33 6c2 9-4 14-8 19-4 5-6 9-4 14 2-3 5-5 8-5-1 5 2 9 6 11 4 2 8-1 9-5 1-4-1-9-3-13 7 4 12 12 11 21-1 9-9 14-19 14-12 0-21-8-21-20 0-10 6-18 13-24 4-4 7-8 8-12z" fill="url(#sh)" stroke="#f3e8ff" stroke-width="2"/>
+  <!-- Jagged stylized shadow flame silhouette with crisp inner flame cutout -->
+  <path fill-rule="evenodd" d="M32 57C20.5 57 12.5 49 12.5 38.2C12.5 31 15.8 25 19.5 19.5L21.2 26.2C23.8 18.8 28.4 12.2 33.5 6C35 13.5 38.6 18.6 42.5 22.8L44.8 16.5C48.8 22.8 51.5 29.8 51.5 38.2C51.5 49 43.5 57 32 57ZM32 50C25.8 50 22 45.6 22 39.8C22 34.4 25.4 30.2 31.8 24.5C36.6 29.8 41.5 34.2 41.5 39.8C41.5 45.6 37.8 50 32 50Z" fill="#ffffff"/>
+  <!-- Floating translucent inner flame tongue -->
+  <path d="M32 46.8C29 46.8 27 44.4 27 41.4C27 38.4 29 35.8 32 32.8C35 35.8 37 38.4 37 41.4C37 44.4 35 46.8 32 46.8Z" fill="#ffffff" fill-opacity="0.52"/>
+  <!-- Floating jagged shadow aura embers -->
+  <path d="M14 11L16.2 15.5L14 19L11.8 15.5L14 11Z" fill="#ffffff" fill-opacity="0.78"/>
+  <path d="M50 9.5L52 13.5L50 16.5L48 13.5L50 9.5Z" fill="#ffffff" fill-opacity="0.78"/>
 </svg>

@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="dust" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#c084fc"/>
-      <stop offset="55%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#f472b6"/>
-    </linearGradient>
-  </defs>
-  <path d="M32 10l5.5 14.5L52 30l-14.5 5.5L32 50l-5.5-14.5L12 30l14.5-5.5L32 10z" fill="url(#dust)"/>
-  <path d="M48 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z" fill="#facc15"/>
-  <path d="M16 44l1.8 4.2 4.2 1.8-4.2 1.8L16 56l-1.8-4.2-4.2-1.8 4.2-1.8L16 44z" fill="#38bdf8"/>
+  <!-- Outer faceted crystal silhouette -->
+  <path d="M32 6L45 24L41 47L32 58L23 47L19 24L32 6Z" fill="#ffffff" fill-opacity="0.24" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Lit crystal facets -->
+  <path d="M32 6L19 24L32 30V6Z" fill="#ffffff" fill-opacity="0.92"/>
+  <path d="M32 6L45 24L32 30V6Z" fill="#ffffff" fill-opacity="0.52"/>
+  <path d="M19 24L32 30V58L23 47L19 24Z" fill="#ffffff" fill-opacity="0.62"/>
+  <path d="M45 24L41 47L32 58V30L45 24Z" fill="#ffffff" fill-opacity="0.32"/>
+  <!-- Luminous central crystal core -->
+  <path d="M32 17L37.5 31L32 46L26.5 31L32 17Z" fill="#ffffff"/>
+  <!-- Two crisp 4-point sparkles -->
+  <path d="M50 7Q51.2 12.8 57 14Q51.2 15.2 50 21Q48.8 15.2 43 14Q48.8 12.8 50 7Z" fill="#ffffff"/>
+  <path d="M13 15Q13.9 19.6 18.5 20.5Q13.9 21.4 13 26Q12.1 21.4 7.5 20.5Q12.1 19.6 13 15Z" fill="#ffffff" fill-opacity="0.82"/>
+  <!-- Tiny stardust glint -->
+  <circle cx="51.5" cy="34.5" r="2.2" fill="#ffffff" fill-opacity="0.72"/>
 </svg>

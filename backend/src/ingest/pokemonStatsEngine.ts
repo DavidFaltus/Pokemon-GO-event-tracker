@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { resolvePokeApiId } from '../assets/assetResolver';
+import { getCustomCostumeOverride, isSafeCustomAssetUrl, resolvePokeApiId } from '../assets/assetResolver';
 import type { SpecialEventDetails } from '../types';
 
 export interface PokemonBaseStats {
@@ -47,8 +47,76 @@ export const TYPE_TO_WEATHER: Record<string, string> = {
 export const POKEAPI_ARTWORK_BASE =
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
 
-export const POKEBALL_FALLBACK_ICON =
-  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
+export const POKEBALL_FALLBACK_ICON = '/images/items/poke-ball.svg';
+
+/**
+ * Resolves known Pokémon GO item/reward keywords to compliant local original SVG icons
+ * under `/images/items/*.svg` (zero external PNG hotlinks, zero CORS issues on export).
+ */
+export function resolveLocalItemIcon(rawName: string): string | null {
+  const lower = (rawName || '').toLowerCase().trim();
+  if (!lower) return null;
+
+  if (lower.includes('candy xl') || lower.includes('xl candy') || lower.includes('rare candy xl')) {
+    return '/images/items/candy-xl.svg';
+  }
+  if (lower.includes('rare candy') || /\bcandy\b/.test(lower)) {
+    return '/images/items/rare-candy.svg';
+  }
+  if (lower.includes('incubator')) {
+    return '/images/items/super-incubator.svg';
+  }
+  if (lower.includes('battle pass') || lower.includes('raid pass') || lower.includes('remote raid')) {
+    return '/images/items/premium-battle-pass.svg';
+  }
+  if (lower.includes('star piece')) {
+    return '/images/items/star-piece.svg';
+  }
+  if (lower.includes('stardust')) {
+    return '/images/items/stardust.svg';
+  }
+  if (lower.includes('lucky egg')) {
+    return '/images/items/lucky-egg.svg';
+  }
+  if (lower.includes('mega energy')) {
+    return '/images/items/mega-energy.svg';
+  }
+  if (lower.includes('max particle')) {
+    return '/images/items/max-particle.svg';
+  }
+  if (lower.includes('incense')) {
+    return '/images/items/incense.svg';
+  }
+  if (lower.includes('lure')) {
+    return '/images/items/lure-module.svg';
+  }
+  if (/\b(?:charged|fast|elite)?\s*tm\b/.test(lower)) {
+    return '/images/items/charged-tm.svg';
+  }
+  if (lower.includes('ticket') || lower.includes('go pass') || lower.includes('timed research code')) {
+    return '/images/items/ticket-pass.svg';
+  }
+  if (/\bxp\b/.test(lower) || lower.includes('experience')) {
+    return '/images/items/xp-badge.svg';
+  }
+  if (/\begg(?:s)?\b/.test(lower) && !lower.includes('exeggutor') && !lower.includes('exeggcute')) {
+    return '/images/items/egg-badge.svg';
+  }
+  if (
+    lower.includes('poké ball') ||
+    lower.includes('poke ball') ||
+    lower.includes('pokeball') ||
+    lower.includes('great ball') ||
+    lower.includes('ultra ball') ||
+    lower.includes('berry') ||
+    lower.includes('potion') ||
+    lower.includes('revive')
+  ) {
+    return '/images/items/poke-ball.svg';
+  }
+
+  return null;
+}
 
 const PROHIBITED_IMAGE_HOSTS = [
   'leekduck.com',
@@ -430,7 +498,16 @@ export function resolveCleanPokemonSprite(
 
   const isShiny = Boolean(options?.isShiny);
 
-  // 1. Form-aware PokeAPI ID resolution (Alolan/Galarian/Hisuian/Paldean/Mega/Primal/Origin/Therian/G-Max)
+  // 0. Custom Costume Override Registry (Option B) takes priority over PokeAPI fallback
+  const customCostume = getCustomCostumeOverride(pokemonName);
+  if (customCostume) {
+    const chosen = isShiny && customCostume.shinyImageUrl ? customCostume.shinyImageUrl : customCostume.imageUrl;
+    if (isSafeCustomAssetUrl(chosen)) {
+      return chosen;
+    }
+  }
+
+  // 1. Form-aware PokeAPI ID resolution (Alolan/Galarian/Hisuian/Paldean/Mega/Primal/Origin/Therian/G-Max/Cosplay/Cap/Trim)
   const pokeApiId = resolvePokeApiId(pokemonName);
   if (pokeApiId) {
     return isShiny
@@ -446,37 +523,8 @@ export function resolveCleanPokemonSprite(
       : `${POKEAPI_ARTWORK_BASE}/${species.dex}.png`;
   }
 
-  // 3. Known non-Pokemon item rewards (check before free-text scan so e.g. "Rare Candy" resolves to item)
-  const lower = (pokemonName || '').toLowerCase();
-  if (lower.includes('rare candy')) {
-    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/rare-candy.png';
-  }
-  if (lower.includes('stardust') && !lower.includes('encounter')) {
-    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/star-piece.png';
-  }
-  if (lower.includes('ultra ball')) {
-    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/ultra-ball.png';
-  }
-  if (lower.includes('great ball')) {
-    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/great-ball.png';
-  }
-  if (lower.includes('razz berry')) {
-    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/razz-berry.png';
-  }
-  if (lower.includes('pinap berry')) {
-    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/pinap-berry.png';
-  }
-  if (lower.includes('nanab berry')) {
-    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/nanab-berry.png';
-  }
-  if (lower.includes('potion')) {
-    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/hyper-potion.png';
-  }
-  if (lower.includes('revive')) {
-    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/max-revive.png';
-  }
-
-  // 4. Descriptive reward / multi-name fallback (e.g. "Premium Battle Pass, Metagross encounter")
+  // 3. Descriptive encounter reward extraction (e.g. "Premium Battle Pass, Metagross encounter")
+  // Check encounter Pokémon BEFORE generic item icons so Pokémon rewards show Pokémon artwork.
   if (pokemonName && (/\bencounters?\b/i.test(pokemonName) || pokemonName.includes('(') || pokemonName.includes(','))) {
     const mentioned = extractPokemonNamesFromText(pokemonName, 1);
     if (mentioned.length > 0) {
@@ -487,6 +535,12 @@ export function resolveCleanPokemonSprite(
           : `${POKEAPI_ARTWORK_BASE}/${mentionedId}.png`;
       }
     }
+  }
+
+  // 4. Known non-Pokémon item rewards -> compliant local original SVG icons (`/images/items/*.svg`)
+  const itemIcon = resolveLocalItemIcon(pokemonName);
+  if (itemIcon) {
+    return itemIcon;
   }
 
   return POKEBALL_FALLBACK_ICON;

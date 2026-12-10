@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Festive Shirt & Cape accessory -->
+  <!-- Flowing hero cape backdrop -->
+  <path d="M18 17 L9 53 C20 58 44 58 55 53 L46 17 Z" fill="#7c3aed" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Shirt torso & sleeves -->
+  <path d="M20 14 L10 24 L17 31 L21 27 L21 50 L43 50 L43 27 L47 31 L54 24 L44 14 L37 18 L27 18 Z" fill="#38bdf8" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Collar lapels -->
+  <path d="M20 14 L32 25 L26 27 L18 18 Z" fill="#f8fafc" stroke="#0b1020" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M44 14 L32 25 L38 27 L46 18 Z" fill="#f8fafc" stroke="#0b1020" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Golden clasp & festive star -->
+  <circle cx="32" cy="26" r="4" fill="#facc15" stroke="#0b1020" stroke-width="2.4"/>
+  <path d="M32 33 L34 37.5 L38.8 38 L35.2 41.2 L36.2 46 L32 43.5 L27.8 46 L28.8 41.2 L25.2 38 L30 37.5 Z" fill="#fde047" stroke="#0b1020" stroke-width="2" stroke-linejoin="round"/>
+</svg>

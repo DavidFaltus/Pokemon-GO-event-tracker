@@ -94,9 +94,10 @@
 .ei-header {
   display: flex;
   flex-direction: column;
-  margin-bottom: 16px;
+  gap: 5px;
+  margin-bottom: 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding-bottom: 14px;
+  padding-bottom: 8px;
   width: 100%;
 }
 
@@ -105,8 +106,79 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
+}
+
+.ei-badge-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ei-scope-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  color: #fde047;
+  font-size: 9.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ei-tagline {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ei-value-meter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.ei-vm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ei-vm-pill.vm-shiny { border-color: rgba(250, 204, 21, 0.45); color: #fde047; }
+.ei-vm-pill.vm-pve { border-color: rgba(168, 85, 247, 0.45); color: #d8b4fe; }
+.ei-vm-pill.vm-pvp { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+.ei-vm-pill.vm-farm { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+
+.ei-vm-icon {
+  width: 11px;
+  height: 11px;
+  object-fit: contain;
+}
+
+.ei-vm-dots {
+  font-size: 8.5px;
+  letter-spacing: 0.5px;
+  opacity: 0.92;
 }
 
 .ei-badge {
@@ -156,24 +228,111 @@
 }
 
 .ei-title {
-  font-size: 26px;
+  font-size: 20px;
   font-weight: 900;
-  margin: 10px 0 0 0;
+  margin: 4px 0 0 0;
   color: #ffffff;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
-  line-height: 1.25;
+  line-height: 1.2;
   max-width: 100%;
   white-space: normal;
   word-break: break-word;
   letter-spacing: -0.3px;
   text-align: left;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-/* ── Body layout ─────────────────────────────────────────────────────────── */
+/* ── Body layout & Adaptive Density Distribution ─────────────────────────── */
 .ei-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ei-body.ei-density-sparse {
+  gap: 11px;
+  justify-content: space-between;
+}
+
+.ei-body.ei-density-sparse > .ei-section {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 13px;
+}
+
+.ei-body.ei-density-sparse > .ei-section-bonuses {
+  flex: 0.9 1 auto;
+}
+
+.ei-body.ei-density-sparse > .ei-section-preview {
+  flex: 0.95 1 auto;
+}
+
+.ei-body.ei-density-sparse .ei-section-title {
+  font-size: 10.5px;
+  margin-bottom: 8px;
+}
+
+.ei-body.ei-density-sparse .ei-priority-grid,
+.ei-body.ei-density-sparse .ei-bonus-pills-grid,
+.ei-body.ei-density-sparse .ei-compact-tiles-grid,
+.ei-body.ei-density-sparse .ei-mini-preview-grid,
+.ei-body.ei-density-sparse .ei-mega-grid,
+.ei-body.ei-density-sparse .ei-attacks-grid {
+  flex: 1;
+  align-content: space-evenly;
+}
+
+.ei-body.ei-density-sparse .ei-research-list,
+.ei-body.ei-density-sparse .ei-habitats-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 8px;
+}
+
+.ei-body.ei-density-balanced {
+  gap: 9px;
+  justify-content: space-between;
+}
+
+.ei-body.ei-density-balanced > .ei-section {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 11px;
+}
+
+.ei-body.ei-density-balanced .ei-priority-grid,
+.ei-body.ei-density-balanced .ei-bonus-pills-grid,
+.ei-body.ei-density-balanced .ei-compact-tiles-grid,
+.ei-body.ei-density-balanced .ei-mini-preview-grid,
+.ei-body.ei-density-balanced .ei-mega-grid,
+.ei-body.ei-density-balanced .ei-attacks-grid {
+  flex: 1;
+  align-content: space-evenly;
+}
+
+.ei-body.ei-density-dense {
+  gap: 6px;
+  justify-content: flex-start;
+}
+
+.ei-body.ei-density-dense > .ei-section {
+  flex: 0 1 auto;
+  padding: 7px 9px;
+}
+
+.ei-body.ei-density-dense .ei-section-title {
+  margin-bottom: 4px;
 }
 
 .ei-body.has-featured {
@@ -245,23 +404,485 @@
 
 /* ── Individual section ──────────────────────────────────────────────────── */
 .ei-section {
-  background: rgba(22, 27, 34, 0.7);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 14px;
-  padding: 14px 16px;
+  background: rgba(15, 20, 34, 0.72);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 12px;
+  padding: 9px 10px;
 }
 
 .ei-section-title {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 800;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  margin-bottom: 10px;
-  opacity: 0.9;
+  margin-bottom: 6px;
+  opacity: 0.95;
   white-space: nowrap;
+}
+
+.ei-section-svg {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* ── Priority Spotlight Grid (Slide 1) ───────────────────────────────────── */
+.ei-priority-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+
+.ei-priority-grid.count-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ei-priority-grid.count-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ei-priority-grid.count-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ei-priority-grid.count-1 .pst-hero .pst-art-img {
+  width: 104px;
+  height: 104px;
+}
+
+.ei-density-sparse .ei-priority-grid.count-2 .pst-hero .pst-art-img {
+  width: 96px;
+  height: 96px;
+}
+
+.ei-density-sparse .ei-priority-grid .pst-spotlight .pst-art-img {
+  width: 64px;
+  height: 64px;
+}
+
+/* ── Visual Bonus Pills Grid ─────────────────────────────────────────────── */
+.ei-bonus-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  align-items: start;
+}
+
+.ei-bonus-pills-grid.count-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ei-density-sparse .ei-bonus-pills-grid {
+  gap: 8px;
+}
+
+.ei-density-sparse .ei-bonus-pills-grid .bip-pill {
+  min-height: 42px;
+  padding: 8px 11px;
+}
+
+.ei-density-sparse .ei-bonus-pills-grid .bip-icon-svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ei-density-sparse .ei-bonus-pills-grid .bip-value-badge {
+  font-size: 12.5px;
+}
+
+.ei-density-sparse .ei-bonus-pills-grid .bip-label {
+  font-size: 11.5px;
+}
+
+/* ── Compact / Adaptive Tiles Grid (Spawns, Debuts, Eggs, Other Raids) ──── */
+.ei-compact-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  align-items: start;
+}
+
+.ei-compact-tiles-grid.cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ei-compact-tiles-grid.cols-1 .pst-hero .pst-art-img {
+  width: 110px;
+  height: 110px;
+}
+
+.ei-compact-tiles-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ei-compact-tiles-grid.cols-2 .pst-hero .pst-art-img {
+  width: 98px;
+  height: 98px;
+}
+
+.ei-compact-tiles-grid.cols-2 .pst-medium .pst-art-img {
+  width: 82px;
+  height: 82px;
+}
+
+.ei-compact-tiles-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ei-compact-tiles-grid.cols-3 .pst-medium .pst-art-img {
+  width: 74px;
+  height: 74px;
+}
+
+.ei-compact-tiles-grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ei-overflow-caption {
+  margin-top: 5px;
+  text-align: right;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+/* ── Mini Pool Preview Row / Adaptive Grid (Overview bottom strip) ───────── */
+.ei-mini-preview-section {
+  padding: 7px 10px;
+}
+
+.ei-mini-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ei-mini-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+
+.ei-mini-preview-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ei-mini-preview-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ei-mini-preview-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ei-mini-preview-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ei-mini-preview-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.ei-mini-preview-grid.cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ei-mini-preview-grid.cols-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+
+.ei-mini-avatar {
+  position: relative;
+  width: 100%;
+  min-height: 40px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ei-mini-avatar-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.ei-density-sparse .ei-mini-avatar {
+  min-height: 50px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.065);
+}
+
+.ei-density-sparse .ei-mini-avatar-img {
+  width: 44px;
+  height: 44px;
+}
+
+.ei-density-sparse .ei-mini-preview-grid.cols-8 .ei-mini-avatar {
+  min-height: 44px;
+}
+
+.ei-density-sparse .ei-mini-preview-grid.cols-8 .ei-mini-avatar-img {
+  width: 36px;
+  height: 36px;
+}
+
+.ei-mini-shiny-icon {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 11px;
+  height: 11px;
+}
+
+.ei-mini-more-pill {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border: 1px dashed rgba(168, 85, 247, 0.45);
+  background: rgba(168, 85, 247, 0.14);
+  color: #d8b4fe;
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.ei-density-sparse .ei-mini-more-pill {
+  min-height: 50px;
+  font-size: 10.5px;
+}
+
+/* ── Raid Visual Enhancements ────────────────────────────────────────────── */
+.ei-raid-shiny-icon {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 13px;
+  height: 13px;
+}
+
+.ei-type-chip-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+
+.ei-diff-chip {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+
+.ei-diff-chip.tier-solo { background: rgba(52, 211, 153, 0.2); color: #34d399; }
+.ei-diff-chip.tier-hard-group { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+.ei-raid-bottom-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ei-raid-weak-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.ei-raid-counter-minis {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ei-counter-mini-img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px;
+}
+
+.ei-subsection-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 5px;
+}
+
+/* ── Featured Attacks Cards ──────────────────────────────────────────────── */
+.ei-attacks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+
+.ei-attacks-grid.count-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ei-density-sparse .ei-attacks-grid .ei-attack-card {
+  padding: 10px 12px;
+  gap: 10px;
+  border-radius: 12px;
+}
+
+.ei-density-sparse .ei-attacks-grid .ei-attack-sprite {
+  width: 52px;
+  height: 52px;
+}
+
+.ei-density-sparse .ei-attacks-grid.count-1 .ei-attack-sprite {
+  width: 72px;
+  height: 72px;
+}
+
+.ei-density-sparse .ei-attacks-grid .ei-attack-poke {
+  font-size: 12.5px;
+}
+
+.ei-density-sparse .ei-attacks-grid .ei-attack-move {
+  font-size: 11px;
+}
+
+.ei-attack-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  background: rgba(236, 72, 153, 0.08);
+  border: 1px solid rgba(236, 72, 153, 0.28);
+  min-width: 0;
+}
+
+.ei-attack-sprite {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ei-attack-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ei-attack-poke {
+  font-size: 10px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ei-attack-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #f472b6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ei-acq-chip {
+  font-size: 8px;
+  font-weight: 850;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: rgba(168, 85, 247, 0.22);
+  color: #e9d5ff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Egg & Research Visual Enhancements ──────────────────────────────────── */
+.ei-egg-mini-svg {
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+}
+
+.ei-research-rewards-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.ei-reward-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.ei-reward-chip-img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.ei-density-sparse .ei-research-row {
+  padding: 10px 13px;
+  border-radius: 11px;
+}
+
+.ei-density-sparse .ei-research-task {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ei-density-sparse .ei-reward-chip {
+  padding: 4px 8px;
+  font-size: 10.5px;
+  gap: 5px;
+}
+
+.ei-density-sparse .ei-reward-chip-img {
+  width: 26px;
+  height: 26px;
+}
+
+.ei-reward-shiny-svg {
+  width: 10px;
+  height: 10px;
+}
+
+.ei-reward-cp {
+  font-size: 9px;
+  font-weight: 850;
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Spawns / Pokémon grid ───────────────────────────────────────────────── */
@@ -408,11 +1029,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 16px;
+  padding-top: 8px;
   border-top: 1px solid rgba(255,255,255,0.07);
-  font-size: 11.5px;
+  font-size: 10.5px;
   color: #8b949e;
-  margin-top: 14px;
+  margin-top: 6px;
   white-space: nowrap;
 }
 
@@ -499,9 +1120,108 @@
 /* ── Thematic Sections: Mega Raids ───────────────────────────────────────── */
 .ei-mega-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
   width: 100%;
+  align-items: start;
+}
+
+.ei-mega-grid.count-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ei-mega-grid.mega-only.count-1 .ei-mega-card {
+  padding: 20px 18px;
+  gap: 14px;
+}
+
+.ei-mega-grid.mega-only.count-1 .ei-mega-avatar-wrap {
+  width: 108px;
+  height: 108px;
+  border-radius: 16px;
+}
+
+.ei-mega-grid.mega-only.count-1 .ei-mega-avatar {
+  width: 102px;
+  height: 102px;
+}
+
+.ei-mega-grid.mega-only.count-1 .ei-mega-name {
+  font-size: 19px;
+}
+
+.ei-mega-grid.mega-only.count-1 .ei-mega-details-row {
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.ei-mega-grid.mega-only.count-1 .ei-counter-mini-img {
+  width: 34px;
+  height: 34px;
+}
+
+.ei-mega-grid.mega-only.count-2 {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.ei-mega-grid.mega-only.count-2 .ei-mega-card {
+  padding: 15px 14px;
+  gap: 10px;
+}
+
+.ei-mega-grid.mega-only.count-2 .ei-mega-avatar-wrap {
+  width: 90px;
+  height: 90px;
+  border-radius: 14px;
+}
+
+.ei-mega-grid.mega-only.count-2 .ei-mega-avatar {
+  width: 86px;
+  height: 86px;
+}
+
+.ei-mega-grid.mega-only.count-2 .ei-mega-name {
+  font-size: 16px;
+}
+
+.ei-mega-grid.mega-only.count-2 .ei-counter-mini-img {
+  width: 28px;
+  height: 28px;
+}
+
+.ei-mega-grid.count-3,
+.ei-mega-grid.count-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ei-mega-grid.count-3 .ei-mega-card,
+.ei-mega-grid.count-4 .ei-mega-card {
+  padding: 9px;
+  gap: 6px;
+}
+
+.ei-mega-grid.count-3 .ei-mega-avatar-wrap,
+.ei-mega-grid.count-4 .ei-mega-avatar-wrap {
+  width: 48px;
+  height: 48px;
+}
+
+.ei-mega-grid.count-3 .ei-mega-avatar,
+.ei-mega-grid.count-4 .ei-mega-avatar {
+  width: 44px;
+  height: 44px;
+}
+
+.ei-habitats-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ei-habitats-stack .ei-habitat-group {
+  margin-bottom: 0;
 }
 
 .ei-mega-card {
@@ -895,5 +1615,57 @@
   flex-direction: column;
   gap: 3px;
   font-size: 0.72rem;
+}
+
+/* ── Light Mode Overrides (External controls only; exported .ei-poster stays dark) ── */
+body.light-mode .ei-parts-nav::-webkit-scrollbar-thumb,
+[data-theme='light'] .ei-parts-nav::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.2);
+}
+
+body.light-mode .ei-part-btn,
+[data-theme='light'] .ei-part-btn {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #334155 !important;
+}
+
+body.light-mode .ei-part-btn:hover,
+[data-theme='light'] .ei-part-btn:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+body.light-mode .ei-part-btn.active,
+[data-theme='light'] .ei-part-btn.active {
+  background: rgba(2, 132, 199, 0.12) !important;
+  border-color: #0284c7 !important;
+  color: #0369a1 !important;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.18) !important;
+}
+
+body.light-mode .ei-part-badge,
+[data-theme='light'] .ei-part-badge {
+  background: rgba(15, 23, 42, 0.08) !important;
+  color: #1e293b !important;
+}
+
+body.light-mode .ei-part-btn.active .ei-part-badge,
+[data-theme='light'] .ei-part-btn.active .ei-part-badge {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+body.light-mode .ei-download-secondary-btn,
+[data-theme='light'] .ei-download-secondary-btn {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  color: #0f172a !important;
+}
+
+body.light-mode .ei-download-secondary-btn:hover:not(:disabled),
+[data-theme='light'] .ei-download-secondary-btn:hover:not(:disabled) {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
 }
 

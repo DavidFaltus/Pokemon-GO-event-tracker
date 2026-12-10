@@ -1,5 +1,6 @@
 import { dataStore } from './dataStore';
 import { GUIDES_DATA, GuideArticle, GuideSection } from './data/defaultGuidesData';
+import type { CustomCostumeEntry } from './assets/assetResolver';
 import type { RaidTier } from './types';
 
 export { GuideArticle, GuideSection };
@@ -91,6 +92,14 @@ export async function loadPokemonIconOverrides(): Promise<Record<string, string>
 
 export async function savePokemonIconOverrides(overrides: Record<string, string>): Promise<boolean> {
   return await dataStore.set('pokemon_icons', overrides);
+}
+
+export async function loadCustomCostumes(): Promise<Record<string, CustomCostumeEntry>> {
+  return await dataStore.get<Record<string, CustomCostumeEntry>>('custom_costumes', { defaultValue: {} }) || {};
+}
+
+export async function saveCustomCostumes(costumes: Record<string, CustomCostumeEntry>): Promise<boolean> {
+  return await dataStore.set('custom_costumes', costumes);
 }
 
 export interface CustomRaidBoss {

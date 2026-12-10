@@ -1,12 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="smoke" x1="16" y1="8" x2="48" y2="46" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4ade80"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
-    </linearGradient>
-  </defs>
-  <path d="M24 30c-4-7 2-15 8-19 7 4 11 11 7 19" stroke="url(#smoke)" stroke-width="4" stroke-linecap="round"/>
-  <path d="M18 35c-5-4-4-11 2-14m26 14c5-4 4-11-2-14" stroke="#a855f7" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
-  <path d="M16 36h32l-4 14a8 8 0 0 1-7.8 6H27.8A8 8 0 0 1 20 50l-4-14z" fill="#1e293b" stroke="#4ade80" stroke-width="2.5"/>
-  <ellipse cx="32" cy="36" rx="16" ry="4" fill="#334155" stroke="#4ade80" stroke-width="2"/>
+  <!-- Rising curved aroma wisps -->
+  <path d="M32 25C28 19.5 36 14 32 7" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M21 25.5C18 21 23.5 16.5 20.5 11.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-opacity="0.68"/>
+  <path d="M43 25.5C40 21 45.5 16.5 42.5 11.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-opacity="0.68"/>
+  <!-- Flared diffuser vessel rim -->
+  <rect x="13" y="30" width="38" height="4.8" rx="2.4" fill="#ffffff"/>
+  <!-- Diffuser vessel body with crisp negative-space belly vent cutout -->
+  <path fill-rule="evenodd" d="M16 38H48V40.8C48 50.3 41.2 57 32 57C22.8 57 16 50.3 16 40.8V38ZM23.5 44.5C22.4 44.5 21.5 45.4 21.5 46.5C21.5 47.6 22.4 48.5 23.5 48.5H40.5C41.6 48.5 42.5 47.6 42.5 46.5C42.5 45.4 41.6 44.5 40.5 44.5H23.5Z" fill="#ffffff"/>
 </svg>

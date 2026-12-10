@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Holiday Hat accessory -->
+  <path d="M12 42 C14 23 27 11 43 13 C49 14 54 18 55 24 C46 21 39 23 36 29 C34 33 35 37 40 42 Z" fill="#dc2626" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M17 39 C19 25 29 16 42 17 C33 21 27 29 26 39 Z" fill="#ef4444"/>
+  <!-- Fluffy white brim -->
+  <rect x="8" y="39" width="40" height="13" rx="6.5" fill="#f8fafc" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M14 44 C20 42 36 42 42 44" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+  <!-- Pom-pom -->
+  <circle cx="54" cy="27" r="7" fill="#f8fafc" stroke="#0b1020" stroke-width="3"/>
+  <circle cx="52" cy="25" r="2" fill="#e2e8f0"/>
+  <!-- Holly leaf & berries -->
+  <path d="M35 42 C38 37 44 37 46 41 C42 43 39 45 35 42 Z" fill="#16a34a" stroke="#0b1020" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M34 43 C31 38 25 39 24 43 C28 45 31 45 34 43 Z" fill="#22c55e" stroke="#0b1020" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="35" cy="43" r="3" fill="#ef4444" stroke="#0b1020" stroke-width="2"/>
+  <circle cx="38.5" cy="45.5" r="2.5" fill="#facc15" stroke="#0b1020" stroke-width="1.8"/>
+</svg>

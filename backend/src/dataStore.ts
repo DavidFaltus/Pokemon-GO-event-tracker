@@ -24,6 +24,13 @@ export interface GcsHealthStatus {
   lastError: string | null;
 }
 
+export interface BinaryUploadResult {
+  uploaded: boolean;
+  bucketName: string | null;
+  objectPath: string;
+  publicUrl: string | null;
+}
+
 export interface DataStore {
   get<T>(key: string, options?: DataStoreOptions): Promise<T | null>;
   set<T>(key: string, data: T, options?: DataStoreOptions): Promise<boolean>;
@@ -31,6 +38,12 @@ export interface DataStore {
   keys(): string[];         // List cached keys (for admin cache-stats)
   stats(): CacheStats[];    // For the admin panel cache stats endpoint
   gcsStatus(): GcsHealthStatus;
+  uploadBinary(
+    objectPath: string,
+    buffer: Buffer,
+    contentType: string,
+    options?: { cacheControl?: string; makePublic?: boolean }
+  ): Promise<BinaryUploadResult>;
 }
 
 interface CacheEntry<T> {
@@ -435,6 +448,57 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
         lastSyncAt: lastGcsSyncAt,
         lastError: lastGcsError
       };
+    },
+
+    async uploadBinary(
+      objectPath: string,
+      buffer: Buffer,
+      contentType: string,
+      uploadOptions?: { cacheControl?: string; makePublic?: boolean }
+    ): Promise<BinaryUploadResult> {
+      const cleanPath = objectPath.replace(/^\/+/, '');
+      const fullObjectPath = `${gcsPrefix}${cleanPath}`;
+      if (!gcs) {
+        return { uploaded: false, bucketName: null, objectPath: fullObjectPath, publicUrl: null };
+      }
+
+      const activeBucket = await resolveGcsBucketName();
+      if (!activeBucket) {
+        return { uploaded: false, bucketName: null, objectPath: fullObjectPath, publicUrl: null };
+      }
+
+      try {
+        const bucket = gcs.bucket(activeBucket);
+        const file = bucket.file(fullObjectPath);
+        await file.save(buffer, {
+          contentType,
+          resumable: false,
+          metadata: {
+            cacheControl: uploadOptions?.cacheControl || 'public, max-age=31536000, immutable',
+          },
+        });
+        if (uploadOptions?.makePublic !== false && typeof file.makePublic === 'function') {
+          try {
+            await file.makePublic();
+          } catch {
+            // Uniform bucket-level access buckets disallow object ACLs; bucket policy handles public read
+          }
+        }
+        const now = Date.now();
+        gcsConnected = true;
+        lastGcsSyncAt = new Date(now).toISOString();
+        lastGcsError = null;
+        return {
+          uploaded: true,
+          bucketName: activeBucket,
+          objectPath: fullObjectPath,
+          publicUrl: `https://storage.googleapis.com/${activeBucket}/${fullObjectPath}`,
+        };
+      } catch (err: any) {
+        lastGcsError = err.message;
+        console.error(`[DataStore] Failed to upload binary ${fullObjectPath} to GCS:`, err.message);
+        return { uploaded: false, bucketName: activeBucket, objectPath: fullObjectPath, publicUrl: null };
+      }
     }
   };
 }

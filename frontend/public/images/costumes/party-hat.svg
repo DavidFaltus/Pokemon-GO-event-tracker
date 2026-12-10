@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Party Hat accessory -->
+  <path d="M32 11 L52 52 C43 56 21 56 12 52 Z" fill="#9333ea" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Diagonal festive stripes -->
+  <path d="M25 26 L41 29 L44 36 L22 33 Z" fill="#facc15" stroke="#0b1020" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M18 40 L47 44 L50 50 C42 53 23 53 15 49 Z" fill="#38bdf8" stroke="#0b1020" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Confetti dots -->
+  <circle cx="31" cy="21" r="2.2" fill="#f472b6"/>
+  <circle cx="37" cy="39" r="2.4" fill="#facc15"/>
+  <circle cx="24" cy="46" r="2.2" fill="#f472b6"/>
+  <!-- Rim scallops -->
+  <path d="M11 52 Q21 58 32 54 Q43 58 53 52" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- Top star pom-pom -->
+  <path d="M32 3 L34.6 8.4 L40.5 9.2 L36.2 13.3 L37.3 19.1 L32 16.3 L26.7 19.1 L27.8 13.3 L23.5 9.2 L29.4 8.4 Z" fill="#facc15" stroke="#0b1020" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

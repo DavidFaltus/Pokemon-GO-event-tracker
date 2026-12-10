@@ -309,7 +309,58 @@ const SPECIAL_FORM_POKEAPI_IDS: Record<string, number> = {
   DIALGA_ORIGIN: 10245,
   PALKIA_ORIGIN: 10246,
   PALAFIN_HERO: 10256,
+  GRENINJA_ASH: 10117,
 };
+
+const COSTUME_POKEAPI_IDS: Record<string, number | string> = {
+  PIKACHU_ROCK_STAR: 10080,
+  PIKACHU_BELLE: 10081,
+  PIKACHU_POP_STAR: 10082,
+  PIKACHU_PHD: 10083,
+  PIKACHU_LIBRE: 10084,
+  PIKACHU_COSPLAY: 10085,
+  PIKACHU_ORIGINAL_CAP: 10094,
+  PIKACHU_HOENN_CAP: 10095,
+  PIKACHU_SINNOH_CAP: 10096,
+  PIKACHU_UNOVA_CAP: 10097,
+  PIKACHU_KALOS_CAP: 10098,
+  PIKACHU_ALOLA_CAP: 10099,
+  PIKACHU_PARTNER_CAP: 10148,
+  PIKACHU_WORLD_CAP: 10160,
+  PICHU_SPIKY_EARED: '172-spiky-eared',
+  FURFROU_HEART: '676-heart',
+  FURFROU_STAR: '676-star',
+  FURFROU_DIAMOND: '676-diamond',
+  FURFROU_DEBUTANTE: '676-debutante',
+  FURFROU_MATRON: '676-matron',
+  FURFROU_DANDY: '676-dandy',
+  FURFROU_LA_REINE: '676-la-reine',
+  FURFROU_KABUKI: '676-kabuki',
+  FURFROU_PHARAOH: '676-pharaoh',
+};
+
+const VERIFIED_PIKACHU_COSTUME_VARIANTS: Array<{
+  id: string;
+  pokeapiId: number;
+  costumeSlug: string;
+  costumeLabel: string;
+  name: Record<'cs' | 'en' | 'ja' | 'ru', string>;
+}> = [
+  { id: 'PIKACHU_ROCK_STAR', pokeapiId: 10080, costumeSlug: 'rock-star', costumeLabel: 'Rock Star', name: { cs: 'Pikachu (Rock Star)', en: 'Pikachu (Rock Star)', ja: 'ピカチュウ (ハードロック)', ru: 'Пикачу (Рок-звезда)' } },
+  { id: 'PIKACHU_BELLE', pokeapiId: 10081, costumeSlug: 'belle', costumeLabel: 'Belle', name: { cs: 'Pikachu (Belle)', en: 'Pikachu (Belle)', ja: 'ピカチュウ (マダム)', ru: 'Пикачу (Белль)' } },
+  { id: 'PIKACHU_POP_STAR', pokeapiId: 10082, costumeSlug: 'pop-star', costumeLabel: 'Pop Star', name: { cs: 'Pikachu (Pop Star)', en: 'Pikachu (Pop Star)', ja: 'ピカチュウ (アイドル)', ru: 'Пикачу (Поп-звезда)' } },
+  { id: 'PIKACHU_PHD', pokeapiId: 10083, costumeSlug: 'phd', costumeLabel: 'Ph.D.', name: { cs: 'Pikachu (Ph.D.)', en: 'Pikachu (Ph.D.)', ja: 'ピカチュウ (ドクター)', ru: 'Пикачу (Доктор)' } },
+  { id: 'PIKACHU_LIBRE', pokeapiId: 10084, costumeSlug: 'libre', costumeLabel: 'Libre', name: { cs: 'Pikachu (Libre)', en: 'Pikachu (Libre)', ja: 'ピカチュウ (マスクド)', ru: 'Пикачу (Либре)' } },
+  { id: 'PIKACHU_COSPLAY', pokeapiId: 10085, costumeSlug: 'cosplay', costumeLabel: 'Cosplay', name: { cs: 'Pikachu (Cosplay)', en: 'Pikachu (Cosplay)', ja: 'おきがえピカチュウ', ru: 'Пикачу (Косплей)' } },
+  { id: 'PIKACHU_ORIGINAL_CAP', pokeapiId: 10094, costumeSlug: 'original-cap', costumeLabel: 'Original Cap', name: { cs: 'Pikachu (Original Cap)', en: 'Pikachu (Original Cap)', ja: 'ピカチュウ (オリジナルキャップ)', ru: 'Пикачу (Оригинальная кепка)' } },
+  { id: 'PIKACHU_HOENN_CAP', pokeapiId: 10095, costumeSlug: 'hoenn-cap', costumeLabel: 'Hoenn Cap', name: { cs: 'Pikachu (Hoenn Cap)', en: 'Pikachu (Hoenn Cap)', ja: 'ピカチュウ (ホウエンキャップ)', ru: 'Пикачу (Кепка Хоэнна)' } },
+  { id: 'PIKACHU_SINNOH_CAP', pokeapiId: 10096, costumeSlug: 'sinnoh-cap', costumeLabel: 'Sinnoh Cap', name: { cs: 'Pikachu (Sinnoh Cap)', en: 'Pikachu (Sinnoh Cap)', ja: 'ピカチュウ (シンオウキャップ)', ru: 'Пикачу (Кепка Синно)' } },
+  { id: 'PIKACHU_UNOVA_CAP', pokeapiId: 10097, costumeSlug: 'unova-cap', costumeLabel: 'Unova Cap', name: { cs: 'Pikachu (Unova Cap)', en: 'Pikachu (Unova Cap)', ja: 'ピカチュウ (イッシュキャップ)', ru: 'Пикачу (Кепка Юновы)' } },
+  { id: 'PIKACHU_KALOS_CAP', pokeapiId: 10098, costumeSlug: 'kalos-cap', costumeLabel: 'Kalos Cap', name: { cs: 'Pikachu (Kalos Cap)', en: 'Pikachu (Kalos Cap)', ja: 'ピカチュウ (カロスキャップ)', ru: 'Пикачу (Кепка Калоса)' } },
+  { id: 'PIKACHU_ALOLA_CAP', pokeapiId: 10099, costumeSlug: 'alola-cap', costumeLabel: 'Alola Cap', name: { cs: 'Pikachu (Alola Cap)', en: 'Pikachu (Alola Cap)', ja: 'ピカチュウ (アローラキャップ)', ru: 'Пикачу (Кепка Алолы)' } },
+  { id: 'PIKACHU_PARTNER_CAP', pokeapiId: 10148, costumeSlug: 'partner-cap', costumeLabel: 'Partner Cap', name: { cs: 'Pikachu (Partner Cap)', en: 'Pikachu (Partner Cap)', ja: 'ピカチュウ (キミにきめたキャップ)', ru: 'Пикачу (Кепка партнёра)' } },
+  { id: 'PIKACHU_WORLD_CAP', pokeapiId: 10160, costumeSlug: 'world-cap', costumeLabel: 'World Cap', name: { cs: 'Pikachu (World Cap)', en: 'Pikachu (World Cap)', ja: 'ピカチュウ (ワールドキャップ)', ru: 'Пикачу (Мировая кепка)' } },
+];
 
 const FUSION_KEYS = new Set<string>([
   'NECROZMA_DUSK_MANE',
@@ -1085,11 +1136,12 @@ async function main() {
       });
     }
 
-    // E. Regional, Fusion, Battle & Alternate Forms from PvPoke Gamemaster
+    // E. Regional, Fusion, Battle, Costume & Alternate Forms from PvPoke Gamemaster
     let hasRegional = false;
     let hasFusion = false;
     let hasBattleForm = false;
     let hasAlternateForm = false;
+    let hasCostumes = false;
 
     for (const cand of gmCandidates) {
       if (cand === baseGm) continue;
@@ -1111,8 +1163,9 @@ async function main() {
         canonId.includes('PALDEA');
       const isFusion = FUSION_KEYS.has(canonId);
       const isBattleForm = BATTLE_FORM_KEYS.has(canonId);
+      const isCostume = COSTUME_POKEAPI_IDS[canonId] !== undefined;
 
-      let category: 'regional' | 'fusion' | 'battle_form' | 'alternate_form' = 'alternate_form';
+      let category: 'regional' | 'fusion' | 'battle_form' | 'alternate_form' | 'costume' = 'alternate_form';
       if (isRegional) {
         category = 'regional';
         hasRegional = true;
@@ -1122,6 +1175,9 @@ async function main() {
       } else if (isBattleForm) {
         category = 'battle_form';
         hasBattleForm = true;
+      } else if (isCostume) {
+        category = 'costume';
+        hasCostumes = true;
       } else {
         category = 'alternate_form';
         hasAlternateForm = true;
@@ -1144,7 +1200,10 @@ async function main() {
       const rCp = calculateCp(rStats.attack, rStats.defense, rStats.stamina, CPM_LV50);
 
       // Clean PokeAPI/sprites CC0 artwork override (100% open-licensed sprites only)
-      const pokeapiId = SPECIAL_FORM_POKEAPI_IDS[canonId] || REGIONAL_POKEAPI_IDS[canonId];
+      const pokeapiId =
+        COSTUME_POKEAPI_IDS[canonId] ||
+        SPECIAL_FORM_POKEAPI_IDS[canonId] ||
+        REGIONAL_POKEAPI_IDS[canonId];
       const spriteOverrides = pokeapiId
         ? {
             officialArtwork: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokeapiId}.png`,
@@ -1184,6 +1243,11 @@ async function main() {
       };
 
       if (region) formVariant.regionalRegion = region;
+      if (isCostume) {
+        const costumeMeta = VERIFIED_PIKACHU_COSTUME_VARIANTS.find((c) => c.id === canonId);
+        formVariant.costumeSlug = costumeMeta?.costumeSlug || canonId.toLowerCase().replace(/^[^_]+_/, '').replace(/_/g, '-');
+        formVariant.costumeLabel = costumeMeta?.costumeLabel || formLabelEn.replace(nameEn, '').replace(/[()]/g, '').trim();
+      }
       if (spriteOverrides) formVariant.spriteOverrides = spriteOverrides;
       if (formQuick.length > 0) formVariant.quickMoves = formQuick;
       if (formCinematic.length > 0) formVariant.cinematicMoves = formCinematic;
@@ -1210,7 +1274,30 @@ async function main() {
       variants.push(formVariant);
     }
 
-    // F. Ensure Calyrex Shadow Rider (#898) is represented even when absent from PvPoke
+    // F. Ensure verified PokeAPI Pikachu Cosplay & Cap costume variants (#25) are populated with spriteOverrides
+    if (dexId === 25) {
+      for (const pikachuCostume of VERIFIED_PIKACHU_COSTUME_VARIANTS) {
+        if (seenVariantIds.has(pikachuCostume.id)) continue;
+        seenVariantIds.add(pikachuCostume.id);
+        hasCostumes = true;
+        variants.push({
+          id: pikachuCostume.id,
+          category: 'costume',
+          name: pikachuCostume.name,
+          types,
+          stats,
+          maxCp: maxCp.lv50,
+          costumeSlug: pikachuCostume.costumeSlug,
+          costumeLabel: pikachuCostume.costumeLabel,
+          spriteOverrides: {
+            officialArtwork: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pikachuCostume.pokeapiId}.png`,
+            shinyArtwork: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${pikachuCostume.pokeapiId}.png`,
+          },
+        });
+      }
+    }
+
+    // G. Ensure Calyrex Shadow Rider (#898) is represented even when absent from PvPoke
     if (dexId === 898 && !variants.some((v) => v.id === 'CALYREX_SHADOW_RIDER')) {
       hasFusion = true;
       const shadowStats = { attack: 324, defense: 186, stamina: 205 };
@@ -1301,6 +1388,7 @@ async function main() {
       hasFusions: hasFusion,
       hasBattleForms: hasBattleForm,
       hasAlternateForms: hasAlternateForm,
+      ...(hasCostumes ? { hasCostumes: true } : {}),
       variants,
       evolutions,
       evolutionChainIds,
@@ -1341,7 +1429,8 @@ export type VariantCategory =
   | 'regional'
   | 'fusion'
   | 'battle_form'
-  | 'alternate_form';
+  | 'alternate_form'
+  | 'costume';
 
 export type RegionalRegion = 'alola' | 'galar' | 'hisui' | 'paldea';
 export type RarityClass = 'standard' | 'starter' | 'baby' | 'legendary' | 'mythical' | 'ultra_beast' | 'paradox';
@@ -1391,6 +1480,9 @@ export interface PokedexVariant {
   };
   quickMoves?: PokedexMove[];
   cinematicMoves?: PokedexMove[];
+  costumeSlug?: string;
+  costumeLabel?: string;
+  debutEvent?: string;
   spriteOverrides?: {
     officialArtwork?: string;
     shinyArtwork?: string;
@@ -1440,6 +1532,7 @@ export interface PokedexCatalogEntry {
   hasFusions?: boolean;
   hasBattleForms?: boolean;
   hasAlternateForms?: boolean;
+  hasCostumes?: boolean;
   variants: PokedexVariant[];
   evolutions: EvolutionNode[];
   evolutionChainIds: number[];

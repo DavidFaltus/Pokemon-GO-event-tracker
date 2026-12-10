@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import './EventCard.css';
 import { findRaidCounters } from '../data/raidCounters';
 import type { RaidCounters } from '../data/raidCounters';
 import { translations } from '../data/translations';
 import type { Language } from '../data/translations';
-import { getSpecialEventDetails, getPokemonImage } from '../data/specialEvents';
+import { resolveSpecialEventDetails, getPokemonImage } from '../data/specialEvents';
 import { findPokemonMeta } from '../data/pokemonMeta';
 import { useDynamicEventDetails } from '../hooks/useDynamicEventDetails';
 import { Calendar, ExternalLink, Star, Sparkles, Gift, Leaf, Search, Swords, Flame, RefreshCw, Plus, Check, Image as ImageIcon, LayoutList, Share2 } from 'lucide-react';
@@ -14,17 +15,15 @@ import { CounterItem, WeatherIcon } from './CounterItem';
 import { resolveImage, handlePokemonImageError, getBasePokemonName, getBasePokemonNames, getPokemonIconUrl } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import { getRegionalInfo } from '../utils/regionalHelper';
-import { DirectRaidFilterBox } from './DirectRaidFilterBox';
+const DirectRaidFilterBox = dynamic(() => import('./DirectRaidFilterBox').then(m => ({ default: m.DirectRaidFilterBox })), { ssr: false });
 import { RaidDifficultyBox } from './RaidDifficultyBox';
-import { CommunityDayInfographic } from './CommunityDayInfographic';
-import { SpotlightInfographic } from './SpotlightInfographic';
-import { RaidInfographic } from './RaidInfographic';
-import { RocketInfographic } from './RocketInfographic';
-import { MaxInfographic } from './MaxInfographic';
-import { EventInfographic } from './EventInfographic';
-import { SeasonSummaryInfographic } from './SeasonSummaryInfographic';
+import { EventInfographicRouter } from './EventInfographicRouter';
 import { MultiBossAvatar } from './MultiBossAvatar';
 import { TypeIcon } from './icons/TypeIcons';
+import { BonusIconPill } from './BonusIconPill';
+import { PokemonCostumeArtwork } from './PokemonCostumeArtwork';
+import { SCOPE_LABELS } from '../utils/infographicLabels';
+import type { EventScope, EventSummaryPreview, SummaryArchetype } from '../types';
 
 const EggIcon = ({ size = 16 }: { size?: number }) => (
   <svg viewBox="0 0 100 120" width={size} height={size} style={{ display: 'inline-block', verticalAlign: 'middle' }}>
@@ -82,6 +81,9 @@ export interface EventData {
   name: string;
   localizedName?: Record<Language, string>;
   editorialSummary?: Record<Language, string>;
+  shortTagline?: Partial<Record<Language, string>>;
+  summaryArchetype?: SummaryArchetype;
+  scope?: EventScope;
   localizedBonuses?: Record<Language, string[]>;
   eventType: string;
   heading: string;
@@ -92,6 +94,7 @@ export interface EventData {
   start: string;
   end: string;
   extraData?: {
+    summaryPreview?: EventSummaryPreview;
     raidbattles?: {
       bosses?: { name: string; image: string; canBeShiny: boolean }[];
       shinies?: { name: string; image: string }[];
@@ -126,6 +129,7 @@ export interface LocalizedString {
   cs?: string;
   en?: string;
   ja?: string;
+  ru?: string;
 }
 
 export function getLocalizedText(
@@ -137,7 +141,8 @@ export function getLocalizedText(
   if (typeof value === 'object') {
     if (lang === 'ja' && value.ja) return value.ja;
     if (lang === 'cs' && value.cs) return value.cs;
-    return value.en || value.cs || value.ja || '';
+    if (lang === 'ru' && value.ru) return value.ru;
+    return value.en || value.cs || value.ja || value.ru || '';
   }
   return String(value);
 }
@@ -330,10 +335,18 @@ export const EventCard: React.FC<EventCardProps> = ({
 
   const t = translations[lang] || translations.cs;
 
-  // Load special event guides (manual overlays/fallbacks)
-  const staticDetails = getSpecialEventDetails(event.eventID, event.name) || ssrSpecialDetails;
-  const { details: dynamicDetails, loading: dynamicLoading } = useDynamicEventDetails(event.eventID, event.link, isExpanded && !staticDetails, event.name);
-  const specialDetails = staticDetails || dynamicDetails;
+  // Load event details: live/SSG event-details.json ALWAYS takes precedence over wildcard fallbacks
+  const { details: dynamicDetails, loading: dynamicLoading } = useDynamicEventDetails(
+    event.eventID,
+    event.link,
+    isExpanded && !ssrSpecialDetails,
+    event.name
+  );
+  const specialDetails = resolveSpecialEventDetails(
+    event.eventID,
+    event.name,
+    ssrSpecialDetails || dynamicDetails
+  );
 
 
 
@@ -488,13 +501,24 @@ export const EventCard: React.FC<EventCardProps> = ({
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
-    return d.toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-US', {
+    const locale = lang === 'cs' ? 'cs-CZ' : lang === 'ja' ? 'ja-JP' : lang === 'ru' ? 'ru-RU' : 'en-US';
+    return d.toLocaleDateString(locale, {
       day: 'numeric',
       month: 'short',
       hour: '2-digit',
       minute: '2-digit',
       timeZone: timezone || undefined
     });
+  };
+
+  const getStatusPillLabel = (st: 'upcoming' | 'active' | 'ended'): string => {
+    if (st === 'active') {
+      return lang === 'cs' ? '● Probíhá' : lang === 'ja' ? '● 開催中' : lang === 'ru' ? '● Активно' : '● Active';
+    }
+    if (st === 'upcoming') {
+      return lang === 'cs' ? 'Připravuje se' : lang === 'ja' ? '開催予定' : lang === 'ru' ? 'Скоро' : 'Upcoming';
+    }
+    return lang === 'cs' ? 'Ukončeno' : lang === 'ja' ? '終了' : lang === 'ru' ? 'Завершено' : 'Ended';
   };
 
   // Translation helper for Spotlight Hour bonuses
@@ -672,39 +696,14 @@ export const EventCard: React.FC<EventCardProps> = ({
               </div>
             )}
 
-            {/* Infographic Poster View (Exclusive Event View) */}
+            {/* Infographic Poster View (Canonical Lazy Router) */}
             <div className="expanded-row infographic-wrapper-row" style={{ marginTop: '12px' }}>
-              {(() => {
-                const type = (event.eventType || '').toLowerCase();
-                const name = (event.name || '').toLowerCase();
-
-                if (type === 'pokemon-spotlight-hour' || name.includes('spotlight')) {
-                  return <SpotlightInfographic event={event} lang={lang} timezone={timezone} />;
-                }
-                if (type === 'community-day' || name.includes('community day')) {
-                  return <CommunityDayInfographic event={event} lang={lang} timezone={timezone} />;
-                }
-                if (type.includes('raid') || name.includes('raid')) {
-                  return <RaidInfographic event={event} lang={lang} timezone={timezone} />;
-                }
-                if (type.includes('rocket') || name.includes('rocket')) {
-                  return <RocketInfographic event={event} lang={lang} timezone={timezone} />;
-                }
-                if (type.includes('max') || type.includes('dynamax') || name.includes('max monday') || name.includes('max battle') || name.includes('gigantamax')) {
-                  return <MaxInfographic event={event} lang={lang} timezone={timezone} />;
-                }
-                if (type === 'season' || type === 'go-pass' || name.includes('season') || type === 'ticket-event' || name.includes('go pass') || name.includes('battle pass')) {
-                  return <SeasonSummaryInfographic event={event} events={[event]} specialDetails={specialDetails} lang={lang} />;
-                }
-                return (
-                  <EventInfographic
-                    event={event}
-                    lang={lang}
-                    timezone={timezone}
-                    specialDetails={specialDetails}
-                  />
-                );
-              })()}
+              <EventInfographicRouter
+                event={event}
+                lang={lang}
+                timezone={timezone}
+                specialDetails={specialDetails}
+              />
             </div>
 
             {/* Bottom Close Button for easy collapsing after reading details */}
@@ -758,37 +757,100 @@ export const EventCard: React.FC<EventCardProps> = ({
           aria-expanded={isExpanded}
         >
           <div className="event-img-wrapper">
-            {(event.eventType?.toLowerCase().includes('spotlight') ||
-              event.eventType?.toLowerCase().includes('community') ||
-              event.eventType?.toLowerCase().includes('max-monday') ||
-              event.eventType?.toLowerCase().includes('max-battle') ||
-              event.name?.toLowerCase().includes('spotlight') ||
-              event.name?.toLowerCase().includes('community') ||
-              event.name?.toLowerCase().includes('max monday') ||
-              event.name?.toLowerCase().includes('max battle') ||
-              bosses.length > 1) ? (
-              <MultiBossAvatar bosses={bosses} eventName={event.name} eventType={event.eventType} size={86} />
-            ) : (
-              <img 
-                src={resolveImage(event.image, event.eventType, event.name)} 
-                alt={event.name}
-                width={100}
-                height={100}
-                loading={priority ? 'eager' : 'lazy'}
-                fetchPriority={priority ? 'high' : 'auto'}
-                decoding="async"
-                onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, event.name)}
-              />
-            )}
+            {(() => {
+              const summaryPreview = event.extraData?.summaryPreview;
+              const previewMons = summaryPreview?.featuredPokemon || [];
+              const useMultiBoss =
+                event.eventType?.toLowerCase().includes('spotlight') ||
+                event.eventType?.toLowerCase().includes('community') ||
+                event.eventType?.toLowerCase().includes('max-monday') ||
+                event.eventType?.toLowerCase().includes('max-battle') ||
+                event.name?.toLowerCase().includes('spotlight') ||
+                event.name?.toLowerCase().includes('community') ||
+                event.name?.toLowerCase().includes('max monday') ||
+                event.name?.toLowerCase().includes('max battle') ||
+                bosses.length > 1;
+
+              if (useMultiBoss) {
+                return (
+                  <MultiBossAvatar
+                    bosses={bosses}
+                    eventName={event.name}
+                    eventType={event.eventType}
+                    size={86}
+                    priority={priority}
+                  />
+                );
+              }
+
+              if (previewMons.length > 0) {
+                return (
+                  <div
+                    className={`event-preview-cluster count-${Math.min(previewMons.length, 3)}`}
+                    aria-label={previewMons.map((m) => m.name).join(', ')}
+                  >
+                    {previewMons.slice(0, 3).map((mon, idx) => (
+                      <div key={`${mon.name}-${idx}`} className="event-preview-mon">
+                        <PokemonCostumeArtwork
+                          name={mon.name}
+                          image={mon.image}
+                          eventType={event.eventType}
+                          alt={getPokemonName(mon.name, lang)}
+                          width={56}
+                          height={56}
+                          loading={priority && idx === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          size="sm"
+                          theme="web"
+                          lang={lang}
+                        />
+                        {mon.isShinyAvailable && (
+                          <img
+                            src="/images/items/shiny-sparkle.svg"
+                            alt="Shiny"
+                            className="event-preview-shiny"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                );
+              }
+
+              return (
+                <img
+                  src={resolveImage(event.image, event.eventType, event.name)}
+                  alt={event.name}
+                  width={100}
+                  height={100}
+                  loading={priority ? 'eager' : 'lazy'}
+                  fetchPriority={priority ? 'high' : 'auto'}
+                  decoding="async"
+                  onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, event.name)}
+                />
+              );
+            })()}
             <span className={`status-pill ${status}`}>
-              {status === 'active' ? (lang === 'cs' ? '● Probíhá' : '● Active') : status === 'upcoming' ? (lang === 'cs' ? 'Připravuje se' : 'Upcoming') : (lang === 'cs' ? 'Ukončeno' : 'Ended')}
+              {getStatusPillLabel(status)}
             </span>
           </div>
           
           <div className="event-details">
-            <span className={`event-type-badge ${event.eventType}`}>
-              {getEventTypeLabel(event.eventType)}
-            </span>
+            <div className="event-badges-line">
+              <span className={`event-type-badge ${event.eventType}`}>
+                {getEventTypeLabel(event.eventType)}
+              </span>
+              {(event.extraData?.summaryPreview?.scopeType === 'regional' ||
+                event.extraData?.summaryPreview?.scopeType === 'in-person' ||
+                event.scope?.type === 'regional' ||
+                event.scope?.type === 'in-person') && (
+                <span className="event-scope-mini-pill">
+                  {(event.extraData?.summaryPreview?.scopeType || event.scope?.type) === 'in-person'
+                    ? `📍 ${SCOPE_LABELS['in-person'][lang]}`
+                    : `🌍 ${SCOPE_LABELS.regional[lang]}`}
+                </span>
+              )}
+            </div>
             <h3 className="event-title">
               {false ? (
                 <span style={{ color: 'inherit' }}>{event.name}</span>
@@ -809,6 +871,21 @@ export const EventCard: React.FC<EventCardProps> = ({
               </span>
               <span className="time-countdown">{timeLeftStr}</span>
             </div>
+            {Array.isArray(event.extraData?.summaryPreview?.topBonuses) &&
+              event.extraData!.summaryPreview!.topBonuses.length > 0 && (
+                <div className="event-card-preview-bonuses">
+                  {event.extraData!.summaryPreview!.topBonuses.slice(0, 2).map((b, idx) => (
+                    <BonusIconPill
+                      key={idx}
+                      bonus={b}
+                      lang={lang}
+                      compact={true}
+                      theme="web"
+                      showTier={false}
+                    />
+                  ))}
+                </div>
+              )}
           </div>
 
           <div className="expand-indicator" title={isExpanded ? (lang === 'cs' ? 'Zavřít událost' : 'Close Event') : (lang === 'cs' ? 'Zobrazit detail' : 'Expand Event')}>
@@ -842,7 +919,7 @@ export const EventCard: React.FC<EventCardProps> = ({
                   }}
                 />
                 <span className={`status-pill ${status}`}>
-                  {status === 'active' ? (lang === 'cs' ? '● Probíhá' : '● Active') : status === 'upcoming' ? (lang === 'cs' ? 'Připravuje se' : 'Upcoming') : (lang === 'cs' ? 'Ukončeno' : 'Ended')}
+                  {getStatusPillLabel(status)}
                 </span>
               </div>
               

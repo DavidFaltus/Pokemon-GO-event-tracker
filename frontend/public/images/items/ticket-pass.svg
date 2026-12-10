@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Main left notched event ticket body with crisp 5-point star cutout -->
+  <path fill-rule="evenodd" d="M11 15H40.5V49H11C8.24 49 6 46.76 6 44V37C8.76 37 11 34.76 11 32C11 29.24 8.76 27 6 27V20C6 17.24 8.24 15 11 15ZM24 22.5L26.35 28.76L33.04 29.06L27.8 33.24L29.58 39.69L24 36L18.42 39.69L20.2 33.24L14.96 29.06L21.65 28.76L24 22.5Z" fill="#ffffff"/>
+  <!-- Perforated tear-line dashes -->
+  <rect x="41.25" y="17.5" width="2" height="5" rx="1" fill="#ffffff" fill-opacity="0.45"/>
+  <rect x="41.25" y="25.5" width="2" height="5" rx="1" fill="#ffffff" fill-opacity="0.45"/>
+  <rect x="41.25" y="33.5" width="2" height="5" rx="1" fill="#ffffff" fill-opacity="0.45"/>
+  <rect x="41.25" y="41.5" width="2" height="5" rx="1" fill="#ffffff" fill-opacity="0.45"/>
+  <!-- Detachable right notched ticket stub -->
+  <path d="M44 15H53C55.76 15 58 17.24 58 20V27C55.24 27 53 29.24 53 32C53 34.76 55.24 37 58 37V44C58 46.76 55.76 49 53 49H44V15Z" fill="#ffffff" fill-opacity="0.65"/>
+</svg>

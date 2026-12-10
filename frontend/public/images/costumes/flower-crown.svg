@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Flower Crown accessory -->
+  <path d="M10 38 C16 24 48 24 54 38 C46 44 18 44 10 38 Z" fill="#15803d" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Leaves -->
+  <path d="M14 35 C8 30 8 24 14 25 C17 28 17 32 14 35 Z" fill="#4ade80" stroke="#0b1020" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M50 35 C56 30 56 24 50 25 C47 28 47 32 50 35 Z" fill="#4ade80" stroke="#0b1020" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Left pink flower -->
+  <g stroke="#0b1020" stroke-width="2.2">
+    <circle cx="19" cy="31" r="5" fill="#f472b6"/>
+    <circle cx="15" cy="36" r="4.5" fill="#f472b6"/>
+    <circle cx="23" cy="36" r="4.5" fill="#f472b6"/>
+    <circle cx="19" cy="34" r="3" fill="#facc15"/>
+  </g>
+  <!-- Right sky-blue flower -->
+  <g stroke="#0b1020" stroke-width="2.2">
+    <circle cx="45" cy="31" r="5" fill="#38bdf8"/>
+    <circle cx="41" cy="36" r="4.5" fill="#38bdf8"/>
+    <circle cx="49" cy="36" r="4.5" fill="#38bdf8"/>
+    <circle cx="45" cy="34" r="3" fill="#facc15"/>
+  </g>
+  <!-- Center hero blossom -->
+  <g stroke="#0b1020" stroke-width="2.5">
+    <circle cx="32" cy="24" r="5.5" fill="#fb7185"/>
+    <circle cx="26" cy="29" r="5.2" fill="#fb7185"/>
+    <circle cx="38" cy="29" r="5.2" fill="#fb7185"/>
+    <circle cx="28" cy="35" r="5.2" fill="#fb7185"/>
+    <circle cx="36" cy="35" r="5.2" fill="#fb7185"/>
+    <circle cx="32" cy="30" r="4.2" fill="#facc15"/>
+  </g>
+</svg>

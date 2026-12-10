@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Armor & Clone Visor Crest accessory -->
+  <!-- Outer metallic shield helmet -->
+  <path d="M12 20 L32 10 L52 20 L48 46 L32 56 L16 46 Z" fill="#475569" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Inner armor plates -->
+  <path d="M17 23 L32 15 L47 23 L44 43 L32 50 L20 43 Z" fill="#94a3b8" stroke="#0b1020" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Cyber visor slit -->
+  <path d="M16 29 L32 34 L48 29 L45 37 L32 41 L19 37 Z" fill="#0f172a" stroke="#0b1020" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Glowing cyan energy core & visor beams -->
+  <path d="M21 32 L32 35.5 L43 32" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 18 L36 24 L32 29 L28 24 Z" fill="#38bdf8" stroke="#0b1020" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Shoulder rivets -->
+  <circle cx="23" cy="43" r="2.2" fill="#e2e8f0" stroke="#0b1020" stroke-width="1.6"/>
+  <circle cx="41" cy="43" r="2.2" fill="#e2e8f0" stroke="#0b1020" stroke-width="1.6"/>
+</svg>

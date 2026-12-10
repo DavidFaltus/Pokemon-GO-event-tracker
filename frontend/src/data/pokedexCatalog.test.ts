@@ -175,4 +175,28 @@ describe('Pokedex Catalog Engine', () => {
     expect(calyrex?.variants.some((v) => v.id === 'CALYREX_ICE_RIDER' && v.fusionPartner === 'Glastrier')).toBe(true);
     expect(calyrex?.variants.some((v) => v.id === 'CALYREX_SHADOW_RIDER' && v.fusionPartner === 'Spectrier')).toBe(true);
   });
+
+  it('includes Option A PokeAPI Pikachu costume/cap variants with spriteOverrides and active GO holiday costumes', () => {
+    const pikachu = getPokedexEntryById(25);
+    expect(pikachu?.hasCostumes).toBe(true);
+    expect(pikachu?.variants.find((v) => v.id === 'PIKACHU_LIBRE')?.spriteOverrides?.officialArtwork).toContain('10084.png');
+    expect(pikachu?.variants.find((v) => v.id === 'PIKACHU_POP_STAR')?.spriteOverrides?.officialArtwork).toContain('10082.png');
+    expect(pikachu?.variants.find((v) => v.id === 'PIKACHU_ROCK_STAR')?.spriteOverrides?.officialArtwork).toContain('10080.png');
+    expect(pikachu?.variants.find((v) => v.id === 'PIKACHU_WORLD_CAP')?.spriteOverrides?.officialArtwork).toContain('10160.png');
+    expect(pikachu?.variants.find((v) => v.id === 'PIKACHU_PARTY_TOP_HAT')?.category).toBe('costume');
+
+    const sudo = getPokedexEntryById(185);
+    expect(sudo?.hasCostumes).toBe(true);
+    expect(sudo?.variants.find((v) => v.id === 'SUDOWOODO_HOLIDAY_ATTIRE')?.costumeSlug).toBe('holiday-attire');
+
+    const charjabug = getPokedexEntryById(737);
+    expect(charjabug?.variants.find((v) => v.id === 'CHARJABUG_HOLIDAY_ATTIRE')?.costumeSlug).toBe('holiday-attire');
+
+    const wooper = getPokedexEntryById(194);
+    expect(wooper?.variants.find((v) => v.id === 'WOOPER_PALDEA_HOLIDAY_ATTIRE')?.types).toEqual(['Poison', 'Ground']);
+
+    expect(getPokedexEntryById(980)?.variants.some((v) => v.id === 'CLODSIRE_HOLIDAY_ATTIRE')).toBe(true);
+    expect(getPokedexEntryById(114)?.variants.some((v) => v.id === 'TANGELA_HOLIDAY_ATTIRE')).toBe(true);
+    expect(getPokedexEntryById(465)?.variants.some((v) => v.id === 'TANGROWTH_HOLIDAY_ATTIRE')).toBe(true);
+  });
 });

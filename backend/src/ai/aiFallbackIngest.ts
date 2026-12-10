@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { Language, MonthlyScheduleData, SpecialEventDetails } from '../types';
+import { EventScope, Language, MonthlyScheduleData, SpecialEventBonus, SpecialEventDetails, SpecialEventResearch } from '../types';
 import { normalizeSpecialEventDetailsQuality } from '../ingest/eventDataNormalization';
 
 export const GEMINI_PRIMARY_MODEL = 'gemini-2.5-flash';
@@ -21,8 +21,10 @@ export interface GeminiEventExtractionResult {
   end: string | null;
   officialLink: string;
   localizedName: Record<Language, string>;
+  shortTagline?: Record<Language, string>;
   editorialSummary: Record<Language, string>;
   localizedBonuses: Record<Language, string[]>;
+  scope?: EventScope;
   details: SpecialEventDetails;
   modelUsed: string;
 }
@@ -235,45 +237,158 @@ export async function runAiFallbackExtraction(
 
   try {
     const cleaned = cleanHtmlForAiIngest(rawHtml);
-    const prompt = `You are a Pokémon GO factual event data extractor and original strategy editor.
-Extract ONLY factual structured data (dates, Pokémon names, bonuses, moves, raids, eggs, research) from the official announcement below.
-NEVER copy sentences verbatim. Write original concise descriptions in Czech (cs), English (en), Japanese (ja), and Russian (ru).
+    const prompt = `You are a Pokémon GO factual event data extractor.
+Extract ONLY factual structured data (dates, Pokémon names, debuts, bonuses, moves, raids, eggs, research, GO Pass, paid ticket, scope) from the official announcement below.
+NEVER copy sentences verbatim. Keep copy ultra-concise in Czech (cs), English (en), Japanese (ja), and Russian (ru):
+- "shortTagline": max 60 chars EN, 1 punchy factual hook (no fluff).
+- "editorialSummary": 2-3 factual sentences (max 260 chars per language).
+- "bonuses": include compact "valueBadge" (e.g. "2×", "½", "+5", "3h", "TM") and "shortLabel" (max 22 chars).
+- "research": use "rewards" as a clean array of individual Pokémon or item names (never "X, Y and more").
 Return strictly valid JSON matching this schema:
 {
   "eventID": "${eventID}",
   "localizedName": { "cs": "...", "en": "...", "ja": "...", "ru": "..." },
+  "shortTagline": { "cs": "...", "en": "...", "ja": "...", "ru": "..." },
   "editorialSummary": { "cs": "...", "en": "...", "ja": "...", "ru": "..." },
-  "localizedBonuses": { "cs": ["..."], "en": ["..."], "ja": ["..."], "ru": ["..."] },
-  "bonuses": [{ "text": { "en": "...", "cs": "...", "ja": "...", "ru": "..." }, "icon": "🎁|✨|🍬|🥚|🎟️|⚡" }],
-  "debuts": [{ "name": "...", "image": "", "description": { "en": "...", "cs": "...", "ja": "...", "ru": "..." } }],
+  "scope": { "type": "global|regional|in-person", "regions": [], "ticketMode": "free|optional-ticket|ticket-only" },
+  "bonuses": [{ "valueBadge": "2×", "category": "stardust|xp|candy|xl_candy|hatch|raid_pass|lure|incense|shiny|trade|rocket|move|ticket|general", "tier": "free|ticket|deluxe", "shortLabel": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "text": { "en": "...", "cs": "...", "ja": "...", "ru": "..." }, "icon": "🎁|✨|🍬|🥚|🎟️|⚡" }],
+  "debuts": [{ "name": "...", "debutKind": "species|shiny|costume|mega|shadow|dynamax|gigantamax", "image": "", "description": { "en": "...", "cs": "...", "ja": "...", "ru": "..." } }],
   "spawns": [{ "name": "...", "image": "", "isShinyAvailable": true, "isHighPriority": false }],
   "eggs": [{ "distance": "7 km", "contents": [{ "name": "...", "image": "", "isShinyAvailable": true }] }],
-  "research": [{ "task": { "en": "...", "cs": "...", "ja": "...", "ru": "..." }, "reward": "...", "image": "", "isShinyAvailable": false }],
+  "research": [{ "task": { "en": "...", "cs": "...", "ja": "...", "ru": "..." }, "rewards": ["Pokemon or Item"], "isShinyAvailable": false }],
   "raids": [{ "tier": "6|super-mega|primal|5|shadow-5|4|mega|3|shadow-3|1|shadow-1|gigantamax|dynamax", "list": [{ "name": "...", "image": "", "canBeShiny": true }] }],
-  "featuredAttacks": [{ "pokemonName": "...", "moveName": "...", "isEliteMove": true }]
+  "featuredAttacks": [{ "pokemonName": "...", "moveName": "...", "isEliteMove": true }],
+  "goPass": { "featuredEncounter": "Pokemon Name", "canBeShiny": true, "deluxeHighlight": { "cs": "...", "en": "...", "ja": "...", "ru": "..." } },
+  "paidTicket": { "price": "$4.99", "bonuses": [] }
 }
 
 Official announcement text:
 ${cleaned.slice(0, 12000)}`;
 
-    const parsed = await callGeminiJson<SpecialEventDetails>(GEMINI_PRIMARY_MODEL, prompt, key, {
+    const parsed = await callGeminiJson<any>(GEMINI_PRIMARY_MODEL, prompt, key, {
       thinkingBudget: options?.thinkingBudget ?? 0
     });
     if (!parsed) return null;
 
-    parsed.eventID = eventID;
-    parsed.sourcesMerged = ['OfficialNews', 'Gemini-2.5-Flash'];
-    return normalizeSpecialEventDetailsQuality(parsed);
+    const normalizedBonuses = normalizeExtractedBonuses(parsed.bonuses);
+    const normalizedResearch = normalizeExtractedResearch(parsed.research);
+    const derivedLocalizedBonuses = deriveLocalizedBonusesFromBonuses(normalizedBonuses, parsed.localizedBonuses);
+
+    const details: SpecialEventDetails = {
+      ...parsed,
+      eventID,
+      bonuses: normalizedBonuses,
+      localizedBonuses: derivedLocalizedBonuses,
+      research: normalizedResearch,
+      sourcesMerged: ['OfficialNews', 'Gemini-2.5-Flash']
+    };
+    return normalizeSpecialEventDetailsQuality(details);
   } catch (err: any) {
     console.warn(`[runAiFallbackExtraction] Gemini extraction failed: ${err.message}`);
     return null;
   }
 }
 
+function normalizeExtractedBonuses(rawBonuses: any): SpecialEventBonus[] | undefined {
+  if (!Array.isArray(rawBonuses) || rawBonuses.length === 0) return undefined;
+  const cleaned: SpecialEventBonus[] = [];
+  for (const b of rawBonuses) {
+    if (!b || typeof b !== 'object') continue;
+    const en = typeof b.text?.en === 'string' ? b.text.en.trim() : '';
+    const cs = typeof b.text?.cs === 'string' && b.text.cs.trim() ? b.text.cs.trim() : en;
+    if (!en && !cs) continue;
+    cleaned.push({
+      text: {
+        cs,
+        en: en || cs,
+        ja: typeof b.text?.ja === 'string' && b.text.ja.trim() ? b.text.ja.trim() : en || cs,
+        ru: typeof b.text?.ru === 'string' && b.text.ru.trim() ? b.text.ru.trim() : en || cs
+      },
+      icon: typeof b.icon === 'string' && b.icon.trim() ? b.icon.trim() : '🎁',
+      ...(typeof b.valueBadge === 'string' && b.valueBadge.trim() ? { valueBadge: b.valueBadge.trim().slice(0, 16) } : {}),
+      ...(typeof b.category === 'string' && b.category.trim() ? { category: b.category.trim() as any } : {}),
+      ...(b.tier === 'free' || b.tier === 'ticket' || b.tier === 'deluxe' ? { tier: b.tier } : {}),
+      ...(b.shortLabel && typeof b.shortLabel === 'object' && b.shortLabel.en
+        ? {
+            shortLabel: {
+              cs: String(b.shortLabel.cs || b.shortLabel.en).trim().slice(0, 28),
+              en: String(b.shortLabel.en).trim().slice(0, 28),
+              ja: String(b.shortLabel.ja || b.shortLabel.en).trim().slice(0, 28),
+              ru: String(b.shortLabel.ru || b.shortLabel.en).trim().slice(0, 28)
+            }
+          }
+        : {})
+    });
+  }
+  return cleaned.length > 0 ? cleaned : undefined;
+}
+
+function deriveLocalizedBonusesFromBonuses(
+  bonuses?: SpecialEventBonus[],
+  fallbackObj?: any
+): Record<Language, string[]> {
+  if (bonuses && bonuses.length > 0) {
+    return {
+      cs: bonuses.map(b => b.text.cs || b.text.en),
+      en: bonuses.map(b => b.text.en || b.text.cs),
+      ja: bonuses.map(b => b.text.ja || b.text.en),
+      ru: bonuses.map(b => b.text.ru || b.text.en)
+    };
+  }
+  return {
+    cs: Array.isArray(fallbackObj?.cs) ? fallbackObj.cs.filter((x: any) => typeof x === 'string') : [],
+    en: Array.isArray(fallbackObj?.en) ? fallbackObj.en.filter((x: any) => typeof x === 'string') : [],
+    ja: Array.isArray(fallbackObj?.ja) ? fallbackObj.ja.filter((x: any) => typeof x === 'string') : [],
+    ru: Array.isArray(fallbackObj?.ru) ? fallbackObj.ru.filter((x: any) => typeof x === 'string') : []
+  };
+}
+
+function normalizeExtractedResearch(rawResearch: any): SpecialEventResearch[] | undefined {
+  if (!Array.isArray(rawResearch) || rawResearch.length === 0) return undefined;
+  const result: SpecialEventResearch[] = [];
+  for (const r of rawResearch) {
+    if (!r || typeof r !== 'object') continue;
+    const rewardsArr: string[] = Array.isArray(r.rewards)
+      ? r.rewards.filter((x: any) => typeof x === 'string' && x.trim()).map((x: string) => x.trim())
+      : [];
+    const rewardStr =
+      typeof r.reward === 'string' && r.reward.trim()
+        ? r.reward.trim()
+        : rewardsArr.join(', ');
+    if (!rewardStr) continue;
+
+    const enTask = typeof r.task?.en === 'string' ? r.task.en.trim() : 'Event Field Research';
+    const csTask = typeof r.task?.cs === 'string' && r.task.cs.trim() ? r.task.cs.trim() : enTask;
+    result.push({
+      task: {
+        cs: csTask,
+        en: enTask,
+        ja: typeof r.task?.ja === 'string' && r.task.ja.trim() ? r.task.ja.trim() : enTask,
+        ru: typeof r.task?.ru === 'string' && r.task.ru.trim() ? r.task.ru.trim() : enTask
+      },
+      reward: rewardStr,
+      image: typeof r.image === 'string' ? r.image : '',
+      isShinyAvailable: Boolean(r.isShinyAvailable),
+      ...(rewardsArr.length > 0
+        ? {
+            rewardItems: rewardsArr.map(name => ({
+              name,
+              kind: 'pokemon' as const,
+              image: '',
+              isShinyAvailable: Boolean(r.isShinyAvailable)
+            }))
+          }
+        : {})
+    });
+  }
+  return result.length > 0 ? result : undefined;
+}
+
 /**
- * Primary hybrid extractor for Official Pokémon GO News articles.
+ * Primary hybrid extractor for Official Pokémon GO News articles (Prompt v2).
  * Uses Gemini 2.5 Flash (thinkingBudget: 0 for routine events, 512 for flagship events)
- * to extract factual event schedule & mechanics and write 100% original 4-language editorial summaries.
+ * to extract compact structured facts (debuts, spawns, raids, eggs, research arrays, GO Pass,
+ * paid ticket, scope, structured bonus chips) plus concise 4-language tagline & overview.
  */
 export async function extractOfficialNewsEventWithGemini(
   article: {
@@ -292,33 +407,43 @@ export async function extractOfficialNewsEventWithGemini(
 
   const isMajor =
     /go\s*fest|go\s*tour|season|wild\s*area|city\s*safari|anniversary/i.test(article.title) ||
-    /fest|tour|season/i.test(article.eventID);
+    /fest|tour|season|wild-area/i.test(article.eventID);
   const thinkingBudget = options?.thinkingBudget ?? (isMajor ? 512 : 0);
 
   try {
     const cleanText = cleanHtmlForAiIngest(article.htmlOrText);
-    const prompt = `You are the lead Pokémon GO strategy editor for pogoevents.app.
-Analyze this official Pokémon GO news announcement and extract ONLY factual game data (dates, spawns, raids, eggs, bonuses, featured moves).
-Then write 100% ORIGINAL, non-copied editorial summaries in 4 languages (cs, en, ja, ru) — 2 short strategic paragraphs per language explaining why trainers should care (PvE/PvP/Shiny/Stardust/XP value).
-If start or end date/time is not clearly specified in the text, set start and/or end to null (NEVER invent dates).
-Use ISO 8601 format (e.g. "2026-12-06T14:00:00.000") when dates are present.
+    const prompt = `You are the lead Pokémon GO data & strategy editor for pogoevents.app.
+Analyze this official Pokémon GO news announcement and extract ONLY factual game data into concise, structured JSON.
+STRICT WRITING RULES:
+- ZERO marketing fluff ("Get into the spirit...", "Prepare for an exciting..."). Never copy Niantic sentences verbatim.
+- "shortTagline": 1 punchy factual hook (MAX 60 characters in English) in cs, en, ja, ru.
+- "editorialSummary": 2-3 factual sentences (MAX 260 characters per language) summarizing key Pokémon, moves, and bonuses in cs, en, ja, ru.
+- "bonuses": extract EVERY free, ticket, and GO Pass Deluxe bonus with compact "valueBadge" (e.g. "2×", "½", "+5", "3h", "Lucky 55", "TM"), "shortLabel" (MAX 22 chars in cs/en/ja/ru), "category", and "tier".
+- "debuts": explicitly list EVERY new species, new Shiny, new costume, new Mega/Shadow/Dynamax/Gigantamax debut.
+- "research": ALWAYS list individual rewards in "rewards": ["Pokemon or Item"] (never "Mamoswine, Popplio and more").
+- "goPass": if a GO Pass is featured, extract "featuredEncounter" (e.g. "Kyurem"), "canBeShiny", "deluxeHighlight", and "milestones".
+- If start or end date/time is not clearly specified, set start/end to null (NEVER invent dates). Use ISO 8601 ("2026-12-06T14:00:00.000").
 
 Return strictly valid JSON:
 {
   "name": "Clean English Event Name",
-  "eventType": "community-day|raid-day|raid-hour|pokemon-spotlight-hour|max-mondays|max-battles|go-pass|raid-battles|pokemon-go-tour|go-battle-league|choose-your-path|research|team-go-rocket|season|go-fest|event",
+  "eventType": "community-day|raid-day|raid-hour|pokemon-spotlight-hour|max-mondays|max-battles|hatch-day|catch-mastery|research-day|go-pass|raid-battles|pokemon-go-tour|go-wild-area|go-battle-league|choose-your-path|research|team-go-rocket|season|go-fest|event",
   "heading": "Short Category Label",
   "start": "YYYY-MM-DDTHH:mm:ss.000 or null",
   "end": "YYYY-MM-DDTHH:mm:ss.000 or null",
+  "scope": { "type": "global|regional|in-person", "regions": [], "ticketMode": "free|optional-ticket|ticket-only" },
   "localizedName": { "cs": "...", "en": "...", "ja": "...", "ru": "..." },
-  "editorialSummary": { "cs": "2 original paragraphs...", "en": "2 original paragraphs...", "ja": "2 original paragraphs...", "ru": "2 original paragraphs..." },
-  "localizedBonuses": { "cs": ["..."], "en": ["..."], "ja": ["..."], "ru": ["..."] },
-  "bonuses": [{ "text": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "icon": "🎁|✨|🍬|🥚|🎟️|⚡|🟣|🎈" }],
+  "shortTagline": { "cs": "Max 60 chars...", "en": "Max 60 chars...", "ja": "...", "ru": "..." },
+  "editorialSummary": { "cs": "2-3 factual sentences (max 260 chars)...", "en": "...", "ja": "...", "ru": "..." },
+  "bonuses": [{ "valueBadge": "2×", "category": "stardust|xp|candy|xl_candy|hatch|raid_pass|lure|incense|shiny|trade|rocket|move|ticket|general", "tier": "free|ticket|deluxe", "shortLabel": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "text": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "icon": "🎁|✨|🍬|🥚|🎟️|⚡|🟣|🎈" }],
+  "debuts": [{ "name": "Pokemon Name", "debutKind": "species|shiny|costume|mega|shadow|dynamax|gigantamax", "image": "", "description": { "cs": "...", "en": "...", "ja": "...", "ru": "..." } }],
   "spawns": [{ "name": "Pokemon Name", "image": "", "isShinyAvailable": true, "isHighPriority": false }],
   "raids": [{ "tier": "6|super-mega|primal|5|shadow-5|4|mega|3|shadow-3|1|shadow-1|gigantamax|dynamax", "list": [{ "name": "Boss Name", "image": "", "canBeShiny": true }] }],
   "eggs": [{ "distance": "7 km", "contents": [{ "name": "Pokemon Name", "image": "", "isShinyAvailable": true }] }],
-  "research": [{ "task": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "reward": "Pokemon or Item", "image": "", "isShinyAvailable": false }],
-  "featuredAttacks": [{ "pokemonName": "Pokemon Name", "moveName": "Move Name", "isEliteMove": true }]
+  "research": [{ "task": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "rewards": ["Pokemon or Item"], "isShinyAvailable": false }],
+  "featuredAttacks": [{ "pokemonName": "Pokemon Name", "moveName": "Move Name", "isEliteMove": true }],
+  "goPass": { "featuredEncounter": "Pokemon Name", "canBeShiny": true, "deluxeHighlight": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "milestones": [] },
+  "paidTicket": { "name": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "price": "$4.99", "bonuses": [] }
 }
 
 Article Title: ${article.title}
@@ -339,13 +464,6 @@ ${cleanText.slice(0, 14000)}`;
       ru: typeof obj?.ru === 'string' && obj.ru.trim() ? obj.ru.trim() : fallback
     });
 
-    const ensureLangArray = (obj: any): Record<Language, string[]> => ({
-      cs: Array.isArray(obj?.cs) ? obj.cs.filter((x: any) => typeof x === 'string') : [],
-      en: Array.isArray(obj?.en) ? obj.en.filter((x: any) => typeof x === 'string') : [],
-      ja: Array.isArray(obj?.ja) ? obj.ja.filter((x: any) => typeof x === 'string') : [],
-      ru: Array.isArray(obj?.ru) ? obj.ru.filter((x: any) => typeof x === 'string') : []
-    });
-
     const normalizeNullableDate = (val: any): string | null => {
       if (!val || typeof val !== 'string') return null;
       const trimmed = val.trim();
@@ -356,21 +474,88 @@ ${cleanText.slice(0, 14000)}`;
 
     const name = typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : article.title;
     const localizedName = ensureLangRecord(raw.localizedName, name);
+    const shortTagline = raw.shortTagline && typeof raw.shortTagline === 'object'
+      ? ensureLangRecord(raw.shortTagline, '')
+      : undefined;
     const editorialSummary = ensureLangRecord(raw.editorialSummary, '');
-    const localizedBonuses = ensureLangArray(raw.localizedBonuses);
+
+    const bonuses = normalizeExtractedBonuses(raw.bonuses);
+    const localizedBonuses = deriveLocalizedBonusesFromBonuses(bonuses, raw.localizedBonuses);
+    const research = normalizeExtractedResearch(raw.research);
+
+    const debuts = Array.isArray(raw.debuts) && raw.debuts.length > 0
+      ? raw.debuts
+          .filter((d: any) => d && typeof d.name === 'string' && d.name.trim())
+          .map((d: any) => ({
+            name: d.name.trim(),
+            image: typeof d.image === 'string' ? d.image : '',
+            ...(typeof d.debutKind === 'string' ? { debutKind: d.debutKind.trim() } : {}),
+            description: ensureLangRecord(d.description, `${d.name.trim()} debut`)
+          }))
+      : undefined;
+
+    const scope: EventScope | undefined =
+      raw.scope && typeof raw.scope === 'object' && ['global', 'regional', 'in-person'].includes(raw.scope.type)
+        ? {
+            type: raw.scope.type,
+            ...(Array.isArray(raw.scope.regions) && raw.scope.regions.length > 0
+              ? { regions: raw.scope.regions.filter((r: any) => typeof r === 'string' && r.trim()) }
+              : {}),
+            ...(raw.scope.ticketMode && ['free', 'optional-ticket', 'ticket-only'].includes(raw.scope.ticketMode)
+              ? { ticketMode: raw.scope.ticketMode }
+              : {})
+          }
+        : undefined;
+
+    const goPass =
+      raw.goPass && typeof raw.goPass === 'object' && (raw.goPass.featuredEncounter || raw.goPass.deluxeHighlight || Array.isArray(raw.goPass.milestones) || Array.isArray(raw.goPass.ranks))
+        ? {
+            ...(typeof raw.goPass.featuredEncounter === 'string' && raw.goPass.featuredEncounter.trim()
+              ? { featuredEncounter: raw.goPass.featuredEncounter.trim() }
+              : {}),
+            ...(typeof raw.goPass.canBeShiny === 'boolean' ? { canBeShiny: raw.goPass.canBeShiny } : {}),
+            ...(raw.goPass.deluxeHighlight && typeof raw.goPass.deluxeHighlight === 'object'
+              ? { deluxeHighlight: raw.goPass.deluxeHighlight }
+              : {}),
+            ...(Array.isArray(raw.goPass.ranks) && raw.goPass.ranks.length > 0 ? { ranks: raw.goPass.ranks } : {}),
+            ...(normalizeExtractedBonuses(raw.goPass.milestones)
+              ? { milestones: normalizeExtractedBonuses(raw.goPass.milestones) }
+              : {})
+          }
+        : undefined;
+
+    const paidTicket =
+      raw.paidTicket && typeof raw.paidTicket === 'object' && (raw.paidTicket.price || raw.paidTicket.name || Array.isArray(raw.paidTicket.bonuses))
+        ? {
+            ...(raw.paidTicket.name && typeof raw.paidTicket.name === 'object'
+              ? { name: ensureLangRecord(raw.paidTicket.name, 'Paid Ticket') }
+              : {}),
+            ...(typeof raw.paidTicket.price === 'string' && raw.paidTicket.price.trim()
+              ? { price: raw.paidTicket.price.trim() }
+              : {}),
+            ...(normalizeExtractedBonuses(raw.paidTicket.bonuses)
+              ? { bonuses: normalizeExtractedBonuses(raw.paidTicket.bonuses) }
+              : {})
+          }
+        : undefined;
 
     const rawDetails: SpecialEventDetails = {
       eventID: article.eventID,
       officialLink: article.url,
       localizedName,
+      ...(shortTagline && shortTagline.en ? { shortTagline } : {}),
       editorialSummary,
       localizedBonuses,
-      bonuses: Array.isArray(raw.bonuses) ? raw.bonuses : undefined,
+      ...(scope ? { scope } : {}),
+      bonuses,
+      debuts,
       spawns: Array.isArray(raw.spawns) ? raw.spawns : undefined,
       raids: Array.isArray(raw.raids) ? raw.raids : undefined,
       eggs: Array.isArray(raw.eggs) ? raw.eggs : undefined,
-      research: Array.isArray(raw.research) ? raw.research : undefined,
+      research,
       featuredAttacks: Array.isArray(raw.featuredAttacks) ? raw.featuredAttacks : undefined,
+      ...(goPass ? { goPass } : {}),
+      ...(paidTicket ? { paidTicket } : {}),
       sourcesMerged: ['OfficialNews', GEMINI_PRIMARY_MODEL]
     };
     const resolvedEventType =
@@ -390,8 +575,10 @@ ${cleanText.slice(0, 14000)}`;
       end: normalizeNullableDate(raw.end),
       officialLink: article.url,
       localizedName: details.localizedName || localizedName,
+      ...(details.shortTagline ? { shortTagline: details.shortTagline } : {}),
       editorialSummary: details.editorialSummary || editorialSummary,
       localizedBonuses: details.localizedBonuses || localizedBonuses,
+      ...(details.scope ? { scope: details.scope } : {}),
       details,
       modelUsed: GEMINI_PRIMARY_MODEL
     };

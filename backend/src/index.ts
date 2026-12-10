@@ -17,6 +17,8 @@ import {
   CustomEvent, 
   loadPokemonIconOverrides, 
   savePokemonIconOverrides, 
+  loadCustomCostumes,
+  saveCustomCostumes,
   loadCustomRaidBosses, 
   saveCustomRaidBosses, 
   CustomRaidBoss,
@@ -64,6 +66,12 @@ import { generateRankings } from './scripts/generateRankings';
 import { createContestRouter } from './routes/contestRoutes';
 import { createRotationRouter } from './routes/rotationRoutes';
 import { populateSpecialEventDetailsImages, resolveCleanPokemonSprite } from './ingest/pokemonStatsEngine';
+import { setCustomCostumeOverrides } from './assets/assetResolver';
+import {
+  deleteCustomCostumeEntry,
+  SAFE_COSTUME_ASSET_FILENAME_RE,
+  upsertCustomCostumeEntry,
+} from './assets/costumeRegistry';
 import { sortRaidBossesDescending } from './ingest/enrichmentPipelines';
 import { isOfficialArticleUrl, isOfficialPokemonGoUrl, OFFICIAL_NEWS_LISTING_URL } from './ingest/officialNewsIngest';
 import {
@@ -141,7 +149,7 @@ app.use(cors({
   },
   credentials: true
 }));
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '6mb' }));
 
 // Apply rate limiting:
 // 1) Login route (prevent brute-force): max 30 requests / min
@@ -1724,6 +1732,72 @@ app.get('/api/pokemon-icons', async (_req, res) => {
   }
 });
 
+// ─── Custom Costume Pokémon Registry API (Option B) ───────────────────────────
+
+const COSTUME_ASSETS_LOCAL_DIR = path.join(CACHE_DIR, 'costumes');
+
+// Get all registered custom costume overrides (public)
+app.get('/api/costumes', async (_req, res) => {
+  try {
+    const costumes = await loadCustomCostumes();
+    setCustomCostumeOverrides(costumes);
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
+    res.json({ success: true, costumes });
+  } catch {
+    res.json({ success: true, costumes: {} });
+  }
+});
+
+// Serve locally persisted costume asset fallback (used in local dev when GCS is disabled)
+app.get('/api/costumes/assets/:filename', (req, res) => {
+  const filename = String(req.params.filename || '').trim();
+  if (!SAFE_COSTUME_ASSET_FILENAME_RE.test(filename)) {
+    return res.status(400).json({ error: 'Invalid costume asset filename' });
+  }
+  const filePath = path.join(COSTUME_ASSETS_LOCAL_DIR, filename);
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).json({ error: 'Costume asset not found' });
+  }
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  return res.sendFile(path.resolve(filePath));
+});
+
+// Create or update a custom costume override (admin only)
+app.post('/api/admin/costumes', requireAuth, async (req, res) => {
+  try {
+    const result = await upsertCustomCostumeEntry(req.body || {}, {
+      loadCostumes: loadCustomCostumes,
+      saveCostumes: saveCustomCostumes,
+      store: dataStore,
+      localAssetsDir: COSTUME_ASSETS_LOCAL_DIR,
+    });
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error });
+    }
+    deleteFromCache('events_list');
+    return res.json({ success: true, entry: result.entry, costumes: result.costumes });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'Failed to save custom costume override' });
+  }
+});
+
+// Delete a custom costume override by key (admin only)
+app.delete('/api/admin/costumes/:key', requireAuth, async (req, res) => {
+  try {
+    const result = await deleteCustomCostumeEntry(req.params.key, {
+      loadCostumes: loadCustomCostumes,
+      saveCostumes: saveCustomCostumes,
+    });
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error });
+    }
+    deleteFromCache('events_list');
+    return res.json({ success: true, deletedKey: result.deletedKey, costumes: result.costumes });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'Failed to delete custom costume override' });
+  }
+});
+
 // ─── PoGoDle Community & Admin Analytics API ──────────────────────────────────
 
 app.get('/api/pokedle/stats', async (req, res) => {
@@ -2404,6 +2478,14 @@ app.get('*', async (req, res, next) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🚀 Server running on port ${PORT} (0.0.0.0:${PORT})`);
+
+  // Hydrate persisted custom costume overrides into in-memory asset resolver on startup
+  loadCustomCostumes()
+    .then(costumes => {
+      setCustomCostumeOverrides(costumes);
+      console.log(`[Startup] Hydrated ${Object.keys(costumes).length} custom costume override(s)`);
+    })
+    .catch(err => console.warn('[Startup] Failed to hydrate custom costumes:', err?.message || err));
 
   // Schedule fallback scraper every SCRAPE_INTERVAL_HOURS (default 12h; Cloud Scheduler is primary on Cloud Run)
   const cronExpr = SCRAPE_INTERVAL_HOURS >= 24 ? '0 0 * * *' : `0 */${SCRAPE_INTERVAL_HOURS} * * *`;

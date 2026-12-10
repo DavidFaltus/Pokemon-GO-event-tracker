@@ -13,6 +13,32 @@ function getLocalizedText(obj: any, lang: AgentLanguage): string {
   return obj[lang] || obj.en || obj.cs || '';
 }
 
+function formatBonusLine(b: NonNullable<SpecialEventDetails['bonuses']>[number], lang: AgentLanguage): string {
+  const bText = getLocalizedText(b.text, lang);
+  const shortLabel = b.shortLabel ? getLocalizedText(b.shortLabel, lang) : '';
+  const token = b.valueBadge ? `[${b.valueBadge}${shortLabel ? ` ${shortLabel}` : ''}] ` : '';
+  const tierTag = b.tier === 'deluxe' ? ' (Deluxe)' : b.tier === 'ticket' ? ' (Ticket)' : '';
+  return `${token}${bText}${tierTag}`;
+}
+
+function formatPriorityTargetsLine(details: SpecialEventDetails | null, lang: AgentLanguage): string {
+  const targets = details?.highlights?.priorityTargets;
+  if (!targets || targets.length === 0) return '';
+  const items = targets.slice(0, 4).map(pt => {
+    const tags: string[] = [];
+    if (pt.meta.isShinyDebut) tags.push('Shiny Debut');
+    else if (pt.meta.isDebut) tags.push('Debut');
+    if (pt.meta.pve) tags.push(`${pt.meta.pve.tier}-PvE ${pt.meta.pve.type} #${pt.meta.pve.typeRank}`);
+    if (pt.meta.pvp) tags.push(`${pt.meta.pvp.league} #${pt.meta.pvp.rank}`);
+    if (pt.meta.hundoCp?.l20) tags.push(`L20 ${pt.meta.hundoCp.l20}`);
+    else if (pt.meta.hundoCp?.l15) tags.push(`L15 ${pt.meta.hundoCp.l15}`);
+    const suffix = tags.length > 0 ? ` (${tags.join(', ')})` : '';
+    return `${pt.name}${pt.isShinyAvailable ? ' ✨' : ''}${suffix}`;
+  });
+  const label = lang === 'cs' ? 'Hlavní cíle' : lang === 'ja' ? '注目ターゲット' : lang === 'ru' ? 'Главные цели' : 'Top Targets';
+  return `- **${label}**: ${items.join(' | ')}\n`;
+}
+
 /**
  * Format events list into clean, token-efficient Markdown for AI agents and LLMs.
  */
@@ -81,18 +107,22 @@ export function generateEventsMarkdown(
     for (const ev of active) {
       const details = getDetails ? getDetails(ev.eventID) : null;
       const displayName = ev.localizedName?.[lang] || ev.name;
-      const summaryText = ev.editorialSummary?.[lang] || ev.heading;
+      const summaryText =
+        details?.shortTagline?.[lang] ||
+        ev.shortTagline?.[lang] ||
+        ev.editorialSummary?.[lang] ||
+        ev.heading;
       md += `### ${displayName}\n`;
       md += `- **${lang === 'cs' ? 'Trvání' : lang === 'ja' ? '期間' : lang === 'ru' ? 'Длительность' : 'Duration'}**: ${ev.start || 'TBA'} ➔ ${ev.end || 'TBA'}\n`;
       md += `- **${lang === 'cs' ? 'Typ' : lang === 'ja' ? '種別' : lang === 'ru' ? 'Тип' : 'Type'}**: ${ev.eventType || 'Event'}\n`;
       if (summaryText) {
         md += `- **${lang === 'cs' ? 'Popis' : lang === 'ja' ? '概要' : lang === 'ru' ? 'Описание' : 'Summary'}**: ${summaryText}\n`;
       }
+      md += formatPriorityTargetsLine(details, lang);
       if (details?.bonuses && details.bonuses.length > 0) {
         md += `- **${lang === 'cs' ? 'Bonusy' : lang === 'ja' ? 'ボーナス' : lang === 'ru' ? 'Бонусы' : 'Bonuses'}**:\n`;
         for (const b of details.bonuses) {
-          const bText = getLocalizedText(b.text, lang);
-          md += `  - ${bText}\n`;
+          md += `  - ${formatBonusLine(b, lang)}\n`;
         }
       }
       if (details?.spawns && details.spawns.length > 0) {
@@ -122,18 +152,22 @@ export function generateEventsMarkdown(
     for (const ev of upcoming.slice(0, 15)) {
       const details = getDetails ? getDetails(ev.eventID) : null;
       const displayName = ev.localizedName?.[lang] || ev.name;
-      const summaryText = ev.editorialSummary?.[lang] || ev.heading;
+      const summaryText =
+        details?.shortTagline?.[lang] ||
+        ev.shortTagline?.[lang] ||
+        ev.editorialSummary?.[lang] ||
+        ev.heading;
       md += `### ${displayName}\n`;
       md += `- **${lang === 'cs' ? 'Začátek' : lang === 'ja' ? '開始' : lang === 'ru' ? 'Начало' : 'Starts'}**: ${ev.start || 'TBA'} | **${lang === 'cs' ? 'Konec' : lang === 'ja' ? '終了' : lang === 'ru' ? 'Конец' : 'Ends'}**: ${ev.end || 'TBA'}\n`;
       md += `- **${lang === 'cs' ? 'Typ' : lang === 'ja' ? '種別' : lang === 'ru' ? 'Тип' : 'Type'}**: ${ev.eventType || 'Event'}\n`;
       if (summaryText) {
         md += `- **${lang === 'cs' ? 'Popis' : lang === 'ja' ? '概要' : lang === 'ru' ? 'Описание' : 'Summary'}**: ${summaryText}\n`;
       }
+      md += formatPriorityTargetsLine(details, lang);
       if (details?.bonuses && details.bonuses.length > 0) {
         md += `- **${lang === 'cs' ? 'Bonusy' : lang === 'ja' ? 'ボーナス' : lang === 'ru' ? 'Бонусы' : 'Bonuses'}**:\n`;
         for (const b of details.bonuses) {
-          const bText = getLocalizedText(b.text, lang);
-          md += `  - ${bText}\n`;
+          md += `  - ${formatBonusLine(b, lang)}\n`;
         }
       }
       md += `- **URL**: https://pogoevents.app/${lang}/events/${ev.eventID}\n\n`;
@@ -157,16 +191,21 @@ export function generateSingleEventMarkdown(
   md += `- **${lang === 'cs' ? 'Začátek' : lang === 'ja' ? '開始' : lang === 'ru' ? 'Начало' : 'Start'}**: ${ev.start || 'TBA'}\n`;
   md += `- **${lang === 'cs' ? 'Konec' : lang === 'ja' ? '終了' : lang === 'ru' ? 'Конец' : 'End'}**: ${ev.end || 'TBA'}\n`;
   md += `- **${lang === 'cs' ? 'Typ události' : lang === 'ja' ? 'イベント種別' : lang === 'ru' ? 'Тип события' : 'Event Type'}**: ${ev.eventType || 'Event'}\n`;
-  if (ev.editorialSummary?.[lang] || ev.heading) {
-    md += `- **${lang === 'cs' ? 'Shrnutí' : lang === 'ja' ? '概要' : lang === 'ru' ? 'Описание' : 'Heading'}**: ${ev.editorialSummary?.[lang] || ev.heading}\n`;
+  const summaryLine =
+    details?.shortTagline?.[lang] ||
+    ev.shortTagline?.[lang] ||
+    ev.editorialSummary?.[lang] ||
+    ev.heading;
+  if (summaryLine) {
+    md += `- **${lang === 'cs' ? 'Shrnutí' : lang === 'ja' ? '概要' : lang === 'ru' ? 'Описание' : 'Heading'}**: ${summaryLine}\n`;
   }
+  md += formatPriorityTargetsLine(details, lang);
   md += `\n`;
 
   if (details?.bonuses && details.bonuses.length > 0) {
     md += `## ${lang === 'cs' ? 'Aktivní Bonusy' : lang === 'ja' ? 'イベントボーナス' : lang === 'ru' ? 'Активные бонусы' : 'Event Bonuses'}\n\n`;
     for (const b of details.bonuses) {
-      const bText = getLocalizedText(b.text, lang);
-      md += `- ${bText}\n`;
+      md += `- ${formatBonusLine(b, lang)}\n`;
     }
     md += `\n`;
   }

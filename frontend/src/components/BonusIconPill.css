@@ -1,0 +1,188 @@
+/* BonusIconPill.css — Compact Icon + Multiplier Bonus Pill (Poster & Web + Light Mode) */
+
+.bip-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(22, 27, 44, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bip-pill.bip-tier-ticket,
+.bip-pill.bip-tier-deluxe {
+  border-color: rgba(250, 204, 21, 0.36);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(22, 27, 44, 0.85));
+}
+
+.bip-pill.bip-compact {
+  display: inline-flex;
+  min-height: 22px;
+  padding: 2px 7px;
+  gap: 4px;
+  border-radius: 999px;
+}
+
+.bip-icon-svg {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+.bip-compact .bip-icon-svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bip-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.bip-main-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.2;
+}
+
+.bip-value-badge {
+  font-size: 11px;
+  font-weight: 900;
+  color: #facc15;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bip-compact .bip-value-badge {
+  font-size: 10px;
+}
+
+.bip-label {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: #e2e8f0;
+  overflow-wrap: anywhere;
+}
+
+.bip-compact .bip-label {
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 110px;
+}
+
+.bip-tier-tag {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  padding: 2px 5px;
+  border-radius: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bip-tier-tag.tag-free {
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #86efac;
+}
+
+.bip-tier-tag.tag-ticket,
+.bip-tier-tag.tag-deluxe {
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fde047;
+}
+
+/* ── Web Theme Enhancements & Light Mode Overrides ── */
+.bip-pill.bip-theme-web {
+  min-height: 40px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border-color: var(--border-color);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.bip-pill.bip-theme-web:hover {
+  border-color: rgba(168, 85, 247, 0.4);
+  transform: translateY(-1px);
+}
+
+.bip-pill.bip-theme-web.bip-compact {
+  min-height: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.bip-pill.bip-theme-web .bip-value-badge {
+  font-size: 0.82rem;
+}
+
+.bip-pill.bip-theme-web .bip-label {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.bip-pill.bip-theme-web.bip-compact .bip-value-badge,
+.bip-pill.bip-theme-web.bip-compact .bip-label {
+  font-size: 0.68rem;
+}
+
+body.light-mode .bip-pill.bip-theme-web,
+[data-theme='light'] .bip-pill.bip-theme-web {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+body.light-mode .bip-pill.bip-theme-web.bip-tier-ticket,
+body.light-mode .bip-pill.bip-theme-web.bip-tier-deluxe,
+[data-theme='light'] .bip-pill.bip-theme-web.bip-tier-ticket,
+[data-theme='light'] .bip-pill.bip-theme-web.bip-tier-deluxe {
+  background: #fffbeb !important;
+  border-color: rgba(217, 119, 6, 0.35) !important;
+}
+
+body.light-mode .bip-pill.bip-theme-web .bip-value-badge,
+[data-theme='light'] .bip-pill.bip-theme-web .bip-value-badge {
+  color: #b45309 !important;
+}
+
+body.light-mode .bip-pill.bip-theme-web .bip-label,
+[data-theme='light'] .bip-pill.bip-theme-web .bip-label {
+  color: #0f172a !important;
+}
+
+body.light-mode .bip-pill.bip-theme-web .bip-tier-tag.tag-free,
+[data-theme='light'] .bip-pill.bip-theme-web .bip-tier-tag.tag-free {
+  background: #dcfce7 !important;
+  border-color: rgba(21, 128, 61, 0.3) !important;
+  color: #15803d !important;
+}
+
+body.light-mode .bip-pill.bip-theme-web .bip-tier-tag.tag-ticket,
+body.light-mode .bip-pill.bip-theme-web .bip-tier-tag.tag-deluxe,
+[data-theme='light'] .bip-pill.bip-theme-web .bip-tier-tag.tag-ticket,
+[data-theme='light'] .bip-pill.bip-theme-web .bip-tier-tag.tag-deluxe {
+  background: #fef3c7 !important;
+  border-color: rgba(180, 83, 9, 0.35) !important;
+  color: #b45309 !important;
+}
+
+/* Pure-white transparent item SVG contrast on Light Mode web cards (poster theme stays pure white) */
+body.light-mode .bip-pill.bip-theme-web .bip-icon-svg,
+[data-theme='light'] .bip-pill.bip-theme-web .bip-icon-svg,
+body.light-mode .bip-theme-web .bip-icon,
+[data-theme='light'] .bip-theme-web .bip-icon {
+  filter: brightness(0) saturate(100%) opacity(0.85) !important;
+}

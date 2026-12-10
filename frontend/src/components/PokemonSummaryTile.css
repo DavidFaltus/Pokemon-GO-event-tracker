@@ -1,0 +1,381 @@
+/* PokemonSummaryTile.css — Reusable Visual Pokémon Miniature (Poster & Web + Light Mode) */
+
+.pst-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(22, 27, 44, 0.78);
+  box-sizing: border-box;
+  min-width: 0;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.pst-tile.is-debut {
+  border-color: rgba(250, 204, 21, 0.42);
+  background: linear-gradient(160deg, rgba(250, 204, 21, 0.1) 0%, rgba(22, 27, 44, 0.85) 65%);
+}
+
+.pst-tile.pst-hero {
+  padding: 13px 12px 11px;
+  gap: 6px;
+  border-radius: 14px;
+}
+
+.pst-tile.pst-spotlight {
+  padding: 8px 6px 7px;
+  gap: 3px;
+}
+
+.pst-tile.pst-medium {
+  padding: 10px 8px 8px;
+  gap: 4px;
+  border-radius: 12px;
+}
+
+.pst-tile.pst-compact {
+  padding: 6px 4px 5px;
+  gap: 2px;
+  border-radius: 10px;
+}
+
+.pst-theme-web:hover {
+  transform: translateY(-2px);
+  border-color: rgba(168, 85, 247, 0.45);
+}
+
+/* Corners */
+.pst-corner-tl {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: inline-flex;
+  align-items: center;
+  z-index: 2;
+}
+
+.pst-corner-tr {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  z-index: 2;
+}
+
+.pst-form-svg {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
+}
+
+.pst-hero .pst-form-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pst-shiny-svg {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.85));
+}
+
+.pst-hero .pst-shiny-svg {
+  width: 17px;
+  height: 17px;
+}
+
+.pst-new-pill {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #090d16;
+  line-height: 1.2;
+}
+
+.pst-form-chip,
+.pst-tier-chip {
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.03em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(168, 85, 247, 0.28);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  color: #e9d5ff;
+  line-height: 1.2;
+}
+
+.pst-form-chip.form-costume {
+  background: rgba(250, 204, 21, 0.22);
+  border-color: rgba(250, 204, 21, 0.55);
+  color: #fef08a;
+  max-width: 78px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pst-form-chip.form-dynamax,
+.pst-form-chip.form-gigantamax {
+  background: rgba(236, 72, 153, 0.25);
+  border-color: rgba(236, 72, 153, 0.55);
+  color: #fbcfe8;
+}
+
+.pst-tier-chip {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fecaca;
+}
+
+/* Artwork */
+.pst-art-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.pst-hero .pst-art-img {
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+}
+
+.pst-medium .pst-art-img {
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.58));
+}
+
+.pst-spotlight .pst-art-img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+}
+
+.pst-compact .pst-art-img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+}
+
+/* Name + Types */
+.pst-identity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pst-name {
+  font-size: 10.5px;
+  font-weight: 750;
+  color: #f8fafc;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  line-height: 1.2;
+}
+
+.pst-hero .pst-name {
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.pst-medium .pst-name {
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.pst-compact .pst-name {
+  font-size: 9.5px;
+}
+
+.pst-types {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* Stat Pills Row */
+.pst-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.pst-stat-pill {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 5px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.pst-hero .pst-stat-pill {
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.pst-medium .pst-stat-pill {
+  font-size: 9px;
+  padding: 1.5px 6px;
+}
+
+.pst-stat-pill.tone-tier-s {
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fde047;
+}
+
+.pst-stat-pill.tone-pve {
+  background: rgba(168, 85, 247, 0.22);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  color: #d8b4fe;
+}
+
+.pst-stat-pill.tone-pvp {
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+.pst-stat-pill.tone-reason {
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(34, 197, 94, 0.42);
+  color: #86efac;
+}
+
+.pst-hundo-chip {
+  font-size: 8.5px;
+  font-weight: 850;
+  color: #fbbf24;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pst-hero .pst-hundo-chip {
+  font-size: 10px;
+}
+
+.pst-medium .pst-hundo-chip {
+  font-size: 9.2px;
+}
+
+.pst-evo-hint {
+  font-size: 8.5px;
+  font-weight: 650;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.pst-hero .pst-evo-hint {
+  font-size: 9.5px;
+}
+
+/* ── Light Mode Overrides (ONLY for theme="web"; poster tiles stay dark) ── */
+body.light-mode .pst-tile.pst-theme-web,
+[data-theme='light'] .pst-tile.pst-theme-web {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+body.light-mode .pst-tile.pst-theme-web.is-debut,
+[data-theme='light'] .pst-tile.pst-theme-web.is-debut {
+  background: linear-gradient(160deg, rgba(254, 243, 199, 0.65) 0%, #ffffff 70%) !important;
+  border-color: rgba(217, 119, 6, 0.4) !important;
+}
+
+body.light-mode .pst-theme-web .pst-name,
+[data-theme='light'] .pst-theme-web .pst-name {
+  color: #0f172a !important;
+}
+
+body.light-mode .pst-theme-web .pst-stat-pill.tone-tier-s,
+[data-theme='light'] .pst-theme-web .pst-stat-pill.tone-tier-s {
+  background: #fef3c7 !important;
+  border-color: rgba(180, 83, 9, 0.35) !important;
+  color: #b45309 !important;
+}
+
+body.light-mode .pst-theme-web .pst-stat-pill.tone-pve,
+[data-theme='light'] .pst-theme-web .pst-stat-pill.tone-pve {
+  background: #f3e8ff !important;
+  border-color: rgba(126, 34, 206, 0.3) !important;
+  color: #7e22ce !important;
+}
+
+body.light-mode .pst-theme-web .pst-stat-pill.tone-pvp,
+[data-theme='light'] .pst-theme-web .pst-stat-pill.tone-pvp {
+  background: #e0f2fe !important;
+  border-color: rgba(3, 105, 161, 0.3) !important;
+  color: #0369a1 !important;
+}
+
+body.light-mode .pst-theme-web .pst-stat-pill.tone-reason,
+[data-theme='light'] .pst-theme-web .pst-stat-pill.tone-reason {
+  background: #dcfce7 !important;
+  border-color: rgba(21, 128, 61, 0.3) !important;
+  color: #15803d !important;
+}
+
+body.light-mode .pst-theme-web .pst-hundo-chip,
+[data-theme='light'] .pst-theme-web .pst-hundo-chip {
+  color: #b45309 !important;
+}
+
+body.light-mode .pst-theme-web .pst-form-chip.form-costume,
+[data-theme='light'] .pst-theme-web .pst-form-chip.form-costume {
+  background: #fef3c7 !important;
+  border-color: rgba(180, 83, 9, 0.38) !important;
+  color: #92400e !important;
+}
+
+body.light-mode .pst-theme-web .pst-evo-hint,
+[data-theme='light'] .pst-theme-web .pst-evo-hint {
+  color: #475569 !important;
+}
+
+/* Pure-white transparent item SVG contrast on Light Mode web cards (posters stay white) */
+body.light-mode .pst-theme-web .pst-form-svg,
+[data-theme='light'] .pst-theme-web .pst-form-svg,
+body.light-mode .pst-theme-web .pst-form-badge-icon,
+[data-theme='light'] .pst-theme-web .pst-form-badge-icon {
+  filter: brightness(0) saturate(100%) opacity(0.85) !important;
+}
+
+body.light-mode .pst-theme-web .pst-shiny-svg,
+[data-theme='light'] .pst-theme-web .pst-shiny-svg,
+body.light-mode .pst-theme-web .pst-shiny-icon,
+[data-theme='light'] .pst-theme-web .pst-shiny-icon {
+  filter: brightness(0) saturate(100%) invert(48%) sepia(89%) saturate(1352%) hue-rotate(8deg) brightness(92%) contrast(96%) !important;
+}

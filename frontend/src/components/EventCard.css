@@ -1437,3 +1437,115 @@ body.light-mode .checklist-input {
   }
 }
 
+/* ── Collapsed Card Visual Summary Preview (Special Events) ──────────────── */
+.event-preview-cluster {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 4px 18px 4px;
+  box-sizing: border-box;
+}
+
+.event-preview-mon {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  margin-left: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, rgba(15, 23, 42, 0.85) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.event-preview-mon:first-child {
+  margin-left: 0;
+  z-index: 3;
+}
+
+.event-preview-mon:nth-child(2) {
+  z-index: 2;
+}
+
+.event-preview-mon:nth-child(3) {
+  z-index: 1;
+}
+
+.event-preview-cluster.count-1 .event-preview-mon {
+  width: 68px;
+  height: 68px;
+  margin-left: 0;
+}
+
+.event-preview-mon img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+
+.event-preview-shiny {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 13px !important;
+  height: 13px !important;
+}
+
+.event-badges-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.event-scope-mini-pill {
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.38);
+  color: #fde047;
+  white-space: nowrap;
+}
+
+.event-card-preview-bonuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+body.light-mode .event-preview-mon,
+[data-theme='light'] .event-preview-mon {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.14) 0%, #f1f5f9 100%);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+body.light-mode .event-scope-mini-pill,
+[data-theme='light'] .event-scope-mini-pill {
+  background: #fef3c7;
+  border-color: rgba(180, 83, 9, 0.35);
+  color: #b45309;
+}
+
+/* Pure-white transparent item SVG contrast on Light Mode event cards (dark posters remain white) */
+body.light-mode .event-preview-shiny,
+[data-theme='light'] .event-preview-shiny,
+body.light-mode .event-preview-shiny-icon,
+[data-theme='light'] .event-preview-shiny-icon {
+  filter: brightness(0) saturate(100%) invert(48%) sepia(89%) saturate(1352%) hue-rotate(8deg) brightness(92%) contrast(96%) !important;
+}
+
+body.light-mode .cd-bonus-icon-img[src^="/images/items/"],
+[data-theme='light'] .cd-bonus-icon-img[src^="/images/items/"],
+body.light-mode .event-img-wrapper > img[src^="/images/items/"],
+[data-theme='light'] .event-img-wrapper > img[src^="/images/items/"] {
+  filter: brightness(0) saturate(100%) opacity(0.85) !important;
+}
+

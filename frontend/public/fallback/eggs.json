@@ -87,7 +87,7 @@
     "eggs": [
       {
         "name": "Alolan Sandshrew",
-        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/27.png",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10101.png",
         "canBeShiny": true,
         "minCp": 688,
         "maxCp": 739,
@@ -98,7 +98,7 @@
       },
       {
         "name": "Galarian Meowth",
-        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10161.png",
         "canBeShiny": true,
         "minCp": 546,
         "maxCp": 591,

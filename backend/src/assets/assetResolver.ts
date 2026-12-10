@@ -9,12 +9,154 @@ let speciesDexIdMapCache: Record<string, number> | null = null;
 export const DEFAULT_SPRITES_CDN_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites';
 export const LOCAL_POKEBALL_FALLBACK = '/images/items/poke-ball.svg';
 
+export const PROHIBITED_ASSET_HOST_RE = /img\.pokemondb\.net|cdn\.leekduck\.com|leekduck\.com|local\.pokemon\.jp\/img|static\.wikia\.nocookie\.net|ZeChrales|PogoAssets|PokeMiners|pokemon-go-api\/assets|duiker101|pokemongohub\.net|images\.unsplash\.com/i;
+
+export function isProhibitedAssetUrl(url: string | undefined | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  return PROHIBITED_ASSET_HOST_RE.test(url);
+}
+
+export function isSafeCustomAssetUrl(url: string | undefined | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (PROHIBITED_ASSET_HOST_RE.test(trimmed)) return false;
+  if (trimmed.startsWith('/')) {
+    return !trimmed.startsWith('//') && !trimmed.includes('..');
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export interface CustomCostumeEntry {
+  key: string;
+  dexId: number;
+  costumeSlug: string;
+  label?: string;
+  imageUrl: string;
+  shinyImageUrl?: string;
+  debutEvent?: string;
+  updatedAt: string;
+}
+
+let customCostumeOverridesMap: Record<string, CustomCostumeEntry> = {};
+
+export function normalizeCostumeSlug(raw: string): string {
+  return (raw || '')
+    .toLowerCase()
+    .replace(/✨/g, '')
+    .replace(/^(?:wearing|with)\s+/i, '')
+    .replace(/^(?:a|an|the)\s+/i, '')
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function buildCostumeKey(dexId: number, costumeSlug: string): string {
+  return `${dexId}:${normalizeCostumeSlug(costumeSlug)}`;
+}
+
+export function setCustomCostumeOverrides(entries: Record<string, CustomCostumeEntry> | null | undefined): void {
+  const next: Record<string, CustomCostumeEntry> = {};
+  if (entries && typeof entries === 'object') {
+    for (const [rawKey, entry] of Object.entries(entries)) {
+      if (!entry || typeof entry !== 'object') continue;
+      if (!entry.imageUrl || !isSafeCustomAssetUrl(entry.imageUrl)) continue;
+      const safeShiny = entry.shinyImageUrl && isSafeCustomAssetUrl(entry.shinyImageUrl)
+        ? entry.shinyImageUrl.trim()
+        : undefined;
+      const normalizedSlug = normalizeCostumeSlug(entry.costumeSlug || rawKey.split(':')[1] || '');
+      const dexId = Number(entry.dexId);
+      if (!Number.isFinite(dexId) || dexId <= 0 || !normalizedSlug) continue;
+      const key = buildCostumeKey(dexId, normalizedSlug);
+      next[key] = {
+        key,
+        dexId,
+        costumeSlug: normalizedSlug,
+        ...(entry.label ? { label: entry.label.trim() } : {}),
+        imageUrl: entry.imageUrl.trim(),
+        ...(safeShiny ? { shinyImageUrl: safeShiny } : {}),
+        ...(entry.debutEvent ? { debutEvent: entry.debutEvent.trim() } : {}),
+        updatedAt: entry.updatedAt || new Date().toISOString(),
+      };
+    }
+  }
+  customCostumeOverridesMap = next;
+}
+
+export function getCustomCostumeOverrides(): Record<string, CustomCostumeEntry> {
+  return { ...customCostumeOverridesMap };
+}
+
+export function extractCostumeSlugFromPokemonName(name: string): string | null {
+  if (!name) return null;
+  const cleaned = name
+    .replace(/✨/g, '')
+    .replace(/\s+encounter\b.*$/i, '')
+    .replace(/^shiny\s+/i, '')
+    .replace(/^shadow\s+/i, '')
+    .replace(/^apex\s+/i, '')
+    .replace(/^dynamax\s+/i, '')
+    .trim();
+
+  const wearingMatch = cleaned.match(/\bwearing\s+(?:a\s+|an\s+|the\s+)?(.+)$/i);
+  if (wearingMatch) {
+    const slug = normalizeCostumeSlug(wearingMatch[1]);
+    return slug || null;
+  }
+
+  const withMatch = cleaned.match(/\bwith\s+(?:a\s+|an\s+|the\s+)?(.+)$/i);
+  if (withMatch) {
+    const slug = normalizeCostumeSlug(withMatch[1]);
+    return slug || null;
+  }
+
+  const costumeSuffixMatch = cleaned.match(/\bcostume\s+(.+)$/i);
+  if (costumeSuffixMatch) {
+    const slug = normalizeCostumeSlug(costumeSuffixMatch[1]);
+    return slug || null;
+  }
+
+  if (/^armored\s+/i.test(cleaned)) return 'armored';
+  if (/^clone\s+/i.test(cleaned)) return 'clone';
+
+  const crownPrefixMatch = cleaned.match(/^((?:sun|moon)\s+crown)\s+/i);
+  if (crownPrefixMatch) {
+    return normalizeCostumeSlug(crownPrefixMatch[1]);
+  }
+
+  // Known Pikachu Cosplay / Cap names without "wearing"
+  const pikachuCosplayMatch = cleaned.match(
+    /^pikachu[\s_-]+(rock[\s_-]+star|belle|pop[\s_-]+star|ph\.?d\.?|libre|cosplay|original[\s_-]+cap|hoenn[\s_-]+cap|sinnoh[\s_-]+cap|unova[\s_-]+cap|kalos[\s_-]+cap|alola[\s_-]+cap|partner[\s_-]+cap|world[\s_-]+cap|party[\s_-]+top[\s_-]+hat|party[\s_-]+hat)$/i
+  );
+  if (pikachuCosplayMatch) {
+    return normalizeCostumeSlug(pikachuCosplayMatch[1]);
+  }
+
+  // Parenthetical costume modifier e.g. "Sudowoodo (Holiday Attire)" — ignore standard non-costume form labels
+  const parenMatch = cleaned.match(/\(([^)]+)\)\s*$/);
+  if (parenMatch) {
+    const inner = parenMatch[1].trim();
+    const nonCostumeFormRe = /^(alolan?|galarian?|hisuian?|paldean?|mega(\s+[xy])?|primal|shadow|shiny|origin(\s+forme?)?|therian(\s+forme?)?|incarnate(\s+forme?)?|altered(\s+forme?)?|aria|pirouette|attack|defense|speed|normal|plant|sandy|trash|sunny|rainy|snowy|heat|wash|frost|fan|mow|overcast|sunshine|west|east|red|blue|white|zen|standard|female|male|small|average|large|super|single\s+strike|rapid\s+strike|ice\s+rider|shadow\s+rider|dusk\s+mane|dawn\s+wings|ultra|crowned\s+(?:sword|shield)|hero|school|midday|midnight|dusk|pom-?pom|pa'?u|sensu|baile|amped|low\s+key|full\s+belly|hangry|ice|noice|10%|50%|complete|unbound|confined|blade|shield|resolute|ordinary|sky|land)$/i;
+    if (!nonCostumeFormRe.test(inner)) {
+      const slug = normalizeCostumeSlug(inner);
+      return slug || null;
+    }
+  }
+
+  return null;
+}
+
 export function getSpritesCdnBase(): string {
   const configured = process.env.SPRITES_CDN_BASE || process.env.NEXT_PUBLIC_SPRITES_CDN_BASE || DEFAULT_SPRITES_CDN_BASE;
   return configured.replace(/\/+$/, '');
 }
 
-export const SPECIAL_FORM_POKEAPI_IDS: Record<string, number> = {
+export const SPECIAL_FORM_POKEAPI_IDS: Record<string, number | string> = {
   // Alolan forms
   'alolan rattata': 10091, 'rattata-alolan': 10091, 'rattata-alola': 10091,
   'alolan raticate': 10092, 'raticate-alolan': 10092, 'raticate-alola': 10092,
@@ -155,6 +297,39 @@ export const SPECIAL_FORM_POKEAPI_IDS: Record<string, number> = {
   'palkia origin': 10246, 'origin palkia': 10246, 'origin forme palkia': 10246, 'palkia origin forme': 10246,
   'basculin white striped': 10247, 'white striped basculin': 10247,
   'enamorus therian': 10249, 'therian enamorus': 10249, 'enamorus therian forme': 10249,
+
+  // Verified PokeAPI Mainline Pikachu Cosplay & Cap Forms (14 forms — all HTTP 200 on normal & shiny official-artwork)
+  'pikachu rock star': 10080, 'pikachu-rock-star': 10080, 'rock star pikachu': 10080, 'cosplay pikachu rock star': 10080,
+  'pikachu belle': 10081, 'pikachu-belle': 10081, 'belle pikachu': 10081, 'cosplay pikachu belle': 10081,
+  'pikachu pop star': 10082, 'pikachu-pop-star': 10082, 'pop star pikachu': 10082, 'cosplay pikachu pop star': 10082,
+  'pikachu phd': 10083, 'pikachu-phd': 10083, 'pikachu ph.d.': 10083, 'pikachu ph.d': 10083, 'phd pikachu': 10083, 'ph.d. pikachu': 10083, 'cosplay pikachu phd': 10083,
+  'pikachu libre': 10084, 'pikachu-libre': 10084, 'libre pikachu': 10084, 'cosplay pikachu libre': 10084,
+  'pikachu cosplay': 10085, 'pikachu-cosplay': 10085, 'cosplay pikachu': 10085,
+  'pikachu original cap': 10094, 'pikachu-original-cap': 10094, 'original cap pikachu': 10094, 'pikachu ash cap': 10094, 'ash cap pikachu': 10094,
+  'pikachu hoenn cap': 10095, 'pikachu-hoenn-cap': 10095, 'hoenn cap pikachu': 10095,
+  'pikachu sinnoh cap': 10096, 'pikachu-sinnoh-cap': 10096, 'sinnoh cap pikachu': 10096,
+  'pikachu unova cap': 10097, 'pikachu-unova-cap': 10097, 'unova cap pikachu': 10097,
+  'pikachu kalos cap': 10098, 'pikachu-kalos-cap': 10098, 'kalos cap pikachu': 10098,
+  'pikachu alola cap': 10099, 'pikachu-alola-cap': 10099, 'alola cap pikachu': 10099, 'pikachu alolan cap': 10099, 'alolan cap pikachu': 10099,
+  'pikachu partner cap': 10148, 'pikachu-partner-cap': 10148, 'partner cap pikachu': 10148,
+  'pikachu world cap': 10160, 'pikachu-world-cap': 10160, 'world cap pikachu': 10160,
+
+  // Verified PokeAPI Mainline Special Cosmetic Forms
+  'ash-greninja': 10117, 'ash greninja': 10117, 'greninja ash': 10117, 'greninja-ash': 10117,
+  'starter pikachu': 10158, 'pikachu starter': 10158, 'pikachu-starter': 10158, 'partner pikachu': 10158,
+  'starter eevee': 10159, 'eevee starter': 10159, 'eevee-starter': 10159, 'partner eevee': 10159,
+
+  // Verified PokeAPI Spiky-eared Pichu & 9 Furfrou Trims (HTTP 200 on official-artwork)
+  'spiky-eared pichu': '172-spiky-eared', 'spiky eared pichu': '172-spiky-eared', 'pichu spiky-eared': '172-spiky-eared', 'pichu spiky eared': '172-spiky-eared', 'pichu-spiky-eared': '172-spiky-eared',
+  'furfrou heart': '676-heart', 'furfrou heart trim': '676-heart', 'heart trim furfrou': '676-heart', 'heart furfrou': '676-heart', 'furfrou-heart': '676-heart',
+  'furfrou star': '676-star', 'furfrou star trim': '676-star', 'star trim furfrou': '676-star', 'star furfrou': '676-star', 'furfrou-star': '676-star',
+  'furfrou diamond': '676-diamond', 'furfrou diamond trim': '676-diamond', 'diamond trim furfrou': '676-diamond', 'diamond furfrou': '676-diamond', 'furfrou-diamond': '676-diamond',
+  'furfrou debutante': '676-debutante', 'furfrou debutante trim': '676-debutante', 'debutante trim furfrou': '676-debutante', 'debutante furfrou': '676-debutante', 'furfrou-debutante': '676-debutante',
+  'furfrou matron': '676-matron', 'furfrou matron trim': '676-matron', 'matron trim furfrou': '676-matron', 'matron furfrou': '676-matron', 'furfrou-matron': '676-matron',
+  'furfrou dandy': '676-dandy', 'furfrou dandy trim': '676-dandy', 'dandy trim furfrou': '676-dandy', 'dandy furfrou': '676-dandy', 'furfrou-dandy': '676-dandy',
+  'furfrou la reine': '676-la-reine', 'furfrou la reine trim': '676-la-reine', 'la reine trim furfrou': '676-la-reine', 'la reine furfrou': '676-la-reine', 'furfrou-la-reine': '676-la-reine',
+  'furfrou kabuki': '676-kabuki', 'furfrou kabuki trim': '676-kabuki', 'kabuki trim furfrou': '676-kabuki', 'kabuki furfrou': '676-kabuki', 'furfrou-kabuki': '676-kabuki',
+  'furfrou pharaoh': '676-pharaoh', 'furfrou pharaoh trim': '676-pharaoh', 'pharaoh trim furfrou': '676-pharaoh', 'pharaoh furfrou': '676-pharaoh', 'furfrou-pharaoh': '676-pharaoh',
 };
 
 function loadSpeciesDexIdMap(): Record<string, number> {
@@ -195,21 +370,54 @@ function loadSpeciesDexIdMap(): Record<string, number> {
   return map;
 }
 
-export function resolvePokeApiId(name: string): number | null {
+export function resolvePokeApiId(name: string): number | string | null {
   if (!name) return null;
 
-  // Strip cosmetic/costume suffixes & non-form prefixes first, preserving form prefixes (Mega, Alolan, Gigantamax, etc.)
-  const cleanName = name
+  // Step 0: Pre-strip matching for verified PokeAPI mainline costumes, caps, cosplay, and trims
+  // BEFORE stripping "wearing ...", "with ...", or "costume ..." so e.g. "Pikachu wearing a World Cap"
+  // resolves to 10160 instead of base Pikachu (25).
+  const preStripBase = name
     .replace(/✨/g, '')
-    .replace(/\s+wearing\b.*$/i, '')
-    .replace(/\s+with\b.*$/i, '')
-    .replace(/\s+costume\b.*$/i, '')
     .replace(/\s+encounter\b.*$/i, '')
-    .replace(/^(sun|moon)\s+crown\s+/i, '')
     .replace(/^shadow\s+/i, '')
     .replace(/^shiny\s+/i, '')
     .replace(/^apex\s+/i, '')
     .replace(/^dynamax\s+/i, '')
+    .trim();
+
+  const preStripLower = preStripBase.toLowerCase().replace(/_/g, ' ');
+  const preStripSpaces = preStripLower.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+  const preStripNoDots = preStripSpaces.replace(/\./g, '').replace(/\s+/g, ' ').trim();
+  const preStripNoWearing = preStripNoDots
+    .replace(/\b(?:wearing|with)\s+(?:a\s+|an\s+|the\s+)?/g, ' ')
+    .replace(/['’]s\b/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const preStripNoTrim = preStripNoWearing.replace(/\btrim\b/g, '').replace(/\s+/g, ' ').trim();
+
+  const preStripCandidates = [
+    preStripLower,
+    preStripSpaces,
+    preStripNoDots,
+    preStripNoWearing,
+    preStripNoTrim,
+    preStripSpaces.replace(/\s+/g, '-'),
+    preStripNoDots.replace(/\s+/g, '-'),
+    preStripNoWearing.replace(/\s+/g, '-'),
+    preStripNoTrim.replace(/\s+/g, '-'),
+  ];
+  for (const cand of preStripCandidates) {
+    if (cand && SPECIAL_FORM_POKEAPI_IDS[cand] !== undefined) {
+      return SPECIAL_FORM_POKEAPI_IDS[cand];
+    }
+  }
+
+  // Strip cosmetic/costume suffixes & non-form prefixes, preserving form prefixes (Mega, Alolan, Gigantamax, etc.)
+  const cleanName = preStripBase
+    .replace(/\s+wearing\b.*$/i, '')
+    .replace(/\s+with\b.*$/i, '')
+    .replace(/\s+costume\b.*$/i, '')
+    .replace(/^(sun|moon)\s+crown\s+/i, '')
     .replace(/^clone\s+/i, '')
     .replace(/^armored\s+/i, '')
     .trim();
@@ -242,7 +450,7 @@ export function resolvePokeApiId(name: string): number | null {
     regionalPrefixSwap,
   ];
   for (const cand of specialCandidates) {
-    if (cand && SPECIAL_FORM_POKEAPI_IDS[cand]) {
+    if (cand && SPECIAL_FORM_POKEAPI_IDS[cand] !== undefined) {
       return SPECIAL_FORM_POKEAPI_IDS[cand];
     }
   }
@@ -273,16 +481,114 @@ export function resolvePokeApiId(name: string): number | null {
   return null;
 }
 
-/**
- * Resolves a Pokémon name to a clean PokeAPI official-artwork sprite URL
- * (or custom CDN via SPRITES_CDN_BASE / NEXT_PUBLIC_SPRITES_CDN_BASE).
- * Zero unauthorized hotlinks (no img.pokemondb.net, ZeChrales, PokeMiners, or LeekDuck).
- */
-export function resolvePokemonAsset(name: string, isShiny: boolean = false): string {
-  if (!name) return LOCAL_POKEBALL_FALLBACK;
+function resolveBaseSpeciesDexId(name: string): number | null {
+  if (!name) return null;
+  const stripped = name
+    .replace(/✨/g, '')
+    .replace(/\s+wearing\b.*$/i, '')
+    .replace(/\s+with\b.*$/i, '')
+    .replace(/\s+costume\b.*$/i, '')
+    .replace(/\s+encounter\b.*$/i, '')
+    .replace(/^(sun|moon)\s+crown\s+/i, '')
+    .replace(/^(shadow|shiny|apex|dynamax|clone|armored|gigantamax|g-max|female|male)\s+/i, '')
+    .replace(/\s*\([^)]*\)/g, '')
+    .replace(/^(alolan|alola|hisuian|hisui|galarian|galar|paldean|paldea|mega|primal)\s+/i, '')
+    .replace(/\s+(alolan|alola|hisuian|hisui|galarian|galar|paldean|paldea|mega|primal|x|y)$/i, '')
+    .toLowerCase()
+    .trim();
 
-  const isActuallyShiny = isShiny || /\bshiny\b/i.test(name) || name.includes('✨');
-  const id = resolvePokeApiId(name);
+  const speciesMap = loadSpeciesDexIdMap();
+  const keys = [
+    stripped,
+    stripped.replace(/\s+/g, '-'),
+    stripped.replace(/[^a-z0-9]/g, ''),
+    stripped.split(/\s+/)[0] || '',
+  ];
+  for (const k of keys) {
+    if (k && speciesMap[k]) return speciesMap[k];
+  }
+  return null;
+}
+
+/**
+ * Looks up a registered custom costume override (Option B) for a given Pokémon name / dexId / costumeSlug.
+ * Plain base species names without costume modifiers never accidentally match a costume override.
+ */
+export function getCustomCostumeOverride(
+  pokemonName: string,
+  dexId?: number,
+  costumeSlug?: string
+): CustomCostumeEntry | null {
+  const keysCount = Object.keys(customCostumeOverridesMap).length;
+  if (keysCount === 0) return null;
+
+  // 1. Direct canonical key check (e.g. "185:holiday-attire")
+  const trimmedName = (pokemonName || '').trim().toLowerCase();
+  if (trimmedName && customCostumeOverridesMap[trimmedName]) {
+    return customCostumeOverridesMap[trimmedName];
+  }
+
+  // 2. Explicit dexId + costumeSlug check
+  const normalizedExplicitSlug = costumeSlug ? normalizeCostumeSlug(costumeSlug) : '';
+  if (dexId && Number.isFinite(dexId) && normalizedExplicitSlug) {
+    const exact = customCostumeOverridesMap[buildCostumeKey(dexId, normalizedExplicitSlug)];
+    if (exact) return exact;
+  }
+
+  // 3. Extract costume slug from pokemonName (or fall back to explicit costumeSlug)
+  const effectiveSlug = normalizedExplicitSlug || extractCostumeSlugFromPokemonName(pokemonName);
+  if (!effectiveSlug) return null;
+
+  const candidateIds = new Set<number>();
+  if (dexId && Number.isFinite(dexId) && dexId > 0) candidateIds.add(dexId);
+  const pokeApiId = resolvePokeApiId(pokemonName);
+  if (typeof pokeApiId === 'number' && pokeApiId > 0) candidateIds.add(pokeApiId);
+  const baseDexId = resolveBaseSpeciesDexId(pokemonName);
+  if (baseDexId && baseDexId > 0) candidateIds.add(baseDexId);
+
+  for (const id of candidateIds) {
+    const direct = customCostumeOverridesMap[buildCostumeKey(id, effectiveSlug)];
+    if (direct) return direct;
+  }
+
+  // 4. Match against normalized label for the same dexId
+  for (const entry of Object.values(customCostumeOverridesMap)) {
+    if (!candidateIds.has(entry.dexId)) continue;
+    if (entry.costumeSlug === effectiveSlug) return entry;
+    if (entry.label && normalizeCostumeSlug(entry.label) === effectiveSlug) return entry;
+  }
+
+  return null;
+}
+
+/**
+ * Resolves a Pokémon name to a clean sprite URL:
+ *   1. Registered Custom Costume Override (Option B)
+ *   2. PokeAPI official-artwork sprite URL (Option A mainline costume/cap/trim or base species)
+ *      (or custom CDN via SPRITES_CDN_BASE / NEXT_PUBLIC_SPRITES_CDN_BASE)
+ * Zero unauthorized hotlinks (no img.pokemondb.net, ZeChrales, PokeMiners, duiker101, or LeekDuck).
+ */
+export function resolvePokemonAsset(
+  name: string,
+  isShiny: boolean = false,
+  options?: { dexId?: number; costumeSlug?: string }
+): string {
+  if (!name && !options?.dexId) return LOCAL_POKEBALL_FALLBACK;
+
+  const isActuallyShiny = isShiny || /\bshiny\b/i.test(name || '') || (name || '').includes('✨');
+
+  // Tier 0: Consult Custom Costume Registry FIRST before PokeAPI fallback
+  const customOverride = getCustomCostumeOverride(name || '', options?.dexId, options?.costumeSlug);
+  if (customOverride) {
+    const chosenUrl = isActuallyShiny && customOverride.shinyImageUrl
+      ? customOverride.shinyImageUrl
+      : customOverride.imageUrl;
+    if (isSafeCustomAssetUrl(chosenUrl)) {
+      return chosenUrl;
+    }
+  }
+
+  const id = resolvePokeApiId(name) ?? (options?.dexId && options.dexId > 0 ? options.dexId : null);
 
   if (!id) {
     return LOCAL_POKEBALL_FALLBACK;
@@ -292,8 +598,6 @@ export function resolvePokemonAsset(name: string, isShiny: boolean = false): str
   const folder = isActuallyShiny ? 'official-artwork/shiny' : 'official-artwork';
   return `${base}/pokemon/other/${folder}/${id}.png`;
 }
-
-const PROHIBITED_ASSET_HOST_RE = /img\.pokemondb\.net|cdn\.leekduck\.com|leekduck\.com|local\.pokemon\.jp\/img|static\.wikia\.nocookie\.net|ZeChrales|PogoAssets|PokeMiners|pokemon-go-api\/assets|images\.unsplash\.com/i;
 
 /**
  * Multi-tier image verification on backend using only compliant self-hosted or CC0 PokeAPI assets.

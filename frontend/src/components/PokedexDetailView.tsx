@@ -34,11 +34,12 @@ import type { PokedexDescriptionEntry } from '../types/pokedexDescription';
 import { translations, type Language } from '../data/translations';
 import { getPokemonName, getStatusTagName } from '../utils/pokemonTranslator';
 import {
-  getOfficialArtworkUrl,
   getHomeSpriteUrl,
   getDefaultSpriteUrl,
   LOCAL_POKEBALL_FALLBACK
 } from '../utils/imageResolver';
+import { getLocalizedCostumeBadge, resolveCostumeVisual } from '../utils/costumeVisualResolver';
+import { PokemonCostumeArtwork } from './PokemonCostumeArtwork';
 import { UnifiedTypeBadge, TYPE_COLORS } from '../utils/typeBadgeHelper';
 import { TYPE_CHART, getTopCountersForPokemon } from '../utils/pokemonCountersHelper';
 import { pokemonRankings, type PokemonRankData } from '../data/pokemonRankings';
@@ -159,18 +160,27 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
     [lang]
   );
 
-  // Sprite Resolver
-  const resolveArtwork = useCallback(
-    (poke: PokedexCatalogEntry, variant?: PokedexVariant | null, shiny = false) => {
-      if (variant?.spriteOverrides) {
-        if (shiny && variant.spriteOverrides.shinyArtwork) return variant.spriteOverrides.shinyArtwork;
-        if (variant.spriteOverrides.officialArtwork) return variant.spriteOverrides.officialArtwork;
-        if (variant.spriteOverrides.goAsset) return variant.spriteOverrides.goAsset;
-      }
-      return getOfficialArtworkUrl(poke.dexId, shiny);
+  // Verified Variant Override Resolver (for PokeAPI mainline forms & custom spriteOverrides)
+  const getVariantOverrideUrl = useCallback(
+    (variant?: PokedexVariant | null, shiny = false): string | undefined => {
+      if (!variant?.spriteOverrides) return undefined;
+      if (shiny && variant.spriteOverrides.shinyArtwork) return variant.spriteOverrides.shinyArtwork;
+      if (variant.spriteOverrides.officialArtwork) return variant.spriteOverrides.officialArtwork;
+      if (variant.spriteOverrides.goAsset) return variant.spriteOverrides.goAsset;
+      return undefined;
     },
     []
   );
+
+  const activeCostumeVisual = useMemo(() => {
+    if (activeVariant?.category !== 'costume') return null;
+    return resolveCostumeVisual({
+      pokemonName: activeVariant.name.en,
+      costumeLabel: activeVariant.costumeLabel,
+      costumeSlug: activeVariant.costumeSlug,
+      forceCostume: true,
+    });
+  }, [activeVariant]);
 
   const handleImageError = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement, Event>, poke: PokedexCatalogEntry, shiny = false) => {
@@ -300,11 +310,21 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
         {/* Left: Sprite & Shiny Toggle */}
         <div className="pokedex-detail-sprite-box">
           <div className="pokedex-detail-sprite-container">
-            <img
-              src={resolveArtwork(entry, activeVariant, isShiny)}
-              alt={entry.names.en}
-              className="pokedex-detail-sprite"
-              onError={(e) => handleImageError(e, entry, isShiny)}
+            <PokemonCostumeArtwork
+              name={activeVariant ? activeVariant.name.en : entry.names.en}
+              dexId={entry.dexId}
+              costumeSlug={activeVariant?.costumeSlug}
+              costumeLabel={activeVariant?.costumeLabel}
+              isCostume={activeVariant?.category === 'costume'}
+              isShiny={isShiny}
+              verifiedOverrideUrl={getVariantOverrideUrl(activeVariant, isShiny)}
+              alt={getPokeTitle(entry, activeVariant)}
+              imgClassName="pokedex-detail-sprite"
+              size="xl"
+              theme="web"
+              lang={lang}
+              loading="eager"
+              onImgError={(e) => handleImageError(e, entry, isShiny)}
             />
           </div>
 
@@ -341,6 +361,12 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
                     paradox: { cs: 'Paradox', en: 'Paradox', ja: 'パラドックス', ru: 'Парадокс' },
                   } as Record<string, Record<Language, string>>
                 )[entry.rarityClass]?.[lang] || entry.rarityClass.replace('_', ' ')}
+              </span>
+            )}
+            {activeVariant?.category === 'costume' && (
+              <span className="pokedex-detail-costume-pill">
+                🎭 {getLocalizedCostumeBadge(activeCostumeVisual, lang, 'full') || t.pokedex_costume_badge || 'Costume'}
+                {activeVariant.debutEvent ? ` • ${activeVariant.debutEvent}` : ''}
               </span>
             )}
             {entry.isReleasedInGo ? (
@@ -418,16 +444,19 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
                 >
                   {t.pokedex_base_form || 'Základní forma'}
                 </button>
-                {entry.variants.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    className={`pokedex-variant-chip ${activeVariantId === v.id ? 'active' : ''}`}
-                    onClick={() => setActiveVariantId(v.id)}
-                  >
-                    {v.name[lang] || v.name.en}
-                  </button>
-                ))}
+                {entry.variants.map((v) => {
+                  const isCostumeVar = v.category === 'costume';
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      className={`pokedex-variant-chip ${isCostumeVar ? 'is-costume' : ''} ${activeVariantId === v.id ? 'active' : ''}`}
+                      onClick={() => setActiveVariantId(v.id)}
+                    >
+                      {isCostumeVar ? `🎭 ${v.name[lang] || v.name.en}` : (v.name[lang] || v.name.en)}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

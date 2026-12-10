@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Larger octagonal candy crystal frame -->
+  <path d="M22 8H42L56 22V42L42 56H22L8 42V22L22 8Z" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Top-left crystalline chamfer facet highlight -->
+  <path d="M22 8H42L56 22L48.5 25L39 15.5H25L15.5 25L8 22L22 8Z" fill="#ffffff" fill-opacity="0.28"/>
+  <!-- Crisp vector XL glyphs -->
+  <path d="M16.5 22H21.8L24.5 27.8L27.2 22H32.5L27.2 32L32.8 42H27.4L24.5 36.1L21.6 42H16.2L21.8 32L16.5 22Z" fill="#ffffff"/>
+  <path d="M35.5 22H40.3V37.4H48.5V42H35.5V22Z" fill="#ffffff"/>
+</svg>

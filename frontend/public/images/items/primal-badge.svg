@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="pr" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#f97316"/>
-      <stop offset="50%" stop-color="#ef4444"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
-    </linearGradient>
-  </defs>
-  <circle cx="32" cy="32" r="25" fill="#171921" stroke="url(#pr)" stroke-width="4.5"/>
-  <path d="M22 44c0-10 4-24 10-24s10 14 10 24" stroke="#f97316" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M18 32h28" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="5" fill="#facc15"/>
+  <!-- Radiant primal crown flare rays -->
+  <path d="M32 5L35 10.2L32 11.8L29 10.2L32 5Z" fill="#ffffff" fill-opacity="0.75"/>
+  <path d="M12.5 11.5L18.2 14.5L16.8 17.5L11.2 14.3L12.5 11.5Z" fill="#ffffff" fill-opacity="0.7"/>
+  <path d="M51.5 11.5L45.8 14.5L47.2 17.5L52.8 14.3L51.5 11.5Z" fill="#ffffff" fill-opacity="0.7"/>
+  <!-- Bold Primal Omega crest (no dark circle backdrop) -->
+  <path d="M9 53V46.5H21A19 19 0 1 1 43 46.5H55V53H36.5V42A11.88 11.88 0 1 0 27.5 42V53H9Z" fill="#ffffff"/>
+  <!-- Glowing inner primal energy diamond core -->
+  <path d="M32 23.5L38.5 31L32 38.5L25.5 31L32 23.5Z" fill="#ffffff" fill-opacity="0.82"/>
 </svg>

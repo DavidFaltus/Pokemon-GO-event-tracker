@@ -627,21 +627,21 @@
         "Sněžení (Snow)",
         "Větrno (Windy)"
       ],
-      "playersRecommended": "2–3 hráči",
+      "playersRecommended": "2–3 hráči (Trio)",
       "difficultyTier": "trio",
       "difficultyNotes": {
-        "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
-        "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+        "cs": "Tento Shadow 5* raid je zvládnutelný ve 3 lidech (případně ve 2 se silnými Mega countery a Purified Gems).",
+        "en": "This Shadow 5* raid is manageable with 3 players (or 2 with strong Megas and Purified Gems)."
       },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DIALGA/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DIALGA_SHADOW_FORM/levels/RAID_LEVEL_5_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
     },
     "difficultyTier": "trio",
-    "playersRecommended": "2–3 hráči",
+    "playersRecommended": "2–3 hráči (Trio)",
     "difficultyNotes": {
-      "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
-      "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+      "cs": "Tento Shadow 5* raid je zvládnutelný ve 3 lidech (případně ve 2 se silnými Mega countery a Purified Gems).",
+      "en": "This Shadow 5* raid is manageable with 3 players (or 2 with strong Megas and Purified Gems)."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DIALGA/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DIALGA_SHADOW_FORM/levels/RAID_LEVEL_5_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
     "startTime": "2026-12-02T06:00:00.000",
     "endTime": "2027-01-05T22:00:00.000",
     "eventID": "raid-rotation-shadow-5-2026-12-02-shadow-dialga",

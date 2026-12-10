@@ -151,6 +151,36 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
+}
+
+.ssi-badge-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.ssi-scope-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  color: #fde047;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+
+.ssi-tagline {
+  margin: 2px 0 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .ssi-badge {
@@ -188,14 +218,72 @@
   letter-spacing: -0.01em;
 }
 
-/* Body */
+/* Body & Adaptive Density Distribution */
 .ssi-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
-  justify-content: space-around;
+  justify-content: space-between;
+}
+
+.ssi-body.ssi-density-sparse {
+  gap: 12px;
+}
+
+.ssi-body.ssi-density-sparse > .ssi-section-card,
+.ssi-body.ssi-density-sparse > .ssi-gopass-tracks {
+  flex: 1 1 auto;
+}
+
+.ssi-body.ssi-density-sparse > .ssi-section-card,
+.ssi-body.ssi-density-sparse .ssi-section-perks {
+  padding: 13px 14px;
+  gap: 10px;
+}
+
+.ssi-body.ssi-density-sparse .ssi-targets-grid,
+.ssi-body.ssi-density-sparse .ssi-bonuses-grid {
+  flex: 1;
+  align-content: space-evenly;
+}
+
+.ssi-body.ssi-density-balanced {
+  gap: 9px;
+}
+
+.ssi-body.ssi-density-balanced > .ssi-section-card,
+.ssi-body.ssi-density-balanced > .ssi-gopass-tracks {
+  flex: 1 1 auto;
+}
+
+.ssi-body.ssi-density-balanced > .ssi-section-card {
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.ssi-body.ssi-density-balanced .ssi-targets-grid,
+.ssi-body.ssi-density-balanced .ssi-bonuses-grid {
+  flex: 1;
+  align-content: space-evenly;
+}
+
+.ssi-body.ssi-density-dense {
+  gap: 6px;
+  justify-content: flex-start;
+}
+
+.ssi-body.ssi-density-dense > .ssi-section-card {
+  flex: 0 1 auto;
+  padding: 7px 9px;
+  gap: 5px;
+}
+
+.ssi-body.ssi-density-dense .ssi-gopass-tracks {
+  flex: 1 1 auto;
+  justify-content: space-between;
 }
 
 /* Slide 1 - Season Section Styles */
@@ -223,8 +311,92 @@
 
 .ssi-bonuses-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 5px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+
+.ssi-bonuses-grid.count-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ssi-density-sparse .ssi-bonuses-grid {
+  gap: 9px;
+}
+
+.ssi-density-sparse .ssi-bonuses-grid .bip-pill,
+.ssi-density-sparse .ssi-section-perks .bip-pill {
+  min-height: 44px;
+  padding: 9px 12px;
+}
+
+.ssi-density-sparse .ssi-bonuses-grid .bip-icon-svg,
+.ssi-density-sparse .ssi-section-perks .bip-icon-svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ssi-density-sparse .ssi-bonuses-grid .bip-value-badge {
+  font-size: 13px;
+}
+
+.ssi-density-sparse .ssi-bonuses-grid .bip-label {
+  font-size: 12px;
+}
+
+.ssi-targets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+
+.ssi-targets-grid.count-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ssi-targets-grid.count-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ssi-targets-grid.count-1 .pst-hero .pst-art-img {
+  width: 104px;
+  height: 104px;
+}
+
+.ssi-targets-grid.count-2 .pst-hero .pst-art-img {
+  width: 92px;
+  height: 92px;
+}
+
+.ssi-targets-grid.count-3 .pst-medium .pst-art-img {
+  width: 80px;
+  height: 80px;
+}
+
+.ssi-slide-2 .ssi-targets-grid.count-1 .pst-hero .pst-art-img {
+  width: 88px;
+  height: 88px;
+}
+
+.ssi-empty-note {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  padding: 6px 4px;
+}
+
+.ssi-milestone-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  margin: 1px auto;
+}
+
+.ssi-deluxe-ticket-svg {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
 }
 
 .ssi-bonus-item {
@@ -292,7 +464,13 @@
 .ssi-gopass-tracks {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
+  flex: 1 1 auto;
+  justify-content: space-between;
+}
+
+.ssi-gopass-tracks > .ssi-section-perks {
+  flex: 1 1 auto;
 }
 
 .ssi-track-row {
@@ -367,4 +545,28 @@
 .ssi-footer-brand {
   font-weight: 800;
   color: #38bdf8;
+}
+
+/* ── Light Mode Overrides (External toolbar/tabs only; exported .ssi-poster stays dark) ── */
+body.light-mode .ssi-tabs-row,
+[data-theme='light'] .ssi-tabs-row {
+  background: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+body.light-mode .ssi-tab-btn,
+[data-theme='light'] .ssi-tab-btn {
+  color: #334155 !important;
+}
+
+body.light-mode .ssi-tab-btn:hover,
+[data-theme='light'] .ssi-tab-btn:hover {
+  background: rgba(15, 23, 42, 0.06) !important;
+  color: #0f172a !important;
+}
+
+body.light-mode .ssi-tab-btn.active,
+[data-theme='light'] .ssi-tab-btn.active {
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  color: #ffffff !important;
 }

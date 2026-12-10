@@ -15,14 +15,11 @@ import { GUIDES_DATA, type GuideArticle, type GuideSection } from '../data/guide
 import { EventCard } from './EventCard';
 import type { EventData } from './EventCard';
 import { MonthSummaryInfographic } from './MonthSummaryInfographic';
-import { SpotlightInfographic } from './SpotlightInfographic';
-import { CommunityDayInfographic } from './CommunityDayInfographic';
-import { RaidInfographic } from './RaidInfographic';
-import { RocketInfographic } from './RocketInfographic';
-import { MaxInfographic } from './MaxInfographic';
-import { EventInfographic } from './EventInfographic';
-import { SeasonSummaryInfographic } from './SeasonSummaryInfographic';
-import { getPokemonIconUrl, resolveImage, setPokemonIconOverrides } from '../utils/imageResolver';
+import { EventInfographicRouter } from './EventInfographicRouter';
+import { useDynamicEventDetails } from '../hooks/useDynamicEventDetails';
+import { resolveSpecialEventDetails } from '../data/specialEvents';
+import { getPokemonIconUrl, resolveImage, setPokemonIconOverrides, setCustomCostumeOverrides, type CustomCostumeEntry } from '../utils/imageResolver';
+import { normalizeCostumeSlug } from '../utils/costumeVisualResolver';
 
 interface AdminPanelViewProps {
   lang: Language;
@@ -1061,6 +1058,21 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   const [iconsSaving, setIconsSaving] = useState<boolean>(false);
   const [iconsMsg, setIconsMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  // Costume Photo Registry state (Option B: /api/costumes & /api/admin/costumes)
+  const costumeFileInputRef = useRef<HTMLInputElement | null>(null);
+  const costumeShinyFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [costumeOverrides, setCostumeOverrides] = useState<Record<string, CustomCostumeEntry>>({});
+  const [costumeDexId, setCostumeDexId] = useState<string>('185');
+  const [costumeSlug, setCostumeSlug] = useState<string>('holiday-attire');
+  const [costumeLabel, setCostumeLabel] = useState<string>('Holiday Attire');
+  const [costumeDebutEvent, setCostumeDebutEvent] = useState<string>('');
+  const [costumeImageUrl, setCostumeImageUrl] = useState<string>('');
+  const [costumeImageBase64, setCostumeImageBase64] = useState<string>('');
+  const [costumeShinyUrl, setCostumeShinyUrl] = useState<string>('');
+  const [costumeShinyBase64, setCostumeShinyBase64] = useState<string>('');
+  const [costumeSaving, setCostumeSaving] = useState<boolean>(false);
+  const [costumeMsg, setCostumeMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
   // Events state
   const [scrapedEvents, setScrapedEvents] = useState<EventData[]>([]);
   const [customOverrides, setCustomOverrides] = useState<CustomEventOverride[]>([]);
@@ -1197,12 +1209,22 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   const fetchIconOverrides = useCallback(async () => {
     setIconsLoading(true);
     try {
-      const res = await apiFetch('/api/pokemon-icons');
-      if (res.ok) {
-        const data = await res.json();
+      const [iconsRes, costumesRes] = await Promise.allSettled([
+        apiFetch('/api/pokemon-icons'),
+        apiFetch('/api/costumes'),
+      ]);
+      if (iconsRes.status === 'fulfilled' && iconsRes.value.ok) {
+        const data = await iconsRes.value.json();
         if (data && data.overrides) {
           setIconOverrides(data.overrides);
           setPokemonIconOverrides(data.overrides);
+        }
+      }
+      if (costumesRes.status === 'fulfilled' && costumesRes.value.ok) {
+        const data = await costumesRes.value.json();
+        if (data && data.costumes) {
+          setCostumeOverrides(data.costumes);
+          setCustomCostumeOverrides(data.costumes);
         }
       }
     } catch {
@@ -2515,6 +2537,140 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
     reader.readAsDataURL(file);
   };
 
+  const handleCostumeFileUpload = (e: React.ChangeEvent<HTMLInputElement>, isShinyFile: boolean) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setCostumeMsg({ type: 'error', text: lang === 'cs' ? 'Soubor je příliš velký (max 5 MB)' : 'File too large (max 5 MB)' });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (typeof ev.target?.result === 'string') {
+        if (isShinyFile) {
+          setCostumeShinyBase64(ev.target.result);
+          setCostumeShinyUrl('');
+        } else {
+          setCostumeImageBase64(ev.target.result);
+          setCostumeImageUrl('');
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveCostumeOverride = async () => {
+    const parsedDex = parseInt(costumeDexId, 10);
+    const normalizedSlug = normalizeCostumeSlug(costumeSlug);
+    if (!parsedDex || parsedDex <= 0 || !normalizedSlug) {
+      setCostumeMsg({
+        type: 'error',
+        text: lang === 'cs' ? 'Zadejte platné Dex ID a costume slug.' : 'Please provide a valid Dex ID and costume slug.',
+      });
+      return;
+    }
+    if (!costumeImageBase64 && !costumeImageUrl.trim()) {
+      setCostumeMsg({
+        type: 'error',
+        text: lang === 'cs' ? 'Nahrajte vlastní obrázek nebo zadejte bezpečnou URL.' : 'Upload a photo or enter a safe image URL.',
+      });
+      return;
+    }
+
+    setCostumeSaving(true);
+    setCostumeMsg(null);
+    try {
+      const payload: Record<string, unknown> = {
+        dexId: parsedDex,
+        costumeSlug: normalizedSlug,
+        label: costumeLabel.trim() || undefined,
+        debutEvent: costumeDebutEvent.trim() || undefined,
+      };
+      if (costumeImageBase64) payload.imageBase64 = costumeImageBase64;
+      else if (costumeImageUrl.trim()) payload.imageUrl = costumeImageUrl.trim();
+      if (costumeShinyBase64) payload.shinyImageBase64 = costumeShinyBase64;
+      else if (costumeShinyUrl.trim()) payload.shinyImageUrl = costumeShinyUrl.trim();
+
+      const res = await apiFetch('/api/admin/costumes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        if (data.costumes) {
+          setCostumeOverrides(data.costumes);
+          setCustomCostumeOverrides(data.costumes);
+        }
+        setCostumeImageUrl('');
+        setCostumeImageBase64('');
+        setCostumeShinyUrl('');
+        setCostumeShinyBase64('');
+        setCostumeMsg({
+          type: 'success',
+          text:
+            lang === 'cs'
+              ? `✅ Kostým ${parsedDex}:${normalizedSlug} uložen a aktivní v Pokédexu i infografikách!`
+              : `✅ Costume ${parsedDex}:${normalizedSlug} saved and live across Pokédex & infographics!`,
+        });
+      } else {
+        setCostumeMsg({
+          type: 'error',
+          text: (lang === 'cs' ? '❌ Chyba: ' : '❌ Error: ') + (data.error || `HTTP ${res.status}`),
+        });
+      }
+    } catch (err: any) {
+      setCostumeMsg({
+        type: 'error',
+        text: (lang === 'cs' ? '❌ Chyba sítě: ' : '❌ Network error: ') + (err?.message || 'Unknown error'),
+      });
+    } finally {
+      setCostumeSaving(false);
+    }
+  };
+
+  const handleDeleteCostumeOverride = async (key: string) => {
+    setCostumeSaving(true);
+    setCostumeMsg(null);
+    try {
+      const res = await apiFetch(`/api/admin/costumes/${encodeURIComponent(key)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        if (data.costumes) {
+          setCostumeOverrides(data.costumes);
+          setCustomCostumeOverrides(data.costumes);
+        } else {
+          const next = { ...costumeOverrides };
+          delete next[key];
+          setCostumeOverrides(next);
+          setCustomCostumeOverrides(next);
+        }
+        setCostumeMsg({
+          type: 'success',
+          text: lang === 'cs' ? `🗑️ Kostým ${key} odstraněn.` : `🗑️ Deleted costume ${key}.`,
+        });
+      } else {
+        setCostumeMsg({
+          type: 'error',
+          text: (lang === 'cs' ? '❌ Smazání selhalo: ' : '❌ Delete failed: ') + (data.error || `HTTP ${res.status}`),
+        });
+      }
+    } catch (err: any) {
+      setCostumeMsg({
+        type: 'error',
+        text: (lang === 'cs' ? '❌ Chyba sítě: ' : '❌ Network error: ') + (err?.message || 'Unknown error'),
+      });
+    } finally {
+      setCostumeSaving(false);
+    }
+  };
+
   const handleEventIconFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -2978,6 +3134,19 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   }, [scrapedEvents, socialFilterYear, socialFilterMonth, socialFilterType, socialFilterStatus, socialSearchQuery, lang]);
 
   const socialSelectedEvent = scrapedEvents.find(e => e.eventID === socialSelectedEventId) || null;
+  const { details: socialDynamicDetails } = useDynamicEventDetails(
+    socialSelectedEvent?.eventID || '',
+    socialSelectedEvent?.link || '',
+    Boolean(socialSelectedEvent),
+    typeof socialSelectedEvent?.name === 'string' ? socialSelectedEvent.name : undefined
+  );
+  const socialSpecialDetails = socialSelectedEvent
+    ? resolveSpecialEventDetails(
+        socialSelectedEvent.eventID,
+        typeof socialSelectedEvent.name === 'string' ? socialSelectedEvent.name : '',
+        socialDynamicDetails
+      )
+    : null;
 
   useEffect(() => {
     if (socialSelectedEvent) {
@@ -5184,31 +5353,14 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                         </h4>
                       </div>
                       
-                      {(() => {
-                        const type = socialSelectedEvent.eventType;
-                        const nameLower = typeof socialSelectedEvent.name === 'string' ? socialSelectedEvent.name.toLowerCase() : '';
-
-                        if (type === 'pokemon-spotlight-hour') {
-                          return <SpotlightInfographic event={socialSelectedEvent} lang={lang} isAdmin={true} />;
-                        }
-                        if (type === 'community-day' || type === 'hatch-day' || type === 'research-day') {
-                          return <CommunityDayInfographic event={socialSelectedEvent} lang={lang} isAdmin={true} />;
-                        }
-                        if (type === 'max-mondays' || nameLower.includes('max') || nameLower.includes('dynamax')) {
-                          return <MaxInfographic event={socialSelectedEvent} lang={lang} isAdmin={true} />;
-                        }
-                        if (type === 'raid-battles' || type === 'raid-day' || type === 'shadow-raid' || type === 'mega-raid' || type === 'raid-hour') {
-                          return <RaidInfographic event={socialSelectedEvent} lang={lang} showTabs={true} isAdmin={true} />;
-                        }
-                        if (type === 'team-go-rocket' || nameLower.includes('rocket')) {
-                          return <RocketInfographic event={socialSelectedEvent} lang={lang} isAdmin={true} />;
-                        }
-                        if (type === 'season' || nameLower.includes('season') || type === 'ticket-event' || nameLower.includes('go pass') || nameLower.includes('battle pass')) {
-                          return <SeasonSummaryInfographic events={scrapedEvents} lang={lang} isAdmin={true} />;
-                        }
-
-                        return <EventInfographic event={socialSelectedEvent} lang={lang} isAdmin={true} />;
-                      })()}
+                      <EventInfographicRouter
+                        event={socialSelectedEvent}
+                        events={scrapedEvents}
+                        specialDetails={socialSpecialDetails}
+                        lang={lang}
+                        showRaidTabs={true}
+                        isAdmin={true}
+                      />
                     </div>
 
                     {/* Right Column: Social Caption Generator & Webhook Publishing */}
@@ -5501,6 +5653,243 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                         </button>
                       </div>
                     ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* ── Option B: Costume Photo Registry & Custom Upload (/api/admin/costumes) ── */}
+          <div className="admin-card-glass" style={{ padding: '24px', borderRadius: '16px', border: '1px solid rgba(250, 204, 21, 0.3)', background: 'linear-gradient(135deg, rgba(28, 20, 42, 0.92), rgba(10, 12, 22, 0.92))' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+              <Sparkles size={24} style={{ color: '#facc15' }} />
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
+                  {lang === 'cs'
+                    ? '🎭 Registr vlastních kostýmů Pokémonů (Pokédex & Infografiky)'
+                    : '🎭 Costume Pokémon Photo Registry (Pokédex & Infographics)'}
+                </h3>
+                <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  {lang === 'cs'
+                    ? 'Nahrajte vlastní / originální obrázek pro kostýmového Pokémona (např. 185:holiday-attire). Automaticky nahradí SVG překryv v Pokédexu i na kartách událostí.'
+                    : 'Upload an original/custom illustration for a costume Pokémon (e.g. 185:holiday-attire). Automatically replaces the SVG overlay in Pokédex and event infographics.'}
+                </p>
+              </div>
+            </div>
+
+            {costumeMsg && (
+              <div style={{
+                padding: '10px 14px',
+                borderRadius: '10px',
+                fontSize: '0.85rem',
+                marginBottom: '14px',
+                background: costumeMsg.type === 'success' ? 'rgba(74, 222, 128, 0.15)' : 'rgba(248, 113, 113, 0.15)',
+                color: costumeMsg.type === 'success' ? '#4ade80' : '#f87171',
+                border: `1px solid ${costumeMsg.type === 'success' ? 'rgba(74, 222, 128, 0.3)' : 'rgba(248, 113, 113, 0.3)'}`,
+              }}>
+                {costumeMsg.text}
+              </div>
+            )}
+
+            {/* Quick Presets */}
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
+              {[
+                { dexId: '185', slug: 'holiday-attire', label: 'Sudowoodo (Holiday)' },
+                { dexId: '737', slug: 'holiday-attire', label: 'Charjabug (Holiday)' },
+                { dexId: '194', slug: 'holiday-attire', label: 'Paldean Wooper (Holiday)' },
+                { dexId: '980', slug: 'holiday-attire', label: 'Clodsire (Holiday)' },
+                { dexId: '25', slug: 'party-top-hat', label: 'Pikachu (Party Top Hat)' },
+              ].map((preset) => (
+                <button
+                  key={`${preset.dexId}:${preset.slug}`}
+                  type="button"
+                  className="admin-btn btn-secondary"
+                  style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                  onClick={() => {
+                    setCostumeDexId(preset.dexId);
+                    setCostumeSlug(preset.slug);
+                    setCostumeLabel(preset.label);
+                  }}
+                >
+                  #{preset.dexId} {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ background: 'rgba(0,0,0,0.3)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-color)', marginBottom: '18px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px', alignItems: 'start', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                    Dex ID:
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={2000}
+                    value={costumeDexId}
+                    onChange={(e) => setCostumeDexId(e.target.value)}
+                    placeholder="185"
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.84rem' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                    Costume Slug:
+                  </label>
+                  <input
+                    type="text"
+                    value={costumeSlug}
+                    onChange={(e) => setCostumeSlug(e.target.value)}
+                    placeholder="holiday-attire"
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.84rem' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                    {lang === 'cs' ? 'Popisek kostýmu:' : 'Costume Label:'}
+                  </label>
+                  <input
+                    type="text"
+                    value={costumeLabel}
+                    onChange={(e) => setCostumeLabel(e.target.value)}
+                    placeholder="Holiday Attire"
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.84rem' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                    {lang === 'cs' ? 'Debut event (volitelné):' : 'Debut Event (optional):'}
+                  </label>
+                  <input
+                    type="text"
+                    value={costumeDebutEvent}
+                    onChange={(e) => setCostumeDebutEvent(e.target.value)}
+                    placeholder="Winter Holiday"
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.84rem' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', alignItems: 'start', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                    {lang === 'cs' ? 'Normální obrázek (URL nebo soubor):' : 'Normal Image (Safe URL or Upload):'}
+                  </label>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <input
+                      type="text"
+                      value={costumeImageUrl}
+                      onChange={(e) => {
+                        setCostumeImageUrl(e.target.value);
+                        setCostumeImageBase64('');
+                      }}
+                      placeholder="https://... (vlastní CDN)"
+                      style={{ flex: 1, padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.82rem' }}
+                    />
+                    <input type="file" accept="image/png,image/webp,image/svg+xml" ref={costumeFileInputRef} onChange={(e) => handleCostumeFileUpload(e, false)} style={{ display: 'none' }} />
+                    <button
+                      type="button"
+                      className="admin-btn btn-secondary"
+                      onClick={() => costumeFileInputRef.current?.click()}
+                      style={{ padding: '7px 10px', fontSize: '0.76rem', whiteSpace: 'nowrap' }}
+                    >
+                      <Upload size={13} /> {lang === 'cs' ? 'Nahrát' : 'Upload'}
+                    </button>
+                    {(costumeImageBase64 || costumeImageUrl) && (
+                      <img
+                        src={costumeImageBase64 || costumeImageUrl}
+                        alt="Costume preview"
+                        style={{ width: '40px', height: '40px', objectFit: 'contain', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border-color)' }}
+                      />
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                    {lang === 'cs' ? 'Shiny obrázek (volitelné):' : 'Shiny Image (optional):'}
+                  </label>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <input
+                      type="text"
+                      value={costumeShinyUrl}
+                      onChange={(e) => {
+                        setCostumeShinyUrl(e.target.value);
+                        setCostumeShinyBase64('');
+                      }}
+                      placeholder="https://... (shiny)"
+                      style={{ flex: 1, padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.82rem' }}
+                    />
+                    <input type="file" accept="image/png,image/webp,image/svg+xml" ref={costumeShinyFileInputRef} onChange={(e) => handleCostumeFileUpload(e, true)} style={{ display: 'none' }} />
+                    <button
+                      type="button"
+                      className="admin-btn btn-secondary"
+                      onClick={() => costumeShinyFileInputRef.current?.click()}
+                      style={{ padding: '7px 10px', fontSize: '0.76rem', whiteSpace: 'nowrap' }}
+                    >
+                      <Upload size={13} /> Shiny
+                    </button>
+                    {(costumeShinyBase64 || costumeShinyUrl) && (
+                      <img
+                        src={costumeShinyBase64 || costumeShinyUrl}
+                        alt="Shiny costume preview"
+                        style={{ width: '40px', height: '40px', objectFit: 'contain', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border-color)' }}
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="admin-btn btn-primary"
+                  onClick={handleSaveCostumeOverride}
+                  disabled={costumeSaving || !costumeDexId || !costumeSlug.trim() || (!costumeImageBase64 && !costumeImageUrl.trim())}
+                  style={{ padding: '7px 16px', fontSize: '0.8rem' }}
+                >
+                  <Plus size={14} /> {lang === 'cs' ? 'Uložit kostým Pokémona' : 'Save Costume Photo'}
+                </button>
+              </div>
+            </div>
+
+            {/* Active Costume Overrides List */}
+            <div>
+              <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', fontWeight: 700 }}>
+                {lang === 'cs' ? '🎭 Uložené vlastní kostýmy' : '🎭 Active Custom Costume Photos'}
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginLeft: '8px' }}>
+                  ({Object.keys(costumeOverrides).length})
+                </span>
+              </h4>
+              {Object.keys(costumeOverrides).length === 0 ? (
+                <div style={{ padding: '18px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.83rem' }}>
+                  {lang === 'cs'
+                    ? 'Zatím žádné vlastní fotky kostýmů — zobrazují se čisté SVG odznaky a PokéAPI kostýmy.'
+                    : 'No custom costume photos uploaded yet — clean-room SVG overlays and PokeAPI mainline costumes are active.'}
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px', alignItems: 'start' }}>
+                  {Object.values(costumeOverrides).map((entry) => (
+                    <div key={entry.key} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', background: 'rgba(0,0,0,0.32)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+                      <img
+                        src={entry.imageUrl}
+                        alt={entry.label || entry.key}
+                        style={{ width: '44px', height: '44px', objectFit: 'contain', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', padding: '2px' }}
+                      />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 800, fontSize: '0.84rem', color: '#fde047' }}>{entry.key}</div>
+                        {entry.label && <div style={{ fontSize: '0.76rem', color: '#e2e8f0' }}>{entry.label}</div>}
+                        {entry.debutEvent && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{entry.debutEvent}</div>}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCostumeOverride(entry.key)}
+                        style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', padding: '4px' }}
+                        title={lang === 'cs' ? 'Smazat kostým' : 'Delete costume'}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

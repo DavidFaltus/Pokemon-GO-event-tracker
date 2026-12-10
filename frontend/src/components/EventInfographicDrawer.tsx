@@ -17,13 +17,7 @@ import {
   shouldDisableExternalLinks,
   type EventData,
 } from './EventCard';
-import { SpotlightInfographic } from './SpotlightInfographic';
-import { CommunityDayInfographic } from './CommunityDayInfographic';
-import { RaidInfographic } from './RaidInfographic';
-import { RocketInfographic } from './RocketInfographic';
-import { MaxInfographic } from './MaxInfographic';
-import { SeasonSummaryInfographic } from './SeasonSummaryInfographic';
-import { EventInfographic } from './EventInfographic';
+import { EventInfographicRouter } from './EventInfographicRouter';
 import type { Language } from '../data/translations';
 import './EventInfographicDrawer.css';
 
@@ -167,50 +161,13 @@ export const EventInfographicDrawer: React.FC<EventInfographicDrawerProps> = ({
         : ''
     : '';
 
-  const renderLazyInfographic = () => {
-    const type = (event.eventType || '').toLowerCase();
-    const name = (event.name || '').toLowerCase();
-
-    if (type === 'pokemon-spotlight-hour' || name.includes('spotlight')) {
-      return <SpotlightInfographic event={event} lang={lang} />;
-    }
-    if (type === 'community-day' || name.includes('community day')) {
-      return <CommunityDayInfographic event={event} lang={lang} />;
-    }
-    if (type.includes('raid') || name.includes('raid')) {
-      return <RaidInfographic event={event} lang={lang} />;
-    }
-    if (type.includes('rocket') || name.includes('rocket')) {
-      return <RocketInfographic event={event} lang={lang} />;
-    }
-    if (
-      type.includes('max') ||
-      type.includes('dynamax') ||
-      name.includes('max monday') ||
-      name.includes('max battle') ||
-      name.includes('gigantamax')
-    ) {
-      return <MaxInfographic event={event} lang={lang} />;
-    }
-    if (
-      type === 'season' ||
-      type === 'go-pass' ||
-      name.includes('season') ||
-      type === 'ticket-event' ||
-      name.includes('go pass') ||
-      name.includes('battle pass')
-    ) {
-      return (
-        <SeasonSummaryInfographic
-          event={event}
-          events={[event]}
-          specialDetails={specialDetails}
-          lang={lang}
-        />
-      );
-    }
-    return <EventInfographic event={event} lang={lang} specialDetails={specialDetails} />;
-  };
+  const renderLazyInfographic = () => (
+    <EventInfographicRouter
+      event={event}
+      lang={lang}
+      specialDetails={specialDetails}
+    />
+  );
 
   return (
     <div className="event-infographic-drawer">

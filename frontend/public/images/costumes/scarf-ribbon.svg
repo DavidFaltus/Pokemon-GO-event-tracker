@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Scarf & Ribbon accessory -->
+  <!-- Hanging scarf tails -->
+  <path d="M26 36 L17 55 L26 57 L33 39 Z" fill="#dc2626" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M35 36 L44 56 L53 52 L42 35 Z" fill="#ef4444" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Gold stripe accents on tails -->
+  <path d="M20 48 L28 50" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+  <path d="M41 47 L49 44" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+  <!-- Bow loops -->
+  <path d="M32 30 C23 18 10 20 11 31 C12 39 23 39 32 33 Z" fill="#ef4444" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 30 C41 18 54 20 53 31 C52 39 41 39 32 33 Z" fill="#ef4444" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Inner bow highlights -->
+  <path d="M25 29 C21 25 16 26 16 30" stroke="#fca5a5" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M39 29 C43 25 48 26 48 30" stroke="#fca5a5" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Center knot -->
+  <rect x="26" y="25" width="12" height="12" rx="4" fill="#facc15" stroke="#0b1020" stroke-width="3"/>
+</svg>

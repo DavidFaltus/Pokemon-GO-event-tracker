@@ -350,7 +350,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                         title={`${event.name} (${new Date(event.start).toLocaleString()} - ${new Date(event.end).toLocaleString()})`}
                       >
                         {getEventIcon(event) && (
-                          <img src={getEventIcon(event)!} className="short-event-icon" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.5))' }} alt="" />
+                          <img
+                            src={getEventIcon(event)!}
+                            className="short-event-icon"
+                            width={18}
+                            height={18}
+                            loading="lazy"
+                            decoding="async"
+                            style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.5))' }}
+                            alt=""
+                          />
                         )}
                         <a
                           href={`/${lang}/events/${event.eventID}`}
@@ -401,7 +410,15 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                             >
                               <span className="short-event-dot" />
                               {getEventIcon(e) && (
-                                <img src={getEventIcon(e)!} className="short-event-icon" alt="" />
+                                <img
+                                  src={getEventIcon(e)!}
+                                  className="short-event-icon"
+                                  width={18}
+                                  height={18}
+                                  loading="lazy"
+                                  decoding="async"
+                                  alt=""
+                                />
                               )}
                               <span className="short-event-time">{formatEventTime(e.start)}</span>
                               <a

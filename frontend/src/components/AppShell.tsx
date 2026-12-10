@@ -10,6 +10,7 @@ import { LegalModals, type LegalModalType } from './LegalModals';
 import { Calendar, Swords, Shield, Clock, Egg, Sparkles, Trophy, Filter, Settings, BookOpen, Download, Users, ScrollText, Zap, X, Search, ChevronRight, Sun, Moon, Gamepad2 } from 'lucide-react';
 import { apiFetch } from '../config';
 import { useTheme } from '../context/ThemeContext';
+import { hydrateArtworkOverrides } from '../utils/costumeOverridesLoader';
 
 export type TabType = 'events' | 'guides' | 'friends' | 'raid' | 'rocket' | 'research' | 'ditto' | 'eggs' | 'ranking' | 'pokedex' | 'pokedle' | 'filter' | 'settings' | 'admin' | 'download' | 'types' | 'soutez' | '404';
 
@@ -52,7 +53,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, lang }) => {
     }
   }, [lang]);
 
-  // Fetch status from API
+  // Fetch status from API & hydrate public costume/icon overrides (non-blocking)
   useEffect(() => {
     const fetchStatus = async () => {
       try {
@@ -61,6 +62,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, lang }) => {
       } catch {}
     };
     fetchStatus();
+    void hydrateArtworkOverrides();
   }, []);
 
   // Determine current active section from pathname

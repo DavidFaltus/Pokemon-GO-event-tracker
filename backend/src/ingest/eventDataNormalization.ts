@@ -7,6 +7,12 @@ import {
   populateSpecialEventDetailsImages,
   resolveCleanPokemonSprite
 } from './pokemonStatsEngine';
+import {
+  buildEventSummaryPreview,
+  enrichSpecialEventDetails,
+  inferEventScope,
+  inferSummaryArchetype
+} from './eventStatsEnricher';
 
 const CYRILLIC_RE = /[\u0400-\u04FF]/;
 
@@ -376,7 +382,18 @@ export function normalizeSpecialEventDetailsQuality(
     };
   }
 
-  return out;
+  // 5. Clean Czech Cyrillic leaks in shortTagline if present
+  if (out.shortTagline?.cs) {
+    out.shortTagline = {
+      ...out.shortTagline,
+      cs: sanitizeCzechTextFromCyrillic(out.shortTagline.cs, out.shortTagline.en)
+    };
+  }
+
+  // 6. Deterministic local dataset enrichment (PokemonStatSnapshot, bonus chips, priorityTargets, valueMeter, archetype, scope)
+  return enrichSpecialEventDetails(out, event, {
+    isNonEvolvingFn: isNonEvolvingOrDirectAttackSpecies
+  });
 }
 
 /**
@@ -412,6 +429,30 @@ export function syncEventQualityAndMaxBattles(
         sanitizeCzechTextFromCyrillic(csLine, out.localizedBonuses?.en?.[idx])
       )
     };
+  }
+  if (out.shortTagline?.cs) {
+    out.shortTagline = {
+      ...out.shortTagline,
+      cs: sanitizeCzechTextFromCyrillic(out.shortTagline.cs, out.shortTagline.en)
+    };
+  }
+
+  // Propagate concise summary metadata & lightweight summaryPreview from enriched details onto EventData
+  if (details) {
+    if (!out.shortTagline && details.shortTagline) {
+      out.shortTagline = details.shortTagline;
+    }
+    out.summaryArchetype = details.summaryArchetype || out.summaryArchetype || inferSummaryArchetype(out, details);
+    out.scope = details.scope || out.scope || inferEventScope(out, details);
+    const preview = buildEventSummaryPreview(out, details);
+    if (preview) {
+      out.extraData = {
+        ...(out.extraData || {}),
+        summaryPreview: preview
+      };
+    }
+  } else if (!out.summaryArchetype) {
+    out.summaryArchetype = inferSummaryArchetype(out);
   }
 
   const eventType = String(out.eventType || '').toLowerCase().trim();

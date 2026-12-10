@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Generic Costume Star & Bow emblem -->
+  <!-- Main radiant star -->
+  <path d="M32 7 L38.8 21.8 L55 24 L43.2 35.2 L46.2 51.4 L32 43.6 L17.8 51.4 L20.8 35.2 L9 24 L25.2 21.8 Z" fill="#a855f7" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Inner gold star -->
+  <path d="M32 16 L36 24.8 L45.6 26.1 L38.6 32.7 L40.4 42.2 L32 37.6 L23.6 42.2 L25.4 32.7 L18.4 26.1 L28 24.8 Z" fill="#facc15" stroke="#0b1020" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Bottom festive mini-bow -->
+  <path d="M32 47 L22 42 L20 52 Z" fill="#f472b6" stroke="#0b1020" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M32 47 L42 42 L44 52 Z" fill="#f472b6" stroke="#0b1020" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="32" cy="47" r="4" fill="#38bdf8" stroke="#0b1020" stroke-width="2.4"/>
+</svg>

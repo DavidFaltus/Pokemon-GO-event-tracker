@@ -3,11 +3,11 @@
     "name": "Giovanni",
     "avatar": "👑",
     "reward": {
-      "name": "Reshiram",
-      "pveRating": "None",
-      "pvpRating": "None",
-      "worthGrinding": false,
-      "reason": "Shadow Reshiram je užitečný pokémon do hry.",
+      "name": "Zekrom",
+      "pveRating": "S",
+      "pvpRating": "A",
+      "worthGrinding": true,
+      "reason": "Fusion Bolt je Signature move (vyžaduje Elite TM, pokud není chycen během speciálního eventu). Velmi silný univerzál do raidů a dobrý do Master League.",
       "hubRating": ""
     },
     "lineup": {
@@ -46,12 +46,12 @@
       ],
       "slot3": [
         {
-          "name": "Reshiram",
+          "name": "Zekrom",
           "types": [
             "Dragon",
-            "Fire"
+            "Electric"
           ],
-          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/643.png"
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/644.png"
         }
       ]
     },
@@ -80,21 +80,21 @@
       "name": "Cliff",
       "avatar": "💪",
       "reward": {
-        "name": "Axew",
+        "name": "Cubone",
         "pveRating": "None",
         "pvpRating": "None",
         "worthGrinding": false,
-        "reason": "Shadow Axew je užitečný pokémon do hry.",
-        "hubRating": "A"
+        "reason": "Shadow Cubone je užitečný pokémon do hry.",
+        "hubRating": ""
       },
       "lineup": {
         "slot1": [
           {
-            "name": "Axew",
+            "name": "Cubone",
             "types": [
-              "Dragon"
+              "Ground"
             ],
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/610.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/104.png"
           }
         ],
         "slot2": [
@@ -119,7 +119,7 @@
               "Poison",
               "Fairy"
             ],
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/110.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10167.png"
           }
         ],
         "slot3": [
@@ -173,22 +173,22 @@
       "name": "Arlo",
       "avatar": "👓",
       "reward": {
-        "name": "Tyrunt",
+        "name": "Alolan Grimer",
         "pveRating": "None",
         "pvpRating": "None",
         "worthGrinding": false,
-        "reason": "Shadow Tyrunt je užitečný pokémon do hry.",
+        "reason": "Shadow Alolan Grimer je užitečný pokémon do hry.",
         "hubRating": ""
       },
       "lineup": {
         "slot1": [
           {
-            "name": "Tyrunt",
+            "name": "Alolan Grimer",
             "types": [
-              "Rock",
-              "Dragon"
+              "Poison",
+              "Dark"
             ],
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/696.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10112.png"
           }
         ],
         "slot2": [
@@ -267,22 +267,21 @@
       "name": "Sierra",
       "avatar": "🧣",
       "reward": {
-        "name": "Amaura",
+        "name": "Pancham",
         "pveRating": "None",
         "pvpRating": "None",
         "worthGrinding": false,
-        "reason": "Shadow Amaura je užitečný pokémon do hry.",
+        "reason": "Shadow Pancham je užitečný pokémon do hry.",
         "hubRating": ""
       },
       "lineup": {
         "slot1": [
           {
-            "name": "Amaura",
+            "name": "Pancham",
             "types": [
-              "Rock",
-              "Ice"
+              "Fighting"
             ],
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/698.png"
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/674.png"
           }
         ],
         "slot2": [
@@ -450,7 +449,7 @@
       "worthFighting": false,
       "shadowPokemon": [
         "Phantump",
-        "Treecko",
+        "Fomantis",
         "Tangela"
       ],
       "counters": [
@@ -485,7 +484,7 @@
       "shadowPokemon": [
         "Timburr",
         "Mankey",
-        "Machop"
+        "Makuhita"
       ],
       "counters": [
         "Mewtwo",
@@ -570,7 +569,7 @@
       "shadowPokemon": [
         "Venonat",
         "Weedle",
-        "Grubbin"
+        "Wimpod"
       ],
       "counters": [
         "Reshiram",
@@ -603,7 +602,7 @@
       "worthFighting": true,
       "shadowPokemon": [
         "Duskull",
-        "Gastly",
+        "Sandygast",
         "Yamask"
       ],
       "counters": [
@@ -621,7 +620,7 @@
       "shadowPokemon": [
         "Noibat",
         "Deino",
-        "Dratini"
+        "Axew"
       ],
       "counters": [
         "Mamoswine",

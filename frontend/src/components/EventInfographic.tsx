@@ -1,26 +1,58 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useInfographicExport } from '../hooks/useInfographicExport';
-import { Download, Sparkles, Clock, Calendar, Check, ShieldCheck, Gift, Leaf, Search, Star, Egg, Swords, Layers, Zap, FolderArchive, ArrowRight, Shield } from 'lucide-react';
+import {
+  Download,
+  Sparkles,
+  Clock,
+  Calendar,
+  Check,
+  ShieldCheck,
+  Gift,
+  Leaf,
+  Search,
+  Star,
+  Egg,
+  Swords,
+  Layers,
+  Zap,
+  FolderArchive,
+  Target,
+} from 'lucide-react';
 import type { EventData } from './EventCard';
+import { getLocalizedText } from './EventCard';
 import type { Language } from '../data/translations';
+import type {
+  EventScope,
+  EventValueMeter,
+  PriorityTarget,
+  SpecialEventResearchRewardItem,
+} from '../types';
 import { resolveImage, handlePokemonImageError } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import { formatEventDateRange } from '../utils/infographicFormatters';
-import { getLocalizedText } from './EventCard';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { EditableText, EditableImage, EditToolbar } from './InfographicEditable';
 import { findRaidCounters } from '../data/raidCounters';
-import { getWeaknessesForPokemon, getPokemonTypesByName } from '../utils/pokemonCountersHelper';
 import { getBossDifficultyInfo } from './RaidDifficultyBox';
 import { getTypeBackgroundStyle } from '../utils/typeBackgroundHelper';
 import { resolveEventThematicBackground } from '../utils/thematicBackgroundResolver';
+import { TypeIcon } from './icons/TypeIcons';
+import { PokemonSummaryTile } from './PokemonSummaryTile';
+import { PokemonCostumeArtwork } from './PokemonCostumeArtwork';
+import { BonusIconPill } from './BonusIconPill';
+import {
+  ACQUISITION_LABELS,
+  POSTER_SECTION_LABELS,
+  VALUE_METER_LABELS,
+  getScopeBadgeLabel,
+} from '../utils/infographicLabels';
 import './EventInfographic.css';
 
 interface EventInfographicProps {
   event: EventData;
   lang: Language;
   timezone?: string;
-  /** Merged special-event details (bonuses, spawns, eggs, research, debuts, raids, goPass) */
+  /** Merged special-event details (bonuses, spawns, eggs, research, debuts, raids, goPass, highlights) */
   specialDetails?: any;
   isAdmin?: boolean;
 }
@@ -45,8 +77,8 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentLight: 'rgba(192,132,252,0.18)',
       accentGlow: 'rgba(192,132,252,0.30)',
       badge: 'rgba(192,132,252,0.18)',
-      icon: <Sparkles size={14} />,
-      badgeLabel: (l) => l === 'cs' ? 'CATCH MASTERY' : 'CATCH MASTERY',
+      icon: <Sparkles size={13} />,
+      badgeLabel: () => 'CATCH MASTERY',
     };
   }
   if (name.includes('harvest') || type === 'harvest-festival') {
@@ -55,8 +87,8 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentLight: 'rgba(52,211,153,0.18)',
       accentGlow: 'rgba(52,211,153,0.30)',
       badge: 'rgba(52,211,153,0.18)',
-      icon: <Leaf size={14} />,
-      badgeLabel: (l) => l === 'cs' ? 'HARVEST FESTIVAL' : 'HARVEST FESTIVAL',
+      icon: <Leaf size={13} />,
+      badgeLabel: () => 'HARVEST FESTIVAL',
     };
   }
   if (type === 'hatch-day' || name.includes('hatch')) {
@@ -65,18 +97,18 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentLight: 'rgba(251,146,60,0.18)',
       accentGlow: 'rgba(251,146,60,0.28)',
       badge: 'rgba(251,146,60,0.18)',
-      icon: <Egg size={14} />,
-      badgeLabel: (l) => l === 'cs' ? 'HATCH DAY' : 'HATCH DAY',
+      icon: <Egg size={13} />,
+      badgeLabel: () => 'HATCH DAY',
     };
   }
-  if (type === 'limited-research' || name.includes('limited research')) {
+  if (type === 'limited-research' || type === 'research-day' || name.includes('research day') || name.includes('limited research')) {
     return {
       accent: '#34d399',
       accentLight: 'rgba(52,211,153,0.15)',
       accentGlow: 'rgba(52,211,153,0.25)',
       badge: 'rgba(52,211,153,0.15)',
-      icon: <Search size={14} />,
-      badgeLabel: (l) => l === 'cs' ? 'LIMITED RESEARCH' : 'LIMITED RESEARCH',
+      icon: <Search size={13} />,
+      badgeLabel: () => 'RESEARCH DAY',
     };
   }
   if (type === 'showcase' || name.includes('showcase')) {
@@ -85,8 +117,8 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentLight: 'rgba(167,139,250,0.15)',
       accentGlow: 'rgba(167,139,250,0.25)',
       badge: 'rgba(167,139,250,0.15)',
-      icon: <Star size={14} />,
-      badgeLabel: (l) => l === 'cs' ? 'POKÉSTOP SHOWCASE' : 'POKÉSTOP SHOWCASE',
+      icon: <Star size={13} />,
+      badgeLabel: () => 'POKÉSTOP SHOWCASE',
     };
   }
   if (type === 'raid-day' || name.includes('raid day') || name.includes('mega raid')) {
@@ -95,51 +127,298 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentLight: 'rgba(248,113,113,0.15)',
       accentGlow: 'rgba(248,113,113,0.25)',
       badge: 'rgba(248,113,113,0.15)',
-      icon: <Swords size={14} />,
-      badgeLabel: (l) => l === 'cs' ? 'RAID DAY' : 'RAID DAY',
+      icon: <Swords size={13} />,
+      badgeLabel: () => 'RAID DAY',
     };
   }
-  if (type === 'event' || name.includes('fest') || name.includes('tour')) {
+  if (type === 'pokemon-go-tour' || name.includes('go tour')) {
     return {
-      accent: '#38bdf8',
-      accentLight: 'rgba(56,189,248,0.15)',
-      accentGlow: 'rgba(56,189,248,0.25)',
-      badge: 'rgba(56,189,248,0.15)',
-      icon: <Sparkles size={14} />,
-      badgeLabel: (l) => l === 'cs' ? 'POKÉMON GO EVENT' : 'POKÉMON GO EVENT',
+      accent: '#facc15',
+      accentLight: 'rgba(250,204,21,0.16)',
+      accentGlow: 'rgba(250,204,21,0.28)',
+      badge: 'rgba(250,204,21,0.16)',
+      icon: <Sparkles size={13} />,
+      badgeLabel: () => 'POKÉMON GO TOUR',
+    };
+  }
+  if (type === 'go-fest' || name.includes('go fest')) {
+    return {
+      accent: '#c084fc',
+      accentLight: 'rgba(192,132,252,0.18)',
+      accentGlow: 'rgba(192,132,252,0.32)',
+      badge: 'rgba(192,132,252,0.18)',
+      icon: <Sparkles size={13} />,
+      badgeLabel: () => 'POKÉMON GO FEST',
     };
   }
   return {
-    accent: '#60a5fa',
-    accentLight: 'rgba(96,165,250,0.15)',
-    accentGlow: 'rgba(96,165,250,0.25)',
-    badge: 'rgba(96,165,250,0.15)',
-    icon: <Sparkles size={14} />,
-    badgeLabel: (l) => l === 'cs' ? 'POKÉMON GO EVENT' : 'POKÉMON GO EVENT',
+    accent: '#38bdf8',
+    accentLight: 'rgba(56,189,248,0.15)',
+    accentGlow: 'rgba(56,189,248,0.25)',
+    badge: 'rgba(56,189,248,0.15)',
+    icon: <Sparkles size={13} />,
+    badgeLabel: () => 'POKÉMON GO EVENT',
   };
 }
 
-const EggSvg = ({ size = 16 }: { size?: number }) => (
-  <svg viewBox="0 0 100 120" width={size} height={size} style={{ display: 'inline-block', verticalAlign: 'middle' }}>
-    <path d="M50 10 C20 10, 10 60, 10 85 C10 105, 30 115, 50 115 C70 115, 90 105, 90 85 C90 60, 80 10, 50 10 Z" fill="currentColor" stroke="none" />
-  </svg>
-);
-
 export type InfographicPart = 'all' | 'overview' | 'spawns' | 'raids' | 'research';
+export type PosterDensity = 'sparse' | 'balanced' | 'dense';
+
+interface AdaptiveTileGridConfig {
+  colsClass: string;
+  tileVariant: 'hero' | 'medium' | 'compact';
+  limit: number;
+}
+
+function getAdaptiveTileGrid(
+  count: number,
+  maxCap: number,
+  allowHero = true
+): AdaptiveTileGridConfig {
+  const safeCount = Math.max(0, count);
+  if (safeCount <= 1) {
+    return { colsClass: 'cols-1', tileVariant: allowHero ? 'hero' : 'medium', limit: 1 };
+  }
+  if (safeCount === 2) {
+    return { colsClass: 'cols-2', tileVariant: allowHero ? 'hero' : 'medium', limit: 2 };
+  }
+  if (safeCount === 3) {
+    return { colsClass: 'cols-3', tileVariant: 'medium', limit: 3 };
+  }
+  if (safeCount === 4) {
+    return { colsClass: 'cols-2', tileVariant: 'medium', limit: 4 };
+  }
+  if (safeCount <= 6) {
+    return { colsClass: 'cols-3', tileVariant: 'medium', limit: Math.min(6, maxCap) };
+  }
+  if (safeCount <= 9) {
+    return { colsClass: 'cols-3', tileVariant: 'compact', limit: Math.min(9, maxCap) };
+  }
+  if (safeCount <= 12) {
+    return { colsClass: 'cols-4', tileVariant: 'compact', limit: Math.min(12, maxCap) };
+  }
+  return { colsClass: 'cols-4', tileVariant: 'compact', limit: Math.min(16, maxCap) };
+}
+
+const EI_LABELS: Record<
+  Language,
+  {
+    wildSpawnsDefault: string;
+    tabAll: string;
+    tabOverview: string;
+    tabSpawns: string;
+    tabRaids: string;
+    tabResearch: string;
+    boostedShinyRate: string;
+    timedResearchStages: string;
+    encountersLabel: string;
+    mossyLureTitle: string;
+    goPassTitle: string;
+    activeBonuses: string;
+    paidTicketBonuses: string;
+    habitatSpawns: string;
+    pokemonCountUnit: (count: number) => string;
+    featuredSpawns: string;
+    pokemonDebuts: string;
+    megaRaidsAndBosses: string;
+    weakLabel: string;
+    legendaryOtherRaids: string;
+    featuredEvolutionAttacks: string;
+    eggHatchPools: string;
+    fieldResearchTasks: string;
+    footerTip: string;
+    downloadAllParts: string;
+    saved: string;
+    generating: string;
+    downloadPart: (part: string) => string;
+    downloadInfographic: string;
+  }
+> = {
+  cs: {
+    wildSpawnsDefault: 'Divoká příroda',
+    tabAll: 'Kompaktní přehled',
+    tabOverview: '1. Přehled & Bonusy',
+    tabSpawns: '2. Spawny & Habitaty',
+    tabRaids: '3. Mega Raidy & Bossové',
+    tabResearch: '4. Výzkum, Vejce & Útoky',
+    boostedShinyRate: 'Zvýšená šance na Shiny!',
+    timedResearchStages: '10 sad Timed Research úkolů',
+    encountersLabel: 'odměn',
+    mossyLureTitle: 'Mossy Lure & Sklizeň jablek',
+    goPassTitle: 'GO Pass: Cesta odměn & Milníky',
+    activeBonuses: 'Klíčové Bonusy',
+    paidTicketBonuses: 'Bonusy placeného lístku',
+    habitatSpawns: 'Výskyt Pokémonů v Habitátech',
+    pokemonCountUnit: (n) => `${n} Pokémonů`,
+    featuredSpawns: 'Divocí Pokémoni',
+    pokemonDebuts: 'Debuty Pokémonů',
+    megaRaidsAndBosses: 'Mega Raidy a Raidové Bitvy',
+    weakLabel: 'Slabiny:',
+    legendaryOtherRaids: 'Legendární & Ostatní Raidy',
+    featuredEvolutionAttacks: 'Exkluzivní Speciální Útoky',
+    eggHatchPools: 'Líhnutí Vajíček',
+    fieldResearchTasks: 'Field Research Úkoly',
+    footerTip: 'Podrobnosti na pogoevents.app',
+    downloadAllParts: 'Stáhnout všechny části',
+    saved: 'Uloženo!',
+    generating: 'Generuji...',
+    downloadPart: (part) => `Stáhnout tuto část (${part})`,
+    downloadInfographic: 'Stáhnout Infografiku',
+  },
+  en: {
+    wildSpawnsDefault: 'Wild Spawns',
+    tabAll: 'All-in-One',
+    tabOverview: '1. Overview & Bonuses',
+    tabSpawns: '2. Spawns & Habitats',
+    tabRaids: '3. Mega Raids & Bosses',
+    tabResearch: '4. Research & Moves',
+    boostedShinyRate: 'Boosted Shiny Rate!',
+    timedResearchStages: '10 Timed Research Stages',
+    encountersLabel: 'encounters',
+    mossyLureTitle: 'Mossy Lure & Apple Drops',
+    goPassTitle: 'GO Pass: Progression & Perks',
+    activeBonuses: 'Key Bonuses',
+    paidTicketBonuses: 'Paid Ticket Bonuses',
+    habitatSpawns: 'Habitat Biome Spawns',
+    pokemonCountUnit: (n) => `${n} Pokémon`,
+    featuredSpawns: 'Featured Spawns',
+    pokemonDebuts: 'Pokémon Debuts',
+    megaRaidsAndBosses: 'Mega Raids & Raid Bosses',
+    weakLabel: 'Weak:',
+    legendaryOtherRaids: 'Legendary & Other Raids',
+    featuredEvolutionAttacks: 'Featured Special Attacks',
+    eggHatchPools: 'Egg Hatch Pools',
+    fieldResearchTasks: 'Field Research Tasks',
+    footerTip: 'Full details at pogoevents.app',
+    downloadAllParts: 'Download All Parts',
+    saved: 'Saved!',
+    generating: 'Generating...',
+    downloadPart: (part) => `Download Part (${part})`,
+    downloadInfographic: 'Download Infographic',
+  },
+  ja: {
+    wildSpawnsDefault: '野生出現',
+    tabAll: 'すべて表示',
+    tabOverview: '1. 概要・ボーナス',
+    tabSpawns: '2. 出現・生息地',
+    tabRaids: '3. メガ＆レイド',
+    tabResearch: '4. リサーチ・タマゴ・技',
+    boostedShinyRate: '色違い出現率アップ！',
+    timedResearchStages: 'タイムチャレンジ全10段階',
+    encountersLabel: 'リワード遭遇',
+    mossyLureTitle: 'ハーブルアー＆りんごドロップ',
+    goPassTitle: 'GOパス：進行＆マイルストーン',
+    activeBonuses: '主なボーナス',
+    paidTicketBonuses: '有料チケットボーナス',
+    habitatSpawns: '生息地別出現ポケモン',
+    pokemonCountUnit: (n) => `${n}匹`,
+    featuredSpawns: '野生出現ポケモン',
+    pokemonDebuts: '初登場ポケモン',
+    megaRaidsAndBosses: 'メガレイド＆レイドボス',
+    weakLabel: '弱点:',
+    legendaryOtherRaids: '伝説・その他のレイド',
+    featuredEvolutionAttacks: '特別なわざ',
+    eggHatchPools: 'タマゴ孵化ラインナップ',
+    fieldResearchTasks: 'フィールドリサーチ',
+    footerTip: '詳細は pogoevents.app へ',
+    downloadAllParts: '全スライドを保存',
+    saved: '保存しました！',
+    generating: '生成中...',
+    downloadPart: (part) => `このスライドを保存 (${part})`,
+    downloadInfographic: 'インフォグラフィック保存',
+  },
+  ru: {
+    wildSpawnsDefault: 'Дикие спавны',
+    tabAll: 'Всё сразу',
+    tabOverview: '1. Обзор и бонусы',
+    tabSpawns: '2. Спавны и биомы',
+    tabRaids: '3. Мега и Рейды',
+    tabResearch: '4. Задания, яйца и атаки',
+    boostedShinyRate: 'Повышенный шанс Shiny!',
+    timedResearchStages: '10 этапов Timed Research',
+    encountersLabel: 'встреч',
+    mossyLureTitle: 'Mossy Lure и сбор яблок',
+    goPassTitle: 'GO Pass: награды и вехи',
+    activeBonuses: 'Ключевые бонусы',
+    paidTicketBonuses: 'Бонусы платного билета',
+    habitatSpawns: 'Спавны по биомам',
+    pokemonCountUnit: (n) => `${n} покемонов`,
+    featuredSpawns: 'Дикие покемоны',
+    pokemonDebuts: 'Дебюты покемонов',
+    megaRaidsAndBosses: 'Мега-рейды и рейд-боссы',
+    weakLabel: 'Уязвимость:',
+    legendaryOtherRaids: 'Легендарные и другие рейды',
+    featuredEvolutionAttacks: 'Особые атаки',
+    eggHatchPools: 'Яйца события',
+    fieldResearchTasks: 'Полевые исследования',
+    footerTip: 'Подробности на pogoevents.app',
+    downloadAllParts: 'Скачать все части',
+    saved: 'Сохранено!',
+    generating: 'Генерация...',
+    downloadPart: (part) => `Скачать часть (${part})`,
+    downloadInfographic: 'Скачать инфографику',
+  },
+};
+
+function waitForPosterRender(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame !== 'undefined') {
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 140)));
+    } else {
+      setTimeout(resolve, 140);
+    }
+  });
+}
+
+function getPokeName(s: any): string {
+  if (!s) return '';
+  if (typeof s === 'string') return s;
+  if (typeof s.name === 'object') return s.name.en || s.name.cs || '';
+  return s.name || '';
+}
+
+function scoreSpawnForSort(s: any): number {
+  let score = 0;
+  if (s?.meta?.isShinyDebut || s?.meta?.isDebut) score += 50;
+  if (s?.meta?.pve?.tier === 'S') score += 35;
+  else if (s?.meta?.pve?.tier === 'A') score += 25;
+  if (s?.meta?.pvp && s.meta.pvp.rank <= 30) score += 30;
+  if (s?.isHighPriority) score += 20;
+  if (s?.isShinyAvailable || s?.canBeShiny) score += 5;
+  return score;
+}
+
+function renderScoreDots(score: 0 | 1 | 2 | 3): string {
+  return '●'.repeat(score) + '○'.repeat(3 - score);
+}
 
 // ── Main Component ─────────────────────────────────────────────────────────────
-export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang, specialDetails, isAdmin = false }) => {
+export const EventInfographic: React.FC<EventInfographicProps> = ({
+  event,
+  lang,
+  specialDetails,
+  isAdmin = false,
+}) => {
   const { posterRef, isExporting, exportSuccess, exportAsPng } = useInfographicExport();
-  const [activePart, setActivePart] = useState<InfographicPart>('all');
+  const [isBulkExporting, setIsBulkExporting] = useState(false);
+  const t = EI_LABELS[lang] || EI_LABELS.en;
+  const sectionLabels = POSTER_SECTION_LABELS[lang] || POSTER_SECTION_LABELS.en;
 
   const editor = useInfographicEditor(event.eventID, 'event');
   const theme = getEventTheme(event.eventType, event.name);
   const { dateStr, timeStr, isMultiDay } = formatEventDateRange(event.start, event.end, lang);
 
-  // Pull data from both scraper extraData and local specialDetails
-  const extraData = event.extraData as any;
-  const spawns: any[] = extraData?.spawns || specialDetails?.spawns || [];
-  const bonuses: any[] = extraData?.bonuses || specialDetails?.bonuses || [];
+  // Pull data from scraper extraData, top-level event fields, and local/dynamic specialDetails
+  const extraData = (event.extraData || {}) as any;
+  const spawns: any[] = extraData?.spawns || (event as any).spawns || specialDetails?.spawns || [];
+  const rawLocalizedBonuses = Array.isArray(event.localizedBonuses?.[lang])
+    ? event.localizedBonuses![lang].map((text) => ({ text, icon: '✨' }))
+    : [];
+  const bonuses: any[] =
+    extraData?.bonuses ||
+    (event as any).bonuses ||
+    specialDetails?.bonuses ||
+    rawLocalizedBonuses;
   const eggs: any[] = extraData?.eggs || specialDetails?.eggs || [];
   const research: any[] = extraData?.research || specialDetails?.research || [];
   const debuts: any[] = extraData?.debuts || specialDetails?.debuts || [];
@@ -148,12 +427,10 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang,
   const paidTicket: any = extraData?.paidTicket || specialDetails?.paidTicket;
   const goPass: any = extraData?.goPass || specialDetails?.goPass;
   const highlights: any = extraData?.highlights || specialDetails?.highlights;
-  const getPokeName = (s: any): string => {
-    if (!s) return '';
-    if (typeof s === 'string') return s;
-    if (typeof s.name === 'object') return s.name.en || s.name.cs || '';
-    return s.name || '';
-  };
+  const scope: EventScope | undefined = specialDetails?.scope || event.scope || extraData?.scope;
+  const shortTaglineRaw = specialDetails?.shortTagline || event.shortTagline;
+  const shortTagline = shortTaglineRaw ? getLocalizedText(shortTaglineRaw, lang) : '';
+  const scopeLabel = getScopeBadgeLabel(scope, lang);
 
   const rawRaids: any[] = extraData?.raids || specialDetails?.raids || [];
   const communitydaySpawns: any[] = extraData?.communityday?.spawns || [];
@@ -184,8 +461,11 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang,
     });
   });
 
-  // Also check if event name or extraData has mega boss
-  if (megaRaids.length === 0 && (event.name.toLowerCase().includes('mega') || (extraData?.raidbattles?.bosses?.some((b: any) => (b.name || '').toLowerCase().includes('mega'))))) {
+  if (
+    megaRaids.length === 0 &&
+    (event.name.toLowerCase().includes('mega') ||
+      extraData?.raidbattles?.bosses?.some((b: any) => (b.name || '').toLowerCase().includes('mega')))
+  ) {
     (extraData?.raidbattles?.bosses || []).forEach((b: any) => {
       const bName = typeof b === 'string' ? b : b.name;
       if ((bName || '').toLowerCase().includes('mega')) {
@@ -197,69 +477,436 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang,
   // Special Event Detections
   const catchMastery: any = extraData?.catchMastery || specialDetails?.catchMastery;
   const isCatchMastery = Boolean(catchMastery || event.name.toLowerCase().includes('catch mastery'));
-
   const mechanics: any = extraData?.mechanics || specialDetails?.mechanics;
-  const isHarvest = Boolean(mechanics?.lureMechanics || mechanics?.sizeVariants || event.name.toLowerCase().includes('harvest'));
+  const isHarvest = Boolean(
+    mechanics?.lureMechanics || mechanics?.sizeVariants || event.name.toLowerCase().includes('harvest')
+  );
 
-  // Featured Pokemon for Element Type Theming
-  const featuredPokeName = isCatchMastery
-    ? (catchMastery?.featuredPokemon || event.name.replace(/catch\s*mastery/gi, '').trim() || (allSpawns[0] ? getPokeName(allSpawns[0]) : 'Phantump'))
-    : null;
-  const featuredTypes = featuredPokeName ? getPokemonTypesByName(featuredPokeName) : [];
-  const typeStyle = getTypeBackgroundStyle(featuredTypes);
+  // Build Top 3–4 Priority Targets (precomputed backend priorityTargets first, graceful fallback to debuts/raids/spawns)
+  const priorityTargets: PriorityTarget[] = (() => {
+    const backendTargets: PriorityTarget[] = Array.isArray(highlights?.priorityTargets)
+      ? highlights.priorityTargets
+      : [];
+    if (backendTargets.length > 0) return backendTargets.slice(0, 4);
 
-  // Dynamic Background Resolution
+    const derived: PriorityTarget[] = [];
+    const seen = new Set<string>();
+    const pushUnique = (item: PriorityTarget) => {
+      const key = item.name.toLowerCase();
+      if (!item.name || seen.has(key) || derived.length >= 4) return;
+      seen.add(key);
+      derived.push(item);
+    };
+
+    displayDebuts.forEach((d: any) => {
+      const name = getPokeName(d);
+      if (!name) return;
+      pushUnique({
+        name,
+        image: d.image || '',
+        isShinyAvailable: Boolean(d.isShinyAvailable || d.debutKind === 'shiny' || d.meta?.isShinyDebut),
+        source: 'debut',
+        reasonTag: d.debutKind === 'shiny' || d.meta?.isShinyDebut ? 'shiny-debut' : 'debut',
+        meta: d.meta || { dexId: 0, types: [], isDebut: true },
+      });
+    });
+
+    [...megaRaids, ...otherRaids].forEach((b: any) => {
+      const name = getPokeName(b);
+      if (!name) return;
+      pushUnique({
+        name,
+        image: b.image || '',
+        isShinyAvailable: b.canBeShiny !== false,
+        source: 'raid',
+        reasonTag: b.meta?.pve ? 'pve-top' : 'pvp-top',
+        meta: b.meta || { dexId: 0, types: b.types || [] },
+      });
+    });
+
+    [...displaySpawns]
+      .sort((a, b) => scoreSpawnForSort(b) - scoreSpawnForSort(a))
+      .forEach((s: any) => {
+        const name = getPokeName(s);
+        if (!name) return;
+        pushUnique({
+          name,
+          image: s.image || '',
+          isShinyAvailable: Boolean(s.isShinyAvailable || s.canBeShiny),
+          source: 'wild',
+          reasonTag: s.meta?.pve ? 'pve-top' : s.meta?.pvp ? 'pvp-top' : 'xl-farm',
+          meta: s.meta || { dexId: 0, types: [] },
+        });
+      });
+
+    return derived;
+  })();
+
+  // Build mini pool preview strip (items NOT already shown in priorityTargets)
+  // Pulls from debuts, raids, spawns, eggs, research rewardItems, featuredAttacks, and showcases
+  const priorityNameSet = new Set(priorityTargets.map((p) => p.name.toLowerCase()));
+  const allPoolItems: Array<{
+    name: string;
+    image?: string;
+    isShiny?: boolean;
+    costumeLabel?: string;
+    isCostume?: boolean;
+    targetTab: InfographicPart;
+  }> = [];
+  const poolSeen = new Set<string>();
+  const addPoolItem = (
+    name: string,
+    image: string | undefined,
+    isShiny: boolean,
+    targetTab: InfographicPart,
+    costumeLabel?: string,
+    isCostume?: boolean
+  ) => {
+    const key = (name || '').trim().toLowerCase();
+    if (!key || priorityNameSet.has(key) || poolSeen.has(key)) return;
+    poolSeen.add(key);
+    allPoolItems.push({ name: name.trim(), image, isShiny, costumeLabel, isCostume, targetTab });
+  };
+  displayDebuts.forEach((d: any) =>
+    addPoolItem(
+      getPokeName(d),
+      d?.image,
+      Boolean(d?.isShinyAvailable || d?.debutKind === 'shiny' || d?.meta?.isShinyDebut),
+      'spawns',
+      d?.meta?.costumeLabel,
+      d?.meta?.formBadge === 'costume'
+    )
+  );
+  [...megaRaids, ...otherRaids].forEach((b: any) =>
+    addPoolItem(
+      getPokeName(b),
+      b.image,
+      b.canBeShiny !== false,
+      'raids',
+      b?.meta?.costumeLabel,
+      b?.meta?.formBadge === 'costume'
+    )
+  );
+  [...displaySpawns]
+    .sort((a, b) => scoreSpawnForSort(b) - scoreSpawnForSort(a))
+    .forEach((s: any) =>
+      addPoolItem(
+        getPokeName(s),
+        s.image,
+        Boolean(s.isShinyAvailable || s.canBeShiny),
+        'spawns',
+        s?.meta?.costumeLabel,
+        s?.meta?.formBadge === 'costume'
+      )
+    );
+  displayEggs.forEach((egg: any) => {
+    (egg.contents || []).forEach((c: any) =>
+      addPoolItem(
+        getPokeName(c),
+        c?.image,
+        Boolean(c?.isShinyAvailable || c?.canBeShiny),
+        'research',
+        c?.meta?.costumeLabel,
+        c?.meta?.formBadge === 'costume'
+      )
+    );
+  });
+  displayResearch.forEach((r: any) => {
+    (Array.isArray(r?.rewardItems) ? r.rewardItems : []).forEach((item: SpecialEventResearchRewardItem) => {
+      if (item?.kind === 'pokemon') {
+        addPoolItem(item.name, item.image, Boolean(item.isShinyAvailable), 'research');
+      }
+    });
+  });
+  displayFeaturedAttacks.forEach((att: any) => {
+    if (att?.pokemonName) {
+      addPoolItem(att.pokemonName, att.pokemonImage, false, 'research');
+    }
+  });
+  displayShowcases.forEach((sc: any) => {
+    addPoolItem(getPokeName(sc), sc?.image, Boolean(sc?.isShinyAvailable || sc?.canBeShiny), 'spawns');
+  });
+
+  const valueMeter: EventValueMeter | undefined = highlights?.valueMeter;
+
+  // Dynamic Element Type & Thematic Background Resolution
+  const leadTypes = priorityTargets[0]?.meta?.types || [];
+  const typeStyle = getTypeBackgroundStyle(leadTypes);
   const bgOverride = editor.getBackgroundOverride();
   const autoThematicBg = resolveEventThematicBackground(event);
-  const activeBgImage = bgOverride === 'none' ? null : (bgOverride || autoThematicBg);
+  const activeBgImage = bgOverride === 'none' ? null : bgOverride || autoThematicBg;
 
-  // Group spawns by habitat
+  // Group spawns by habitat (sorted so top meta/debuts appear first)
   const habitatMap = new Map<string, any[]>();
   displaySpawns.forEach((s: any) => {
-    const habName = s.habitat ? getLocalizedText(s.habitat, lang) : (lang === 'cs' ? 'Divoká příroda' : 'Wild Spawns');
+    const habName = s.habitat ? getLocalizedText(s.habitat, lang) : t.wildSpawnsDefault;
     if (!habitatMap.has(habName)) habitatMap.set(habName, []);
     habitatMap.get(habName)!.push(s);
   });
-  const habitatEntries = Array.from(habitatMap.entries());
+  const habitatEntries = Array.from(habitatMap.entries()).map(
+    ([habName, list]) => [habName, [...list].sort((a, b) => scoreSpawnForSort(b) - scoreSpawnForSort(a))] as const
+  );
 
-  // Determine if event is extensive and calculate available parts
-  const isExtensive = displaySpawns.length >= 8 || habitatEntries.length > 1 || megaRaids.length > 0 || (displayEggs.length > 0 && displayBonuses.length > 0 && displayResearch.length > 0) || isCatchMastery || isHarvest || Boolean(goPass);
+  // Combine free & paid ticket bonuses for the Overview visual pill grid (capped cleanly at 6 for 4:5)
+  const paidBonusList: any[] = Array.isArray(paidTicket?.bonuses) ? paidTicket.bonuses.slice(0, 2) : [];
+  const freeBonusCap = Math.max(4, 6 - paidBonusList.length);
+  const overviewBonusPills: Array<{ item: any; tierOverride?: 'free' | 'ticket' | 'deluxe' }> = [
+    ...displayBonuses.slice(0, freeBonusCap).map((item: any) => ({ item })),
+    ...paidBonusList.map((item: any) => ({
+      item,
+      tierOverride: 'ticket' as const,
+    })),
+  ].slice(0, 6);
 
-  const hasOverview = displayBonuses.length > 0 || highlights !== undefined || paidTicket !== undefined || goPass !== undefined || isCatchMastery || isHarvest;
+  const hasOverview =
+    overviewBonusPills.length > 0 ||
+    priorityTargets.length > 0 ||
+    valueMeter !== undefined ||
+    paidTicket !== undefined ||
+    goPass !== undefined ||
+    isCatchMastery ||
+    isHarvest;
   const hasSpawns = displaySpawns.length > 0 || displayDebuts.length > 0 || displayShowcases.length > 0;
   const hasRaids = megaRaids.length > 0 || otherRaids.length > 0;
-  const hasResearch = displayEggs.length > 0 || displayResearch.length > 0 || displayFeaturedAttacks.length > 0;
+  const hasResearch =
+    displayEggs.length > 0 || displayResearch.length > 0 || displayFeaturedAttacks.length > 0;
+
+  const availableParts: Exclude<InfographicPart, 'all'>[] = [
+    ...(hasOverview ? (['overview'] as const) : []),
+    ...(hasSpawns ? (['spawns'] as const) : []),
+    ...(hasRaids ? (['raids'] as const) : []),
+    ...(hasResearch ? (['research'] as const) : []),
+  ];
+
+  const isExtensive =
+    availableParts.length > 1 ||
+    displaySpawns.length >= 8 ||
+    habitatEntries.length > 1 ||
+    megaRaids.length > 0 ||
+    isCatchMastery ||
+    isHarvest ||
+    Boolean(goPass);
+
+  // Default to 'overview' (Summary Cut) on multi-part events so 4:5 NEVER silently clips!
+  const defaultInitialPart: InfographicPart =
+    availableParts.length > 1
+      ? hasOverview
+        ? 'overview'
+        : availableParts[0]
+      : availableParts.length === 1
+        ? availableParts[0]
+        : 'overview';
+
+  const [activePart, setActivePart] = useState<InfographicPart>(defaultInitialPart);
+
+  useEffect(() => {
+    setActivePart(defaultInitialPart);
+  }, [event.eventID]);
+
+  // ── Deterministic Per-Slide Adaptive Density Engine ───────────────────────
+  const hasValueMeter = Boolean(
+    valueMeter &&
+      (valueMeter.shinyScore > 0 ||
+        valueMeter.pveScore > 0 ||
+        valueMeter.pvpScore > 0 ||
+        valueMeter.farmScore > 0)
+  );
+
+  const slideDensity: PosterDensity = (() => {
+    if (activePart === 'overview') {
+      const hasSpecialWidget = isCatchMastery || isHarvest;
+      const priorityWeight =
+        priorityTargets.length >= 3 ? 2 : priorityTargets.length > 0 ? 1 : 0;
+      const bonusWeight =
+        overviewBonusPills.length >= 5
+          ? 3
+          : overviewBonusPills.length >= 3
+            ? 2
+            : overviewBonusPills.length > 0
+              ? 1
+              : 0;
+      const overviewWeight =
+        priorityWeight +
+        bonusWeight +
+        (hasSpecialWidget ? 2 : 0) +
+        (allPoolItems.length > 0 ? 1 : 0) +
+        (hasValueMeter ? 1 : 0);
+
+      if (
+        hasSpecialWidget ||
+        overviewWeight >= 7 ||
+        (priorityTargets.length >= 4 && overviewBonusPills.length >= 4 && allPoolItems.length > 0)
+      ) {
+        return 'dense';
+      }
+      if (
+        overviewWeight <= 5 &&
+        (overviewBonusPills.length <= 2 || priorityTargets.length <= 2)
+      ) {
+        return 'sparse';
+      }
+      return 'balanced';
+    }
+
+    if (activePart === 'spawns') {
+      const totalSpawnItems = displayDebuts.length + displaySpawns.length;
+      if (
+        habitatEntries.length >= 3 ||
+        (displayDebuts.length > 0 && habitatEntries.length >= 2) ||
+        displaySpawns.length >= 13
+      ) {
+        return 'dense';
+      }
+      if (habitatEntries.length <= 1 && totalSpawnItems <= 6) return 'sparse';
+      return 'balanced';
+    }
+
+    if (activePart === 'raids') {
+      const totalRaids = megaRaids.length + otherRaids.length;
+      if (totalRaids <= 2) return 'sparse';
+      if (totalRaids >= 7 || (megaRaids.length >= 3 && otherRaids.length >= 4)) return 'dense';
+      return 'balanced';
+    }
+
+    if (activePart === 'research') {
+      const secCount =
+        (displayFeaturedAttacks.length > 0 ? 1 : 0) +
+        (displayEggs.length > 0 ? 1 : 0) +
+        (displayResearch.length > 0 ? 1 : 0);
+      const eggMonCount = displayEggs.reduce(
+        (sum: number, egg: any) => sum + (Array.isArray(egg?.contents) ? egg.contents.length : 0),
+        0
+      );
+      const totalItems = displayFeaturedAttacks.length + eggMonCount + displayResearch.length;
+      if (secCount === 1 || (secCount === 2 && totalItems <= 5)) return 'sparse';
+      if (
+        secCount === 3 &&
+        (displayEggs.length >= 2 || displayResearch.length >= 4 || displayFeaturedAttacks.length >= 3)
+      ) {
+        return 'dense';
+      }
+      return 'balanced';
+    }
+
+    // activePart === 'all'
+    return availableParts.length <= 1 && displaySpawns.length <= 6 && overviewBonusPills.length <= 3
+      ? 'balanced'
+      : 'dense';
+  })();
+
+  // Slide 1 adaptive capacities & variants
+  const overviewPriorityVariant: 'hero' | 'medium' | 'spotlight' =
+    activePart === 'overview' && priorityTargets.length <= 2
+      ? 'hero'
+      : activePart === 'overview' && priorityTargets.length === 3 && slideDensity === 'sparse'
+        ? 'medium'
+        : 'spotlight';
+
+  const poolPreviewCapacity =
+    slideDensity === 'sparse'
+      ? overviewBonusPills.length === 0 || priorityTargets.length === 0
+        ? 16
+        : 12
+      : slideDensity === 'balanced'
+        ? 8
+        : 6;
+
+  const visiblePoolCount =
+    allPoolItems.length > poolPreviewCapacity
+      ? Math.max(1, poolPreviewCapacity - 1)
+      : allPoolItems.length;
+  const hiddenPoolCount = Math.max(0, allPoolItems.length - visiblePoolCount);
+  const poolPreviewCols =
+    slideDensity === 'sparse'
+      ? poolPreviewCapacity >= 16 && allPoolItems.length > 12
+        ? 8
+        : allPoolItems.length <= 4
+          ? Math.max(2, allPoolItems.length)
+          : 6
+      : Math.min(Math.max(allPoolItems.length, 4), 8);
+
+  // Slide 2 adaptive configs
+  const singleSpawnsGrid = getAdaptiveTileGrid(
+    displaySpawns.length,
+    activePart === 'spawns' ? 16 : 8,
+    activePart === 'spawns' && displayDebuts.length === 0
+  );
+  const debutsGrid =
+    displaySpawns.length === 0 && activePart === 'spawns'
+      ? getAdaptiveTileGrid(displayDebuts.length, 12, true)
+      : {
+          colsClass: `cols-${Math.min(Math.max(displayDebuts.length, 1), 4)}`,
+          tileVariant: (displayDebuts.length <= 2 && displaySpawns.length <= 4 && activePart === 'spawns'
+            ? 'medium'
+            : 'compact') as 'hero' | 'medium' | 'compact',
+          limit: 4,
+        };
+
+  // Slide 3 adaptive configs
+  const otherRaidsGrid =
+    megaRaids.length === 0
+      ? getAdaptiveTileGrid(otherRaids.length, activePart === 'raids' ? 16 : 8, activePart === 'raids')
+      : {
+          colsClass: `cols-${Math.min(Math.max(otherRaids.length, 2), 4)}`,
+          tileVariant: (megaRaids.length === 1 && otherRaids.length <= 3 && activePart === 'raids'
+            ? 'medium'
+            : 'compact') as 'hero' | 'medium' | 'compact',
+          limit: 8,
+        };
+
+  // Slide 4 adaptive research cap
+  const researchSectionCount =
+    (displayFeaturedAttacks.length > 0 ? 1 : 0) +
+    (displayEggs.length > 0 ? 1 : 0) +
+    (displayResearch.length > 0 ? 1 : 0);
+  const researchTasksLimit =
+    activePart === 'research' ? (slideDensity === 'sparse' ? 6 : 5) : 3;
 
   // ── Download Helpers ──────────────────────────────────────────────────────
-  ;
+  const buildFileSlug = () => {
+    const titleStr = typeof event.name === 'object' ? getLocalizedText(event.name, lang) : event.name;
+    return titleStr.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'event';
+  };
 
   const handleDownloadCurrent = async () => {
     editor.setIsExporting(true);
-    let titleStr = typeof event.name === 'object' ? getLocalizedText(event.name, lang) : event.name;
-    const namePart = titleStr.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    const namePart = buildFileSlug();
     const partSuffix = activePart !== 'all' ? `_${activePart}` : '';
-    await exportAsPng(`pogo_event_${namePart}_${event.eventID}${partSuffix}_4x5`);
+    await exportAsPng(`pogo_event_${namePart}_${event.eventID}${partSuffix}_4x5`, { lang });
     editor.setIsExporting(false);
   };
 
   const handleDownloadAllParts = async () => {
-    await handleDownloadCurrent();
-  };
+    if (isExporting || isBulkExporting) return;
+    const partsToExport: InfographicPart[] =
+      availableParts.length > 0 ? availableParts : ['overview'];
+    const previousPart = activePart;
+    const namePart = buildFileSlug();
 
-  // ── Helpers ───────────────────────────────────────────────────────────────
-  const getBonusText = (b: any): string => {
-    if (!b) return '';
-    if (typeof b === 'string') return b;
-    return getLocalizedText(b.text, lang) || getLocalizedText(b, lang) || '';
-  };
-
-  const getBonusIcon = (b: any): string => {
-    if (!b) return '🎁';
-    if (typeof b === 'string') return '🎁';
-    return b.icon || '🎁';
+    setIsBulkExporting(true);
+    editor.setIsExporting(true);
+    try {
+      for (let i = 0; i < partsToExport.length; i++) {
+        const part = partsToExport[i];
+        setActivePart(part);
+        await waitForPosterRender();
+        const isLast = i === partsToExport.length - 1;
+        await exportAsPng(`pogo_event_${namePart}_${event.eventID}_${part}_4x5`, {
+          lang,
+          skipSuccessToast: !isLast,
+        });
+      }
+    } finally {
+      setActivePart(previousPart);
+      editor.setIsExporting(false);
+      setIsBulkExporting(false);
+    }
   };
 
   const isEditing = isAdmin && editor.isEditing;
+  const displayTitle =
+    event.localizedName?.[lang]?.trim() ||
+    (typeof event.name === 'object' ? getLocalizedText(event.name, lang) : event.name);
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
@@ -267,286 +914,367 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang,
       {/* Multi-Part Tab Bar (If Event is Extensive) */}
       {isExtensive && (
         <div className="ei-parts-nav">
-          <button
-            className={`ei-part-btn ${activePart === 'all' ? 'active' : ''}`}
-            onClick={() => setActivePart('all')}
-          >
-            <Layers size={13} />
-            <span>{lang === 'cs' ? 'Kompaktní přehled' : 'All-in-One'}</span>
-          </button>
           {hasOverview && (
             <button
+              type="button"
               className={`ei-part-btn ${activePart === 'overview' ? 'active' : ''}`}
               onClick={() => setActivePart('overview')}
             >
               <Gift size={13} />
-              <span>{lang === 'cs' ? '1. Přehled & Bonusy' : '1. Overview & Bonuses'}</span>
+              <span>{t.tabOverview}</span>
               <span className="ei-part-badge">{displayBonuses.length}</span>
             </button>
           )}
           {hasSpawns && (
             <button
+              type="button"
               className={`ei-part-btn ${activePart === 'spawns' ? 'active' : ''}`}
               onClick={() => setActivePart('spawns')}
             >
               <Leaf size={13} />
-              <span>{lang === 'cs' ? '2. Spawny & Habitaty' : '2. Spawns & Habitats'}</span>
-              <span className="ei-part-badge">{displaySpawns.length}</span>
+              <span>{t.tabSpawns}</span>
+              <span className="ei-part-badge">{displaySpawns.length + displayDebuts.length}</span>
             </button>
           )}
           {hasRaids && (
             <button
+              type="button"
               className={`ei-part-btn ${activePart === 'raids' ? 'active' : ''}`}
               onClick={() => setActivePart('raids')}
             >
               <Swords size={13} />
-              <span>{lang === 'cs' ? '3. Mega Raidy & Bossové' : '3. Mega Raids & Bosses'}</span>
-              <span className="ei-part-badge">{megaRaids.length || otherRaids.length}</span>
+              <span>{t.tabRaids}</span>
+              <span className="ei-part-badge">{megaRaids.length + otherRaids.length}</span>
             </button>
           )}
           {hasResearch && (
             <button
+              type="button"
               className={`ei-part-btn ${activePart === 'research' ? 'active' : ''}`}
               onClick={() => setActivePart('research')}
             >
               <Egg size={13} />
-              <span>{lang === 'cs' ? '4. Výzkum, Vejce & Útoky' : '4. Research & Moves'}</span>
-              <span className="ei-part-badge">{displayEggs.length + displayResearch.length}</span>
+              <span>{t.tabResearch}</span>
+              <span className="ei-part-badge">
+                {displayEggs.length + displayResearch.length + displayFeaturedAttacks.length}
+              </span>
             </button>
           )}
+          <button
+            type="button"
+            className={`ei-part-btn ${activePart === 'all' ? 'active' : ''}`}
+            onClick={() => setActivePart('all')}
+          >
+            <Layers size={13} />
+            <span>{t.tabAll}</span>
+          </button>
         </div>
       )}
 
-      {/* Poster Canvas */}
+      {/* 4:5 Poster Canvas */}
       <div
         className={`ei-poster ${isExporting ? 'is-exporting' : ''}`}
         ref={posterRef}
         style={{
           background: typeStyle.gradientBackground || '#0d1117',
-          borderColor: typeStyle.borderColor || `${theme.accent}55`
+          borderColor: typeStyle.borderColor || `${theme.accent}55`,
         }}
       >
         {activeBgImage && (
-          <div 
+          <div
             className="ei-thematic-bg-layer"
-            style={{
-              backgroundImage: `url(${activeBgImage})`,
-            }}
+            style={{ backgroundImage: `url(${activeBgImage})` }}
           />
         )}
         {isAdmin && (
-          <EditToolbar 
-            isEditing={editor.isEditing} 
-            onToggleEdit={() => editor.setIsEditing(!editor.isEditing)} 
-            hasOverrides={editor.hasOverrides} 
-            onReset={editor.resetAll} 
-            lang={lang} 
+          <EditToolbar
+            isEditing={editor.isEditing}
+            onToggleEdit={() => editor.setIsEditing(!editor.isEditing)}
+            hasOverrides={editor.hasOverrides}
+            onReset={editor.resetAll}
+            lang={lang}
             currentBackground={bgOverride}
             onSelectBackground={(bg) => editor.setBackgroundOverride(bg)}
           />
         )}
 
-        {/* Glow */}
-        <div 
-          className="ei-glow-top" 
-          style={{ 
-            background: `radial-gradient(circle, ${typeStyle.radialGlowColor || theme.accentGlow} 0%, transparent 70%)` 
-          }} 
+        <div
+          className="ei-glow-top"
+          style={{
+            background: `radial-gradient(circle, ${typeStyle.radialGlowColor || theme.accentGlow} 0%, transparent 70%)`,
+          }}
         />
 
-        {/* ── Header ── */}
+        {/* ── Compact Visual Header ── */}
         <div className="ei-header">
           <div className="ei-header-top-row">
-            <div className="ei-badge" style={{ background: theme.badge, color: theme.accent, borderColor: `${theme.accent}55` }}>
-              {theme.icon}
-              <span>
-                <EditableText
-                  value={editor.getTextOverride('badgeLabel', theme.badgeLabel(lang))}
-                  onChange={(v) => editor.setTextOverride('badgeLabel', v)}
-                  isEditing={isEditing}
-                />
-              </span>
+            <div className="ei-badge-cluster">
+              <div
+                className="ei-badge"
+                style={{
+                  background: theme.badge,
+                  color: theme.accent,
+                  borderColor: `${theme.accent}55`,
+                }}
+              >
+                {theme.icon}
+                <span>
+                  <EditableText
+                    value={editor.getTextOverride('badgeLabel', theme.badgeLabel(lang))}
+                    onChange={(v) => editor.setTextOverride('badgeLabel', v)}
+                    isEditing={isEditing}
+                  />
+                </span>
+              </div>
+              {scopeLabel && <span className="ei-scope-pill">{scopeLabel}</span>}
             </div>
             <div className="ei-time-pill">
-              <div className="ei-time-item"><Calendar size={13} /><span><EditableText value={editor.getTextOverride('date', dateStr)} onChange={(v) => editor.setTextOverride('date', v)} isEditing={isEditing} /></span></div>
+              <div className="ei-time-item">
+                <Calendar size={12} />
+                <span>
+                  <EditableText
+                    value={editor.getTextOverride('date', dateStr)}
+                    onChange={(v) => editor.setTextOverride('date', v)}
+                    isEditing={isEditing}
+                  />
+                </span>
+              </div>
               {!isMultiDay && timeStr && (
-                <><div className="ei-time-sep">•</div><div className="ei-time-item"><Clock size={13} /><span><EditableText value={editor.getTextOverride('time', timeStr)} onChange={(v) => editor.setTextOverride('time', v)} isEditing={isEditing} /></span></div></>
+                <>
+                  <div className="ei-time-sep">•</div>
+                  <div className="ei-time-item">
+                    <Clock size={12} />
+                    <span>
+                      <EditableText
+                        value={editor.getTextOverride('time', timeStr)}
+                        onChange={(v) => editor.setTextOverride('time', v)}
+                        isEditing={isEditing}
+                      />
+                    </span>
+                  </div>
+                </>
               )}
             </div>
           </div>
+
           <h2 className="ei-title">
             <EditableText
-              value={editor.getTextOverride('title', typeof event.name === 'object' ? getLocalizedText(event.name, lang) : event.name)}
+              value={editor.getTextOverride('title', displayTitle)}
               onChange={(v) => editor.setTextOverride('title', v)}
               isEditing={isEditing}
             />
           </h2>
+
+          {/* Optional concise 1-line tagline (NEVER long editorial prose) */}
+          {shortTagline && (
+            <p className="ei-tagline">
+              <EditableText
+                value={editor.getTextOverride('shortTagline', shortTagline)}
+                onChange={(v) => editor.setTextOverride('shortTagline', v)}
+                isEditing={isEditing}
+              />
+            </p>
+          )}
+
+          {/* Deterministic Value Meter Strip */}
+          {valueMeter &&
+            (valueMeter.shinyScore > 0 ||
+              valueMeter.pveScore > 0 ||
+              valueMeter.pvpScore > 0 ||
+              valueMeter.farmScore > 0) && (
+              <div className="ei-value-meter-bar" aria-label="Event Value Meter">
+                {valueMeter.shinyScore > 0 && (
+                  <span className="ei-vm-pill vm-shiny">
+                    <img src="/images/items/shiny-sparkle.svg" alt="" className="ei-vm-icon" />
+                    <span>{VALUE_METER_LABELS.shiny[lang]}</span>
+                    <span className="ei-vm-dots">{renderScoreDots(valueMeter.shinyScore)}</span>
+                  </span>
+                )}
+                {valueMeter.pveScore > 0 && (
+                  <span className="ei-vm-pill vm-pve">
+                    <span>⚔️ {VALUE_METER_LABELS.pve[lang]}</span>
+                    <span className="ei-vm-dots">{renderScoreDots(valueMeter.pveScore)}</span>
+                  </span>
+                )}
+                {valueMeter.pvpScore > 0 && (
+                  <span className="ei-vm-pill vm-pvp">
+                    <span>🛡️ {VALUE_METER_LABELS.pvp[lang]}</span>
+                    <span className="ei-vm-dots">{renderScoreDots(valueMeter.pvpScore)}</span>
+                  </span>
+                )}
+                {valueMeter.farmScore > 0 && (
+                  <span className="ei-vm-pill vm-farm">
+                    <span>⭐ {VALUE_METER_LABELS.farm[lang]}</span>
+                    <span className="ei-vm-dots">{renderScoreDots(valueMeter.farmScore)}</span>
+                  </span>
+                )}
+              </div>
+            )}
         </div>
 
-        {/* ── Body ── */}
-        <div className="ei-body">
+        {/* ── Poster Body ── */}
+        <div
+          className={`ei-body ei-density-${slideDensity} ei-part-${activePart}`}
+          data-density={slideDensity}
+        >
           {/* ════════════════════════════════════════════════════════════════════════
-              PART 1: OVERVIEW, BONUSES & GRIND SCORE
+              SLIDE 1: SUMMARY CUT (TOP TARGETS + VISUAL BONUS PILLS + POOL PREVIEW)
           ════════════════════════════════════════════════════════════════════════ */}
           {(activePart === 'all' || activePart === 'overview') && (
             <>
-              {/* Event Digest & Grind Score */}
-              {highlights && (highlights.pveTopPicks?.length > 0 || highlights.pvpTopPicks?.length > 0 || highlights.mustDoBonuses?.length > 0) && (
-                <div className="ei-highlights-box" style={{ background: 'rgba(255, 255, 255, 0.04)', border: `1px solid ${theme.accent}44`, borderRadius: '12px', padding: '10px 14px', marginBottom: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 800, color: theme.accent, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      🔥 {lang === 'cs' ? 'Doporučení pro hráče / Na co se zaměřit' : 'Event Digest & Highlights'}
-                    </span>
-                    {highlights.grindScore && (
-                      <span style={{ fontSize: '0.75rem', fontWeight: 900, padding: '2px 8px', borderRadius: '6px', background: highlights.grindScore === 'S' ? '#eab308' : theme.accentLight, color: highlights.grindScore === 'S' ? '#000' : theme.accent }}>
-                        SCORE: {highlights.grindScore}
-                      </span>
-                    )}
+              {/* Top 1–4 Priority Targets Spotlight Grid (replaces old text bullet wall!) */}
+              {priorityTargets.length > 0 && (
+                <div className="ei-section ei-spotlight-section ei-section-spotlight">
+                  <div className="ei-section-title" style={{ color: '#facc15' }}>
+                    <Target size={12} />
+                    <span>{sectionLabels.priorityTargets}</span>
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.78rem', color: '#e2e8f0', lineHeight: 1.4 }}>
-                    {highlights.mustDoBonuses?.map((b: string, idx: number) => (
-                      <li key={`hb-${idx}`} style={{ marginBottom: '3px' }}><strong>{b}</strong></li>
+                  <div
+                    className={`ei-priority-grid count-${Math.min(priorityTargets.length, 4)} variant-${overviewPriorityVariant}`}
+                  >
+                    {priorityTargets.map((target, idx) => (
+                      <PokemonSummaryTile
+                        key={`${target.name}-${idx}`}
+                        name={target.name}
+                        image={target.image}
+                        isShinyAvailable={target.isShinyAvailable}
+                        meta={target.meta}
+                        reasonTag={target.reasonTag}
+                        source={target.source}
+                        variant={overviewPriorityVariant}
+                        theme="poster"
+                        lang={lang}
+                      />
                     ))}
-                    {highlights.pveTopPicks?.map((p: string, idx: number) => (
-                      <li key={`hpve-${idx}`} style={{ marginBottom: '3px' }}>⚔️ PvE: {p}</li>
-                    ))}
-                    {highlights.pvpTopPicks?.map((p: string, idx: number) => (
-                      <li key={`hpvp-${idx}`} style={{ marginBottom: '3px' }}>🛡️ PvP: {p}</li>
-                    ))}
-                  </ul>
+                  </div>
                 </div>
               )}
 
-              {/* Catch Mastery Special Widget */}
+              {/* Catch Mastery Throw Matrix */}
               {isCatchMastery && (
                 <div className="ei-catch-mastery-box">
                   <div className="ei-shiny-boost-banner">
-                    <span>✨ {lang === 'cs' ? 'Zvýšená šance na Shiny!' : 'Boosted Shiny Rate!'}</span>
+                    <span>✨ {t.boostedShinyRate}</span>
                     <span>{catchMastery?.estimatedShinyRate || '~1/128'}</span>
                   </div>
                   <div className="ei-throw-matrix">
                     <div className="ei-throw-cell">
-                      <span className="ei-throw-label nice">Nice Throw</span>
+                      <span className="ei-throw-label nice">Nice</span>
                       <span className="ei-throw-value">2× XP</span>
                       <span className="ei-throw-sub">+1 Candy</span>
                     </div>
                     <div className="ei-throw-cell">
-                      <span className="ei-throw-label great">Great Throw</span>
+                      <span className="ei-throw-label great">Great</span>
                       <span className="ei-throw-value">2× XP</span>
-                      <span className="ei-throw-sub">+2 Candy • XL chance</span>
+                      <span className="ei-throw-sub">+2 Candy • XL</span>
                     </div>
                     <div className="ei-throw-cell">
-                      <span className="ei-throw-label excellent">Excellent Throw</span>
+                      <span className="ei-throw-label excellent">Excellent</span>
                       <span className="ei-throw-value">2× XP</span>
                       <span className="ei-throw-sub">+3 Candy • 100% XL</span>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: '#cbd5e1', padding: '0 4px' }}>
-                    <span>🎯 {lang === 'cs' ? '10 sad Timed Research úkolů' : '10 Timed Research Stages'}</span>
-                    <span style={{ color: '#c084fc', fontWeight: 700 }}>~40 {lang === 'cs' ? 'odměn' : 'encounters'}</span>
-                  </div>
                 </div>
               )}
 
-              {/* Harvest Festival & Mechanics Widget */}
+              {/* Harvest Festival Pumpkaboo Sizes */}
               {isHarvest && (
                 <div className="ei-harvest-box">
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#34d399', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      🌿 {lang === 'cs' ? 'Mossy Lure & Sklizeň jablek' : 'Mossy Lure & Apple Drops'}
-                    </span>
-                    <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Applin • Flapple • Appletun</span>
-                  </div>
                   <div className="ei-pumpkaboo-sizes">
                     <div className="ei-size-card">
                       <span className="ei-size-title">Small</span>
-                      <span className="ei-size-tag">~0.3m / 3kg</span>
+                      <span className="ei-size-tag">0.3m</span>
                     </div>
                     <div className="ei-size-card">
                       <span className="ei-size-title">Average</span>
-                      <span className="ei-size-tag">~0.4m / 5kg</span>
+                      <span className="ei-size-tag">0.4m</span>
                     </div>
                     <div className="ei-size-card">
                       <span className="ei-size-title">Large</span>
-                      <span className="ei-size-tag">~0.5m / 7.5kg</span>
+                      <span className="ei-size-tag">0.5m</span>
                     </div>
                     <div className="ei-size-card best-showcase">
-                      <span className="ei-size-title" style={{ color: '#facc15' }}>Super Size 🏆</span>
-                      <span className="ei-size-tag gold">Showcase Top</span>
+                      <span className="ei-size-title" style={{ color: '#facc15' }}>
+                        Super 🏆
+                      </span>
+                      <span className="ei-size-tag gold">Showcase</span>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* GO Pass Milestones & Rewards */}
-              {goPass && (
-                <div className="ei-gopass-box">
-                  <div className="ei-gopass-header">
-                    <span>⭐ {lang === 'cs' ? 'GO Pass: Cesta odměn & Milníky' : 'GO Pass: Progression & Perks'}</span>
-                    <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Rank 1 – 100</span>
-                  </div>
-                  {goPass.milestones && goPass.milestones.length > 0 && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      {goPass.milestones.map((m: any, mi: number) => (
-                        <div key={mi} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#f1f5f9' }}>
-                          <span>{m.icon || '🎁'}</span>
-                          <span>{getLocalizedText(m.text, lang) || m.text}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {goPass.ranks && (
-                    <div className="ei-gopass-ranks-grid">
-                      {goPass.ranks.slice(0, 4).map((r: any, ri: number) => (
-                        <div key={ri} className="ei-gopass-rank-pill">
-                          <strong style={{ color: '#fbbf24' }}>Rank {r.rank} ({r.pointsRequired || 100 * r.rank} pts)</strong>
-                          {r.freeReward && <span style={{ color: '#cbd5e1' }}>Free: {r.freeReward.name}</span>}
-                          {r.deluxeReward && <span style={{ color: '#facc15' }}>Deluxe: {r.deluxeReward.name}</span>}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Bonuses Section */}
-              {displayBonuses.length > 0 && (
-                <div className="ei-section">
+              {/* Visual Bonus Pills Grid (2-column, icon SVG + multiplier badge + FREE/TICKET) */}
+              {overviewBonusPills.length > 0 && (
+                <div className="ei-section ei-section-bonuses">
                   <div className="ei-section-title" style={{ color: theme.accent }}>
-                    <Gift size={13} />
+                    <Gift size={12} />
                     <span>
-                      <EditableText value={editor.getTextOverride('bonusesTitle', lang === 'cs' ? 'Aktivní Bonusy' : 'Active Bonuses')} onChange={(v) => editor.setTextOverride('bonusesTitle', v)} isEditing={editor.isEditing} />
+                      <EditableText
+                        value={editor.getTextOverride('bonusesTitle', t.activeBonuses)}
+                        onChange={(v) => editor.setTextOverride('bonusesTitle', v)}
+                        isEditing={isEditing}
+                      />
                     </span>
                   </div>
-                  <div className="ei-bonuses-list">
-                    {displayBonuses.slice(0, activePart === 'overview' ? 12 : 6).map((b: any, bi: number) => (
-                      <div key={bi} className="ei-bonus-row" style={{ borderColor: `${theme.accent}30` }}>
-                        <span className="ei-bonus-icon">
-                          <EditableText value={editor.getTextOverride(`bonusIcon-${bi}`, getBonusIcon(b))} onChange={(v) => editor.setTextOverride(`bonusIcon-${bi}`, v)} isEditing={editor.isEditing} />
-                        </span>
-                        <span className="ei-bonus-text">
-                          <EditableText value={editor.getTextOverride(`bonus-${bi}`, getBonusText(b))} onChange={(v) => editor.setTextOverride(`bonus-${bi}`, v)} isEditing={editor.isEditing} multiline={true} />
-                        </span>
-                      </div>
+                  <div
+                    className={`ei-bonus-pills-grid ${overviewBonusPills.length === 1 ? 'count-1' : overviewBonusPills.length === 2 ? 'count-2' : ''}`}
+                  >
+                    {overviewBonusPills.map((entry, bi) => (
+                      <BonusIconPill
+                        key={bi}
+                        bonus={entry.item}
+                        lang={lang}
+                        theme="poster"
+                        tierOverride={entry.tierOverride}
+                      />
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Paid Ticket / GO Pass */}
-              {paidTicket?.bonuses && paidTicket.bonuses.length > 0 && (
-                <div className="ei-section">
-                  <div className="ei-section-title" style={{ color: '#f59e0b' }}>
-                    <span>🎟️</span>
-                    <span>{paidTicket.name ? getLocalizedText(paidTicket.name, lang) : (lang === 'cs' ? 'Bonusy placeného lístku' : 'Paid Ticket Bonuses')}</span>
+              {/* Categorized Mini Pool Preview Grid (Overview slide only so 'all' doesn't duplicate) */}
+              {activePart === 'overview' && allPoolItems.length > 0 && (
+                <div className="ei-section ei-mini-preview-section ei-section-preview">
+                  <div className="ei-section-title" style={{ color: '#94a3b8' }}>
+                    <Sparkles size={12} />
+                    <span>{sectionLabels.poolPreview}</span>
                   </div>
-                  <div className="ei-bonuses-list">
-                    {paidTicket.bonuses.map((b: any, bi: number) => (
-                      <div key={bi} className="ei-bonus-row" style={{ borderColor: 'rgba(245, 158, 11, 0.3)' }}>
-                        <span className="ei-bonus-icon">{getBonusIcon(b)}</span>
-                        <span className="ei-bonus-text">{getBonusText(b)}</span>
+                  <div
+                    className={`ei-mini-preview-row ei-mini-preview-grid cols-${poolPreviewCols}`}
+                    data-capacity={poolPreviewCapacity}
+                  >
+                    {allPoolItems.slice(0, visiblePoolCount).map((item, idx) => (
+                      <div key={`${item.name}-${idx}`} className="ei-mini-avatar" title={getPokemonName(item.name, lang)}>
+                        <PokemonCostumeArtwork
+                          name={item.name}
+                          image={item.image}
+                          costumeLabel={item.costumeLabel}
+                          isCostume={item.isCostume}
+                          eventType={event.eventType}
+                          alt={item.name}
+                          imgClassName="ei-mini-avatar-img"
+                          size="xs"
+                          theme="poster"
+                          lang={lang}
+                        />
+                        {item.isShiny && (
+                          <img
+                            src="/images/items/shiny-sparkle.svg"
+                            alt="Shiny"
+                            className="ei-mini-shiny-icon"
+                          />
+                        )}
                       </div>
                     ))}
+                    {hiddenPoolCount > 0 && (
+                      <button
+                        type="button"
+                        className="ei-mini-more-pill"
+                        onClick={() => setActivePart(hasSpawns ? 'spawns' : hasRaids ? 'raids' : 'research')}
+                      >
+                        {sectionLabels.moreCount(hiddenPoolCount)}
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -554,130 +1282,154 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang,
           )}
 
           {/* ════════════════════════════════════════════════════════════════════════
-              PART 2: WILD SPAWNS & HABITAT ROTATIONS
+              SLIDE 2: WILD SPAWNS, HABITATS & DEBUTS
           ════════════════════════════════════════════════════════════════════════ */}
           {(activePart === 'all' || activePart === 'spawns') && (
             <>
-              {habitatEntries.length > 1 ? (
-                <div className="ei-section">
-                  <div className="ei-section-title" style={{ color: theme.accent }}>
-                    <Leaf size={13} />
-                    <span>{lang === 'cs' ? 'Výskyt Pokémonů v Habitátech' : 'Habitat Biome Spawns'}</span>
-                  </div>
-                  {habitatEntries.map(([habName, habSpawns], hIdx) => (
-                    <div key={hIdx} className="ei-habitat-group">
-                      <div className="ei-habitat-header" style={{ color: theme.accent }}>
-                        <span>📍 {habName}</span>
-                        <span style={{ opacity: 0.7, fontSize: '10.5px' }}>{habSpawns.length} Pokémonů</span>
-                      </div>
-                      <div className="ei-spawns-grid">
-                        {habSpawns.map((s: any, i: number) => {
-                          const name = getPokeName(s);
-                          return (
-                            <div key={i} className="ei-spawn-item">
-                              <EditableImage
-                                src={resolveImage(s?.image, event.eventType, name)}
-                                alt={name}
-                                onChange={() => {}}
-                                isEditing={false}
-                                className="ei-spawn-img"
-                                onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, name)}
-                                pokemonName={name}
-                              />
-                              <span className="ei-spawn-name">{getPokemonName(name, lang)}</span>
-                              {s?.isShinyAvailable && <span className="ei-shiny-dot">✨</span>}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                displaySpawns.length > 0 && (
-                  <div className="ei-section">
-                    <div className="ei-section-title" style={{ color: theme.accent }}>
-                      <Leaf size={13} />
-                      <span>{lang === 'cs' ? 'Divocí Pokémoni' : 'Featured Spawns'}</span>
-                    </div>
-                    <div className="ei-spawns-grid">
-                      {displaySpawns.slice(0, activePart === 'spawns' ? 24 : 12).map((s: any, i: number) => {
-                        const name = getPokeName(s);
-                        return (
-                          <div key={i} className="ei-spawn-item">
-                            <EditableImage
-                              src={resolveImage(s?.image, event.eventType, name)}
-                              alt={name}
-                              onChange={() => {}}
-                              isEditing={false}
-                              className="ei-spawn-img"
-                              onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, name)}
-                              pokemonName={name}
-                            />
-                            <span className="ei-spawn-name">{getPokemonName(name, lang)}</span>
-                            {s?.isShinyAvailable && <span className="ei-shiny-dot">✨</span>}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )
-              )}
-
-              {/* Debuts */}
               {displayDebuts.length > 0 && (
                 <div className="ei-section">
-                  <div className="ei-section-title" style={{ color: theme.accent }}>
-                    <Sparkles size={13} />
-                    <span>{lang === 'cs' ? 'Debuty Pokémonů' : 'Pokémon Debuts'}</span>
+                  <div className="ei-section-title" style={{ color: '#facc15' }}>
+                    <Sparkles size={12} />
+                    <span>{t.pokemonDebuts}</span>
                   </div>
-                  <div className="ei-spawns-grid">
-                    {displayDebuts.map((d: any, di: number) => {
-                      const name = typeof d?.name === 'object' ? (d.name.en || d.name.cs) : (d?.name || '');
+                  <div className={`ei-compact-tiles-grid ${debutsGrid.colsClass}`}>
+                    {displayDebuts.slice(0, debutsGrid.limit).map((d: any, di: number) => {
+                      const name = getPokeName(d);
                       return (
-                        <div key={di} className="ei-spawn-item">
-                          <EditableImage
-                            src={resolveImage(d?.image, event.eventType, name)}
-                            alt={name}
-                            onChange={() => {}}
-                            isEditing={false}
-                            className="ei-spawn-img"
-                            onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, name)}
-                            pokemonName={name}
-                          />
-                          <span className="ei-spawn-name">{getPokemonName(name, lang)}</span>
-                          <span className="ei-new-badge" style={{ background: theme.accentLight, color: theme.accent }}>NEW</span>
-                        </div>
+                        <PokemonSummaryTile
+                          key={`debut-${di}`}
+                          name={name}
+                          image={d?.image}
+                          isShinyAvailable={Boolean(d?.isShinyAvailable || d?.debutKind === 'shiny' || d?.meta?.isShinyDebut)}
+                          meta={d?.meta || { dexId: 0, types: [], isDebut: true }}
+                          reasonTag={d?.debutKind === 'shiny' ? 'shiny-debut' : 'debut'}
+                          source="debut"
+                          variant={debutsGrid.tileVariant}
+                          theme="poster"
+                          lang={lang}
+                        />
                       );
                     })}
                   </div>
                 </div>
               )}
+
+              {habitatEntries.length > 1 ? (
+                <div className="ei-section ei-section-habitats">
+                  <div className="ei-section-title" style={{ color: theme.accent }}>
+                    <Leaf size={12} />
+                    <span>{t.habitatSpawns}</span>
+                  </div>
+                  <div className="ei-habitats-stack">
+                    {habitatEntries.slice(0, 3).map(([habName, habSpawns], hIdx) => {
+                      const habTileVariant: 'medium' | 'compact' =
+                        habitatEntries.length === 2 &&
+                        displayDebuts.length === 0 &&
+                        habSpawns.length <= 3 &&
+                        activePart === 'spawns'
+                          ? 'medium'
+                          : 'compact';
+                      const habCols = Math.min(Math.max(habSpawns.length, 1), 4);
+                      return (
+                        <div key={hIdx} className="ei-habitat-group">
+                          <div className="ei-habitat-header" style={{ color: theme.accent }}>
+                            <span>📍 {habName}</span>
+                            <span style={{ opacity: 0.75, fontSize: '10px' }}>
+                              {t.pokemonCountUnit(habSpawns.length)}
+                            </span>
+                          </div>
+                          <div className={`ei-compact-tiles-grid cols-${habCols}`}>
+                            {habSpawns.slice(0, 4).map((s: any, i: number) => (
+                              <PokemonSummaryTile
+                                key={i}
+                                name={getPokeName(s)}
+                                image={s?.image}
+                                isShinyAvailable={Boolean(s?.isShinyAvailable || s?.canBeShiny)}
+                                meta={s?.meta}
+                                source="wild"
+                                variant={habTileVariant}
+                                theme="poster"
+                                lang={lang}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                displaySpawns.length > 0 && (
+                  <div className="ei-section ei-section-spawns">
+                    <div className="ei-section-title" style={{ color: theme.accent }}>
+                      <Leaf size={12} />
+                      <span>{t.featuredSpawns}</span>
+                    </div>
+                    <div className={`ei-compact-tiles-grid ${singleSpawnsGrid.colsClass}`}>
+                      {[...displaySpawns]
+                        .sort((a, b) => scoreSpawnForSort(b) - scoreSpawnForSort(a))
+                        .slice(0, singleSpawnsGrid.limit)
+                        .map((s: any, i: number) => (
+                          <PokemonSummaryTile
+                            key={i}
+                            name={getPokeName(s)}
+                            image={s?.image}
+                            isShinyAvailable={Boolean(s?.isShinyAvailable || s?.canBeShiny)}
+                            meta={s?.meta}
+                            source="wild"
+                            variant={singleSpawnsGrid.tileVariant}
+                            theme="poster"
+                            lang={lang}
+                          />
+                        ))}
+                    </div>
+                    {displaySpawns.length > singleSpawnsGrid.limit && (
+                      <div className="ei-overflow-caption">
+                        {sectionLabels.moreCount(displaySpawns.length - singleSpawnsGrid.limit)}
+                      </div>
+                    )}
+                  </div>
+                )
+              )}
             </>
           )}
 
           {/* ════════════════════════════════════════════════════════════════════════
-              PART 3: ALL MEGA RAIDS & RAID ROTATION ON ONE INFOGRAPHIC
+              SLIDE 3: MEGA RAIDS & LEGENDARY / SHADOW RAID BOSSES
           ════════════════════════════════════════════════════════════════════════ */}
           {(activePart === 'all' || activePart === 'raids') && (megaRaids.length > 0 || otherRaids.length > 0) && (
-            <div className="ei-section">
-              <div className="ei-section-title" style={{ color: '#ef4444' }}>
-                <Swords size={14} />
-                <span>{lang === 'cs' ? 'Mega Raidy a Raidové Bitvy' : 'Mega Raids & Raid Bosses'}</span>
+            <div className="ei-section ei-section-raids">
+              <div className="ei-section-title" style={{ color: '#f87171' }}>
+                <Swords size={13} />
+                <span>{t.megaRaidsAndBosses}</span>
               </div>
 
-              {/* Mega Raids in single cohesive cards */}
               {megaRaids.length > 0 && (
-                <div className="ei-mega-grid">
-                  {megaRaids.map((megaBoss: any, mi: number) => {
-                    const bossName = typeof megaBoss === 'string' ? megaBoss : megaBoss.name;
+                <div
+                  className={`ei-mega-grid count-${Math.min(megaRaids.length, 4)} ${otherRaids.length === 0 ? 'mega-only' : ''}`}
+                >
+                  {megaRaids.slice(0, 4).map((megaBoss: any, mi: number) => {
+                    const bossName = getPokeName(megaBoss);
                     const counters = findRaidCounters(bossName);
-                    const weaknesses = counters?.weaknesses || getWeaknessesForPokemon(bossName);
-                    const types = counters ? [] : getPokemonTypesByName(bossName);
-                    const diffInfo = getBossDifficultyInfo(bossName, 'mega', undefined, counters?.difficultyTier, undefined, lang);
-                    const diffTier = diffInfo.difficultyTier;
-                    const diffBg = diffTier === 'solo' ? 'rgba(52, 211, 153, 0.2)' : diffTier === 'duo' ? 'rgba(56, 189, 248, 0.2)' : diffTier === 'hard-group' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(251, 146, 60, 0.2)';
-                    const diffColor = diffTier === 'solo' ? '#34d399' : diffTier === 'duo' ? '#38bdf8' : diffTier === 'hard-group' ? '#f87171' : '#fb923c';
+                    const types: string[] = megaBoss?.meta?.types?.length
+                      ? megaBoss.meta.types
+                      : megaBoss?.types?.length
+                        ? megaBoss.types
+                        : [];
+                    const weaknesses: string[] = counters?.weaknesses || megaBoss?.weaknesses || [];
+                    const diffInfo = getBossDifficultyInfo(
+                      bossName,
+                      'mega',
+                      megaBoss?.meta?.raidDifficulty?.players || counters?.playersRecommended,
+                      counters?.difficultyTier,
+                      undefined,
+                      lang
+                    );
+                    const l20 = megaBoss?.meta?.hundoCp?.l20 || counters?.maxCp;
+                    const l25 = megaBoss?.meta?.hundoCp?.l25 || counters?.maxBoostedCp;
+                    const topCounters: string[] =
+                      megaBoss?.meta?.raidDifficulty?.topCounters ||
+                      (counters?.advancedCounters || []).slice(0, 2).map((c) => c.split('(')[0].trim());
 
                     return (
                       <div key={mi} className="ei-mega-card">
@@ -692,96 +1444,140 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang,
                               onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, bossName)}
                               pokemonName={bossName}
                             />
-                            {megaBoss?.canBeShiny !== false && <span className="ei-shiny-dot">✨</span>}
+                            {megaBoss?.canBeShiny !== false && (
+                              <img
+                                src="/images/items/shiny-sparkle.svg"
+                                alt="Shiny"
+                                className="ei-raid-shiny-icon"
+                              />
+                            )}
                           </div>
                           <div className="ei-mega-info">
                             <span className="ei-mega-name">{getPokemonName(bossName, lang)}</span>
                             <div className="ei-mega-types">
-                              {types.map((t, ti) => (
-                                <span key={ti} style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '4px', background: 'rgba(255,255,255,0.1)', color: '#cbd5e1' }}>{t}</span>
+                              {types.map((tp) => (
+                                <span key={tp} className="ei-type-chip-inline" title={tp}>
+                                  <TypeIcon type={tp} size={11} />
+                                  <span>{tp}</span>
+                                </span>
                               ))}
-                              <span style={{ fontSize: '9.5px', padding: '1px 5px', borderRadius: '4px', background: diffBg, color: diffColor, fontWeight: 800 }}>
-                                {diffInfo.recLabel || diffTier.toUpperCase()}
+                              <span className={`ei-diff-chip tier-${diffInfo.difficultyTier}`}>
+                                {diffInfo.recLabel}
                               </span>
                             </div>
                           </div>
                         </div>
 
-                        {/* CP & Stats */}
-                        {counters && (
+                        {l20 && (
                           <div className="ei-mega-details-row">
-                            <span className="ei-mega-cp-label">100% IV CP:</span>
-                            <span className="ei-mega-cp-value">{counters.maxCp} <span style={{ opacity: 0.7, fontSize: '9.5px' }}>({counters.maxBoostedCp} WB)</span></span>
+                            <span className="ei-mega-cp-label">{sectionLabels.hundoLabel}:</span>
+                            <span className="ei-mega-cp-value gold-hundo-text">
+                              L20 {l20} {l25 ? `/ L25 ${l25}` : ''}
+                            </span>
                           </div>
                         )}
 
-                        {/* Weaknesses */}
-                        <div className="ei-mega-weaknesses">
-                          <span style={{ fontWeight: 700, fontSize: '10.5px' }}>{lang === 'cs' ? 'Slabiny:' : 'Weak:'}</span>
-                          <div style={{ display: 'flex', gap: '3px', flexWrap: 'wrap' }}>
-                            {weaknesses.slice(0, 4).map((w, wi) => (
-                              <span key={wi} className="ei-weakness-pill">{w}</span>
-                            ))}
+                        {(weaknesses.length > 0 || topCounters.length > 0) && (
+                          <div className="ei-raid-bottom-strip">
+                            {weaknesses.length > 0 && (
+                              <div className="ei-raid-weak-icons" title={t.weakLabel}>
+                                {weaknesses.slice(0, 4).map((w) => (
+                                  <TypeIcon key={w} type={w.split(' ')[0]} size={13} />
+                                ))}
+                              </div>
+                            )}
+                            {topCounters.length > 0 && (
+                              <div className="ei-raid-counter-minis">
+                                {topCounters.slice(0, 2).map((cName) => (
+                                  <img
+                                    key={cName}
+                                    src={resolveImage(undefined, 'raid', cName)}
+                                    alt={cName}
+                                    title={cName}
+                                    className="ei-counter-mini-img"
+                                    onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, cName)}
+                                  />
+                                ))}
+                              </div>
+                            )}
                           </div>
-                        </div>
+                        )}
                       </div>
                     );
                   })}
                 </div>
               )}
 
-              {/* Other 5-star / Shadow Bosses */}
               {otherRaids.length > 0 && (
-                <div style={{ marginTop: '10px' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                    {lang === 'cs' ? 'Legendární & Ostatní Raidy' : 'Legendary & Other Raids'}
-                  </span>
-                  <div className="ei-spawns-grid" style={{ marginTop: '6px' }}>
-                    {otherRaids.map((ob: any, obi: number) => {
-                      const name = ob.name || '';
-                      return (
-                        <div key={obi} className="ei-spawn-item">
-                          <EditableImage
-                            src={resolveImage(ob.image, 'raid', name)}
-                            alt={name}
-                            onChange={() => {}}
-                            isEditing={false}
-                            className="ei-spawn-img"
-                            onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, name)}
-                            pokemonName={name}
-                          />
-                          <span className="ei-spawn-name">{getPokemonName(name, lang)}</span>
-                          <span className="ei-new-badge" style={{ background: 'rgba(239,68,68,0.2)', color: '#f87171' }}>{ob.tier || '5★'}</span>
-                        </div>
-                      );
-                    })}
+                <div className="ei-other-raids-block" style={{ marginTop: megaRaids.length > 0 ? '8px' : '0' }}>
+                  <div className="ei-subsection-label">{t.legendaryOtherRaids}</div>
+                  <div className={`ei-compact-tiles-grid ${otherRaidsGrid.colsClass}`}>
+                    {otherRaids.slice(0, otherRaidsGrid.limit).map((ob: any, obi: number) => (
+                      <PokemonSummaryTile
+                        key={obi}
+                        name={getPokeName(ob)}
+                        image={ob.image}
+                        isShinyAvailable={ob.canBeShiny !== false}
+                        meta={ob.meta}
+                        tierBadge={ob.tier ? `${ob.tier}★`.replace('★★', '★') : '5★'}
+                        source="raid"
+                        cpContext="raid"
+                        variant={otherRaidsGrid.tileVariant}
+                        theme="poster"
+                        lang={lang}
+                      />
+                    ))}
                   </div>
+                  {otherRaids.length > otherRaidsGrid.limit && (
+                    <div className="ei-overflow-caption">
+                      {sectionLabels.moreCount(otherRaids.length - otherRaidsGrid.limit)}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           )}
 
           {/* ════════════════════════════════════════════════════════════════════════
-              PART 4: RESEARCH, EGG POOLS & EXCLUSIVE ATTACKS
+              SLIDE 4: FEATURED ATTACKS, EGG POOLS & FIELD RESEARCH
           ════════════════════════════════════════════════════════════════════════ */}
           {(activePart === 'all' || activePart === 'research') && (
             <>
-              {/* Featured Attacks */}
+              {/* Featured Attacks (Sprite + Move Type Icon + Acquisition Chip — ZERO prose!) */}
               {displayFeaturedAttacks.length > 0 && (
-                <div className="ei-section">
+                <div className="ei-section ei-section-attacks">
                   <div className="ei-section-title" style={{ color: '#ec4899' }}>
-                    <Zap size={13} />
-                    <span>{lang === 'cs' ? 'Exkluzivní Speciální Útoky při Evoluci' : 'Featured Evolution Attacks'}</span>
+                    <Zap size={12} />
+                    <span>{t.featuredEvolutionAttacks}</span>
                   </div>
-                  <div className="ei-bonuses-list">
-                    {displayFeaturedAttacks.map((att: any, ai: number) => {
-                      const desc = att.description ? getLocalizedText(att.description, lang) : `${att.pokemonName} získá útok ${att.moveName}`;
+                  <div
+                    className={`ei-attacks-grid count-${Math.min(displayFeaturedAttacks.length, 4)}`}
+                  >
+                    {displayFeaturedAttacks.slice(0, 4).map((att: any, ai: number) => {
+                      const pName = att.pokemonName || '';
+                      const pokeLabel = getPokemonName(pName, lang) || pName;
+                      const acqKey = (att.acquisition || (att.isEliteMove ? 'tm' : 'evolve')) as
+                        | 'evolve'
+                        | 'catch'
+                        | 'super-max'
+                        | 'tm';
+                      const acqLabel = ACQUISITION_LABELS[acqKey]?.[lang] || acqKey;
                       return (
-                        <div key={ai} className="ei-bonus-row" style={{ borderColor: 'rgba(236, 72, 153, 0.3)' }}>
-                          <span className="ei-bonus-icon">⚡</span>
-                          <span className="ei-bonus-text">
-                            <strong>{att.pokemonName}</strong> → <em>{att.moveName}</em> ({desc})
-                          </span>
+                        <div key={ai} className="ei-attack-card">
+                          <img
+                            src={resolveImage(att.pokemonImage, 'event', pName)}
+                            alt={pokeLabel}
+                            className="ei-attack-sprite"
+                            onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, pName)}
+                          />
+                          <div className="ei-attack-info">
+                            <span className="ei-attack-poke">{pokeLabel}</span>
+                            <span className="ei-attack-move">
+                              {att.moveType && <TypeIcon type={att.moveType} size={11} />}
+                              <span>{att.moveName}</span>
+                            </span>
+                          </div>
+                          <span className={`ei-acq-chip acq-${acqKey}`}>{acqLabel}</span>
                         </div>
                       );
                     })}
@@ -789,40 +1585,50 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang,
                 </div>
               )}
 
-              {/* Egg Pools */}
+              {/* Egg Pools with Incubator SVG */}
               {displayEggs.length > 0 && (
-                <div className="ei-section">
-                  <div className="ei-section-title" style={{ color: theme.accent }}>
-                    <EggSvg size={13} />
-                    <span>{lang === 'cs' ? 'Líhnutí Vajíček (Egg Hatch Pool)' : 'Egg Hatch Pools'}</span>
+                <div className="ei-section ei-section-eggs">
+                  <div className="ei-section-title" style={{ color: '#fb923c' }}>
+                    <img src="/images/items/super-incubator.svg" alt="" className="ei-section-svg" />
+                    <span>{t.eggHatchPools}</span>
                   </div>
-                  {displayEggs.map((egg: any, ei: number) => {
-                    const dist = typeof egg?.distance === 'string' ? egg.distance : getLocalizedText(egg?.distance, lang);
+                  {displayEggs.slice(0, 2).map((egg: any, ei: number) => {
+                    const dist =
+                      typeof egg?.distance === 'string'
+                        ? egg.distance
+                        : getLocalizedText(egg?.distance, lang);
+                    const eggContents: any[] = Array.isArray(egg?.contents) ? egg.contents : [];
+                    const eggGrid =
+                      activePart === 'research' && researchSectionCount === 1 && displayEggs.length === 1
+                        ? getAdaptiveTileGrid(eggContents.length, 12, true)
+                        : {
+                            colsClass: `cols-${Math.min(Math.max(eggContents.length, 1), 4)}`,
+                            tileVariant: (slideDensity === 'sparse' && eggContents.length <= 3 && activePart === 'research'
+                              ? 'medium'
+                              : 'compact') as 'hero' | 'medium' | 'compact',
+                            limit: activePart === 'research' && researchSectionCount === 1 ? 8 : 4,
+                          };
                     return (
                       <div key={ei} className="ei-egg-group">
-                        <div className="ei-egg-label" style={{ color: theme.accent }}>
-                          <EggSvg size={11} />
+                        <div className="ei-egg-label" style={{ color: '#fb923c' }}>
+                          <img src="/images/items/egg-badge.svg" alt="" className="ei-egg-mini-svg" />
                           <span>{dist}</span>
                         </div>
-                        <div className="ei-spawns-grid">
-                          {(egg.contents || []).map((p: any, pi: number) => {
-                            const name = typeof p === 'string' ? p : getPokeName(p);
-                            return (
-                              <div key={pi} className="ei-spawn-item">
-                                <EditableImage
-                                  src={resolveImage(p?.image, event.eventType, name)}
-                                  alt={name}
-                                  onChange={() => {}}
-                                  isEditing={false}
-                                  className="ei-spawn-img"
-                                  onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, name)}
-                                  pokemonName={name}
-                                />
-                                <span className="ei-spawn-name">{getPokemonName(name, lang)}</span>
-                                {p?.isShinyAvailable && <span className="ei-shiny-dot">✨</span>}
-                              </div>
-                            );
-                          })}
+                        <div className={`ei-compact-tiles-grid ${eggGrid.colsClass}`}>
+                          {eggContents.slice(0, eggGrid.limit).map((p: any, pi: number) => (
+                            <PokemonSummaryTile
+                              key={pi}
+                              name={getPokeName(p)}
+                              image={p?.image}
+                              isShinyAvailable={Boolean(p?.isShinyAvailable || p?.canBeShiny)}
+                              meta={p?.meta}
+                              source="egg"
+                              cpContext="egg"
+                              variant={eggGrid.tileVariant}
+                              theme="poster"
+                              lang={lang}
+                            />
+                          ))}
                         </div>
                       </div>
                     );
@@ -830,21 +1636,76 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang,
                 </div>
               )}
 
-              {/* Field Research */}
+              {/* Field Research with Reward Sprites / Local Item SVGs + L15 Hundo CP */}
               {displayResearch.length > 0 && (
-                <div className="ei-section">
+                <div className="ei-section ei-section-research">
                   <div className="ei-section-title" style={{ color: theme.accent }}>
-                    <Search size={13} />
-                    <span>{lang === 'cs' ? 'Field Research Úkoly' : 'Field Research Tasks'}</span>
+                    <Search size={12} />
+                    <span>{t.fieldResearchTasks}</span>
                   </div>
                   <div className="ei-research-list">
-                    {displayResearch.slice(0, activePart === 'research' ? 8 : 4).map((r: any, ri: number) => {
+                    {displayResearch.slice(0, researchTasksLimit).map((r: any, ri: number) => {
                       const taskText = getLocalizedText(r?.task || r?.text || r, lang);
+                      const rewardItems: SpecialEventResearchRewardItem[] = Array.isArray(r?.rewardItems)
+                        ? r.rewardItems
+                        : [];
                       const rewardText = r?.reward ? getLocalizedText(r.reward?.text || r.reward, lang) : '';
+
                       return (
                         <div key={ri} className="ei-research-row" style={{ borderColor: `${theme.accent}30` }}>
                           <span className="ei-research-task">{taskText}</span>
-                          {rewardText && <span className="ei-research-reward">→ {rewardText}</span>}
+                          {rewardItems.length > 0 ? (
+                            <div className="ei-research-rewards-strip">
+                              {rewardItems.slice(0, 3).map((item, idx) => (
+                                <span key={idx} className="ei-reward-chip">
+                                  <img
+                                    src={
+                                      item.kind === 'item'
+                                        ? item.image
+                                        : resolveImage(item.image, 'event', item.name)
+                                    }
+                                    alt={item.name}
+                                    className="ei-reward-chip-img"
+                                    onError={(e) =>
+                                      handlePokemonImageError(e.target as HTMLImageElement, item.name)
+                                    }
+                                  />
+                                  <span className="ei-reward-chip-name">
+                                    {item.kind === 'pokemon'
+                                      ? getPokemonName(item.name, lang)
+                                      : item.name}
+                                  </span>
+                                  {item.isShinyAvailable && (
+                                    <img
+                                      src="/images/items/shiny-sparkle.svg"
+                                      alt="Shiny"
+                                      className="ei-reward-shiny-svg"
+                                    />
+                                  )}
+                                  {item.l15MaxCp && (
+                                    <span className="ei-reward-cp gold-hundo-text">
+                                      L15 {item.l15MaxCp}
+                                    </span>
+                                  )}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            rewardText && (
+                              <div className="ei-research-rewards-strip">
+                                <span className="ei-reward-chip">
+                                  {r.image && (
+                                    <img
+                                      src={r.image}
+                                      alt=""
+                                      className="ei-reward-chip-img"
+                                    />
+                                  )}
+                                  <span className="ei-reward-chip-name">{rewardText}</span>
+                                </span>
+                              </div>
+                            )
+                          )}
                         </div>
                       );
                     })}
@@ -858,13 +1719,21 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang,
         {/* ── Footer ── */}
         <div className="ei-footer">
           <div className="ei-footer-brand" style={{ color: theme.accent }}>
-            <ShieldCheck size={15} />
+            <ShieldCheck size={14} />
             <span>
-              <EditableText value={editor.getTextOverride('footerBrand', 'pogoevents.app')} onChange={(v) => editor.setTextOverride('footerBrand', v)} isEditing={editor.isEditing} />
+              <EditableText
+                value={editor.getTextOverride('footerBrand', 'pogoevents.app')}
+                onChange={(v) => editor.setTextOverride('footerBrand', v)}
+                isEditing={isEditing}
+              />
             </span>
           </div>
           <div className="ei-footer-tip">
-            <EditableText value={editor.getTextOverride('footerTip', lang === 'cs' ? 'Podrobnosti na pogoevents.app' : 'Full details at pogoevents.app')} onChange={(v) => editor.setTextOverride('footerTip', v)} isEditing={editor.isEditing} />
+            <EditableText
+              value={editor.getTextOverride('footerTip', t.footerTip)}
+              onChange={(v) => editor.setTextOverride('footerTip', v)}
+              isEditing={isEditing}
+            />
           </div>
         </div>
       </div>
@@ -873,27 +1742,43 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({ event, lang,
       <div className="ei-actions-row" style={{ marginTop: '12px' }}>
         {isExtensive && (
           <button
+            type="button"
             className="ei-download-secondary-btn"
             onClick={handleDownloadAllParts}
-            disabled={isExporting}
+            disabled={isExporting || isBulkExporting}
           >
             <FolderArchive size={16} />
-            <span>{lang === 'cs' ? 'Stáhnout všechny části' : 'Download All Parts'}</span>
+            <span>{t.downloadAllParts}</span>
           </button>
         )}
 
         <button
+          type="button"
           className={`ei-download-btn ${exportSuccess ? 'success' : ''}`}
           onClick={handleDownloadCurrent}
-          disabled={isExporting}
-          style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accent}cc)`, boxShadow: `0 4px 14px ${theme.accentGlow}` }}
+          disabled={isExporting || isBulkExporting}
+          style={{
+            background: `linear-gradient(135deg, ${theme.accent}, ${theme.accent}cc)`,
+            boxShadow: `0 4px 14px ${theme.accentGlow}`,
+          }}
         >
           {exportSuccess ? (
-            <><Check size={17} />{lang === 'cs' ? 'Uloženo!' : 'Saved!'}</>
-          ) : isExporting ? (
-            <><div className="ei-btn-spinner" />{lang === 'cs' ? 'Generuji...' : 'Generating...'}</>
+            <>
+              <Check size={17} />
+              {t.saved}
+            </>
+          ) : isExporting || isBulkExporting ? (
+            <>
+              <div className="ei-btn-spinner" />
+              {t.generating}
+            </>
           ) : (
-            <><Download size={17} />{isExtensive && activePart !== 'all' ? (lang === 'cs' ? `Stáhnout tuto část (${activePart})` : `Download Part (${activePart})`) : (lang === 'cs' ? 'Stáhnout Infografiku' : 'Download Infographic')}</>
+            <>
+              <Download size={17} />
+              {isExtensive && activePart !== 'all'
+                ? t.downloadPart(activePart)
+                : t.downloadInfographic}
+            </>
           )}
         </button>
       </div>

@@ -1,0 +1,191 @@
+'use client';
+
+import React from 'react';
+import dynamic from 'next/dynamic';
+import type { EventData } from './EventCard';
+import type { Language } from '../data/translations';
+
+const SpotlightInfographic = dynamic(
+  () => import('./SpotlightInfographic').then((m) => ({ default: m.SpotlightInfographic })),
+  { ssr: false }
+);
+const CommunityDayInfographic = dynamic(
+  () => import('./CommunityDayInfographic').then((m) => ({ default: m.CommunityDayInfographic })),
+  { ssr: false }
+);
+const RaidInfographic = dynamic(
+  () => import('./RaidInfographic').then((m) => ({ default: m.RaidInfographic })),
+  { ssr: false }
+);
+const RocketInfographic = dynamic(
+  () => import('./RocketInfographic').then((m) => ({ default: m.RocketInfographic })),
+  { ssr: false }
+);
+const MaxInfographic = dynamic(
+  () => import('./MaxInfographic').then((m) => ({ default: m.MaxInfographic })),
+  { ssr: false }
+);
+const SeasonSummaryInfographic = dynamic(
+  () => import('./SeasonSummaryInfographic').then((m) => ({ default: m.SeasonSummaryInfographic })),
+  { ssr: false }
+);
+const EventInfographic = dynamic(
+  () => import('./EventInfographic').then((m) => ({ default: m.EventInfographic })),
+  { ssr: false }
+);
+
+export type InfographicArchetype =
+  | 'spotlight'
+  | 'community-day'
+  | 'raid'
+  | 'rocket'
+  | 'max'
+  | 'season-gopass'
+  | 'special-event';
+
+/**
+ * Pure, canonical archetype classifier shared across EventCard, EventInfographicDrawer,
+ * and AdminPanelView. Explicitly keeps `hatch-day`, `research-day`, `catch-mastery`,
+ * `pokemon-go-tour`, `go-fest`, and general events on `special-event` (`EventInfographic`).
+ */
+export function resolveInfographicArchetype(
+  event: Pick<EventData, 'eventType' | 'name' | 'eventID'>
+): InfographicArchetype {
+  const type = (event.eventType || '').toLowerCase().trim();
+  const rawName = typeof event.name === 'string' ? event.name : '';
+  const name = rawName.toLowerCase();
+
+  if (type === 'pokemon-spotlight-hour' || type === 'spotlight-hour' || name.includes('spotlight')) {
+    return 'spotlight';
+  }
+
+  // Strictly Community Day only — NEVER route hatch-day or research-day here
+  if (type === 'community-day' || name.includes('community day')) {
+    return 'community-day';
+  }
+
+  // Team GO Rocket Takeover / Rocket events (before generic raid check so "Taken Over" routes properly)
+  if (
+    type.includes('rocket') ||
+    type === 'team-go-rocket' ||
+    name.includes('rocket') ||
+    name.includes('taken over')
+  ) {
+    return 'rocket';
+  }
+
+  // Max Mondays / Dynamax / Gigantamax Battles (avoid false-matching bare "max" in unrelated event titles)
+  if (
+    type === 'max-mondays' ||
+    type === 'max-monday' ||
+    type === 'max-battles' ||
+    type.startsWith('max-') ||
+    type.includes('dynamax') ||
+    type.includes('gigantamax') ||
+    name.includes('max monday') ||
+    name.includes('max battle') ||
+    name.includes('dynamax') ||
+    name.includes('gigantamax')
+  ) {
+    return 'max';
+  }
+
+  // Raids (Raid Battles, Raid Hour, Raid Day, Mega Raid, Shadow Raid)
+  if (
+    type === 'raid-battles' ||
+    type === 'raid-hour' ||
+    type === 'raid-day' ||
+    type === 'raid-weekend' ||
+    type === 'shadow-raid' ||
+    type === 'mega-raid' ||
+    type.includes('raid') ||
+    name.includes('raid hour') ||
+    name.includes('raid day') ||
+    name.includes('raid battles') ||
+    name.includes('raid rotation') ||
+    name.includes('mega raid') ||
+    name.includes('shadow raid')
+  ) {
+    return 'raid';
+  }
+
+  // Season / GO Pass / Ticket events
+  if (
+    type === 'season' ||
+    type === 'go-pass' ||
+    type === 'ticket-event' ||
+    name.includes('go pass') ||
+    name.includes('battle pass') ||
+    name.startsWith('season:') ||
+    /\bseason\b/.test(name)
+  ) {
+    return 'season-gopass';
+  }
+
+  // All multi-feature, hatch-day, research-day, tour, fest, wild-area, and thematic events
+  return 'special-event';
+}
+
+export interface EventInfographicRouterProps {
+  event: EventData;
+  lang: Language;
+  timezone?: string;
+  specialDetails?: any;
+  events?: EventData[];
+  showRaidTabs?: boolean;
+  isAdmin?: boolean;
+}
+
+export const EventInfographicRouter: React.FC<EventInfographicRouterProps> = ({
+  event,
+  lang,
+  timezone,
+  specialDetails,
+  events,
+  showRaidTabs = false,
+  isAdmin = false,
+}) => {
+  const archetype = resolveInfographicArchetype(event);
+
+  switch (archetype) {
+    case 'spotlight':
+      return <SpotlightInfographic event={event} lang={lang} timezone={timezone} isAdmin={isAdmin} />;
+    case 'community-day':
+      return <CommunityDayInfographic event={event} lang={lang} timezone={timezone} isAdmin={isAdmin} />;
+    case 'raid':
+      return (
+        <RaidInfographic
+          event={event}
+          lang={lang}
+          timezone={timezone}
+          showTabs={showRaidTabs}
+          isAdmin={isAdmin}
+        />
+      );
+    case 'rocket':
+      return <RocketInfographic event={event} lang={lang} timezone={timezone} isAdmin={isAdmin} />;
+    case 'max':
+      return <MaxInfographic event={event} lang={lang} timezone={timezone} isAdmin={isAdmin} />;
+    case 'season-gopass':
+      return (
+        <SeasonSummaryInfographic
+          event={event}
+          events={events && events.length > 0 ? events : [event]}
+          specialDetails={specialDetails}
+          lang={lang}
+          isAdmin={isAdmin}
+        />
+      );
+    case 'special-event':
+    default:
+      return (
+        <EventInfographic
+          event={event}
+          lang={lang}
+          timezone={timezone}
+          specialDetails={specialDetails}
+          isAdmin={isAdmin}
+        />
+      );
+  }
+};

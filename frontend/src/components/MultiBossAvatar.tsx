@@ -7,13 +7,15 @@ interface MultiBossAvatarProps {
   eventName?: string;
   eventType?: string;
   size?: number;
+  priority?: boolean;
 }
 
 export const MultiBossAvatar: React.FC<MultiBossAvatarProps> = ({
   bosses = [],
   eventName = '',
   eventType = '',
-  size = 86
+  size = 86,
+  priority = false
 }) => {
   // Extract all pokemon names featured in this event
   const extracted = extractEventPokemonNames({ name: eventName, eventType, extraData: { bosses } });
@@ -37,6 +39,9 @@ export const MultiBossAvatar: React.FC<MultiBossAvatarProps> = ({
         alt={eventName || 'Event'}
         width={size}
         height={size}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
+        decoding="async"
         style={{ width: `${size}px`, height: `${size}px`, objectFit: 'contain' }}
         onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, eventName)}
       />
@@ -72,6 +77,9 @@ export const MultiBossAvatar: React.FC<MultiBossAvatarProps> = ({
             alt={pokeName}
             width={size}
             height={size}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
+            decoding="async"
             style={{
               width: '95%',
               height: '95%',
@@ -90,6 +98,9 @@ export const MultiBossAvatar: React.FC<MultiBossAvatarProps> = ({
         alt={pokeName}
         width={size}
         height={size}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
+        decoding="async"
         style={{ width: `${size}px`, height: `${size}px`, objectFit: 'contain', filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.5))' }}
         onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, pokeName)}
       />
@@ -147,6 +158,11 @@ export const MultiBossAvatar: React.FC<MultiBossAvatarProps> = ({
             <img
               src={iconUrl}
               alt={pokeName}
+              width={spriteSize}
+              height={spriteSize}
+              loading={priority ? 'eager' : 'lazy'}
+              fetchPriority={priority && idx === 0 ? 'high' : 'auto'}
+              decoding="async"
               style={{
                 width: '100%',
                 height: '100%',

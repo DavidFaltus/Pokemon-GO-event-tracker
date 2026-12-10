@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="egg" x1="16" y1="8" x2="48" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="65%" stop-color="#e0f2fe"/>
-      <stop offset="100%" stop-color="#bae6fd"/>
-    </linearGradient>
-  </defs>
-  <path d="M32 8C21 8 14 24 14 38c0 10.5 8 18 18 18s18-7.5 18-18C50 24 43 8 32 8z" fill="url(#egg)" stroke="#38bdf8" stroke-width="3"/>
-  <path d="M32 22l2.6 5.6 6.2.8-4.5 4.2 1.1 6.1L32 35.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.2-.8L32 22z" fill="#facc15"/>
+  <!-- Smooth egg silhouette with crisp negative-space shine streak -->
+  <path fill-rule="evenodd" d="M32 13C40.5 13 46.5 24.5 46.5 37.5C46.5 48.5 40.3 56 32 56C23.7 56 17.5 48.5 17.5 37.5C17.5 24.5 23.5 13 32 13ZM27.6 19.6C25.2 21.8 23.5 25.4 23 29.5C22.9 30.5 23.8 31.2 24.7 31C25.6 30.8 26.2 30.1 26.4 29.2C26.9 26 28.2 23.2 29.9 21.6C30.6 21 30.6 19.9 29.9 19.3C29.3 18.7 28.3 18.9 27.6 19.6Z" fill="#ffffff"/>
+  <!-- Radiant upper halo arcs -->
+  <path d="M11 27.5C11.6 18 16.5 11.2 23.5 8" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.72"/>
+  <path d="M53 27.5C52.4 18 47.5 11.2 40.5 8" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.72"/>
+  <!-- Flanking radiant 4-point sparkles -->
+  <path d="M10.5 34.5Q11.3 39.2 16 40Q11.3 40.8 10.5 45.5Q9.7 40.8 5 40Q9.7 39.2 10.5 34.5Z" fill="#ffffff" fill-opacity="0.82"/>
+  <path d="M53.5 34.5Q54.3 39.2 59 40Q54.3 40.8 53.5 45.5Q52.7 40.8 48 40Q52.7 39.2 53.5 34.5Z" fill="#ffffff" fill-opacity="0.82"/>
 </svg>

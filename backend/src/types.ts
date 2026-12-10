@@ -2,6 +2,107 @@ export type Language = 'cs' | 'en' | 'ja' | 'ru';
 
 export type LocalizedText = Record<Language, string>;
 
+export type SummaryArchetype =
+  | 'festival'
+  | 'single-feature'
+  | 'raid-max'
+  | 'rocket'
+  | 'hatch-research'
+  | 'seasonal-mini';
+
+export type BonusCategory =
+  | 'stardust'
+  | 'xp'
+  | 'candy'
+  | 'xl_candy'
+  | 'hatch'
+  | 'raid_pass'
+  | 'lure'
+  | 'incense'
+  | 'shiny'
+  | 'trade'
+  | 'rocket'
+  | 'move'
+  | 'ticket'
+  | 'general';
+
+export interface EventScope {
+  type: 'global' | 'regional' | 'in-person';
+  regions?: string[];
+  ticketMode?: 'free' | 'optional-ticket' | 'ticket-only';
+}
+
+export interface PokemonStatSnapshot {
+  dexId: number;
+  types: string[];
+  shinyImage?: string;
+  formBadge?: 'shadow' | 'mega' | 'primal' | 'dynamax' | 'gigantamax' | 'costume' | 'regional';
+  costumeLabel?: string;
+  isDebut?: boolean;
+  isShinyDebut?: boolean;
+  hundoCp?: {
+    l15?: number;
+    l20?: number;
+    l25?: number;
+    l50?: number;
+  };
+  pve?: {
+    tier: 'S' | 'A' | 'B' | 'C';
+    type: string;
+    typeRank: number;
+    dps?: number;
+    evolvedFrom?: string;
+  };
+  pvp?: {
+    league: 'GL' | 'UL' | 'ML' | 'LC';
+    rank: number;
+    score: number;
+    isShadow?: boolean;
+    evolvedFrom?: string;
+  };
+  raidDifficulty?: {
+    tier: string;
+    players: string;
+    topCounters?: string[];
+  };
+}
+
+export interface PriorityTarget {
+  name: string;
+  image: string;
+  isShinyAvailable: boolean;
+  source: 'debut' | 'wild' | 'raid' | 'egg' | 'research' | 'go-pass' | 'attack';
+  reasonTag: 'shiny-debut' | 'debut' | 'legacy-move' | 'pve-top' | 'pvp-top' | 'costume' | 'xl-farm';
+  meta: PokemonStatSnapshot;
+}
+
+export interface EventValueMeter {
+  shinyScore: 0 | 1 | 2 | 3;
+  pvpScore: 0 | 1 | 2 | 3;
+  pveScore: 0 | 1 | 2 | 3;
+  farmScore: 0 | 1 | 2 | 3;
+  shinyCount: number;
+  debutCount: number;
+}
+
+export interface EventSummaryPreview {
+  featuredPokemon: Array<{
+    name: string;
+    image: string;
+    isShinyAvailable?: boolean;
+    badge?: string;
+  }>;
+  topBonuses: Array<{
+    valueBadge?: string;
+    iconAsset?: string;
+    shortLabel?: Record<Language, string>;
+    category?: BonusCategory | string;
+  }>;
+  grindScore?: number;
+  scopeType?: 'global' | 'regional' | 'in-person';
+  summaryArchetype?: SummaryArchetype;
+}
+
 export interface EventData {
   eventID: string;
   name: string;
@@ -12,8 +113,11 @@ export interface EventData {
   start: string | null;
   end: string | null;
   localizedName?: Record<Language, string>;
+  shortTagline?: Record<Language, string>;
   editorialSummary?: Record<Language, string>;
   localizedBonuses?: Record<Language, string[]>;
+  summaryArchetype?: SummaryArchetype;
+  scope?: EventScope;
   contentHash?: string;
   source?: string;
   extraData?: {
@@ -42,6 +146,7 @@ export interface EventData {
       stardustBonus4x: boolean;
       dateLabel?: string;
     };
+    summaryPreview?: EventSummaryPreview;
     [key: string]: any;
   };
 }
@@ -53,18 +158,25 @@ export interface SpecialEventBonus {
     ja?: string;
     ru?: string;
   };
+  shortLabel?: Record<Language, string>;
+  valueBadge?: string;
+  category?: BonusCategory;
   icon: string;
+  iconAsset?: string;
+  tier?: 'free' | 'ticket' | 'deluxe';
 }
 
 export interface SpecialEventDebut {
   name: string;
   image: string;
+  debutKind?: 'species' | 'shiny' | 'costume' | 'mega' | 'shadow' | 'dynamax' | 'gigantamax';
   description: {
     cs: string;
     en: string;
     ja?: string;
     ru?: string;
   };
+  meta?: PokemonStatSnapshot;
 }
 
 export interface SpecialEventSpawn {
@@ -78,6 +190,7 @@ export interface SpecialEventSpawn {
     ja?: string;
     ru?: string;
   };
+  meta?: PokemonStatSnapshot;
 }
 
 export interface SpecialEventEgg {
@@ -86,7 +199,17 @@ export interface SpecialEventEgg {
     name: string;
     image: string;
     isShinyAvailable: boolean;
+    meta?: PokemonStatSnapshot;
   }[];
+}
+
+export interface SpecialEventResearchRewardItem {
+  name: string;
+  kind: 'pokemon' | 'item';
+  image: string;
+  isShinyAvailable?: boolean;
+  l15MaxCp?: number;
+  meta?: PokemonStatSnapshot;
 }
 
 export interface SpecialEventResearch {
@@ -99,12 +222,17 @@ export interface SpecialEventResearch {
   reward: string;
   image: string;
   isShinyAvailable: boolean;
+  rewardItems?: SpecialEventResearchRewardItem[];
+  meta?: PokemonStatSnapshot;
 }
 
 export interface SpecialEventAttack {
   pokemonName: string;
   moveName: string;
   isEliteMove?: boolean;
+  moveType?: string;
+  pokemonImage?: string;
+  acquisition?: 'evolve' | 'catch' | 'super-max' | 'tm';
   description?: {
     cs: string;
     en: string;
@@ -140,9 +268,14 @@ export interface EventHighlights {
   pvpTopPicks: string[];
   mustDoBonuses: string[];
   grindScore: 'S' | 'A' | 'B' | 'C';
+  priorityTargets?: PriorityTarget[];
+  valueMeter?: EventValueMeter;
 }
 
 export interface SpecialEventGoPass {
+  featuredEncounter?: string;
+  canBeShiny?: boolean;
+  deluxeHighlight?: Partial<Record<Language, string>>;
   ranks?: {
     rank: number;
     pointsRequired?: number;
@@ -183,8 +316,12 @@ export interface SpecialEventDetails {
   eventID: string;
   officialLink?: string;
   localizedName?: Record<Language, string>;
+  shortTagline?: Record<Language, string>;
   editorialSummary?: Record<Language, string>;
   localizedBonuses?: Record<Language, string[]>;
+  summaryArchetype?: SummaryArchetype;
+  scope?: EventScope;
+  enrichmentVersion?: number;
   contentHash?: string;
   bonuses?: SpecialEventBonus[];
   debuts?: SpecialEventDebut[];
@@ -197,6 +334,7 @@ export interface SpecialEventDetails {
       name: string;
       image: string;
       canBeShiny: boolean;
+      meta?: PokemonStatSnapshot;
     }[];
   }[];
   featuredAttacks?: SpecialEventAttack[];

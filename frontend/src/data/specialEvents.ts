@@ -1,15 +1,41 @@
 import { findPokemonMeta } from './pokemonMeta';
 import { getPokemonIconUrl, getOfficialArtworkUrl, LOCAL_POKEBALL_FALLBACK } from '../utils/imageResolver';
+import type { Language } from './translations';
+import type {
+  BonusCategory,
+  EventScope,
+  EventValueMeter,
+  PokemonStatSnapshot,
+  PriorityTarget,
+  SpecialEventResearchRewardItem,
+  SummaryArchetype,
+} from '../types';
+
+export type {
+  BonusCategory,
+  EventScope,
+  EventValueMeter,
+  PokemonStatSnapshot,
+  PriorityTarget,
+  SpecialEventResearchRewardItem,
+  SummaryArchetype,
+};
 
 export interface LocalizedString {
   cs: string;
   en: string;
   ja?: string;
+  ru?: string;
 }
 
 export interface SpecialEventBonus {
   text: LocalizedString;
   icon: string;
+  shortLabel?: Partial<Record<Language, string>>;
+  valueBadge?: string;
+  category?: BonusCategory;
+  iconAsset?: string;
+  tier?: 'free' | 'ticket' | 'deluxe';
 }
 
 export interface SpecialEventSpawn {
@@ -18,6 +44,7 @@ export interface SpecialEventSpawn {
   isShinyAvailable?: boolean;
   isHighPriority?: boolean; // Highlight in UI if it's meta relevant
   habitat?: LocalizedString; // Optional habitat name (e.g. Forest, Meadow)
+  meta?: PokemonStatSnapshot;
 }
 
 export interface SpecialEventEgg {
@@ -26,6 +53,7 @@ export interface SpecialEventEgg {
     name: string;
     image: string;
     isShinyAvailable?: boolean;
+    meta?: PokemonStatSnapshot;
   }[];
 }
 
@@ -34,6 +62,8 @@ export interface SpecialEventResearch {
   reward: string;
   image?: string;
   isShinyAvailable?: boolean;
+  rewardItems?: SpecialEventResearchRewardItem[];
+  meta?: PokemonStatSnapshot;
 }
 
 export interface SpecialEventAttack {
@@ -41,6 +71,9 @@ export interface SpecialEventAttack {
   moveName: string;
   isEliteMove?: boolean;
   description?: LocalizedString;
+  moveType?: string;
+  pokemonImage?: string;
+  acquisition?: 'evolve' | 'catch' | 'super-max' | 'tm';
 }
 
 export interface SpecialEventShowcase {
@@ -60,6 +93,8 @@ export interface EventHighlights {
   pvpTopPicks: string[];
   mustDoBonuses: string[];
   grindScore: 'S' | 'A' | 'B' | 'C';
+  priorityTargets?: PriorityTarget[];
+  valueMeter?: EventValueMeter;
 }
 
 export interface SpecialEventRaidBoss {
@@ -71,6 +106,7 @@ export interface SpecialEventRaidBoss {
   counters?: string[];
   cpRange?: string;
   boostedCpRange?: string;
+  meta?: PokemonStatSnapshot;
 }
 
 export interface SpecialEventRaidTier {
@@ -79,6 +115,9 @@ export interface SpecialEventRaidTier {
 }
 
 export interface SpecialEventGoPass {
+  featuredEncounter?: string;
+  canBeShiny?: boolean;
+  deluxeHighlight?: Partial<Record<Language, string>>;
   ranks?: {
     rank: number;
     pointsRequired?: number;
@@ -88,15 +127,27 @@ export interface SpecialEventGoPass {
   milestones?: SpecialEventBonus[];
 }
 
+export interface SpecialEventDebut {
+  name: LocalizedString;
+  image: string;
+  description: LocalizedString;
+  debutKind?: 'species' | 'shiny' | 'costume' | 'mega' | 'shadow' | 'dynamax' | 'gigantamax';
+  meta?: PokemonStatSnapshot;
+}
+
 export interface SpecialEventDetails {
   eventID: string;
   officialLink?: string;
+  shortTagline?: Partial<Record<Language, string>>;
+  summaryArchetype?: SummaryArchetype;
+  scope?: EventScope;
+  enrichmentVersion?: number;
   bonuses?: SpecialEventBonus[];
   spawns?: SpecialEventSpawn[];
   eggs?: SpecialEventEgg[];
   research?: SpecialEventResearch[];
   raids?: SpecialEventRaidTier[];
-  debuts?: { name: LocalizedString; image: string; description: LocalizedString }[];
+  debuts?: SpecialEventDebut[];
   featuredAttacks?: SpecialEventAttack[];
   showcases?: SpecialEventShowcase[];
   paidTicket?: SpecialEventPaidTicket;
@@ -286,33 +337,61 @@ export const SPECIAL_EVENTS_DATABASE: Record<string, SpecialEventDetails> = {
 };
 
 /**
- * Returns special event metadata if found.
- * If there is no exact ID match, we try to generate fallback data based on the event name.
+ * Returns ONLY exact-ID curated special event metadata from SPECIAL_EVENTS_DATABASE.
+ * Never triggers wildcard pattern fallbacks.
  */
-export function getSpecialEventDetails(eventID: string, eventName: string): SpecialEventDetails | null {
-  const cleanID = eventID.toLowerCase();
+export function getExactSpecialEventDetails(eventID: string): SpecialEventDetails | null {
+  if (!eventID) return null;
+  return SPECIAL_EVENTS_DATABASE[eventID] || null;
+}
 
-  // 1. Exact Match
-  if (SPECIAL_EVENTS_DATABASE[eventID]) {
-    return SPECIAL_EVENTS_DATABASE[eventID];
-  }
-
-  // 2. Wildcard Matches
+/**
+ * Returns wildcard-generated fallback metadata for common event archetypes
+ * (GO Pass, GO Fest, Anniversary, Rocket, Community Day).
+ * Should ONLY be used as a fallback when no live/SSG event-details exist.
+ */
+export function getWildcardSpecialEventDetails(eventID: string, eventName: string): SpecialEventDetails | null {
+  const cleanID = (eventID || '').toLowerCase();
+  const safeName = eventName || '';
 
   // GO Pass Wildcard
-  if (cleanID.includes('go-pass') || eventName.toLowerCase().includes('go pass')) {
+  if (cleanID.includes('go-pass') || safeName.toLowerCase().includes('go pass')) {
     return {
       eventID,
       bonuses: [
-        { text: { cs: 'Získávejte GO body za chytání (5 b.), líhnutí (40 b.) a raidy (100 b.)', en: 'Earn GO Points: Catch (5 pts), Hatch (40 pts), Raid (100 pts)' }, icon: '⭐' },
-        { text: { cs: 'Odměna za 100. úroveň: Setkání s Legendárním Pokémonem (Lugia v červnu)', en: 'Rank 100 Reward: Encounter with a Legendary Pokémon (Lugia in June)' }, icon: '👾' },
-        { text: { cs: 'Deluxe verze: Extra neomezený časový inkubátor a zvýšené dárkové limity', en: 'Deluxe Pass: Extra unlimited Timed Incubator & upgraded gift limits' }, icon: '🎁' },
+        {
+          text: {
+            cs: 'Získávejte GO body za chytání (5 b.), líhnutí (40 b.) a raidy (100 b.)',
+            en: 'Earn GO Points: Catch (5 pts), Hatch (40 pts), Raid (100 pts)',
+            ja: '捕獲（5pt）・孵化（40pt）・レイド（100pt）でGOポイントを獲得',
+            ru: 'Получайте очки GO: поимка (5), вылупление (40), рейды (100)',
+          },
+          icon: '⭐',
+        },
+        {
+          text: {
+            cs: 'Odměna za 100. úroveň: Setkání s hlavním Legendárním Pokémonem',
+            en: 'Rank 100 Reward: Encounter with a featured Legendary Pokémon',
+            ja: 'ランク100報酬：注目の伝説のポケモンと出会える',
+            ru: 'Награда 100 ранга: встреча с главным легендарным покемоном',
+          },
+          icon: '👾',
+        },
+        {
+          text: {
+            cs: 'Deluxe verze: Extra časový inkubátor a zvýšené dárkové limity',
+            en: 'Deluxe Pass: Extra Timed Incubator & upgraded gift limits',
+            ja: 'デラックスパス：追加ふかそうち＆ギフト上限アップ',
+            ru: 'Deluxe-пропуск: дополнительный инкубатор и повышенные лимиты подарков',
+          },
+          icon: '🎁',
+        },
       ],
     };
   }
 
   // Go Fest Wildcard
-  if (cleanID.includes('go-fest') || eventName.toLowerCase().includes('go fest')) {
+  if (cleanID.includes('go-fest') || safeName.toLowerCase().includes('go fest')) {
     return {
       eventID,
       bonuses: [
@@ -331,7 +410,7 @@ export function getSpecialEventDetails(eventID: string, eventName: string): Spec
   }
 
   // Anniversary Wildcard (e.g. 10th Anniversary)
-  if (cleanID.includes('anniversary') || cleanID.includes('vyroci') || eventName.toLowerCase().includes('anniversary') || eventName.toLowerCase().includes('výročí')) {
+  if (cleanID.includes('anniversary') || cleanID.includes('vyroci') || safeName.toLowerCase().includes('anniversary') || safeName.toLowerCase().includes('výročí')) {
     return {
       eventID,
       bonuses: [
@@ -356,7 +435,7 @@ export function getSpecialEventDetails(eventID: string, eventName: string): Spec
   }
 
   // Generic Event Smart Scanner (based on name text)
-  if (cleanID.includes('rocket') || eventName.toLowerCase().includes('rocket') || eventName.toLowerCase().includes('takeover') || cleanID.includes('taken-over') || eventName.toLowerCase().includes('taken over')) {
+  if (cleanID.includes('rocket') || safeName.toLowerCase().includes('rocket') || safeName.toLowerCase().includes('takeover') || cleanID.includes('taken-over') || safeName.toLowerCase().includes('taken over')) {
     return {
       eventID,
       bonuses: [
@@ -367,13 +446,13 @@ export function getSpecialEventDetails(eventID: string, eventName: string): Spec
   }
 
   // Community Day Wildcard Scanner
-  if (cleanID.includes('community-day') || cleanID.includes('communityday') || eventName.toLowerCase().includes('community day')) {
+  if (cleanID.includes('community-day') || cleanID.includes('communityday') || safeName.toLowerCase().includes('community day')) {
     let featuredPokemon = 'Featured Pokémon';
-    const cdMatch = eventName.match(/([A-Za-z-'\s]+?)\s+(?:Community\s+Day|Classic)/i);
+    const cdMatch = safeName.match(/([A-Za-z-'\s]+?)\s+(?:Community\s+Day|Classic)/i);
     if (cdMatch) {
       featuredPokemon = cdMatch[1].trim();
     } else {
-      featuredPokemon = eventName.replace(/community\s*day/gi, '').replace(/classic/gi, '').trim();
+      featuredPokemon = safeName.replace(/community\s*day/gi, '').replace(/classic/gi, '').trim();
     }
 
     const meta = findPokemonMeta(featuredPokemon);
@@ -383,16 +462,16 @@ export function getSpecialEventDetails(eventID: string, eventName: string): Spec
     let specialMove = '';
     let catchBonus = { cs: '3× XP za chycení Pokémona', en: '3× Catch XP' };
 
-    if (featuredPokemon.toLowerCase() === 'frigibax' || eventName.toLowerCase().includes('frigibax')) {
+    if (featuredPokemon.toLowerCase() === 'frigibax' || safeName.toLowerCase().includes('frigibax')) {
       specialMove = 'Glaive Rush (Charged Move)';
       catchBonus = { cs: '3× Stardust za chycení Pokémona', en: '3× Catch Stardust' };
-    } else if (featuredPokemon.toLowerCase() === 'bagon' || eventName.toLowerCase().includes('bagon')) {
+    } else if (featuredPokemon.toLowerCase() === 'bagon' || safeName.toLowerCase().includes('bagon')) {
       specialMove = 'Outrage (Charged Move)';
       catchBonus = { cs: '3× XP za chycení Pokémona', en: '3× Catch XP' };
-    } else if (featuredPokemon.toLowerCase() === 'beldum' || eventName.toLowerCase().includes('beldum')) {
+    } else if (featuredPokemon.toLowerCase() === 'beldum' || safeName.toLowerCase().includes('beldum')) {
       specialMove = 'Meteor Mash (Charged Move)';
       catchBonus = { cs: '1/4 Hatch Distance na vejce', en: '1/4 Hatch Distance' };
-    } else if (featuredPokemon.toLowerCase() === 'goomy' || eventName.toLowerCase().includes('goomy')) {
+    } else if (featuredPokemon.toLowerCase() === 'goomy' || safeName.toLowerCase().includes('goomy')) {
       specialMove = 'Thunder Punch (Charged Move)';
       catchBonus = { cs: '2× Candy za chycení Pokémona', en: '2× Catch Candy' };
     }
@@ -477,6 +556,71 @@ export function getSpecialEventDetails(eventID: string, eventName: string): Spec
   }
 
   return null;
+}
+
+function hasAnyEventDetailsContent(d?: SpecialEventDetails | null): boolean {
+  if (!d || typeof d !== 'object') return false;
+  return Boolean(
+    (Array.isArray(d.bonuses) && d.bonuses.length > 0) ||
+    (Array.isArray(d.spawns) && d.spawns.length > 0) ||
+    (Array.isArray(d.raids) && d.raids.length > 0) ||
+    (Array.isArray(d.eggs) && d.eggs.length > 0) ||
+    (Array.isArray(d.research) && d.research.length > 0) ||
+    (Array.isArray(d.debuts) && d.debuts.length > 0) ||
+    (Array.isArray(d.featuredAttacks) && d.featuredAttacks.length > 0) ||
+    (Array.isArray(d.showcases) && d.showcases.length > 0) ||
+    d.paidTicket ||
+    d.goPass ||
+    d.highlights
+  );
+}
+
+/**
+ * Resolves event details with strict data precedence:
+ * 1. Exact-ID curated entries in SPECIAL_EVENTS_DATABASE (merged with live/SSG so live populated arrays win and curated fields fill gaps)
+ * 2. Live / SSG event details (`event-details.json` / `/api/events/:id/details`)
+ * 3. Wildcard fallbacks (ONLY when neither live/SSG nor exact-ID details exist)
+ */
+export function resolveSpecialEventDetails(
+  eventID: string,
+  eventName: string,
+  liveOrSsrDetails?: SpecialEventDetails | null
+): SpecialEventDetails | null {
+  const exact = getExactSpecialEventDetails(eventID);
+  const hasLive = hasAnyEventDetailsContent(liveOrSsrDetails);
+
+  if (hasLive && liveOrSsrDetails) {
+    if (!exact) return liveOrSsrDetails;
+    return {
+      ...exact,
+      ...liveOrSsrDetails,
+      bonuses: liveOrSsrDetails.bonuses?.length ? liveOrSsrDetails.bonuses : exact.bonuses,
+      spawns: liveOrSsrDetails.spawns?.length ? liveOrSsrDetails.spawns : exact.spawns,
+      raids: liveOrSsrDetails.raids?.length ? liveOrSsrDetails.raids : exact.raids,
+      eggs: liveOrSsrDetails.eggs?.length ? liveOrSsrDetails.eggs : exact.eggs,
+      research: liveOrSsrDetails.research?.length ? liveOrSsrDetails.research : exact.research,
+      debuts: liveOrSsrDetails.debuts?.length ? liveOrSsrDetails.debuts : exact.debuts,
+      featuredAttacks: liveOrSsrDetails.featuredAttacks?.length ? liveOrSsrDetails.featuredAttacks : exact.featuredAttacks,
+      showcases: liveOrSsrDetails.showcases?.length ? liveOrSsrDetails.showcases : exact.showcases,
+      paidTicket: liveOrSsrDetails.paidTicket || exact.paidTicket,
+      goPass: liveOrSsrDetails.goPass || exact.goPass,
+      highlights: liveOrSsrDetails.highlights || exact.highlights,
+    };
+  }
+
+  if (exact) {
+    return exact;
+  }
+
+  return getWildcardSpecialEventDetails(eventID, eventName);
+}
+
+/**
+ * Returns special event metadata if found (exact match first, then wildcard fallback).
+ * Prefer `resolveSpecialEventDetails(eventID, eventName, liveDetails)` whenever live/SSG details may exist.
+ */
+export function getSpecialEventDetails(eventID: string, eventName: string): SpecialEventDetails | null {
+  return getExactSpecialEventDetails(eventID) || getWildcardSpecialEventDetails(eventID, eventName);
 }
 
 export function getPokemonImage(name: string): string {

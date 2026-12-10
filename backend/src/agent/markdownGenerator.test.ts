@@ -48,6 +48,68 @@ describe('AI Agent Markdown Generator', () => {
     expect(singleMd).toContain('3× Catch Stardust');
   });
 
+  it('prefers shortTagline, priorityTargets, and structured bonus tokens when enriched details are present', () => {
+    const ev: EventData = {
+      eventID: 'winter-holiday-2026',
+      name: 'Winter Holiday',
+      eventType: 'event',
+      heading: 'Event',
+      start: '2020-01-01T10:00:00.000Z',
+      end: '2030-01-01T20:00:00.000Z',
+      image: '',
+      link: 'https://pokemongo.com/en/news/winter-holiday-2026',
+      shortTagline: {
+        cs: 'Holiday Clodsire, Shiny Rolycoly & ½ líhnutí',
+        en: 'Holiday Clodsire, Shiny Rolycoly & ½ Hatch',
+        ja: 'ホリデードオー＆色違いタンドン初登場',
+        ru: 'Праздничный Клодсайр и ½ инкубации'
+      }
+    };
+    const det: SpecialEventDetails = {
+      eventID: 'winter-holiday-2026',
+      shortTagline: ev.shortTagline,
+      bonuses: [
+        {
+          text: { cs: '1/2 vzdálenost líhnutí', en: '1/2 Egg Hatch Distance' },
+          shortLabel: { cs: 'Líhnutí vajec', en: 'Hatch Dist.', ja: 'タマゴふか', ru: 'Инкубаторы' },
+          valueBadge: '½',
+          icon: '🥚',
+          tier: 'free'
+        }
+      ],
+      highlights: {
+        pveTopPicks: [],
+        pvpTopPicks: [],
+        mustDoBonuses: [],
+        grindScore: 'S',
+        priorityTargets: [
+          {
+            name: 'Clodsire',
+            image: '',
+            isShinyAvailable: true,
+            source: 'raid',
+            reasonTag: 'pvp-top',
+            meta: {
+              dexId: 980,
+              types: ['Poison', 'Ground'],
+              hundoCp: { l20: 1117 },
+              pvp: { league: 'GL', rank: 16, score: 90.6 }
+            }
+          }
+        ]
+      }
+    };
+
+    const md = generateEventsMarkdown([ev], 'en', () => det);
+    expect(md).toContain('Holiday Clodsire, Shiny Rolycoly & ½ Hatch');
+    expect(md).toContain('**Top Targets**: Clodsire ✨ (GL #16, L20 1117)');
+    expect(md).toContain('[½ Hatch Dist.] 1/2 Egg Hatch Distance');
+
+    const single = generateSingleEventMarkdown(ev, det, 'en');
+    expect(single).toContain('**Top Targets**: Clodsire ✨ (GL #16, L20 1117)');
+    expect(single).toContain('[½ Hatch Dist.] 1/2 Egg Hatch Distance');
+  });
+
   it('formats raid bosses and battle counters with tier groupings', () => {
     const mockRaids: ScrapedRaidBoss[] = [
       {
