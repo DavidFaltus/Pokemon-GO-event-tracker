@@ -1,9 +1,301 @@
 [
   {
+    "name": "Cobalion",
+    "tier": "5",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/638.png",
+    "canBeShiny": true,
+    "cpRange": "1649 - 1727",
+    "boostedCpRange": "2061 - 2159",
+    "minCp": 1649,
+    "maxCp": 1727,
+    "minBoostedCp": 2061,
+    "maxBoostedCp": 2159,
+    "weatherBoosts": [
+      "Snow",
+      "Cloudy"
+    ],
+    "types": [
+      "Steel",
+      "Fighting"
+    ],
+    "counters": {
+      "bossName": "Cobalion",
+      "weaknesses": [
+        "Fire",
+        "Fighting",
+        "Ground"
+      ],
+      "megaCounters": [
+        "Mega Blaziken",
+        "Mega Charizard Y",
+        "Mega Houndoom"
+      ],
+      "advancedCounters": [
+        "Reshiram (Fusion Flare)",
+        "Shadow Chandelure",
+        "Shadow Entei",
+        "Shadow Moltres"
+      ],
+      "budgetCounters": [
+        "Chandelure (Overheat)",
+        "Charizard (Blast Burn)",
+        "Flareon (Overheat)",
+        "Darmanitan (Overheat)"
+      ],
+      "minCp": 1649,
+      "maxCp": 1727,
+      "minBoostedCp": 2061,
+      "maxBoostedCp": 2159,
+      "weatherBoosts": [
+        "Snow",
+        "Cloudy"
+      ],
+      "playersRecommended": "2–3 hráči",
+      "difficultyTier": "trio",
+      "difficultyNotes": {
+        "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+        "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/COBALION/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "trio",
+    "playersRecommended": "2–3 hráči",
+    "difficultyNotes": {
+      "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+      "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/COBALION/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
+  },
+  {
+    "name": "Heatran",
+    "tier": "5",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/485.png",
+    "canBeShiny": true,
+    "cpRange": "2058 - 2145",
+    "boostedCpRange": "2573 - 2681",
+    "minCp": 2058,
+    "maxCp": 2145,
+    "minBoostedCp": 2573,
+    "maxBoostedCp": 2681,
+    "weatherBoosts": [
+      "Sunny",
+      "Snow"
+    ],
+    "types": [
+      "Fire",
+      "Steel"
+    ],
+    "counters": {
+      "bossName": "Heatran",
+      "weaknesses": [
+        "Ground (2x)",
+        "Water",
+        "Fighting"
+      ],
+      "megaCounters": [
+        "Primal Groudon",
+        "Mega Garchomp",
+        "Primal Kyogre"
+      ],
+      "advancedCounters": [
+        "Groudon (Precipice Blades)",
+        "Shadow Mamoswine",
+        "Shadow Garchomp",
+        "Landorus Therian (Sandsear Storm)"
+      ],
+      "budgetCounters": [
+        "Excadrill (Drill Run)",
+        "Mamoswine (High Horsepower)",
+        "Rhyperior (Earthquake)",
+        "Krookodile (Earthquake)"
+      ],
+      "minCp": 2058,
+      "maxCp": 2145,
+      "minBoostedCp": 2573,
+      "maxBoostedCp": 2681,
+      "weatherBoosts": [
+        "Sunny",
+        "Snow"
+      ],
+      "playersRecommended": "1–2 hráči (Duo)",
+      "difficultyTier": "duo",
+      "difficultyNotes": {
+        "cs": "Tento boss má 4x typovou slabost! Dva hráči s countery L35+ ho porazí s velkou časovou rezervou. Pro pokročilé sólo vyžaduje Mega evoluce.",
+        "en": "This boss has a 4x type weakness! Duoable with L35+ counters with plenty of time remaining."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/HEATRAN/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "duo",
+    "playersRecommended": "1–2 hráči (Duo)",
+    "difficultyNotes": {
+      "cs": "Tento boss má 4x typovou slabost! Dva hráči s countery L35+ ho porazí s velkou časovou rezervou. Pro pokročilé sólo vyžaduje Mega evoluce.",
+      "en": "This boss has a 4x type weakness! Duoable with L35+ counters with plenty of time remaining."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/HEATRAN/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
+  },
+  {
+    "name": "Latias",
+    "tier": "5",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/380.png",
+    "canBeShiny": true,
+    "cpRange": "1921 - 2006",
+    "boostedCpRange": "2402 - 2507",
+    "minCp": 1921,
+    "maxCp": 2006,
+    "minBoostedCp": 2402,
+    "maxBoostedCp": 2507,
+    "weatherBoosts": [
+      "Windy"
+    ],
+    "types": [
+      "Dragon",
+      "Psychic"
+    ],
+    "counters": {
+      "bossName": "Latias",
+      "weaknesses": [
+        "Dragon",
+        "Ice",
+        "Bug",
+        "Ghost",
+        "Dark",
+        "Fairy"
+      ],
+      "megaCounters": [
+        "Mega Rayquaza",
+        "Mega Garchomp",
+        "Mega Gardevoir",
+        "Mega Tyranitar"
+      ],
+      "advancedCounters": [
+        "Rayquaza (Outrage)",
+        "Salamence (Outrage)",
+        "Hydreigon (Brutal Swing)",
+        "Dialga (Draco Meteor)"
+      ],
+      "budgetCounters": [
+        "Dragonite (Outrage)",
+        "Garchomp (Outrage)",
+        "Glaceon (Avalanche)",
+        "Gardevoir (Dazzling Gleam)"
+      ],
+      "minCp": 1921,
+      "maxCp": 2006,
+      "minBoostedCp": 2402,
+      "maxBoostedCp": 2507,
+      "weatherBoosts": [
+        "Větrno (Windy)"
+      ],
+      "playersRecommended": "2–3 hráči",
+      "difficultyTier": "trio",
+      "difficultyNotes": {
+        "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+        "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LATIAS/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "trio",
+    "playersRecommended": "2–3 hráči",
+    "difficultyNotes": {
+      "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+      "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LATIAS/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
+  },
+  {
+    "name": "Latios",
+    "tier": "5",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/381.png",
+    "canBeShiny": true,
+    "cpRange": "2090 - 2178",
+    "boostedCpRange": "2613 - 2723",
+    "minCp": 2090,
+    "maxCp": 2178,
+    "minBoostedCp": 2613,
+    "maxBoostedCp": 2723,
+    "weatherBoosts": [
+      "Windy"
+    ],
+    "types": [
+      "Dragon",
+      "Psychic"
+    ],
+    "counters": {
+      "bossName": "Latios",
+      "weaknesses": [
+        "Dragon",
+        "Ice",
+        "Bug",
+        "Ghost",
+        "Dark",
+        "Fairy"
+      ],
+      "megaCounters": [
+        "Mega Rayquaza",
+        "Mega Garchomp",
+        "Mega Gengar",
+        "Mega Tyranitar"
+      ],
+      "advancedCounters": [
+        "Rayquaza (Outrage)",
+        "Hydreigon (Brutal Swing)",
+        "Giratina Origin (Shadow Ball)",
+        "Salamence (Outrage)"
+      ],
+      "budgetCounters": [
+        "Dragonite (Outrage)",
+        "Garchomp (Outrage)",
+        "Glaceon (Avalanche)",
+        "Chandelure (Shadow Ball)"
+      ],
+      "minCp": 2096,
+      "maxCp": 2178,
+      "minBoostedCp": 2620,
+      "maxBoostedCp": 2723,
+      "weatherBoosts": [
+        "Větrno (Windy)"
+      ],
+      "playersRecommended": "2–3 hráči",
+      "difficultyTier": "trio",
+      "difficultyNotes": {
+        "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+        "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LATIOS/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "trio",
+    "playersRecommended": "2–3 hráči",
+    "difficultyNotes": {
+      "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+      "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LATIOS/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
+  },
+  {
     "name": "Regidrago",
     "tier": "5",
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/895.png",
-    "canBeShiny": false,
+    "canBeShiny": true,
     "cpRange": "1614 - 1699",
     "boostedCpRange": "2017 - 2124",
     "minCp": 1614,
@@ -61,7 +353,229 @@
       "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
       "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/REGIDRAGO/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/REGIDRAGO/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
+  },
+  {
+    "name": "Regieleki",
+    "tier": "5",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/894.png",
+    "canBeShiny": true,
+    "cpRange": "1524 - 1602",
+    "boostedCpRange": "1905 - 2002",
+    "minCp": 1524,
+    "maxCp": 1602,
+    "minBoostedCp": 1905,
+    "maxBoostedCp": 2002,
+    "weatherBoosts": [
+      "Rainy"
+    ],
+    "types": [
+      "Electric"
+    ],
+    "counters": {
+      "bossName": "Regieleki",
+      "weaknesses": [
+        "Ground"
+      ],
+      "megaCounters": [
+        "Primal Groudon",
+        "Mega Garchomp"
+      ],
+      "advancedCounters": [
+        "Groudon (Precipice Blades)",
+        "Shadow Mamoswine",
+        "Shadow Garchomp",
+        "Landorus Therian (Sandsear Storm)"
+      ],
+      "budgetCounters": [
+        "Excadrill (Drill Run)",
+        "Mamoswine (High Horsepower)",
+        "Rhyperior (Earthquake)",
+        "Krookodile (Earthquake)"
+      ],
+      "minCp": 1524,
+      "maxCp": 1602,
+      "minBoostedCp": 1905,
+      "maxBoostedCp": 2002,
+      "weatherBoosts": [
+        "Rainy"
+      ],
+      "playersRecommended": "2–3 hráči",
+      "difficultyTier": "trio",
+      "difficultyNotes": {
+        "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+        "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/REGIELEKI/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "trio",
+    "playersRecommended": "2–3 hráči",
+    "difficultyNotes": {
+      "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
+      "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/REGIELEKI/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
+  },
+  {
+    "name": "Terrakion",
+    "tier": "5",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/639.png",
+    "canBeShiny": true,
+    "cpRange": "2026 - 2113",
+    "boostedCpRange": "2533 - 2641",
+    "minCp": 2026,
+    "maxCp": 2113,
+    "minBoostedCp": 2533,
+    "maxBoostedCp": 2641,
+    "weatherBoosts": [
+      "Partly Cloudy",
+      "Cloudy"
+    ],
+    "types": [
+      "Rock",
+      "Fighting"
+    ],
+    "counters": {
+      "bossName": "Terrakion",
+      "weaknesses": [
+        "Water",
+        "Grass",
+        "Fighting",
+        "Ground",
+        "Psychic",
+        "Steel",
+        "Fairy"
+      ],
+      "megaCounters": [
+        "Primal Kyogre",
+        "Mega Swampert",
+        "Mega Blastoise"
+      ],
+      "advancedCounters": [
+        "Kyogre (Origin Pulse)",
+        "Shadow Swampert",
+        "Shadow Feraligatr",
+        "Shadow Gyarados"
+      ],
+      "budgetCounters": [
+        "Swampert (Hydro Cannon)",
+        "Gyarados (Hydro Pump)",
+        "Feraligatr (Hydro Cannon)",
+        "Samurott (Hydro Cannon)"
+      ],
+      "minCp": 2026,
+      "maxCp": 2113,
+      "minBoostedCp": 2533,
+      "maxBoostedCp": 2641,
+      "weatherBoosts": [
+        "Partly Cloudy",
+        "Cloudy"
+      ],
+      "playersRecommended": "1–2 hráči (Duo)",
+      "difficultyTier": "duo",
+      "difficultyNotes": {
+        "cs": "Tento boss má 4x typovou slabost! Dva hráči s countery L35+ ho porazí s velkou časovou rezervou. Pro pokročilé sólo vyžaduje Mega evoluce.",
+        "en": "This boss has a 4x type weakness! Duoable with L35+ counters with plenty of time remaining."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/TERRAKION/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "duo",
+    "playersRecommended": "1–2 hráči (Duo)",
+    "difficultyNotes": {
+      "cs": "Tento boss má 4x typovou slabost! Dva hráči s countery L35+ ho porazí s velkou časovou rezervou. Pro pokročilé sólo vyžaduje Mega evoluce.",
+      "en": "This boss has a 4x type weakness! Duoable with L35+ counters with plenty of time remaining."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/TERRAKION/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
+  },
+  {
+    "name": "Virizion",
+    "tier": "5",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/640.png",
+    "canBeShiny": true,
+    "cpRange": "1649 - 1727",
+    "boostedCpRange": "2061 - 2159",
+    "minCp": 1649,
+    "maxCp": 1727,
+    "minBoostedCp": 2061,
+    "maxBoostedCp": 2159,
+    "weatherBoosts": [
+      "Sunny",
+      "Cloudy"
+    ],
+    "types": [
+      "Grass",
+      "Fighting"
+    ],
+    "counters": {
+      "bossName": "Virizion",
+      "weaknesses": [
+        "Flying (2x)",
+        "Fire",
+        "Ice",
+        "Poison",
+        "Psychic",
+        "Fairy"
+      ],
+      "megaCounters": [
+        "Mega Rayquaza",
+        "Mega Pidgeot",
+        "Mega Blaziken"
+      ],
+      "advancedCounters": [
+        "Rayquaza (Dragon Ascent)",
+        "Shadow Moltres",
+        "Shadow Staraptor",
+        "Yveltal (Oblivion Wing)"
+      ],
+      "budgetCounters": [
+        "Staraptor (Fly)",
+        "Honchkrow (Sky Attack)",
+        "Unfezant (Sky Attack)",
+        "Togekiss (Air Slash)"
+      ],
+      "minCp": 1649,
+      "maxCp": 1727,
+      "minBoostedCp": 2061,
+      "maxBoostedCp": 2159,
+      "weatherBoosts": [
+        "Sunny",
+        "Cloudy"
+      ],
+      "playersRecommended": "1–2 hráči (Duo)",
+      "difficultyTier": "duo",
+      "difficultyNotes": {
+        "cs": "Tento boss má 4x typovou slabost! Dva hráči s countery L35+ ho porazí s velkou časovou rezervou. Pro pokročilé sólo vyžaduje Mega evoluce.",
+        "en": "This boss has a 4x type weakness! Duoable with L35+ counters with plenty of time remaining."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/VIRIZION/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "duo",
+    "playersRecommended": "1–2 hráči (Duo)",
+    "difficultyNotes": {
+      "cs": "Tento boss má 4x typovou slabost! Dva hráči s countery L35+ ho porazí s velkou časovou rezervou. Pro pokročilé sólo vyžaduje Mega evoluce.",
+      "en": "This boss has a 4x type weakness! Duoable with L35+ counters with plenty of time remaining."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/VIRIZION/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
   },
   {
     "name": "Shadow Dialga",
@@ -127,60 +641,64 @@
       "cs": "Zvládnutelné ve 2–3 hráčích se silnými typovými countery L35+ a Mega evolucemi (ve 3-4 pro jistotu).",
       "en": "Manageable with 2–3 players using strong L35+ counters and Megas (3-4 for safety)."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DIALGA/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DIALGA/levels/RAID_LEVEL_5/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-02T06:00:00.000",
+    "endTime": "2027-01-05T22:00:00.000",
+    "eventID": "raid-rotation-shadow-5-2026-12-02-shadow-dialga",
+    "eventName": "Shadow Dialga in Shadow Raids",
+    "rotationSource": "both"
   },
   {
-    "name": "Mega Slowbro",
+    "name": "Mega Gengar",
     "tier": "mega",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10071.png",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10038.png",
     "canBeShiny": true,
-    "cpRange": "1382 - 1454",
-    "boostedCpRange": "1728 - 1817",
-    "minCp": 1382,
-    "maxCp": 1454,
-    "minBoostedCp": 1728,
-    "maxBoostedCp": 1817,
+    "cpRange": "1566 - 1644",
+    "boostedCpRange": "1958 - 2055",
+    "minCp": 1566,
+    "maxCp": 1644,
+    "minBoostedCp": 1958,
+    "maxBoostedCp": 2055,
     "weatherBoosts": [
-      "Rainy",
-      "Windy"
+      "Fog",
+      "Cloudy"
     ],
     "types": [
-      "Water",
-      "Psychic"
+      "Ghost",
+      "Poison"
     ],
     "counters": {
-      "bossName": "Mega Slowbro",
+      "bossName": "Mega Gengar",
       "weaknesses": [
-        "Electric",
-        "Grass",
-        "Bug",
         "Ghost",
-        "Dark"
+        "Dark",
+        "Ground",
+        "Psychic"
       ],
       "megaCounters": [
-        "Mega Manectric",
-        "Mega Ampharos",
-        "Mega Sceptile"
+        "Mega Tyranitar",
+        "Primal Groudon",
+        "Mega Alakazam"
       ],
       "advancedCounters": [
-        "Xurkitree (Discharge)",
-        "Zekrom (Fusion Bolt)",
-        "Shadow Raikou",
-        "Shadow Electivire"
+        "Mewtwo (Psystrike)",
+        "Groudon (Precipice Blades)",
+        "Hydreigon (Brutal Swing)",
+        "Shadow Mewtwo"
       ],
       "budgetCounters": [
-        "Electivire (Wild Charge)",
-        "Magnezone (Wild Charge)",
-        "Jolteon (Discharge)",
-        "Luxray (Wild Charge)"
+        "Tyranitar (Crunch)",
+        "Excadrill (Drill Run)",
+        "Espeon (Psychic)",
+        "Chandelure (Shadow Ball)"
       ],
-      "minCp": 1382,
-      "maxCp": 1454,
-      "minBoostedCp": 1728,
-      "maxBoostedCp": 1817,
+      "minCp": 1554,
+      "maxCp": 1629,
+      "minBoostedCp": 1942,
+      "maxBoostedCp": 2037,
       "weatherBoosts": [
-        "Rainy",
-        "Windy"
+        "Mlha (Fog)",
+        "Zataženo (Cloudy)"
       ],
       "playersRecommended": "2–3 hráči",
       "difficultyTier": "trio",
@@ -188,7 +706,7 @@
         "cs": "Zvládnutelné ve 2–3 hráčích se silnými countery a Mega evolucemi.",
         "en": "Manageable with 2–3 players using strong counters and Megas."
       },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/MEGA_SLOWBRO/levels/RAID_LEVEL_MEGA/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/GENGAR_MEGA/levels/RAID_LEVEL_MEGA/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
     },
     "difficultyTier": "trio",
     "playersRecommended": "2–3 hráči",
@@ -196,55 +714,63 @@
       "cs": "Zvládnutelné ve 2–3 hráčích se silnými countery a Mega evolucemi.",
       "en": "Manageable with 2–3 players using strong counters and Megas."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/MEGA_SLOWBRO/levels/RAID_LEVEL_MEGA/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/GENGAR_MEGA/levels/RAID_LEVEL_MEGA/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-09T06:00:00.000",
+    "endTime": "2026-12-15T22:00:00.000",
+    "eventID": "raid-rotation-mega-2026-12-09-mega-gengar",
+    "eventName": "Mega Gengar in Mega Raids",
+    "rotationSource": "both"
   },
   {
-    "name": "Machamp",
+    "name": "Garchomp",
     "tier": "3",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png",
-    "canBeShiny": false,
-    "cpRange": "1667 - 1746",
-    "boostedCpRange": "2084 - 2183",
-    "minCp": 1667,
-    "maxCp": 1746,
-    "minBoostedCp": 2084,
-    "maxBoostedCp": 2183,
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/445.png",
+    "canBeShiny": true,
+    "cpRange": "2174 - 2264",
+    "boostedCpRange": "2718 - 2830",
+    "minCp": 2174,
+    "maxCp": 2264,
+    "minBoostedCp": 2718,
+    "maxBoostedCp": 2830,
     "weatherBoosts": [
-      "Cloudy"
+      "Windy",
+      "Sunny"
     ],
     "types": [
-      "Fighting"
+      "Dragon",
+      "Ground"
     ],
     "counters": {
-      "bossName": "Machamp",
+      "bossName": "Mega Garchomp",
       "weaknesses": [
-        "Flying",
-        "Psychic",
+        "Ice (2x)",
+        "Dragon",
         "Fairy"
       ],
       "megaCounters": [
-        "Mega Rayquaza",
-        "Mega Pidgeot",
-        "Mega Alakazam"
+        "Mega Glalie",
+        "Mega Gardevoir",
+        "Mega Rayquaza"
       ],
       "advancedCounters": [
-        "Rayquaza (Dragon Ascent)",
-        "Shadow Moltres",
-        "Shadow Staraptor",
-        "Yveltal (Oblivion Wing)"
+        "Mamoswine (Avalanche)",
+        "Baxcalibur (Avalanche)",
+        "Rayquaza (Outrage)",
+        "Kyurem (Glaciate)"
       ],
       "budgetCounters": [
-        "Staraptor (Fly)",
-        "Honchkrow (Sky Attack)",
-        "Unfezant (Sky Attack)",
-        "Togekiss (Air Slash)"
+        "Glaceon (Avalanche)",
+        "Weavile (Avalanche)",
+        "Dragonite (Outrage)",
+        "Sylveon (Dazzling Gleam)"
       ],
-      "minCp": 1667,
-      "maxCp": 1746,
-      "minBoostedCp": 2084,
-      "maxBoostedCp": 2183,
+      "minCp": 2174,
+      "maxCp": 2264,
+      "minBoostedCp": 2718,
+      "maxBoostedCp": 2830,
       "weatherBoosts": [
-        "Cloudy"
+        "Slunečno (Sunny)",
+        "Větrno (Windy)"
       ],
       "playersRecommended": "1 hráč (Solo)",
       "difficultyTier": "solo",
@@ -252,7 +778,7 @@
         "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
         "en": "Soloable by 1 player using recommended counters at Level 30+."
       },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/MACHAMP/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/GARCHOMP/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
     },
     "difficultyTier": "solo",
     "playersRecommended": "1 hráč (Solo)",
@@ -260,61 +786,57 @@
       "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
       "en": "Soloable by 1 player using recommended counters at Level 30+."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/MACHAMP/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/GARCHOMP/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
   },
   {
-    "name": "Tyranitar",
+    "name": "Raichu",
     "tier": "3",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/248.png",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png",
     "canBeShiny": true,
-    "cpRange": "2103 - 2191",
-    "boostedCpRange": "2629 - 2739",
-    "minCp": 2103,
-    "maxCp": 2191,
-    "minBoostedCp": 2629,
-    "maxBoostedCp": 2739,
+    "cpRange": "1180 - 1247",
+    "boostedCpRange": "1476 - 1558",
+    "minCp": 1180,
+    "maxCp": 1247,
+    "minBoostedCp": 1476,
+    "maxBoostedCp": 1558,
     "weatherBoosts": [
-      "Partly cloudy",
-      "Fog"
+      "Rainy"
     ],
     "types": [
-      "Rock",
-      "Dark"
+      "Electric"
     ],
     "counters": {
-      "bossName": "Mega Tyranitar",
+      "bossName": "Raichu",
       "weaknesses": [
-        "Fighting (2x)",
-        "Water",
-        "Grass",
-        "Ground",
-        "Bug",
-        "Steel",
-        "Fairy"
+        "Ground"
       ],
       "megaCounters": [
-        "Mega Blaziken",
-        "Mega Lopunny"
+        "Primal Groudon",
+        "Mega Garchomp"
       ],
       "advancedCounters": [
-        "Terrakion (Sacred Sword)",
-        "Keldeo (Sacred Sword)",
-        "Lucario (Aura Sphere)",
-        "Conkeldurr (Dynamic Punch)"
+        "Groudon (Precipice Blades)",
+        "Shadow Mamoswine",
+        "Shadow Garchomp",
+        "Landorus Therian (Sandsear Storm)"
       ],
       "budgetCounters": [
-        "Machamp (Dynamic Punch)",
-        "Hariyama (Dynamic Punch)",
-        "Breloom (Dynamic Punch)",
-        "Sirfetch'd (Close Combat)"
+        "Excadrill (Drill Run)",
+        "Mamoswine (High Horsepower)",
+        "Rhyperior (Earthquake)",
+        "Krookodile (Earthquake)"
       ],
-      "minCp": 2114,
-      "maxCp": 2199,
-      "minBoostedCp": 2643,
-      "maxBoostedCp": 2749,
+      "minCp": 1180,
+      "maxCp": 1247,
+      "minBoostedCp": 1476,
+      "maxBoostedCp": 1558,
       "weatherBoosts": [
-        "Mlha (Fog)",
-        "Částečně zataženo (Partly Cloudy)"
+        "Rainy"
       ],
       "playersRecommended": "1 hráč (Solo)",
       "difficultyTier": "solo",
@@ -322,7 +844,7 @@
         "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
         "en": "Soloable by 1 player using recommended counters at Level 30+."
       },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/TYRANITAR/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/RAICHU/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
     },
     "difficultyTier": "solo",
     "playersRecommended": "1 hráč (Solo)",
@@ -330,34 +852,38 @@
       "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
       "en": "Soloable by 1 player using recommended counters at Level 30+."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/TYRANITAR/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/RAICHU/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
   },
   {
-    "name": "Beldum",
-    "tier": "1",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/374.png",
+    "name": "Rillaboom",
+    "tier": "3",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/812.png",
     "canBeShiny": true,
-    "cpRange": "513 - 558",
-    "boostedCpRange": "642 - 697",
-    "minCp": 513,
-    "maxCp": 558,
-    "minBoostedCp": 642,
-    "maxBoostedCp": 697,
+    "cpRange": "1817 - 1899",
+    "boostedCpRange": "2272 - 2374",
+    "minCp": 1817,
+    "maxCp": 1899,
+    "minBoostedCp": 2272,
+    "maxBoostedCp": 2374,
     "weatherBoosts": [
-      "Snow",
-      "Windy"
+      "Sunny"
     ],
     "types": [
-      "Steel",
-      "Psychic"
+      "Grass"
     ],
     "counters": {
-      "bossName": "Beldum",
+      "bossName": "Rillaboom",
       "weaknesses": [
         "Fire",
-        "Ground",
-        "Ghost",
-        "Dark"
+        "Ice",
+        "Poison",
+        "Flying",
+        "Bug"
       ],
       "megaCounters": [
         "Mega Blaziken",
@@ -376,12 +902,282 @@
         "Flareon (Overheat)",
         "Darmanitan (Overheat)"
       ],
-      "minCp": 513,
-      "maxCp": 558,
-      "minBoostedCp": 642,
-      "maxBoostedCp": 697,
+      "minCp": 1817,
+      "maxCp": 1899,
+      "minBoostedCp": 2272,
+      "maxBoostedCp": 2374,
       "weatherBoosts": [
-        "Snow",
+        "Sunny"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
+        "en": "Soloable by 1 player using recommended counters at Level 30+."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/RILLABOOM/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
+      "en": "Soloable by 1 player using recommended counters at Level 30+."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/RILLABOOM/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
+  },
+  {
+    "name": "Shadow Lapras",
+    "tier": "shadow-3",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/131.png",
+    "canBeShiny": true,
+    "cpRange": "1377 - 1509",
+    "boostedCpRange": "1721 - 1886",
+    "minCp": 1377,
+    "maxCp": 1509,
+    "minBoostedCp": 1721,
+    "maxBoostedCp": 1886,
+    "weatherBoosts": [
+      "Rainy",
+      "Snow"
+    ],
+    "types": [
+      "Water",
+      "Ice"
+    ],
+    "counters": {
+      "bossName": "Shadow Lapras",
+      "weaknesses": [
+        "Electric",
+        "Grass",
+        "Fighting",
+        "Rock"
+      ],
+      "megaCounters": [
+        "Mega Manectric",
+        "Mega Ampharos",
+        "Mega Sceptile"
+      ],
+      "advancedCounters": [
+        "Xurkitree (Discharge)",
+        "Zekrom (Fusion Bolt)",
+        "Shadow Raikou",
+        "Shadow Electivire"
+      ],
+      "budgetCounters": [
+        "Electivire (Wild Charge)",
+        "Magnezone (Wild Charge)",
+        "Jolteon (Discharge)",
+        "Luxray (Wild Charge)"
+      ],
+      "minCp": 1377,
+      "maxCp": 1509,
+      "minBoostedCp": 1721,
+      "maxBoostedCp": 1886,
+      "weatherBoosts": [
+        "Rainy",
+        "Snow"
+      ],
+      "playersRecommended": "1–2 hráči",
+      "difficultyTier": "duo",
+      "difficultyNotes": {
+        "cs": "Shadow 3★ bossové se během boje rozběsní (Enrage). Doporučujeme 2 hráče s Purified Gems nebo velmi silné L40+ countery pro sólo.",
+        "en": "Shadow 3★ bosses become Enraged mid-battle. Recommend 2 players with Purified Gems, or top L40+ counters for a solo."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LAPRAS_SHADOW_FORM/levels/RAID_LEVEL_3_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "duo",
+    "playersRecommended": "1–2 hráči",
+    "difficultyNotes": {
+      "cs": "Shadow 3★ bossové se během boje rozběsní (Enrage). Doporučujeme 2 hráče s Purified Gems nebo velmi silné L40+ countery pro sólo.",
+      "en": "Shadow 3★ bosses become Enraged mid-battle. Recommend 2 players with Purified Gems, or top L40+ counters for a solo."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LAPRAS_SHADOW_FORM/levels/RAID_LEVEL_3_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "rotationSource": "live-json"
+  },
+  {
+    "name": "Shadow Onix",
+    "tier": "shadow-3",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/95.png",
+    "canBeShiny": true,
+    "cpRange": "541 - 629",
+    "boostedCpRange": "677 - 787",
+    "minCp": 541,
+    "maxCp": 629,
+    "minBoostedCp": 677,
+    "maxBoostedCp": 787,
+    "weatherBoosts": [
+      "Partly Cloudy",
+      "Sunny"
+    ],
+    "types": [
+      "Rock",
+      "Ground"
+    ],
+    "counters": {
+      "bossName": "Shadow Onix",
+      "weaknesses": [
+        "Water (2x)",
+        "Grass (2x)",
+        "Ice",
+        "Fighting",
+        "Ground",
+        "Steel"
+      ],
+      "megaCounters": [
+        "Primal Kyogre",
+        "Mega Swampert",
+        "Mega Blastoise"
+      ],
+      "advancedCounters": [
+        "Kyogre (Origin Pulse)",
+        "Shadow Swampert",
+        "Shadow Feraligatr",
+        "Shadow Gyarados"
+      ],
+      "budgetCounters": [
+        "Swampert (Hydro Cannon)",
+        "Gyarados (Hydro Pump)",
+        "Feraligatr (Hydro Cannon)",
+        "Samurott (Hydro Cannon)"
+      ],
+      "minCp": 541,
+      "maxCp": 629,
+      "minBoostedCp": 677,
+      "maxBoostedCp": 787,
+      "weatherBoosts": [
+        "Partly Cloudy",
+        "Sunny"
+      ],
+      "playersRecommended": "1–2 hráči",
+      "difficultyTier": "duo",
+      "difficultyNotes": {
+        "cs": "Shadow 3★ bossové se během boje rozběsní (Enrage). Doporučujeme 2 hráče s Purified Gems nebo velmi silné L40+ countery pro sólo.",
+        "en": "Shadow 3★ bosses become Enraged mid-battle. Recommend 2 players with Purified Gems, or top L40+ counters for a solo."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/ONIX_SHADOW_FORM/levels/RAID_LEVEL_3_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "duo",
+    "playersRecommended": "1–2 hráči",
+    "difficultyNotes": {
+      "cs": "Shadow 3★ bossové se během boje rozběsní (Enrage). Doporučujeme 2 hráče s Purified Gems nebo velmi silné L40+ countery pro sólo.",
+      "en": "Shadow 3★ bosses become Enraged mid-battle. Recommend 2 players with Purified Gems, or top L40+ counters for a solo."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/ONIX_SHADOW_FORM/levels/RAID_LEVEL_3_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "rotationSource": "live-json"
+  },
+  {
+    "name": "Shadow Stantler",
+    "tier": "shadow-3",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/234.png",
+    "canBeShiny": true,
+    "cpRange": "1118 - 1236",
+    "boostedCpRange": "1398 - 1546",
+    "minCp": 1118,
+    "maxCp": 1236,
+    "minBoostedCp": 1398,
+    "maxBoostedCp": 1546,
+    "weatherBoosts": [
+      "Partly Cloudy"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "counters": {
+      "bossName": "Shadow Stantler",
+      "weaknesses": [
+        "Fighting"
+      ],
+      "megaCounters": [
+        "Mega Blaziken",
+        "Mega Lopunny"
+      ],
+      "advancedCounters": [
+        "Terrakion (Sacred Sword)",
+        "Keldeo (Sacred Sword)",
+        "Lucario (Aura Sphere)",
+        "Shadow Machamp"
+      ],
+      "budgetCounters": [
+        "Machamp (Dynamic Punch)",
+        "Hariyama (Dynamic Punch)",
+        "Conkeldurr (Dynamic Punch)",
+        "Sirfetch'd (Close Combat)"
+      ],
+      "minCp": 1118,
+      "maxCp": 1236,
+      "minBoostedCp": 1398,
+      "maxBoostedCp": 1546,
+      "weatherBoosts": [
+        "Partly Cloudy"
+      ],
+      "playersRecommended": "1–2 hráči",
+      "difficultyTier": "duo",
+      "difficultyNotes": {
+        "cs": "Shadow 3★ bossové se během boje rozběsní (Enrage). Doporučujeme 2 hráče s Purified Gems nebo velmi silné L40+ countery pro sólo.",
+        "en": "Shadow 3★ bosses become Enraged mid-battle. Recommend 2 players with Purified Gems, or top L40+ counters for a solo."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/STANTLER_SHADOW_FORM/levels/RAID_LEVEL_3_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "duo",
+    "playersRecommended": "1–2 hráči",
+    "difficultyNotes": {
+      "cs": "Shadow 3★ bossové se během boje rozběsní (Enrage). Doporučujeme 2 hráče s Purified Gems nebo velmi silné L40+ countery pro sólo.",
+      "en": "Shadow 3★ bosses become Enraged mid-battle. Recommend 2 players with Purified Gems, or top L40+ counters for a solo."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/STANTLER_SHADOW_FORM/levels/RAID_LEVEL_3_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "rotationSource": "live-json"
+  },
+  {
+    "name": "Bagon",
+    "tier": "1",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/371.png",
+    "canBeShiny": true,
+    "cpRange": "612 - 660",
+    "boostedCpRange": "765 - 826",
+    "minCp": 612,
+    "maxCp": 660,
+    "minBoostedCp": 765,
+    "maxBoostedCp": 826,
+    "weatherBoosts": [
+      "Windy"
+    ],
+    "types": [
+      "Dragon"
+    ],
+    "counters": {
+      "bossName": "Bagon",
+      "weaknesses": [
+        "Ice",
+        "Dragon",
+        "Fairy"
+      ],
+      "megaCounters": [
+        "Mega Abomasnow",
+        "Mega Glalie",
+        "Mega Rayquaza"
+      ],
+      "advancedCounters": [
+        "Shadow Mamoswine",
+        "Baxcalibur (Avalanche)",
+        "Mamoswine (Avalanche)",
+        "Shadow Weavile"
+      ],
+      "budgetCounters": [
+        "Glaceon (Avalanche)",
+        "Weavile (Avalanche)",
+        "Beartic (Ice Punch)",
+        "Aurorus (Weather Ball)"
+      ],
+      "minCp": 612,
+      "maxCp": 660,
+      "minBoostedCp": 765,
+      "maxBoostedCp": 826,
+      "weatherBoosts": [
         "Windy"
       ],
       "playersRecommended": "1 hráč (Solo)",
@@ -390,7 +1186,7 @@
         "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
         "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
       },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/BELDUM/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/BAGON/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
     },
     "difficultyTier": "solo",
     "playersRecommended": "1 hráč (Solo)",
@@ -398,61 +1194,65 @@
       "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
       "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/BELDUM/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/BAGON/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
   },
   {
-    "name": "Larvitar",
+    "name": "Frigibax",
     "tier": "1",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/246.png",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/996.png",
     "canBeShiny": true,
-    "cpRange": "548 - 594",
-    "boostedCpRange": "686 - 743",
-    "minCp": 548,
-    "maxCp": 594,
-    "minBoostedCp": 686,
-    "maxBoostedCp": 743,
+    "cpRange": "662 - 712",
+    "boostedCpRange": "827 - 891",
+    "minCp": 662,
+    "maxCp": 712,
+    "minBoostedCp": 827,
+    "maxBoostedCp": 891,
     "weatherBoosts": [
-      "Partly cloudy",
-      "Sunny"
+      "Windy",
+      "Snow"
     ],
     "types": [
-      "Rock",
-      "Ground"
+      "Dragon",
+      "Ice"
     ],
     "counters": {
-      "bossName": "Larvitar",
+      "bossName": "Frigibax",
       "weaknesses": [
-        "Water (2x)",
-        "Grass (2x)",
         "Fighting",
-        "Ground",
+        "Rock",
+        "Dragon",
         "Steel",
-        "Ice"
+        "Fairy"
       ],
       "megaCounters": [
-        "Primal Kyogre",
-        "Mega Swampert",
-        "Mega Sceptile"
+        "Mega Blaziken",
+        "Mega Lopunny",
+        "Mega Diancie"
       ],
       "advancedCounters": [
-        "Kyogre (Origin Pulse)",
-        "Kartana (Razor Leaf)",
-        "Zarude (Vine Whip)",
-        "Shadow Swampert"
+        "Terrakion (Sacred Sword)",
+        "Keldeo (Sacred Sword)",
+        "Lucario (Aura Sphere)",
+        "Shadow Machamp"
       ],
       "budgetCounters": [
-        "Swampert (Hydro Cannon)",
-        "Roserade (Grass Knot)",
-        "Gyarados (Hydro Pump)",
-        "Excadrill (Drill Run)"
+        "Machamp (Dynamic Punch)",
+        "Hariyama (Dynamic Punch)",
+        "Conkeldurr (Dynamic Punch)",
+        "Sirfetch'd (Close Combat)"
       ],
-      "minCp": 594,
-      "maxCp": 640,
-      "minBoostedCp": 742,
-      "maxBoostedCp": 800,
+      "minCp": 662,
+      "maxCp": 712,
+      "minBoostedCp": 827,
+      "maxBoostedCp": 891,
       "weatherBoosts": [
-        "Slunečno (Sunny)",
-        "Částečně oblačno (Partly Cloudy)"
+        "Windy",
+        "Snow"
       ],
       "playersRecommended": "1 hráč (Solo)",
       "difficultyTier": "solo",
@@ -460,7 +1260,7 @@
         "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
         "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
       },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LARVITAR/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/FRIGIBAX/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
     },
     "difficultyTier": "solo",
     "playersRecommended": "1 hráč (Solo)",
@@ -468,6 +1268,279 @@
       "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
       "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LARVITAR/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/FRIGIBAX/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
+  },
+  {
+    "name": "Litten",
+    "tier": "1",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/725.png",
+    "canBeShiny": true,
+    "cpRange": "545 - 591",
+    "boostedCpRange": "682 - 739",
+    "minCp": 545,
+    "maxCp": 591,
+    "minBoostedCp": 682,
+    "maxBoostedCp": 739,
+    "weatherBoosts": [
+      "Sunny"
+    ],
+    "types": [
+      "Fire"
+    ],
+    "counters": {
+      "bossName": "Litten",
+      "weaknesses": [
+        "Water",
+        "Ground",
+        "Rock"
+      ],
+      "megaCounters": [
+        "Primal Kyogre",
+        "Mega Swampert",
+        "Mega Blastoise"
+      ],
+      "advancedCounters": [
+        "Kyogre (Origin Pulse)",
+        "Shadow Swampert",
+        "Shadow Feraligatr",
+        "Shadow Gyarados"
+      ],
+      "budgetCounters": [
+        "Swampert (Hydro Cannon)",
+        "Gyarados (Hydro Pump)",
+        "Feraligatr (Hydro Cannon)",
+        "Samurott (Hydro Cannon)"
+      ],
+      "minCp": 545,
+      "maxCp": 591,
+      "minBoostedCp": 682,
+      "maxBoostedCp": 739,
+      "weatherBoosts": [
+        "Sunny"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+        "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LITTEN/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+      "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/LITTEN/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-08T10:00:00.000",
+    "endTime": "2026-12-14T20:00:00.000",
+    "eventID": "pokemon-champions-celebration-event-2026",
+    "eventName": "Pokémon Champions Celebration Event",
+    "rotationSource": "both"
+  },
+  {
+    "name": "Shadow Cacnea",
+    "tier": "shadow-1",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/331.png",
+    "canBeShiny": true,
+    "cpRange": "618 - 709",
+    "boostedCpRange": "773 - 887",
+    "minCp": 618,
+    "maxCp": 709,
+    "minBoostedCp": 773,
+    "maxBoostedCp": 887,
+    "weatherBoosts": [
+      "Sunny"
+    ],
+    "types": [
+      "Grass"
+    ],
+    "counters": {
+      "bossName": "Shadow Cacnea",
+      "weaknesses": [
+        "Fire",
+        "Ice",
+        "Poison",
+        "Flying",
+        "Bug"
+      ],
+      "megaCounters": [
+        "Mega Blaziken",
+        "Mega Charizard Y",
+        "Mega Houndoom"
+      ],
+      "advancedCounters": [
+        "Reshiram (Fusion Flare)",
+        "Shadow Chandelure",
+        "Shadow Entei",
+        "Shadow Moltres"
+      ],
+      "budgetCounters": [
+        "Chandelure (Overheat)",
+        "Charizard (Blast Burn)",
+        "Flareon (Overheat)",
+        "Darmanitan (Overheat)"
+      ],
+      "minCp": 618,
+      "maxCp": 709,
+      "minBoostedCp": 773,
+      "maxBoostedCp": 887,
+      "weatherBoosts": [
+        "Sunny"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+        "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/CACNEA_SHADOW_FORM/levels/RAID_LEVEL_1_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+      "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/CACNEA_SHADOW_FORM/levels/RAID_LEVEL_1_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "rotationSource": "live-json"
+  },
+  {
+    "name": "Shadow Dratini",
+    "tier": "shadow-1",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/147.png",
+    "canBeShiny": true,
+    "cpRange": "495 - 574",
+    "boostedCpRange": "618 - 717",
+    "minCp": 495,
+    "maxCp": 574,
+    "minBoostedCp": 618,
+    "maxBoostedCp": 717,
+    "weatherBoosts": [
+      "Windy"
+    ],
+    "types": [
+      "Dragon"
+    ],
+    "counters": {
+      "bossName": "Shadow Dratini",
+      "weaknesses": [
+        "Ice",
+        "Dragon",
+        "Fairy"
+      ],
+      "megaCounters": [
+        "Mega Abomasnow",
+        "Mega Glalie",
+        "Mega Rayquaza"
+      ],
+      "advancedCounters": [
+        "Shadow Mamoswine",
+        "Baxcalibur (Avalanche)",
+        "Mamoswine (Avalanche)",
+        "Shadow Weavile"
+      ],
+      "budgetCounters": [
+        "Glaceon (Avalanche)",
+        "Weavile (Avalanche)",
+        "Beartic (Ice Punch)",
+        "Aurorus (Weather Ball)"
+      ],
+      "minCp": 495,
+      "maxCp": 574,
+      "minBoostedCp": 618,
+      "maxBoostedCp": 717,
+      "weatherBoosts": [
+        "Windy"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+        "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DRATINI_SHADOW_FORM/levels/RAID_LEVEL_1_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+      "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DRATINI_SHADOW_FORM/levels/RAID_LEVEL_1_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "rotationSource": "live-json"
+  },
+  {
+    "name": "Shadow Inkay",
+    "tier": "shadow-1",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/686.png",
+    "canBeShiny": true,
+    "cpRange": "453 - 529",
+    "boostedCpRange": "567 - 662",
+    "minCp": 453,
+    "maxCp": 529,
+    "minBoostedCp": 567,
+    "maxBoostedCp": 662,
+    "weatherBoosts": [
+      "Fog",
+      "Windy"
+    ],
+    "types": [
+      "Dark",
+      "Psychic"
+    ],
+    "counters": {
+      "bossName": "Shadow Inkay",
+      "weaknesses": [
+        "Bug (2x)",
+        "Fairy"
+      ],
+      "megaCounters": [
+        "Mega Pinsir",
+        "Mega Scizor",
+        "Mega Gardevoir"
+      ],
+      "advancedCounters": [
+        "Volcarona (Bug Buzz)",
+        "Pheromosa (Bug Buzz)",
+        "Shadow Scizor",
+        "Vikavolt (X-Scissor)"
+      ],
+      "budgetCounters": [
+        "Pinsir (X-Scissor)",
+        "Scizor (X-Scissor)",
+        "Yanmega (Bug Buzz)",
+        "Accelgor (Bug Buzz)"
+      ],
+      "minCp": 453,
+      "maxCp": 529,
+      "minBoostedCp": 567,
+      "maxBoostedCp": 662,
+      "weatherBoosts": [
+        "Fog",
+        "Windy"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+        "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/INKAY_SHADOW_FORM/levels/RAID_LEVEL_1_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+      "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/INKAY_SHADOW_FORM/levels/RAID_LEVEL_1_SHADOW/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "rotationSource": "live-json"
   }
 ]

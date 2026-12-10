@@ -47,6 +47,11 @@ import { evaluateEventMetaAndHighlights } from './meta/metaEvaluator';
 import { evaluateBonusImpact } from './meta/bonusWeights';
 import { resolvePokemonAsset, verifyAndResolveImageOnBackend } from './assets/assetResolver';
 import { evaluateParsingConfidence, runAiFallbackExtraction } from './ai/aiFallbackIngest';
+import { fetchLiveCommunityRaids } from './ingest/pokebattlerRaidsIngest';
+import {
+  reconcileRaidRotation,
+  saveLastRaidReconciliationReport
+} from './services/raidReconciliationService';
 
 export {
   classifyDocumentSections,
@@ -2633,140 +2638,129 @@ function getPokemonIconUrl(name: string, isShiny: boolean = false): string {
   return resolveCleanPokemonSprite(name, { isShiny });
 }
 
-export async function scrapeRaidBosses(scrapedEvents?: EventData[]): Promise<ScrapedRaidBoss[]> {
-  const { getRaidsRotation } = await import('./services/rotationManagerService');
+export async function scrapeRaidBosses(
+  scrapedEvents?: EventData[],
+  options?: {
+    forceRefreshExternal?: boolean;
+    liveCommunityRaidsOverride?: Array<{ name: string; tier: string; canBeShiny?: boolean }>;
+    eventDetailsOverride?: Record<string, SpecialEventDetails>;
+    nowMs?: number;
+  }
+): Promise<ScrapedRaidBoss[]> {
+  const {
+    buildEventDetailsSnapshotMap,
+    getMonthlySchedule,
+    getRaidsRotation,
+    saveRaidsRotation
+  } = await import('./services/rotationManagerService');
+
+  const nowMs = options?.nowMs ?? Date.now();
   const storedBosses: ScrapedRaidBoss[] = [...(await getRaidsRotation())];
+  const eventsList = Array.isArray(scrapedEvents) && scrapedEvents.length > 0 ? scrapedEvents : [];
 
-  // Detect default placeholder seed (Necrozma + Dialga + Palkia + Shadow Mewtwo) so real official raid rotations replace it
-  const storedNamesLower = new Set(storedBosses.map(b => b.name.toLowerCase()));
-  const isLegacySeed =
-    storedNamesLower.has('necrozma') &&
-    storedNamesLower.has('dialga') &&
-    storedNamesLower.has('palkia') &&
-    storedNamesLower.has('shadow mewtwo');
+  // Load event details & monthly schedule so special global events (e.g. Celebration Events, Raid Days)
+  // and monthly raid rotations contribute exact start/end timers.
+  const [eventDetails, monthlySchedule] = await Promise.all([
+    options?.eventDetailsOverride
+      ? Promise.resolve(options.eventDetailsOverride)
+      : eventsList.length > 0
+        ? buildEventDetailsSnapshotMap(eventsList).catch(() => ({} as Record<string, SpecialEventDetails>))
+        : Promise.resolve({} as Record<string, SpecialEventDetails>),
+    getMonthlySchedule().catch(() => null)
+  ]);
 
-  const bosses: ScrapedRaidBoss[] = isLegacySeed
-    ? storedBosses.filter(b => b.tier === '1' || b.tier === '3')
-    : [...storedBosses];
+  // Fetch live upstream JSON (Pokébattler primary, pokemon-go-api fallback)
+  let liveUpstream: {
+    source: 'pokebattler' | 'pokemon-go-api' | 'cache' | 'override' | 'none';
+    provider?: 'pokebattler' | 'pokemon-go-api' | 'override' | 'none';
+    raids: Array<{
+      name: string;
+      tier: string;
+      canBeShiny?: boolean;
+      startTime?: string;
+      endTime?: string;
+    }>;
+    upcomingRaids?: Array<{
+      name: string;
+      tier: string;
+      canBeShiny?: boolean;
+      startTime?: string;
+      endTime?: string;
+    }>;
+  } = { source: 'none', provider: 'none', raids: [], upcomingRaids: [] };
 
-  // Sync with active (or imminent within 7 days) official raid events (null-safe start/end handling)
   try {
-    const eventsList = scrapedEvents && scrapedEvents.length > 0 ? scrapedEvents : [];
-    const now = Date.now();
-    const UPCOMING_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-
-    const parseRaidEvent = (event: EventData) => {
-      const name = (event.name || '').trim();
-      let bossName = '';
-      let tier: RaidTier | null = null;
-
-      const mSuperMega = name.match(/^(.+?)\s+in\s+Super\s+Mega\s+Raids/i);
-      const mPrimal = name.match(/^(.+?)\s+in\s+Primal\s+Raids/i);
-      const m6 = name.match(/^(.+?)\s+in\s+6-star\s+Raid\s+Battles/i);
-      const m5 = name.match(/^(.+?)\s+in\s+5-star\s+Raid\s+Battles/i);
-      const mMega = name.match(/^(.+?)\s+in\s+Mega\s+Raids/i);
-      const mShadow = name.match(/^(.+?)\s+in\s+Shadow\s+Raids/i);
-      const m4 = name.match(/^(.+?)\s+in\s+4-star\s+Raid\s+Battles/i);
-      const m3 = name.match(/^(.+?)\s+in\s+3-star\s+Raid\s+Battles/i);
-      const m1 = name.match(/^(.+?)\s+in\s+1-star\s+Raid\s+Battles/i);
-      const mElite = name.match(/^(.+?)\s+in\s+Elite\s+Raid\s+Battles/i);
-
-      if (mSuperMega) { bossName = mSuperMega[1].trim(); tier = 'super-mega'; }
-      else if (mPrimal) { bossName = mPrimal[1].trim(); tier = 'primal'; }
-      else if (m6) { bossName = m6[1].trim(); tier = '6'; }
-      else if (m5) { bossName = m5[1].trim(); tier = '5'; }
-      else if (mElite) { bossName = mElite[1].trim(); tier = '5'; }
-      else if (mShadow) { bossName = mShadow[1].trim(); tier = 'shadow-5'; }
-      else if (m4) { bossName = m4[1].trim(); tier = '4'; }
-      else if (mMega) { bossName = mMega[1].trim(); tier = mapRaidTier('mega', bossName); }
-      else if (m3) { bossName = m3[1].trim(); tier = '3'; }
-      else if (m1) { bossName = m1[1].trim(); tier = '1'; }
-
-      return { bossName, tier };
-    };
-
-    const activeByTier = new Map<ScrapedRaidBoss['tier'], Array<{ name: string; canBeShiny: boolean }>>();
-    const upcomingByTier = new Map<ScrapedRaidBoss['tier'], Array<{ startMs: number; name: string; canBeShiny: boolean }>>();
-
-    for (const ev of eventsList) {
-      if (!ev.eventType?.includes('raid') || !ev.start || !ev.end) continue;
-      const startMs = Date.parse(ev.start);
-      const endMs = Date.parse(ev.end);
-      if (Number.isNaN(startMs) || Number.isNaN(endMs)) continue;
-
-      const parsed = parseRaidEvent(ev);
-      if (!parsed.bossName || !parsed.tier) continue;
-      if (/^unannounced|\?+/i.test(parsed.bossName)) continue;
-
-      const individualNames = parsed.bossName
-        .split(/,|\sand\s|&/i)
-        .map(s => s.trim())
-        .filter(s => s && !/^unannounced|\?+/i.test(s));
-
-      const evShiny = ev.extraData?.raidbattles?.bosses?.[0]?.canBeShiny ?? true;
-
-      if (now >= startMs && now <= endMs) {
-        const list = activeByTier.get(parsed.tier) || [];
-        for (const singleName of individualNames) list.push({ name: singleName, canBeShiny: evShiny });
-        activeByTier.set(parsed.tier, list);
-      } else if (startMs > now && startMs - now <= UPCOMING_WINDOW_MS) {
-        const list = upcomingByTier.get(parsed.tier) || [];
-        for (const singleName of individualNames) list.push({ startMs, name: singleName, canBeShiny: evShiny });
-        upcomingByTier.set(parsed.tier, list);
-      }
-    }
-
-    for (const tier of CANONICAL_RAID_TIER_ORDER) {
-      const activeList = activeByTier.get(tier) || [];
-      let chosen = activeList;
-      if (chosen.length === 0) {
-        const upcoming = (upcomingByTier.get(tier) || []).sort((a, b) => a.startMs - b.startMs);
-        if (upcoming.length > 0) {
-          const earliestStart = upcoming[0].startMs;
-          chosen = upcoming.filter(u => u.startMs === earliestStart);
-        }
-      }
-
-      for (const item of chosen) {
-        const exists = bosses.some(
-          b =>
-            b.tier === tier &&
-            (b.name.toLowerCase() === item.name.toLowerCase() ||
-              b.name.toLowerCase().includes(item.name.toLowerCase()))
-        );
-        if (!exists) {
-          const [enrichedBoss] = enrichRaids([{ name: item.name, tier, canBeShiny: item.canBeShiny }]);
-          if (enrichedBoss) bosses.push(enrichedBoss);
-        }
-      }
+    if (options?.liveCommunityRaidsOverride) {
+      liveUpstream = {
+        source: 'override',
+        provider: 'override',
+        raids: options.liveCommunityRaidsOverride,
+        upcomingRaids: []
+      };
+    } else {
+      const liveRes = await fetchLiveCommunityRaids({
+        force: options?.forceRefreshExternal,
+        nowMs
+      });
+      liveUpstream = {
+        source: liveRes.source,
+        provider: liveRes.provider,
+        raids: liveRes.raids,
+        upcomingRaids: liveRes.upcomingRaids || []
+      };
     }
   } catch (err: any) {
-    console.warn(`[scrapeRaidBosses] Error syncing with active events: ${err.message}`);
+    console.warn(`[scrapeRaidBosses] Error fetching live community raids: ${err.message}`);
   }
 
-  // Deduplicate & ensure difficulty metadata
-  const finalBosses: ScrapedRaidBoss[] = [];
-  const seenKeys = new Set<string>();
-  for (const boss of bosses) {
-    const key = `${boss.name.toLowerCase()}-${boss.tier}`;
-    if (seenKeys.has(key)) continue;
-    seenKeys.add(key);
+  // Run deterministic reconciliation: compares live JSON + active scheduled events against previous bosses,
+  // auto-adds missing bosses, prunes expired bosses, and computes next transition timestamp.
+  const { bosses: reconciledBosses, report } = reconcileRaidRotation({
+    nowMs,
+    previousBosses: storedBosses,
+    liveUpstream,
+    events: eventsList,
+    eventDetails,
+    monthlySchedule
+  });
 
+  // Ensure every boss has clean sprites & difficulty metadata
+  const finalBosses: ScrapedRaidBoss[] = reconciledBosses.map(boss => {
     const diff = calculateRaidDifficulty(boss.name, boss.tier, boss.counters);
-    finalBosses.push({
+    return {
       ...boss,
       image: getPokemonIconUrl(boss.name),
       playersRecommended: boss.playersRecommended || diff.playersRecommended,
       difficultyTier: boss.difficultyTier || diff.difficultyTier,
       difficultyNotes: boss.difficultyNotes || diff.difficultyNotes,
       pokebattlerUrl: boss.pokebattlerUrl || diff.pokebattlerUrl
-    });
-  }
+    };
+  });
 
   const sortedBosses = sortRaidBossesDescending(finalBosses);
 
+  // Persist reconciliation report & keep rotation store in sync so stale bosses (e.g. expired Megas)
+  // never resurface from GCS/disk on subsequent cold starts.
+  await saveLastRaidReconciliationReport(report).catch(() => {});
+
+  if (report.added.length > 0 || report.removed.length > 0) {
+    console.log(
+      `[RaidReconciler] source=${report.upstreamSource} active=${report.activeCount} ` +
+        `(+${report.added.length} added, -${report.removed.length} removed)` +
+        (report.nextTransitionAt
+          ? ` | next transition: ${report.nextTransitionAt} (${report.nextTransitionReason})`
+          : '')
+    );
+  }
+
   if (sortedBosses.length > 0) {
     await saveRaidBossesCache(sortedBosses).catch(() => {});
+    const isRealLiveOrScheduled =
+      report.upstreamCount > 0 ||
+      sortedBosses.some(b => b.rotationSource && b.rotationSource !== 'fallback');
+    if (isRealLiveOrScheduled && !process.env.VITEST && process.env.NODE_ENV !== 'test') {
+      await saveRaidsRotation(sortedBosses).catch(() => {});
+    }
   }
   return sortedBosses;
 }
@@ -2781,16 +2775,34 @@ export function calculateRaidDifficulty(
   difficultyNotes: { cs: string; en: string };
   pokebattlerUrl: string;
 } {
-  const cleanName = bossName.trim().toUpperCase().replace(/[^A-Z0-9]/g, '_');
+  const isShadowTier = tier.startsWith('shadow-') || /^shadow\s+/i.test(bossName.trim());
+  const baseForPokebattler = bossName
+    .trim()
+    .replace(/^shadow\s+/i, '')
+    .replace(/^mega\s+(.+)$/i, '$1_MEGA')
+    .replace(/^primal\s+(.+)$/i, '$1_PRIMAL')
+    .replace(/^alolan\s+(.+)$/i, '$1_ALOLA_FORM')
+    .replace(/^galarian\s+(.+)$/i, '$1_GALARIAN_FORM')
+    .replace(/^hisuian\s+(.+)$/i, '$1_HISUIAN_FORM')
+    .replace(/^paldean\s+(.+)$/i, '$1_PALDEA_FORM')
+    .replace(/\s*\(female\)\s*$/i, '_FEMALE_FORM')
+    .replace(/\s*\(male\)\s*$/i, '_MALE_FORM')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  const cleanName = isShadowTier
+    ? `${baseForPokebattler.replace(/_FORM$/, '')}_SHADOW_FORM`
+    : baseForPokebattler;
   let levelParam = 'RAID_LEVEL_5';
   if (tier === '1') levelParam = 'RAID_LEVEL_1';
   else if (tier === '3') levelParam = 'RAID_LEVEL_3';
   else if (tier === '4') levelParam = 'RAID_LEVEL_4';
   else if (tier === 'mega') levelParam = 'RAID_LEVEL_MEGA';
   else if (tier === '6' || tier === 'super-mega' || tier === 'primal') levelParam = 'RAID_LEVEL_6';
-  else if (tier === 'shadow-1') levelParam = 'RAID_LEVEL_SHADOW_1';
-  else if (tier === 'shadow-3') levelParam = 'RAID_LEVEL_SHADOW_3';
-  else if (tier === 'shadow-5') levelParam = 'RAID_LEVEL_SHADOW_5';
+  else if (tier === 'shadow-1') levelParam = 'RAID_LEVEL_1_SHADOW';
+  else if (tier === 'shadow-3') levelParam = 'RAID_LEVEL_3_SHADOW';
+  else if (tier === 'shadow-5') levelParam = 'RAID_LEVEL_5_SHADOW';
 
   const pokebattlerUrl = `https://www.pokebattler.com/raids/defenders/${cleanName}/levels/${levelParam}/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC`;
   const lower = bossName.toLowerCase().trim();
@@ -2808,8 +2820,21 @@ export function calculateRaidDifficulty(
     };
   }
 
-  // Tier 3 & Shadow Tier 3
-  if (tier === '3' || tier === 'shadow-3') {
+  // Shadow Tier 3 (enrages -> recommend 1-2 players with Purified Gems)
+  if (tier === 'shadow-3') {
+    return {
+      playersRecommended: '1–2 hráči',
+      difficultyTier: 'duo',
+      difficultyNotes: {
+        cs: 'Shadow 3★ bossové se během boje rozběsní (Enrage). Doporučujeme 2 hráče s Purified Gems nebo velmi silné L40+ countery pro sólo.',
+        en: 'Shadow 3★ bosses become Enraged mid-battle. Recommend 2 players with Purified Gems, or top L40+ counters for a solo.'
+      },
+      pokebattlerUrl
+    };
+  }
+
+  // Tier 3
+  if (tier === '3') {
     if (lower.includes('shuckle') || lower.includes('blissey')) {
       return {
         playersRecommended: '2–3 hráči',

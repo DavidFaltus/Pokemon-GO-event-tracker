@@ -74,7 +74,11 @@ import {
   syncEventQualityAndMaxBattles,
   writeFallbackSnapshots
 } from './services/rotationManagerService';
-import type { MaxBattleBoss } from './types';
+import {
+  getLastRaidReconciliationReport,
+  hasRaidRotationCrossedBoundary
+} from './services/raidReconciliationService';
+import type { MaxBattleBoss, RaidReconciliationReport } from './types';
 
 // Simple in-memory rate limiter
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -690,24 +694,86 @@ async function getEnrichedEventsList(forceNoCache: boolean = false): Promise<any
   return enrichedEvents;
 }
 
-// Helper to fetch raid bosses
+// Helper to fetch raid bosses (30-min TTL + precision event-boundary invalidation & timers)
+const RAIDS_CACHE_TTL_MS = 30 * 60 * 1000;
+const MAX_RAID_TIMER_DELAY_MS = 6 * 60 * 60 * 1000; // Re-arm cap (6h) to stay well within 32-bit timer bounds
+let raidTransitionTimer: ReturnType<typeof setTimeout> | null = null;
+let raidTransitionScheduledForIso: string | null = null;
+
+function armNextRaidTransitionTimer(report: RaidReconciliationReport | null) {
+  if (raidTransitionTimer) {
+    clearTimeout(raidTransitionTimer);
+    raidTransitionTimer = null;
+    raidTransitionScheduledForIso = null;
+  }
+  if (!report?.nextTransitionAt) return;
+  const targetMs = Date.parse(report.nextTransitionAt);
+  if (!Number.isFinite(targetMs)) return;
+
+  const rawDelayMs = targetMs - Date.now() + 2000; // +2s buffer past exact boundary
+  const delayMs = Math.max(5_000, Math.min(rawDelayMs, MAX_RAID_TIMER_DELAY_MS));
+  raidTransitionScheduledForIso = report.nextTransitionAt;
+
+  raidTransitionTimer = setTimeout(async () => {
+    raidTransitionTimer = null;
+    raidTransitionScheduledForIso = null;
+    console.log(
+      `[RaidTimer] ⏰ Transition checkpoint reached (${report.nextTransitionReason || report.nextTransitionAt}) — reconciling raids...`
+    );
+    try {
+      deleteFromCache('raid_bosses');
+      const updated = await getRaidBossesList(true);
+      if (updated.length > 0) {
+        await writeFallbackSnapshots({ raids: updated }).catch(() => {});
+      }
+    } catch (err: any) {
+      console.error('[RaidTimer] Failed scheduled raid transition refresh:', err?.message || err);
+    }
+  }, delayMs);
+
+  // Prevent timer from keeping test runners / short-lived CLI processes alive
+  if (typeof (raidTransitionTimer as any).unref === 'function') {
+    (raidTransitionTimer as any).unref();
+  }
+}
+
 async function getRaidBossesList(forceNoCache: boolean = false): Promise<any[]> {
   const cacheKey = 'raid_bosses';
-  const cachedData = forceNoCache ? null : getFromCache<any>(cacheKey, 1 * 60 * 60 * 1000); // 1 hour TTL for fresh lineup updates
-  if (cachedData && cachedData.length > 0) return sortRaidBossesDescending(cachedData);
+  const cachedData = forceNoCache ? null : getFromCache<any[]>(cacheKey, RAIDS_CACHE_TTL_MS);
+  const lastReport = await getLastRaidReconciliationReport().catch(() => null);
+  const crossedBoundary = cachedData
+    ? hasRaidRotationCrossedBoundary({ cachedBosses: cachedData, lastReport })
+    : false;
+
+  if (cachedData && cachedData.length > 0 && !crossedBoundary) {
+    if (!raidTransitionTimer && lastReport?.nextTransitionAt) {
+      armNextRaidTransitionTimer(lastReport);
+    }
+    return sortRaidBossesDescending(cachedData);
+  }
+
+  if (crossedBoundary) {
+    console.log('[getRaidBossesList] ⏰ Cached raid rotation crossed a scheduled boundary — refreshing now');
+    deleteFromCache(cacheKey);
+  }
 
   let data: any[] = [];
   try {
     const events = await getEnrichedEventsList(false).catch(() => []);
     const { scrapeRaidBosses } = await import('./scraper');
-    data = await scrapeRaidBosses(events);
+    data = await scrapeRaidBosses(events, { forceRefreshExternal: forceNoCache || crossedBoundary });
   } catch (err: any) {
     console.warn(`[getRaidBossesList] Scraping failed: ${err.message}. Using last known cache.`);
   }
 
-  // Resilient fallback: If live scraping failed, use stale cache
+  // Resilient fallback: If live scraping failed, use stale cache (pruning expired entries)
   if (!data || data.length === 0) {
-    data = getStaleCache<any[]>(cacheKey) || [];
+    const nowMs = Date.now();
+    const stale = getStaleCache<any[]>(cacheKey) || [];
+    const nonExpiredStale = stale.filter(
+      b => !b?.endTime || Number.isNaN(Date.parse(b.endTime)) || Date.parse(b.endTime) > nowMs
+    );
+    data = nonExpiredStale.length > 0 ? nonExpiredStale : stale;
     if (data.length > 0) {
       console.log(`[getRaidBossesList] Served ${data.length} raid bosses from last known good cache.`);
     }
@@ -738,7 +804,8 @@ async function getRaidBossesList(forceNoCache: boolean = false): Promise<any[]> 
           boostedCpRange: custom.boostedCpRange,
           weatherBoosts: custom.weatherBoosts,
           types: custom.types,
-          counters: undefined
+          counters: undefined,
+          rotationSource: 'custom'
         } as any);
       }
     }
@@ -747,8 +814,13 @@ async function getRaidBossesList(forceNoCache: boolean = false): Promise<any[]> 
   data = sortRaidBossesDescending(data);
 
   if (data && data.length > 0) {
-    setToCache(cacheKey, data, 1 * 60 * 60 * 1000);
+    setToCache(cacheKey, data, RAIDS_CACHE_TTL_MS);
   }
+
+  // Arm precision transition timer for the next scheduled boss start/end
+  const freshReport = await getLastRaidReconciliationReport().catch(() => null);
+  armNextRaidTransitionTimer(freshReport);
+
   return data;
 }
 
@@ -973,6 +1045,25 @@ app.get('/api/raids', async (req, res) => {
     console.error('Error fetching raid bosses:', error.message);
     const stale = sortRaidBossesDescending(getStaleCache<any[]>('raid_bosses') || []);
     res.json(stale);
+  }
+});
+
+// Public upcoming raid transition schedule & next timer checkpoint
+app.get('/api/raids/schedule', async (_req, res) => {
+  try {
+    await getRaidBossesList(false).catch(() => []);
+    const report = await getLastRaidReconciliationReport();
+    res.json({
+      checkedAt: report?.checkedAt || null,
+      upstreamSource: report?.upstreamSource || 'none',
+      activeCount: report?.activeCount || 0,
+      nextTransitionAt: report?.nextTransitionAt || null,
+      nextTransitionReason: report?.nextTransitionReason || null,
+      timerArmedFor: raidTransitionScheduledForIso,
+      upcoming: report?.upcoming || []
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error?.message || 'Failed to load raid schedule' });
   }
 });
 
@@ -1538,6 +1629,58 @@ app.post('/api/cron/scrape', async (req, res) => {
   }
 });
 
+// Lightweight Cloud Scheduler endpoint dedicated to raid lineup refresh (recommended every 2h: `50 */2 * * *` UTC)
+let raidsCronRunning = false;
+let lastRaidsCronAtMs = 0;
+const RAIDS_CRON_MIN_COOLDOWN_MS = 5 * 60 * 1000; // 5 min burst guard unless ?force=true
+
+app.post('/api/cron/raids', async (req, res) => {
+  if (!isAuthorizedCronRequest(req)) {
+    return res.status(401).json({ error: 'Unauthorized cron trigger' });
+  }
+  const force = req.query.force === 'true';
+  if (raidsCronRunning && !force) {
+    return res.json({
+      success: true,
+      skipped: true,
+      message: 'Raids refresh already running'
+    });
+  }
+  if (!force && lastRaidsCronAtMs > 0 && Date.now() - lastRaidsCronAtMs < RAIDS_CRON_MIN_COOLDOWN_MS) {
+    return res.json({
+      success: true,
+      skipped: true,
+      message: 'Raids refreshed recently (within 5m cooldown)'
+    });
+  }
+
+  raidsCronRunning = true;
+  try {
+    const raids = await getRaidBossesList(true);
+    lastRaidsCronAtMs = Date.now();
+    if (raids.length > 0) {
+      await writeFallbackSnapshots({ raids }).catch(() => {});
+    }
+    const byTier: Record<string, number> = {};
+    for (const boss of raids) {
+      const t = String(boss?.tier || 'unknown');
+      byTier[t] = (byTier[t] || 0) + 1;
+    }
+    return res.json({
+      success: true,
+      skipped: false,
+      total: raids.length,
+      byTier,
+      updatedAt: new Date(lastRaidsCronAtMs).toISOString()
+    });
+  } catch (err: any) {
+    console.error('[Cloud Scheduler raids] Error:', err);
+    return res.status(500).json({ error: err?.message || 'Scheduled raids refresh failed' });
+  } finally {
+    raidsCronRunning = false;
+  }
+});
+
 // Get rankings data with ETag and SWR caching (public)
 app.get(['/api/rankings', '/api/rankings.json'], (_req, res) => {
   try {
@@ -1648,12 +1791,13 @@ app.post('/api/admin/pokemon-icons', requireAuth, async (req, res) => {
   }
 });
 
-// Get all raid bosses & custom overrides (admin only)
+// Get all raid bosses, custom overrides & live JSON reconciliation report (admin only)
 app.get('/api/admin/raids', requireAuth, async (req, res) => {
   try {
     const live = await getRaidBossesList(false);
     const overrides = await loadCustomRaidBosses();
-    res.json({ live, overrides });
+    const reconciliation = await getLastRaidReconciliationReport();
+    res.json({ live, overrides, reconciliation, timerArmedFor: raidTransitionScheduledForIso });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -1715,12 +1859,24 @@ app.delete('/api/admin/raids/override/:name/:tier', requireAuth, async (req, res
   }
 });
 
-// Force refresh & re-scrape raid bosses (admin only)
-app.post('/api/admin/raids/refresh', requireAuth, async (req, res) => {
+// Force refresh & reconcile raid bosses against live upstream JSON + scheduled events (admin only)
+app.post(['/api/admin/raids/refresh', '/api/admin/raids/reconcile'], requireAuth, async (req, res) => {
   try {
     deleteFromCache('raid_bosses');
     const updatedLive = await getRaidBossesList(true);
-    res.json({ success: true, message: 'Raid bosses refreshed successfully', live: updatedLive });
+    const overrides = await loadCustomRaidBosses();
+    const reconciliation = await getLastRaidReconciliationReport();
+    if (updatedLive.length > 0) {
+      await writeFallbackSnapshots({ raids: updatedLive }).catch(() => {});
+    }
+    res.json({
+      success: true,
+      message: 'Raid bosses reconciled and refreshed successfully',
+      live: updatedLive,
+      overrides,
+      reconciliation,
+      timerArmedFor: raidTransitionScheduledForIso
+    });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -2258,6 +2414,19 @@ app.listen(PORT, '0.0.0.0', () => {
 
   console.log(`[Cron] Scheduled: every ${SCRAPE_INTERVAL_HOURS} hours (${cronExpr})`);
 
+  // Lightweight live JSON reconciliation & rotation check every 30 minutes
+  cron.schedule('*/30 * * * *', () => {
+    console.log('[Cron] ⏰ Triggered 30-min live raids JSON reconciliation');
+    getRaidBossesList(true)
+      .then(raids => {
+        if (raids.length > 0) {
+          return writeFallbackSnapshots({ raids }).catch(() => {});
+        }
+      })
+      .catch(err => console.error('[Cron] Raids refresh error:', err));
+  });
+  console.log('[Cron] Scheduled: live raids JSON reconciliation every 30 minutes (*/30 * * * *)');
+
   // Schedule PvPoke Gamemaster check once daily at 04:00 AM
   cron.schedule('0 4 * * *', async () => {
     console.log('[Cron] ⏰ Checking PvPoke Gamemaster commit SHA for ranking updates...');
@@ -2285,5 +2454,7 @@ app.listen(PORT, '0.0.0.0', () => {
   } else {
     const minsUntilNext = Math.round((SCRAPE_INTERVAL_MS - cacheAgeMs) / 60000);
     console.log(`[Startup] Cache is fresh (${Math.round(cacheAgeMs / 60000)}min old). Next scrape in ~${minsUntilNext}min`);
+    // Ensure raid reconciliation & precision transition timer are armed right at boot
+    getRaidBossesList(false).catch(err => console.error('[Startup] Raid timer init error:', err));
   }
 });

@@ -22,6 +22,8 @@ import {
   sortRaidBossesDescending,
   getRaidFilterBucket,
   filterActiveMaxBattles,
+  filterActiveRaidBosses,
+  getNextRaidBoundaryMs,
   formatMaxCpRange,
   type RaidTier,
   type RaidFilterBucket,
@@ -137,6 +139,11 @@ export interface RaidBoss {
   boostedCpRange?: string;
   weatherBoosts?: string[];
   types?: string[];
+  startTime?: string;
+  endTime?: string;
+  eventID?: string;
+  eventName?: string;
+  rotationSource?: string;
   counters?: {
     bossName: string;
     weaknesses: string[];
@@ -440,6 +447,45 @@ function formatMaxCountdown(endIso: string, nowMs: number, lang: Language): stri
   return endTimeLabel ? `Ends in ${remaining} (until ${endTimeLabel})` : `Ends in ${remaining}`;
 }
 
+function formatRaidShortCountdown(endIso: string, nowMs: number, lang: Language): string {
+  const endMs = Date.parse(endIso);
+  if (!Number.isFinite(endMs) || endMs <= nowMs) return '';
+  const diffMs = endMs - nowMs;
+  const totalMinutes = Math.max(1, Math.ceil(diffMs / 60000));
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+
+  let remaining = '';
+  if (days > 0) {
+    remaining =
+      lang === 'ja'
+        ? `${days}日${hours > 0 ? `${hours}時間` : ''}`
+        : lang === 'ru'
+        ? `${days}д ${hours}ч`
+        : `${days}d ${hours}h`;
+  } else if (hours > 0) {
+    remaining =
+      lang === 'ja'
+        ? `${hours}時間${minutes > 0 ? `${minutes}分` : ''}`
+        : lang === 'ru'
+        ? `${hours}ч ${minutes}м`
+        : `${hours}h ${minutes}m`;
+  } else {
+    remaining =
+      lang === 'ja'
+        ? `${minutes}分`
+        : lang === 'ru'
+        ? `${minutes}м`
+        : `${minutes}m`;
+  }
+
+  if (lang === 'cs') return `Končí za ${remaining}`;
+  if (lang === 'ja') return `残り ${remaining}`;
+  if (lang === 'ru') return `До конца ${remaining}`;
+  return `Ends in ${remaining}`;
+}
+
 function getTierStyleKey(tier: RaidTier): string {
   if (tier === '6' || tier === 'super-mega' || tier === 'primal') return '6';
   if (tier.startsWith('shadow')) return 'shadow';
@@ -490,6 +536,11 @@ export function normalizeRaidBoss(raw: any): RaidBoss {
     boostedCpRange,
     weatherBoosts: weatherBoosts && weatherBoosts.length > 0 ? weatherBoosts : undefined,
     types: types && types.length > 0 ? types : undefined,
+    ...(typeof raw.startTime === 'string' && raw.startTime ? { startTime: raw.startTime } : {}),
+    ...(typeof raw.endTime === 'string' && raw.endTime ? { endTime: raw.endTime } : {}),
+    ...(typeof raw.eventID === 'string' && raw.eventID ? { eventID: raw.eventID } : {}),
+    ...(typeof raw.eventName === 'string' && raw.eventName ? { eventName: raw.eventName } : {}),
+    ...(typeof raw.rotationSource === 'string' && raw.rotationSource ? { rotationSource: raw.rotationSource } : {}),
     counters,
   };
 }
@@ -561,11 +612,11 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
     let isMounted = true;
 
     // Initialize client timestamp strictly client-side (avoids SSR/SSG hydration mismatch)
-    // and tick every 60s so Max Battles appear/disappear live without a rebuild
+    // and tick every 30s so Raid Bosses & Max Battles appear/disappear live without a rebuild
     setClientNowMs(Date.now());
     const liveClockInterval = setInterval(() => {
       if (isMounted) setClientNowMs(Date.now());
-    }, 60 * 1000);
+    }, 30 * 1000);
 
     const fetchRaids = async (forceNoCache: boolean = false) => {
       setError(null);
@@ -674,10 +725,42 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
     return sortRaidBossesDescending(list);
   }, [bosses]);
 
-  const regionFilteredBosses = React.useMemo(
-    () => processedBosses.filter((boss) => isPokemonInUserRegion(boss.name, userRegion)),
-    [processedBosses, userRegion]
-  );
+  const regionFilteredBosses = React.useMemo(() => {
+    const inRegion = processedBosses.filter((boss) => isPokemonInUserRegion(boss.name, userRegion));
+    if (clientNowMs === null) return inRegion;
+    return filterActiveRaidBosses(inRegion, clientNowMs, initialExpandedBoss);
+  }, [processedBosses, userRegion, clientNowMs, initialExpandedBoss]);
+
+  // Arm a precision client-side boundary timer so when an active raid boss expires,
+  // the page automatically refetches /api/raids and shows the next rotation without reload.
+  useEffect(() => {
+    if (clientNowMs === null) return;
+    const nextBoundaryMs = getNextRaidBoundaryMs(bosses, clientNowMs);
+    if (nextBoundaryMs === null) return;
+    const delayMs = nextBoundaryMs - Date.now() + 2500;
+    if (delayMs <= 0 || delayMs > 6 * 60 * 60 * 1000) return;
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      if (cancelled) return;
+      setClientNowMs(Date.now());
+      try {
+        const res = await apiFetch('/api/raids', { cache: 'no-store' });
+        if (!res.ok || cancelled) return;
+        const data = await res.json();
+        if (!cancelled && Array.isArray(data) && data.length > 0) {
+          setBosses(sortRaidBossesDescending(data.map(normalizeRaidBoss)));
+        }
+      } catch {
+        // Silent retry on next periodic refresh
+      }
+    }, delayMs);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [bosses, clientNowMs]);
 
   const hasSixStarBosses = React.useMemo(
     () => regionFilteredBosses.some((boss) => getRaidFilterBucket(boss) === '6'),
@@ -1122,15 +1205,21 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
                       })()}
                     </h3>
 
-                    {boss.canBeShiny && (
-                      <div style={{ marginTop: '3px', display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-                        <span className="shiny-star-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '1px 5px', fontSize: '0.65rem', borderRadius: '4px', backgroundColor: 'rgba(251, 191, 36, 0.1)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.2)' }}>
-                          <Sparkles size={8} fill="currentColor" stroke="none" /> {copy.shinyLabel}
-                        </span>
-                        {(() => {
-                          const regInfo = REGIONAL_POKEMON[boss.name.toLowerCase()];
-                          if (!regInfo) return null;
-                          return (
+                    {(() => {
+                      const regInfo = REGIONAL_POKEMON[boss.name.toLowerCase()];
+                      const timerText =
+                        clientNowMs !== null && boss.endTime
+                          ? formatRaidShortCountdown(boss.endTime, clientNowMs, lang)
+                          : '';
+                      if (!boss.canBeShiny && !regInfo && !timerText) return null;
+                      return (
+                        <div style={{ marginTop: '3px', display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                          {boss.canBeShiny && (
+                            <span className="shiny-star-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '1px 5px', fontSize: '0.65rem', borderRadius: '4px', backgroundColor: 'rgba(251, 191, 36, 0.1)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.2)' }}>
+                              <Sparkles size={8} fill="currentColor" stroke="none" /> {copy.shinyLabel}
+                            </span>
+                          )}
+                          {regInfo && (
                             <span
                               className="regional-boss-badge"
                               style={{
@@ -1148,33 +1237,13 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
                             >
                               {regInfo.shortLabel[lang] || regInfo.shortLabel.en}
                             </span>
-                          );
-                        })()}
-                      </div>
-                    )}
-
-                    {!boss.canBeShiny && (() => {
-                      const regInfo = REGIONAL_POKEMON[boss.name.toLowerCase()];
-                      if (!regInfo) return null;
-                      return (
-                        <div style={{ marginTop: '3px' }}>
-                          <span
-                            className="regional-boss-badge"
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '3px',
-                              padding: '1px 6px',
-                              fontSize: '0.65rem',
-                              fontWeight: 600,
-                              borderRadius: '4px',
-                              backgroundColor: 'rgba(59, 130, 246, 0.15)',
-                              border: '1px solid rgba(96, 165, 250, 0.3)',
-                              color: '#93c5fd'
-                            }}
-                          >
-                            {regInfo.shortLabel[lang] || regInfo.shortLabel.en}
-                          </span>
+                          )}
+                          {timerText && (
+                            <span className="raid-boss-timer-badge" title={boss.eventName || boss.endTime}>
+                              <Clock size={9} />
+                              {timerText}
+                            </span>
+                          )}
                         </div>
                       );
                     })()}

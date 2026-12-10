@@ -5,6 +5,8 @@ import {
   sortRaidBossesDescending,
   getRaidFilterBucket,
   filterActiveMaxBattles,
+  filterActiveRaidBosses,
+  getNextRaidBoundaryMs,
   formatMaxCpRange,
   type MaxBattleBoss,
 } from './raidTierUtils';
@@ -212,6 +214,50 @@ describe('raidTierUtils', () => {
       expect(formatMaxCpRange(undefined)).toBe('');
       expect(formatMaxCpRange({ min: Number.NaN, max: Number.NaN })).toBe('');
       expect(formatMaxCpRange({})).toBe('');
+    });
+  });
+
+  describe('filterActiveRaidBosses & getNextRaidBoundaryMs', () => {
+    const sampleRaids = [
+      {
+        name: 'Mega Slowbro',
+        tier: 'mega',
+        startTime: '2026-12-02T06:00:00.000Z',
+        endTime: '2026-12-08T22:00:00.000Z',
+      },
+      {
+        name: 'Mega Gengar',
+        tier: 'mega',
+        startTime: '2026-12-09T06:00:00.000Z',
+        endTime: '2026-12-15T22:00:00.000Z',
+      },
+      {
+        name: 'Ho-Oh',
+        tier: '5',
+        startTime: '2026-12-16T06:00:00.000Z',
+        endTime: '2026-12-22T22:00:00.000Z',
+      },
+      {
+        name: 'Shadow Lapras',
+        tier: 'shadow-3',
+      },
+    ];
+
+    it('removes expired bosses, hides future bosses, and keeps active and timeless bosses', () => {
+      const nowMs = Date.parse('2026-12-10T09:00:00.000Z');
+      const active = filterActiveRaidBosses(sampleRaids, nowMs);
+      expect(active.map((b) => b.name)).toEqual(['Mega Gengar', 'Shadow Lapras']);
+    });
+
+    it('preserves a deep-linked SEO boss even if outside its rotation window', () => {
+      const nowMs = Date.parse('2026-12-10T09:00:00.000Z');
+      const active = filterActiveRaidBosses(sampleRaids, nowMs, 'Mega Slowbro');
+      expect(active.map((b) => b.name)).toEqual(['Mega Slowbro', 'Mega Gengar', 'Shadow Lapras']);
+    });
+
+    it('finds the earliest future start/end transition timestamp', () => {
+      const nowMs = Date.parse('2026-12-10T09:00:00.000Z');
+      expect(getNextRaidBoundaryMs(sampleRaids, nowMs)).toBe(Date.parse('2026-12-15T22:00:00.000Z'));
     });
   });
 });

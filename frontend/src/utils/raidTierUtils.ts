@@ -281,3 +281,60 @@ export function filterActiveMaxBattles(
       return Date.parse(a.end) - Date.parse(b.end);
     });
 }
+
+/**
+ * Filters regular/shadow/mega raid bosses by optional `startTime` / `endTime` windows.
+ * - Bosses without timestamps (e.g. evergreen live JSON tiers) remain visible.
+ * - Bosses with `endTime <= nowMs` are hidden immediately so expired rotations never linger.
+ * - Bosses with `startTime > nowMs` are hidden until their rotation starts.
+ * - Optional `preserveBossName` keeps a deep-linked SEO counter page boss visible.
+ */
+export function filterActiveRaidBosses<
+  T extends { name?: string; startTime?: string; endTime?: string }
+>(bosses: readonly T[], nowMs: number = Date.now(), preserveBossName?: string): T[] {
+  if (!Array.isArray(bosses) || bosses.length === 0) return [];
+  if (!Number.isFinite(nowMs)) return [...bosses];
+
+  const preserveLower = preserveBossName ? preserveBossName.toLowerCase().trim() : '';
+
+  return bosses.filter((boss) => {
+    if (!boss) return false;
+    if (preserveLower && boss.name) {
+      const lowerName = boss.name.toLowerCase().trim();
+      if (lowerName === preserveLower || lowerName.includes(preserveLower)) {
+        return true;
+      }
+    }
+    if (boss.startTime) {
+      const startMs = Date.parse(boss.startTime);
+      if (Number.isFinite(startMs) && startMs > nowMs) return false;
+    }
+    if (boss.endTime) {
+      const endMs = Date.parse(boss.endTime);
+      if (Number.isFinite(endMs) && endMs <= nowMs) return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * Returns the earliest upcoming timestamp (`startTime` or `endTime` > `nowMs`) across a list of raid bosses,
+ * so the UI can arm a precision timer to refresh the rotation right when a boss enters or leaves.
+ */
+export function getNextRaidBoundaryMs(
+  bosses: ReadonlyArray<{ startTime?: string; endTime?: string }>,
+  nowMs: number = Date.now()
+): number | null {
+  if (!Array.isArray(bosses) || !Number.isFinite(nowMs)) return null;
+  let earliest: number | null = null;
+  for (const boss of bosses) {
+    for (const ts of [boss?.startTime, boss?.endTime]) {
+      if (!ts) continue;
+      const ms = Date.parse(ts);
+      if (Number.isFinite(ms) && ms > nowMs) {
+        if (earliest === null || ms < earliest) earliest = ms;
+      }
+    }
+  }
+  return earliest;
+}

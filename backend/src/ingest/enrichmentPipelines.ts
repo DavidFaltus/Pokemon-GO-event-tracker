@@ -274,7 +274,12 @@ export function enrichRaids(rawRaids: RawRaidInput[]): ScrapedRaidBoss[] {
         difficultyTier: counters?.difficultyTier || difficulty.difficultyTier,
         playersRecommended: counters?.playersRecommended || difficulty.playersRecommended,
         difficultyNotes: counters?.difficultyNotes || difficulty.difficultyNotes,
-        pokebattlerUrl: counters?.pokebattlerUrl || difficulty.pokebattlerUrl
+        pokebattlerUrl: counters?.pokebattlerUrl || difficulty.pokebattlerUrl,
+        ...(raw.startTime ? { startTime: raw.startTime } : {}),
+        ...(raw.endTime ? { endTime: raw.endTime } : {}),
+        ...(raw.eventID ? { eventID: raw.eventID } : {}),
+        ...(raw.eventName ? { eventName: raw.eventName } : {}),
+        ...(raw.rotationSource ? { rotationSource: raw.rotationSource } : {})
       };
     });
 

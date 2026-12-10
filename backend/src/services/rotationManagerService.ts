@@ -299,7 +299,14 @@ export function sanitizeAndEnrichRaids(
         types: asAny.types,
         boostedWeather: asAny.boostedWeather || asAny.weatherBoosts,
         combatPower: normalCp || boostedCp ? { normal: normalCp, boosted: boostedCp } : undefined,
-        image: asAny.image
+        image: asAny.image,
+        ...(typeof asAny.startTime === 'string' && asAny.startTime ? { startTime: asAny.startTime } : {}),
+        ...(typeof asAny.endTime === 'string' && asAny.endTime ? { endTime: asAny.endTime } : {}),
+        ...(typeof asAny.eventID === 'string' && asAny.eventID ? { eventID: asAny.eventID } : {}),
+        ...(typeof asAny.eventName === 'string' && asAny.eventName ? { eventName: asAny.eventName } : {}),
+        ...(typeof asAny.rotationSource === 'string' && asAny.rotationSource
+          ? { rotationSource: asAny.rotationSource }
+          : {})
       };
     });
 

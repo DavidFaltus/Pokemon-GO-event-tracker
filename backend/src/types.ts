@@ -239,6 +239,14 @@ export type RaidTier =
   | '1'
   | 'shadow-1';
 
+export type RaidRotationSource =
+  | 'official-event'
+  | 'live-json'
+  | 'both'
+  | 'monthly-schedule'
+  | 'custom'
+  | 'fallback';
+
 export interface ScrapedRaidBoss {
   name: string;
   tier: RaidTier;
@@ -257,6 +265,45 @@ export interface ScrapedRaidBoss {
   difficultyTier?: 'solo' | 'duo' | 'trio' | 'group' | 'hard-group';
   difficultyNotes?: { cs: string; en: string };
   pokebattlerUrl?: string;
+  startTime?: string;
+  endTime?: string;
+  eventID?: string;
+  eventName?: string;
+  rotationSource?: RaidRotationSource;
+}
+
+export interface ScheduledRaidWindow {
+  name: string;
+  tier: RaidTier;
+  canBeShiny: boolean;
+  startTime: string;
+  endTime?: string;
+  eventID?: string;
+  eventName?: string;
+  source: 'official-event' | 'monthly-schedule' | 'pokebattler-upcoming';
+}
+
+export interface RaidReconciliationDiffItem {
+  name: string;
+  tier: RaidTier;
+  reason: 'upstream-missing' | 'scheduled-active' | 'expired' | 'left-rotation';
+  startTime?: string;
+  endTime?: string;
+  eventID?: string;
+}
+
+export interface RaidReconciliationReport {
+  checkedAt: string;
+  upstreamSource: 'pokebattler' | 'pokemon-go-api' | 'cache' | 'override' | 'none';
+  upstreamCount: number;
+  previousCount: number;
+  activeCount: number;
+  matchedCount: number;
+  added: RaidReconciliationDiffItem[];
+  removed: RaidReconciliationDiffItem[];
+  upcoming: ScheduledRaidWindow[];
+  nextTransitionAt: string | null;
+  nextTransitionReason: string | null;
 }
 
 export interface MaxBattleBoss {
@@ -331,6 +378,11 @@ export interface RawRaidInput {
   };
   boostedWeather?: Array<string | { name: string; image?: string }>;
   image?: string;
+  startTime?: string;
+  endTime?: string;
+  eventID?: string;
+  eventName?: string;
+  rotationSource?: RaidRotationSource;
 }
 
 export interface RawEggInput {

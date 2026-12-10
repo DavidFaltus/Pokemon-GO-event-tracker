@@ -315,6 +315,61 @@ describe('Backend Scraper Utilities & Clean Rotation Parsers', () => {
       expect(JSON.stringify(bosses)).not.toContain('leekduck');
     });
 
+    it('scrapeRaidBosses merges official upper tiers with live Pokébattler lower and shadow tiers, replacing legacy defaults', async () => {
+      const now = Date.now();
+      const activeOfficialEvents: any[] = [
+        {
+          eventID: 'raid-rotation-5-regidrago',
+          name: 'Regidrago in 5-star Raid Battles',
+          eventType: 'raid-battles',
+          heading: 'Raid Battles',
+          link: 'https://pokemongo.com/en/news',
+          image: '',
+          start: new Date(now - 3600_000).toISOString(),
+          end: new Date(now + 3600_000).toISOString(),
+          extraData: { raidbattles: { bosses: [{ name: 'Regidrago', canBeShiny: true }] } }
+        },
+        {
+          eventID: 'raid-rotation-mega-slowbro',
+          name: 'Mega Slowbro in Mega Raids',
+          eventType: 'raid-battles',
+          heading: 'Raid Battles',
+          link: 'https://pokemongo.com/en/news',
+          image: '',
+          start: new Date(now - 3600_000).toISOString(),
+          end: new Date(now + 3600_000).toISOString(),
+          extraData: { raidbattles: { bosses: [{ name: 'Mega Slowbro', canBeShiny: true }] } }
+        }
+      ];
+
+      const bosses = await scrapeRaidBosses(activeOfficialEvents, {
+        liveCommunityRaidsOverride: [
+          { name: 'Regidrago', tier: '5', canBeShiny: true },
+          { name: 'Shadow Dialga', tier: 'shadow-5', canBeShiny: true },
+          { name: 'Pyukumuku', tier: '3', canBeShiny: true },
+          { name: 'Shadow Lapras', tier: 'shadow-3', canBeShiny: true },
+          { name: 'Alolan Diglett', tier: '1', canBeShiny: true },
+          { name: 'Shadow Dratini', tier: 'shadow-1', canBeShiny: true }
+        ]
+      });
+
+      const summary = bosses.map(b => `${b.name} (${b.tier})`);
+      expect(summary).toEqual([
+        'Regidrago (5)',
+        'Shadow Dialga (shadow-5)',
+        'Mega Slowbro (mega)',
+        'Pyukumuku (3)',
+        'Shadow Lapras (shadow-3)',
+        'Alolan Diglett (1)',
+        'Shadow Dratini (shadow-1)'
+      ]);
+      // Legacy default placeholders must be completely gone
+      expect(bosses.some(b => ['Machamp', 'Tyranitar', 'Beldum', 'Larvitar'].includes(b.name))).toBe(false);
+      // Every boss must have valid PokeAPI/CDN artwork and CP stats
+      expect(bosses.every(b => b.image.startsWith('http') && !b.image.includes('leekduck'))).toBe(true);
+      expect(bosses.every(b => typeof b.minCp === 'number' && typeof b.maxCp === 'number')).toBe(true);
+    });
+
     it('scrapeRocketLineups returns clean Giovanni, leaders, and grunts', async () => {
       const rocket = await scrapeRocketLineups();
       expect(rocket.giovanni.name).toBe('Giovanni');

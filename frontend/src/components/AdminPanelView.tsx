@@ -957,6 +957,8 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   // Raid management state
   const [liveRaidBosses, setLiveRaidBosses] = useState<any[]>([]);
   const [raidOverrides, setRaidOverrides] = useState<any[]>([]);
+  const [raidReconciliation, setRaidReconciliation] = useState<any | null>(null);
+  const [raidTimerArmedFor, setRaidTimerArmedFor] = useState<string | null>(null);
   const [raidsLoading, setRaidsLoading] = useState<boolean>(false);
   const [raidsRefreshing, setRaidsRefreshing] = useState<boolean>(false);
   const [raidMsg, setRaidMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -1220,6 +1222,8 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         const data = await res.json();
         setLiveRaidBosses(data.live || []);
         setRaidOverrides(data.overrides || []);
+        setRaidReconciliation(data.reconciliation || null);
+        setRaidTimerArmedFor(data.timerArmedFor || null);
       }
     } catch (err: any) {
       setRaidMsg({ type: 'error', text: err.message });
@@ -2323,14 +2327,25 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
     setRaidsRefreshing(true);
     setRaidMsg(null);
     try {
-      const res = await apiFetch('/api/admin/raids/refresh', {
+      const res = await apiFetch('/api/admin/raids/reconcile', {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
       if (res.ok && data.success) {
         setLiveRaidBosses(data.live || []);
-        setRaidMsg({ type: 'success', text: lang === 'cs' ? 'Raid bossové byli úspěšně aktualizováni!' : 'Raid bosses successfully refreshed!' });
+        if (Array.isArray(data.overrides)) setRaidOverrides(data.overrides);
+        setRaidReconciliation(data.reconciliation || null);
+        setRaidTimerArmedFor(data.timerArmedFor || null);
+        const addedCount = data.reconciliation?.added?.length ?? 0;
+        const removedCount = data.reconciliation?.removed?.length ?? 0;
+        setRaidMsg({
+          type: 'success',
+          text:
+            lang === 'cs'
+              ? `Raid bossové porovnáni a synchronizováni (${data.live?.length ?? 0} aktivních, +${addedCount} doplněno, -${removedCount} odstraněno).`
+              : `Raid bosses reconciled & synced (${data.live?.length ?? 0} active, +${addedCount} added, -${removedCount} removed).`
+        });
       } else {
         setRaidMsg({ type: 'error', text: data.error || 'Failed to refresh raids' });
       }
@@ -4042,6 +4057,68 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
               </button>
             </div>
           </div>
+
+          {/* Live JSON Reconciliation & Scheduled Timer Panel */}
+          {raidReconciliation && (
+            <div
+              style={{
+                background: 'rgba(56, 189, 248, 0.06)',
+                border: '1px solid rgba(56, 189, 248, 0.22)',
+                borderRadius: '14px',
+                padding: '14px 18px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+                fontSize: '0.82rem'
+              }}
+            >
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                    {lang === 'cs' ? 'Live JSON Sync & Časovače:' : 'Live JSON Sync & Timers:'}
+                  </span>
+                  <span style={{ padding: '2px 8px', borderRadius: '999px', background: 'rgba(168,85,247,0.18)', color: '#d8b4fe', fontWeight: 700, fontSize: '0.72rem' }}>
+                    {String(raidReconciliation.upstreamSource || 'none').toUpperCase()} ({raidReconciliation.upstreamCount ?? 0})
+                  </span>
+                  <span style={{ padding: '2px 8px', borderRadius: '999px', background: 'rgba(34,197,94,0.16)', color: '#4ade80', fontWeight: 700, fontSize: '0.72rem' }}>
+                    +{raidReconciliation.added?.length ?? 0} {lang === 'cs' ? 'doplněno' : 'added'}
+                  </span>
+                  <span style={{ padding: '2px 8px', borderRadius: '999px', background: 'rgba(239,68,68,0.16)', color: '#f87171', fontWeight: 700, fontSize: '0.72rem' }}>
+                    -{raidReconciliation.removed?.length ?? 0} {lang === 'cs' ? 'odstraněno' : 'removed'}
+                  </span>
+                </div>
+                {raidReconciliation.nextTransitionAt && (
+                  <span style={{ color: '#7dd3fc', fontWeight: 600, fontSize: '0.76rem' }}>
+                    ⏰ {lang === 'cs' ? 'Další automatická změna:' : 'Next auto-transition:'}{' '}
+                    {new Date(raidReconciliation.nextTransitionAt).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}
+                    {raidReconciliation.nextTransitionReason ? ` (${raidReconciliation.nextTransitionReason})` : ''}
+                    {raidTimerArmedFor ? ' ✓' : ''}
+                  </span>
+                )}
+              </div>
+
+              {Array.isArray(raidReconciliation.upcoming) && raidReconciliation.upcoming.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                  <strong style={{ color: 'var(--text-secondary)' }}>
+                    {lang === 'cs' ? 'Naplánované nadcházející:' : 'Scheduled upcoming:'}
+                  </strong>
+                  {raidReconciliation.upcoming.slice(0, 6).map((up: any, i: number) => (
+                    <span
+                      key={`${up.name}-${up.tier}-${i}`}
+                      style={{
+                        padding: '2px 7px',
+                        borderRadius: '6px',
+                        background: 'rgba(255,255,255,0.05)',
+                        border: '1px solid var(--border-color)'
+                      }}
+                    >
+                      {up.name} ({String(up.tier).toUpperCase()}) · {String(up.startTime || '').slice(0, 10)}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Status Message */}
           {raidMsg && (

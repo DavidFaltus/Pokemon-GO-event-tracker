@@ -987,3 +987,24 @@ body.light-mode .max-event-link:hover {
   background: rgba(236, 72, 153, 0.16) !important;
   color: #9d174d !important;
 }
+
+/* Raid Boss Rotation Countdown Badge */
+.raid-boss-timer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  border-radius: 4px;
+  background-color: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+body.light-mode .raid-boss-timer-badge {
+  background-color: rgba(2, 132, 199, 0.08) !important;
+  border-color: rgba(2, 132, 199, 0.24) !important;
+  color: #0369a1 !important;
+}
