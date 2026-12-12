@@ -6,21 +6,34 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Production stage
+# Production dependencies stage
+FROM node:22-alpine AS prod-deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+# Production stage (strip npm/yarn/corepack so bundled package-manager CVEs are excluded)
 FROM node:22-alpine
 WORKDIR /app
 
-# Create non-root user for security
-RUN addgroup -g 1001 -S appgroup && adduser -S appuser -u 1001 -G appgroup
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules/npm \
+            /usr/local/lib/node_modules/corepack \
+            /usr/local/bin/npm \
+            /usr/local/bin/npx \
+            /usr/local/bin/corepack \
+            /opt/yarn* \
+  && addgroup -g 1001 -S appgroup \
+  && adduser -S appuser -u 1001 -G appgroup
 
-COPY package*.json ./
-RUN npm ci --only=production && npm cache clean --force
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/app.html ./dist/app.html
-COPY --from=builder /app/data ./data
+COPY --from=prod-deps --chown=appuser:appgroup /app/package.json ./package.json
+COPY --from=prod-deps --chown=appuser:appgroup /app/node_modules ./node_modules
+COPY --from=builder --chown=appuser:appgroup /app/dist ./dist
+COPY --from=builder --chown=appuser:appgroup /app/app.html ./dist/app.html
+COPY --from=builder --chown=appuser:appgroup /app/data ./data
 
 # Ensure cache directory exists and set ownership for appuser
-RUN mkdir -p /app/.cache /app/dist && chown -R appuser:appgroup /app
+RUN mkdir -p /app/.cache && chown -R appuser:appgroup /app/.cache
 
 # Switch to non-root user
 USER appuser
