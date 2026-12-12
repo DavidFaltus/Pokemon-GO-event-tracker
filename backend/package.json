@@ -5,16 +5,16 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "generate:rankings": "ts-node src/scripts/generateRankings.ts",
-    "generate:meta-index": "ts-node src/scripts/generateUnifiedMeta.ts",
+    "generate:rankings": "tsx src/scripts/generateRankings.ts",
+    "generate:meta-index": "tsx src/scripts/generateUnifiedMeta.ts",
     "test": "vitest run src/",
     "start": "node dist/index.js",
-    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
-    "generate:pokedex": "ts-node src/scripts/generatePokedexCatalog.ts",
-    "generate:pokedex-descriptions": "ts-node src/scripts/generatePokedexDescriptions.ts",
-    "generate:pokedle": "ts-node src/scripts/generatePokedleData.ts",
-    "sync:contests": "ts-node src/scripts/syncContestsFromProd.ts",
-    "test:vision": "ts-node src/scripts/testRealVisionOcr.ts"
+    "dev": "tsx watch src/index.ts",
+    "generate:pokedex": "tsx src/scripts/generatePokedexCatalog.ts",
+    "generate:pokedex-descriptions": "tsx src/scripts/generatePokedexDescriptions.ts",
+    "generate:pokedle": "tsx src/scripts/generatePokedleData.ts",
+    "sync:contests": "tsx src/scripts/syncContestsFromProd.ts",
+    "test:vision": "tsx src/scripts/testRealVisionOcr.ts"
   },
   "keywords": [],
   "author": "",
@@ -33,7 +33,7 @@
     "@types/express": "^4.17.21",
     "@types/node": "^20.14.9",
     "@types/node-cron": "^3.0.11",
-    "ts-node-dev": "^2.0.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.5.2",
     "vitest": "^4.1.10"
   },
