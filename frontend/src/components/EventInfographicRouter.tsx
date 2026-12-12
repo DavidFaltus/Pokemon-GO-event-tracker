@@ -48,8 +48,56 @@ export type InfographicArchetype =
  * and AdminPanelView. Explicitly keeps `hatch-day`, `research-day`, `catch-mastery`,
  * `pokemon-go-tour`, `go-fest`, and general events on `special-event` (`EventInfographic`).
  */
+export function isMultiFeatureCommunityDay(
+  event: Pick<EventData, 'eventType' | 'name' | 'eventID'> & {
+    start?: string;
+    end?: string;
+    summaryArchetype?: string;
+    extraData?: any;
+  },
+  specialDetails?: any
+): boolean {
+  const rawName = typeof event.name === 'string' ? event.name : '';
+  const name = rawName.toLowerCase();
+  const id = (event.eventID || '').toLowerCase();
+
+  if (
+    specialDetails?.daySchedules?.length >= 2 ||
+    event.extraData?.summaryPreview?.daySummaries?.length >= 2 ||
+    specialDetails?.spawns?.length >= 4 ||
+    specialDetails?.featuredAttacks?.length >= 4 ||
+    specialDetails?.summaryArchetype === 'festival' ||
+    event.summaryArchetype === 'festival' ||
+    event.extraData?.summaryPreview?.summaryArchetype === 'festival'
+  ) {
+    return true;
+  }
+
+  // Multi-day Community Day (e.g. December Community Day weekend)
+  if (event.start && event.end) {
+    const startMs = Date.parse(event.start);
+    const endMs = Date.parse(event.end);
+    if (!Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs - startMs >= 20 * 60 * 60 * 1000) {
+      return true;
+    }
+  }
+
+  // Recap / month-only title without a single featured species (e.g. "December Community Day 2026")
+  if (/\bdecember\b/.test(name) || id.includes('december')) {
+    return true;
+  }
+
+  return false;
+}
+
 export function resolveInfographicArchetype(
-  event: Pick<EventData, 'eventType' | 'name' | 'eventID'>
+  event: Pick<EventData, 'eventType' | 'name' | 'eventID'> & {
+    start?: string;
+    end?: string;
+    summaryArchetype?: string;
+    extraData?: any;
+  },
+  specialDetails?: any
 ): InfographicArchetype {
   const type = (event.eventType || '').toLowerCase().trim();
   const rawName = typeof event.name === 'string' ? event.name : '';
@@ -59,9 +107,9 @@ export function resolveInfographicArchetype(
     return 'spotlight';
   }
 
-  // Strictly Community Day only — NEVER route hatch-day or research-day here
+  // Strictly single-Pokémon Community Day -> community-day; multi-day/recap CD -> special-event (EventInfographic)
   if (type === 'community-day' || name.includes('community day')) {
-    return 'community-day';
+    return isMultiFeatureCommunityDay(event, specialDetails) ? 'special-event' : 'community-day';
   }
 
   // Team GO Rocket Takeover / Rocket events (before generic raid check so "Taken Over" routes properly)
@@ -134,6 +182,7 @@ export interface EventInfographicRouterProps {
   events?: EventData[];
   showRaidTabs?: boolean;
   isAdmin?: boolean;
+  initialDayIndex?: number | null;
 }
 
 export const EventInfographicRouter: React.FC<EventInfographicRouterProps> = ({
@@ -144,14 +193,23 @@ export const EventInfographicRouter: React.FC<EventInfographicRouterProps> = ({
   events,
   showRaidTabs = false,
   isAdmin = false,
+  initialDayIndex = null,
 }) => {
-  const archetype = resolveInfographicArchetype(event);
+  const archetype = resolveInfographicArchetype(event, specialDetails);
 
   switch (archetype) {
     case 'spotlight':
       return <SpotlightInfographic event={event} lang={lang} timezone={timezone} isAdmin={isAdmin} />;
     case 'community-day':
-      return <CommunityDayInfographic event={event} lang={lang} timezone={timezone} isAdmin={isAdmin} />;
+      return (
+        <CommunityDayInfographic
+          event={event}
+          lang={lang}
+          timezone={timezone}
+          specialDetails={specialDetails}
+          isAdmin={isAdmin}
+        />
+      );
     case 'raid':
       return (
         <RaidInfographic
@@ -185,6 +243,7 @@ export const EventInfographicRouter: React.FC<EventInfographicRouterProps> = ({
           timezone={timezone}
           specialDetails={specialDetails}
           isAdmin={isAdmin}
+          initialDayIndex={initialDayIndex}
         />
       );
   }

@@ -12,7 +12,7 @@ import { findPokemonMeta } from '../data/pokemonMeta';
 import { useDynamicEventDetails } from '../hooks/useDynamicEventDetails';
 import { Calendar, ExternalLink, Star, Sparkles, Gift, Leaf, Search, Swords, Flame, RefreshCw, Plus, Check, Image as ImageIcon, LayoutList, Share2 } from 'lucide-react';
 import { CounterItem, WeatherIcon } from './CounterItem';
-import { resolveImage, handlePokemonImageError, getBasePokemonName, getBasePokemonNames, getPokemonIconUrl } from '../utils/imageResolver';
+import { resolveImage, handlePokemonImageError, getBasePokemonName, getBasePokemonNames, getPokemonIconUrl, extractEventPokemonNames } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import { getRegionalInfo } from '../utils/regionalHelper';
 const DirectRaidFilterBox = dynamic(() => import('./DirectRaidFilterBox').then(m => ({ default: m.DirectRaidFilterBox })), { ssr: false });
@@ -272,6 +272,7 @@ interface EventCardProps {
   priority?: boolean;
   ssrSpecialDetails?: any;
   hideStandaloneLink?: boolean;
+  initialDayIndex?: number | null;
   onOpenFilterGenerator?: (bossName?: string) => void;
   onToggleExpand?: (eventID: string, expanded: boolean) => void;
 }
@@ -285,6 +286,7 @@ export const EventCard: React.FC<EventCardProps> = ({
   priority,
   ssrSpecialDetails,
   hideStandaloneLink,
+  initialDayIndex = null,
   onOpenFilterGenerator,
   onToggleExpand
 }) => {
@@ -703,6 +705,7 @@ export const EventCard: React.FC<EventCardProps> = ({
                 lang={lang}
                 timezone={timezone}
                 specialDetails={specialDetails}
+                initialDayIndex={initialDayIndex}
               />
             </div>
 
@@ -760,16 +763,25 @@ export const EventCard: React.FC<EventCardProps> = ({
             {(() => {
               const summaryPreview = event.extraData?.summaryPreview;
               const previewMons = summaryPreview?.featuredPokemon || [];
-              const useMultiBoss =
-                event.eventType?.toLowerCase().includes('spotlight') ||
+              const hasMultiDaySummaries = Array.isArray(summaryPreview?.daySummaries) && summaryPreview.daySummaries.length >= 2;
+              const extractedTitleNames = extractEventPokemonNames({
+                name: event.name,
+                eventType: event.eventType,
+                extraData: { bosses }
+              });
+              const isCommunityDay =
                 event.eventType?.toLowerCase().includes('community') ||
-                event.eventType?.toLowerCase().includes('max-monday') ||
-                event.eventType?.toLowerCase().includes('max-battle') ||
-                event.name?.toLowerCase().includes('spotlight') ||
-                event.name?.toLowerCase().includes('community') ||
-                event.name?.toLowerCase().includes('max monday') ||
-                event.name?.toLowerCase().includes('max battle') ||
-                bosses.length > 1;
+                event.name?.toLowerCase().includes('community');
+              const useMultiBoss =
+                (event.eventType?.toLowerCase().includes('spotlight') ||
+                  (isCommunityDay && !hasMultiDaySummaries && extractedTitleNames.length === 1 && previewMons.length <= 1) ||
+                  event.eventType?.toLowerCase().includes('max-monday') ||
+                  event.eventType?.toLowerCase().includes('max-battle') ||
+                  event.name?.toLowerCase().includes('spotlight') ||
+                  event.name?.toLowerCase().includes('max monday') ||
+                  event.name?.toLowerCase().includes('max battle') ||
+                  bosses.length > 1) &&
+                (extractedTitleNames.length > 0 || previewMons.length === 0);
 
               if (useMultiBoss) {
                 return (
@@ -871,6 +883,21 @@ export const EventCard: React.FC<EventCardProps> = ({
               </span>
               <span className="time-countdown">{timeLeftStr}</span>
             </div>
+            {Array.isArray(event.extraData?.summaryPreview?.daySummaries) &&
+              event.extraData!.summaryPreview!.daySummaries.length >= 2 && (
+                <div className="event-card-day-pills">
+                  {event.extraData!.summaryPreview!.daySummaries.slice(0, 3).map((d) => {
+                    const dayLabel = d.label ? getLocalizedText(d.label, lang) : `Day ${d.dayIndex}`;
+                    const hrs = d.startTime && d.endTime ? ` ${d.startTime}–${d.endTime}` : '';
+                    return (
+                      <span key={d.dayIndex} className="event-card-day-pill">
+                        {dayLabel}
+                        {hrs}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
             {Array.isArray(event.extraData?.summaryPreview?.topBonuses) &&
               event.extraData!.summaryPreview!.topBonuses.length > 0 && (
                 <div className="event-card-preview-bonuses">
@@ -881,7 +908,7 @@ export const EventCard: React.FC<EventCardProps> = ({
                       lang={lang}
                       compact={true}
                       theme="web"
-                      showTier={false}
+                      showTier={b.tier === 'deluxe' || b.tier === 'ticket'}
                     />
                   ))}
                 </div>

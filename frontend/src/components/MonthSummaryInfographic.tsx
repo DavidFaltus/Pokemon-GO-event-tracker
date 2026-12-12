@@ -2,8 +2,15 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { useInfographicExport } from '../hooks/useInfographicExport';
 import { Download, Calendar, ArrowLeft, ArrowRight, Check, Copy, RefreshCw, FileText } from 'lucide-react';
 import type { EventData } from './EventCard';
+import { getLocalizedText } from './EventCard';
+import type { EventDaySummary } from '../types';
 import type { Language } from '../data/translations';
-import { resolveImage, handlePokemonImageError, getPokemonIconUrl } from '../utils/imageResolver';
+import {
+  extractEventPokemonNames,
+  resolveImage,
+  handlePokemonImageError,
+  getPokemonIconUrl
+} from '../utils/imageResolver';
 import { API_BASE_URL } from '../config';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { EditableText, EditableImage, EditToolbar } from './InfographicEditable';
@@ -31,31 +38,23 @@ interface MonthSummaryInfographicProps {
 const MONTH_NAMES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /**
- * Extracts a clean Pokemon name from various event titles.
+ * Resolves a verified Pokémon species name ONLY via summaryPreview or Pokédex-validated extractor
+ * (NEVER blind first-word guessing like "winter" or "december").
  */
-const extractPokemonNameFromTitle = (title: string): string | null => {
-  const clean = title.toLowerCase();
-  const words = clean
-    .replace(/spotlight hour/g, '')
-    .replace(/community day/g, '')
-    .replace(/raid hour/g, '')
-    .replace(/raid day/g, '')
-    .replace(/max monday/g, '')
-    .replace(/dynamax/g, '')
-    .replace(/gigantamax/g, '')
-    .replace(/mega/g, '')
-    .replace(/shadow/g, '')
-    .replace(/rotation/g, '')
-    .replace(/raids/g, '')
-    .replace(/raid/g, '')
-    .replace(/ticket/g, '')
-    .replace(/bounty/g, '')
-    .replace(/[^a-z\s-]/g, '')
-    .trim()
-    .split(/\s+/);
+const resolveVerifiedEventPokemon = (
+  item: EventData,
+  daySummary?: EventDaySummary
+): { name: string; image?: string } | null => {
+  const dayMon = daySummary?.featuredPokemon?.[0];
+  if (dayMon?.name) return { name: dayMon.name, image: dayMon.image };
 
-  const candidate = words.find(w => w.length > 2);
-  return candidate || null;
+  const previewMon = item.extraData?.summaryPreview?.featuredPokemon?.[0];
+  if (previewMon?.name) return { name: previewMon.name, image: previewMon.image };
+
+  const extracted = extractEventPokemonNames(item);
+  if (extracted.length > 0) return { name: extracted[0] };
+
+  return null;
 };
 
 /**
@@ -120,8 +119,9 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   const categorized = categorizeMonthlyEvents(monthlyFilteredEvents);
 
   const slides = [
-    { key: 'communityDays', data: categorized.communityDays, theme: 'green', title: 'Community Days & Major Events' },
-    { key: 'raids', data: categorized.raids, theme: 'blue', title: 'Legendary & Mega Raids' },
+    { key: 'communityDays', data: categorized.communityDays, theme: 'green', title: lang === 'cs' ? 'Community Days & Hlavní dny' : 'Community Days & Major Events' },
+    { key: 'specialEvents', data: categorized.specialEvents, theme: 'gold', title: lang === 'cs' ? 'Speciální eventy & Festivaly' : lang === 'ja' ? 'スペシャルイベント＆フェス' : lang === 'ru' ? 'Особые события и фестивали' : 'Special Events & Festivals' },
+    { key: 'raids', data: categorized.raids, theme: 'blue', title: lang === 'cs' ? 'Legendární & Mega Raidy' : 'Legendary & Mega Raids' },
     { key: 'spotlights', data: categorized.spotlights, theme: 'orange', title: 'Spotlight Hours' },
     { key: 'raidHours', data: categorized.raidHours, theme: 'blue', title: 'Raid Hours' },
     { key: 'dynamax', data: categorized.dynamax, theme: 'red', title: 'Dynamax Battles' }
@@ -144,15 +144,21 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
     return `${MONTH_NAMES_EN[dateObj.getMonth()].slice(0, 3)} ${dateObj.getDate()}`;
   };
 
-  const formatEventTime = (startStr: string, endStr: string) => {
+  const formatEventTime = (startStr: string, endStr: string, daySummary?: EventDaySummary) => {
+    if (daySummary?.startTime && daySummary?.endTime) {
+      return `${daySummary.startTime} – ${daySummary.endTime}`;
+    }
     const s = new Date(startStr);
     const e = new Date(endStr);
-    
+
     const durationMs = e.getTime() - s.getTime();
     const isSingleDay = durationMs < (24 * 60 * 60 * 1000);
-    
+
     if (isSingleDay) {
       const formatTimePart = (d: Date) => {
+        if (lang === 'cs' || lang === 'ru' || lang === 'ja') {
+          return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
+        }
         let hrs = d.getHours();
         const mins = d.getMinutes().toString().padStart(2, '0');
         const ampm = hrs >= 12 ? 'PM' : 'AM';
@@ -165,10 +171,10 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
     return null;
   };
 
-  const getEventVisualSrc = (item: EventData) => {
-    const pokemonName = extractPokemonNameFromTitle(item.name);
-    if (pokemonName) {
-      return getPokemonDbUrl(pokemonName);
+  const getEventVisualSrc = (item: EventData, daySummary?: EventDaySummary) => {
+    const mon = resolveVerifiedEventPokemon(item, daySummary);
+    if (mon) {
+      return mon.image ? resolveImage(mon.image, item.eventType, mon.name) : getPokemonDbUrl(mon.name);
     }
     return resolveImage(item.image, item.eventType, item.name);
   };
@@ -180,12 +186,16 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
         .filter(day => day.event)
         .map(day => {
           const dStr = `${day.dayName.slice(0, 3)} (${day.date.getDate()}.${day.date.getMonth() + 1}.)`;
-          const evName = cleanEventName(day.event!.name);
+          const baseName = day.event!.localizedName?.[lang]?.trim() || cleanEventName(day.event!.name);
+          const dayTag = day.daySummary ? ` (${getLocalizedText(day.daySummary.label, lang) || `Day ${day.daySummary.dayIndex}`})` : '';
           const bonus = getSpotlightBonus(day.event!);
           const bonusStr = bonus ? ` [${bonus}]` : '';
-          const time = formatEventTime(day.event!.start, day.event!.end);
+          const time = formatEventTime(day.event!.start, day.event!.end, day.daySummary);
           const timeStr = time ? ` • ${time}` : '';
-          return `🗓️ ${dStr}: ${evName}${timeStr}${bonusStr}`;
+          const secondaryName = day.secondaryEvent
+            ? ` + ${day.secondaryEvent.localizedName?.[lang]?.trim() || cleanEventName(day.secondaryEvent.name)}`
+            : '';
+          return `🗓️ ${dStr}: ${baseName}${dayTag}${timeStr}${bonusStr}${secondaryName}`;
         });
 
       const eventsFormatted = activeEventsList.length > 0
@@ -210,8 +220,12 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
       const categoryHighlights: string[] = [];
 
       if (categorized.communityDays.events.length > 0) {
-        const names = categorized.communityDays.events.map(e => `• ${cleanEventName(e.name)} (${formatDateShort(new Date(e.start))})`).join('\n');
+        const names = categorized.communityDays.events.map(e => `• ${e.localizedName?.[lang]?.trim() || cleanEventName(e.name)} (${formatDateShort(new Date(e.start))})`).join('\n');
         categoryHighlights.push(lang === 'cs' ? `🌟 Community Days & Speciální dny:\n${names}` : `🌟 Community Days & Special Events:\n${names}`);
+      }
+      if (categorized.specialEvents.events.length > 0) {
+        const names = categorized.specialEvents.events.map(e => `• ${e.localizedName?.[lang]?.trim() || cleanEventName(e.name)} (${formatDateShort(new Date(e.start))} – ${formatDateShort(new Date(e.end))})`).join('\n');
+        categoryHighlights.push(lang === 'cs' ? `🎉 Speciální eventy & Festivaly:\n${names}` : `🎉 Special Events & Festivals:\n${names}`);
       }
       if (categorized.raids.events.length > 0) {
         const names = categorized.raids.events.map(e => `• ${cleanEventName(e.name)} (${formatDateShort(new Date(e.start))} – ${formatDateShort(new Date(e.end))})`).join('\n');
@@ -323,10 +337,10 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   const currentSlide = slides[monthlySlideIndex];
 
   const renderSingleEventDetail = (item: EventData, key: string) => {
-    const pokemonName = extractPokemonNameFromTitle(item.name);
-    const normalUrl = pokemonName ? getPokemonDbUrl(pokemonName, false) : resolveImage(item.image, item.eventType, item.name);
-    const shinyUrl = pokemonName ? getPokemonDbUrl(pokemonName, true) : null;
-    const cleanedName = cleanEventName(item.name);
+    const mon = resolveVerifiedEventPokemon(item);
+    const normalUrl = getEventVisualSrc(item);
+    const shinyUrl = mon ? getPokemonDbUrl(mon.name, true) : null;
+    const cleanedName = item.localizedName?.[lang]?.trim() || cleanEventName(item.name);
     const dateRangeStr = `${formatDateShort(new Date(item.start))} - ${formatDateShort(new Date(item.end))}`;
     const eventTime = formatEventTime(item.start, item.end);
 
@@ -557,7 +571,17 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
             {summaryMode === 'weekly' ? (
               <div className={`weekly-timeline-grid days-count-${weeklyTimeline.length}`}>
                 {weeklyTimeline.map((day, idx) => {
-                  const eventTime = formatEventTime(day.event!.start, day.event!.end);
+                  const eventTime = formatEventTime(day.event!.start, day.event!.end, day.daySummary);
+                  const displayEvTitle = day.event!.localizedName?.[lang]?.trim() || cleanEventName(day.event!.name);
+                  const dayLabelSuffix = day.daySummary
+                    ? ` • ${getLocalizedText(day.daySummary.label, lang) || `Day ${day.daySummary.dayIndex}`}`
+                    : '';
+                  const secondaryTitle = day.secondaryEvent
+                    ? day.secondaryEvent.localizedName?.[lang]?.trim() || cleanEventName(day.secondaryEvent.name)
+                    : '';
+                  const secondaryTime = day.secondaryEvent
+                    ? formatEventTime(day.secondaryEvent.start, day.secondaryEvent.end, day.secondaryDaySummary)
+                    : null;
                   return (
                     <div 
                       key={idx} 
@@ -571,14 +595,22 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                       <div className="event-info">
                         <div className="event-badge-type">
                           <EdText fKey={`day_${idx}_badge`}>{getEventBadgeLabel(day.event!)}</EdText>
+                          {dayLabelSuffix && <span className="event-day-tag">{dayLabelSuffix}</span>}
                           {eventTime && <span className="event-hours-range"> {' • '} <EdText fKey={`day_${idx}_time`} inline>{eventTime}</EdText></span>}
                         </div>
-                        <span className="event-title-text"><EdText fKey={`day_${idx}_event_name`}>{cleanEventName(day.event!.name)}</EdText></span>
+                        <span className="event-title-text"><EdText fKey={`day_${idx}_event_name`}>{displayEvTitle}</EdText></span>
                         {renderSpotlightBonusSubline(day.event!, `day_${idx}`)}
+                        {secondaryTitle && (
+                          <div className="weekly-secondary-event-pill">
+                            <span className="secondary-plus">+</span>
+                            <span className="secondary-name">{secondaryTitle}</span>
+                            {secondaryTime && <span className="secondary-time">• {secondaryTime}</span>}
+                          </div>
+                        )}
                       </div>
 
                       <div className="event-visual">
-                        <EdImg fKey={`day_${idx}_img`} src={getEventVisualSrc(day.event!)} alt={day.event!.name} className="event-visual-icon" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, day.event!.name)} />
+                        <EdImg fKey={`day_${idx}_img`} src={getEventVisualSrc(day.event!, day.daySummary)} alt={day.event!.name} className="event-visual-icon" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(day.event!, day.daySummary)?.name || day.event!.name)} />
                       </div>
                     </div>
                   );
@@ -597,14 +629,14 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                         return (
                           <div key={item.eventID} className="monthly-event-card">
                             <div className="card-image-holder">
-                              <EdImg fKey={`slide_event_${item.eventID}_img`} src={getEventVisualSrc(item)} alt={item.name} className="card-main-image" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, item.name)} />
+                              <EdImg fKey={`slide_event_${item.eventID}_img`} src={getEventVisualSrc(item)} alt={item.name} className="card-main-image" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(item)?.name || item.name)} />
                             </div>
                             <div className="card-text-holder">
                               <span className="card-date-badge">
                                 <EdText fKey={`slide_event_${item.eventID}_date`}>{dateRangeStr}</EdText>
                                 {eventTime && <span className="event-hours-range"> {' • '} <EdText fKey={`slide_event_${item.eventID}_time`} inline>{eventTime}</EdText></span>}
                               </span>
-                              <h4 className="card-event-name"><EdText fKey={`slide_event_${item.eventID}_name`}>{cleanEventName(item.name)}</EdText></h4>
+                              <h4 className="card-event-name"><EdText fKey={`slide_event_${item.eventID}_name`}>{item.localizedName?.[lang]?.trim() || cleanEventName(item.name)}</EdText></h4>
                               {renderSpotlightBonusSubline(item, `slide_event_${item.eventID}`)}
                             </div>
                           </div>

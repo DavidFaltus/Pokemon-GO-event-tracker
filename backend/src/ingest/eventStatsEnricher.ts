@@ -3,6 +3,8 @@ import path from 'path';
 import type {
   BonusCategory,
   EventData,
+  EventDaySchedule,
+  EventDaySummary,
   EventScope,
   EventSummaryPreview,
   EventValueMeter,
@@ -27,7 +29,7 @@ import {
 } from './pokemonStatsEngine';
 import { evaluateBonusImpact } from '../meta/bonusWeights';
 
-export const ENRICHMENT_VERSION = 2;
+export const ENRICHMENT_VERSION = 3;
 
 const CPM_LEVEL_50 = 0.84029999;
 
@@ -820,11 +822,12 @@ function buildCompactShortLabel(
 
 export function enrichBonusItem(
   bonus: SpecialEventBonus,
-  defaultTier: 'free' | 'ticket' | 'deluxe' = 'free'
+  defaultTier: 'free' | 'ticket' | 'deluxe' = 'free',
+  rawContextLine?: string
 ): SpecialEventBonus {
   const en = bonus.text?.en || bonus.text?.cs || '';
   const cs = bonus.text?.cs || en;
-  const combined = `${en} ${cs}`.toLowerCase();
+  const combined = `${en} ${cs} ${rawContextLine || ''}`.toLowerCase();
 
   const { category: detectedCategory, iconAsset: detectedIcon } = classifyBonusCategory(en, cs);
   const category = bonus.category || detectedCategory;
@@ -832,11 +835,15 @@ export function enrichBonusItem(
   const valueBadge = bonus.valueBadge || extractValueBadge(en, category);
 
   let tier: 'free' | 'ticket' | 'deluxe' = bonus.tier || defaultTier;
-  if (!bonus.tier) {
-    if (combined.includes('deluxe')) tier = 'deluxe';
-    else if (combined.includes('paid ticket') || combined.includes('ticket-exclusive') || combined.includes('ticket only')) {
-      tier = 'ticket';
-    }
+  if (combined.includes('deluxe')) {
+    tier = 'deluxe';
+  } else if (
+    combined.includes('paid ticket') ||
+    combined.includes('ticket-exclusive') ||
+    combined.includes('ticket only') ||
+    combined.includes('placeného lístku')
+  ) {
+    tier = 'ticket';
   }
 
   const shortLabel = buildCompactShortLabel(en, category, bonus.shortLabel);
@@ -998,7 +1005,14 @@ export function inferSummaryArchetype(
   if (eventType === 'team-go-rocket' || identity.includes('rocket') || identity.includes('taken-over')) {
     return 'rocket';
   }
-  if (eventType === 'community-day' || eventType === 'pokemon-spotlight-hour') {
+  if (eventType === 'community-day') {
+    const isMultiFeatureCd =
+      (details?.spawns?.length || 0) >= 4 ||
+      (details?.daySchedules?.length || 0) >= 2 ||
+      identity.includes('december');
+    return isMultiFeatureCd ? 'festival' : 'single-feature';
+  }
+  if (eventType === 'pokemon-spotlight-hour') {
     return 'single-feature';
   }
   if (
@@ -1183,7 +1197,7 @@ function clampMeter(val: number): 0 | 1 | 2 | 3 {
  */
 export function enrichSpecialEventDetails(
   details: SpecialEventDetails,
-  event?: Pick<EventData, 'eventID' | 'name' | 'eventType'>,
+  event?: Pick<EventData, 'eventID' | 'name' | 'eventType'> & { start?: string | null; end?: string | null },
   options?: {
     isNonEvolvingFn?: (pokemonName: string, moveName?: string) => boolean;
   }
@@ -1197,9 +1211,14 @@ export function enrichSpecialEventDetails(
     (out.featuredAttacks || []).map(a => a.pokemonName.toLowerCase().trim())
   );
 
-  // 1. Enrich Bonuses (main, paidTicket, goPass milestones)
+  // 1. Enrich Bonuses (main, paidTicket, goPass milestones) — include localizedBonuses context so "(GO Pass Deluxe)" is preserved
   if (Array.isArray(out.bonuses)) {
-    out.bonuses = out.bonuses.map(b => enrichBonusItem(b, 'free'));
+    const locEn = Array.isArray(out.localizedBonuses?.en) ? out.localizedBonuses!.en : [];
+    const locCs = Array.isArray(out.localizedBonuses?.cs) ? out.localizedBonuses!.cs : [];
+    out.bonuses = out.bonuses.map((b, idx) => {
+      const ctx = `${locEn[idx] || ''} ${locCs[idx] || ''}`.trim();
+      return enrichBonusItem(b, 'free', ctx);
+    });
   }
   if (out.paidTicket?.bonuses && Array.isArray(out.paidTicket.bonuses)) {
     out.paidTicket = {
@@ -1284,6 +1303,144 @@ export function enrichSpecialEventDetails(
   // 7. Enrich Featured Attacks (moveType + pokemonImage + acquisition)
   if (Array.isArray(out.featuredAttacks)) {
     out.featuredAttacks = out.featuredAttacks.map(att => enrichFeaturedAttack(att, isNonEvolving));
+  }
+
+  // 7b. Enrich or synthesize Day Schedules for multi-day repeated-window / multi-program events
+  const WEEKDAY_SHORT: Record<Language, string[]> = {
+    cs: ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'],
+    en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    ja: ['日', '月', '火', '水', '木', '金', '土'],
+    ru: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
+  };
+  const buildDefaultDayLabel = (dayIndex: number, dateIso: string): Record<Language, string> => {
+    const parts = dateIso.split('-').map(Number);
+    if (parts.length === 3 && !parts.some(Number.isNaN)) {
+      const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      const wd = d.getUTCDay();
+      const dayNum = parts[2];
+      const monthNum = parts[1];
+      return {
+        cs: `Den ${dayIndex} (${WEEKDAY_SHORT.cs[wd]} ${dayNum}. ${monthNum}.)`,
+        en: `Day ${dayIndex} (${WEEKDAY_SHORT.en[wd]} ${monthNum}/${dayNum})`,
+        ja: `${dayIndex}日目（${monthNum}/${dayNum} ${WEEKDAY_SHORT.ja[wd]}）`,
+        ru: `День ${dayIndex} (${WEEKDAY_SHORT.ru[wd]} ${dayNum}.${monthNum}.)`
+      };
+    }
+    return {
+      cs: `Den ${dayIndex}`,
+      en: `Day ${dayIndex}`,
+      ja: `${dayIndex}日目`,
+      ru: `День ${dayIndex}`
+    };
+  };
+
+  if (Array.isArray(out.daySchedules) && out.daySchedules.length >= 2) {
+    out.daySchedules = out.daySchedules.map((day, idx): EventDaySchedule => {
+      const dayIndex = typeof day.dayIndex === 'number' && day.dayIndex >= 1 ? day.dayIndex : idx + 1;
+      const dateStr = (day.date || '').slice(0, 10);
+      return {
+        ...day,
+        dayIndex,
+        date: dateStr,
+        label: day.label && day.label.en ? day.label : buildDefaultDayLabel(dayIndex, dateStr),
+        ...(Array.isArray(day.spawns) && day.spawns.length > 0
+          ? {
+              spawns: day.spawns.map(s => {
+                const meta = resolvePokemonStatSnapshot(s.name, 'wild') || undefined;
+                return {
+                  ...s,
+                  image: s.image || resolveCleanPokemonSprite(s.name, { isShiny: false }),
+                  isShinyAvailable: s.isShinyAvailable !== false,
+                  isHighPriority:
+                    Boolean(s.isHighPriority) ||
+                    Boolean(meta?.pve && (meta.pve.tier === 'S' || meta.pve.tier === 'A')) ||
+                    Boolean(meta?.pvp && meta.pvp.rank <= 50),
+                  ...(meta ? { meta } : {})
+                };
+              })
+            }
+          : {}),
+        ...(Array.isArray(day.raids) && day.raids.length > 0
+          ? {
+              raids: day.raids.map(group => ({
+                ...group,
+                list: Array.isArray(group.list)
+                  ? group.list.map(boss => {
+                      const meta = resolvePokemonStatSnapshot(boss.name, 'raid', { raidTier: group.tier }) || undefined;
+                      return {
+                        ...boss,
+                        image: boss.image || resolveCleanPokemonSprite(boss.name, { isShiny: false }),
+                        ...(meta ? { meta } : {})
+                      };
+                    })
+                  : []
+              }))
+            }
+          : {}),
+        ...(Array.isArray(day.eggs) && day.eggs.length > 0
+          ? {
+              eggs: day.eggs.map(group => ({
+                ...group,
+                contents: Array.isArray(group.contents)
+                  ? group.contents.map(egg => {
+                      const meta = resolvePokemonStatSnapshot(egg.name, 'egg') || undefined;
+                      return {
+                        ...egg,
+                        image: egg.image || resolveCleanPokemonSprite(egg.name, { isShiny: false }),
+                        ...(meta ? { meta } : {})
+                      };
+                    })
+                  : []
+              }))
+            }
+          : {}),
+        ...(Array.isArray(day.bonuses) && day.bonuses.length > 0
+          ? { bonuses: day.bonuses.map(b => enrichBonusItem(b, 'free')) }
+          : {}),
+        ...(Array.isArray(day.featuredAttacks) && day.featuredAttacks.length > 0
+          ? { featuredAttacks: day.featuredAttacks.map(att => enrichFeaturedAttack(att, isNonEvolving)) }
+          : {})
+      };
+    });
+  } else if (event?.start && event?.end) {
+    const et = (event.eventType || '').toLowerCase();
+    const idName = `${event.eventID || ''} ${event.name || ''}`.toLowerCase();
+    const isSplittableArchetype =
+      et === 'community-day' ||
+      et === 'go-fest' ||
+      et === 'pokemon-go-tour' ||
+      et === 'go-wild-area' ||
+      idName.includes('community day') ||
+      idName.includes('go fest') ||
+      idName.includes('go tour') ||
+      idName.includes('wild area');
+
+    const startDatePart = event.start.slice(0, 10);
+    const endDatePart = event.end.slice(0, 10);
+    const startTimePart = event.start.slice(11, 16);
+    const endTimePart = event.end.slice(11, 16);
+    const startMs = Date.parse(`${startDatePart}T00:00:00Z`);
+    const endMs = Date.parse(`${endDatePart}T00:00:00Z`);
+    const spanDays =
+      !Number.isNaN(startMs) && !Number.isNaN(endMs)
+        ? Math.round((endMs - startMs) / (24 * 60 * 60 * 1000)) + 1
+        : 1;
+
+    if (isSplittableArchetype && spanDays >= 2 && spanDays <= 3) {
+      const synthDays: EventDaySchedule[] = [];
+      for (let dIdx = 0; dIdx < spanDays; dIdx++) {
+        const dObj = new Date(startMs + dIdx * 24 * 60 * 60 * 1000);
+        const dateIso = dObj.toISOString().slice(0, 10);
+        synthDays.push({
+          dayIndex: dIdx + 1,
+          date: dateIso,
+          ...(startTimePart ? { startTime: startTimePart } : {}),
+          ...(endTimePart ? { endTime: endTimePart } : {}),
+          label: buildDefaultDayLabel(dIdx + 1, dateIso)
+        });
+      }
+      out.daySchedules = synthDays;
+    }
   }
 
   // 8. Collect ALL candidates for Priority Targets, Value Meter & Meta Picks
@@ -1586,11 +1743,19 @@ export function buildEventSummaryPreview(
     ...(details.paidTicket?.bonuses || [])
   ];
   const scoredBonuses = allBonuses
-    .map(b => ({
-      bonus: b,
-      weight: evaluateBonusImpact(b.text?.en || '', b.text?.cs || '').weight + (b.valueBadge ? 1 : 0)
-    }))
-    .sort((a, b) => b.weight - a.weight);
+    .map(b => {
+      const isPaidOrDeluxe = b.tier === 'deluxe' || b.tier === 'ticket';
+      return {
+        bonus: b,
+        isPaidOrDeluxe,
+        weight: evaluateBonusImpact(b.text?.en || '', b.text?.cs || '').weight + (b.valueBadge ? 1 : 0)
+      };
+    })
+    .sort((a, b) => {
+      // Always prefer FREE bonuses ahead of GO Pass Deluxe / Paid Ticket bonuses on feed cards
+      if (a.isPaidOrDeluxe !== b.isPaidOrDeluxe) return a.isPaidOrDeluxe ? 1 : -1;
+      return b.weight - a.weight;
+    });
 
   const topBonuses: EventSummaryPreview['topBonuses'] = [];
   const seenCat = new Set<string>();
@@ -1602,10 +1767,53 @@ export function buildEventSummaryPreview(
       ...(bonus.valueBadge ? { valueBadge: bonus.valueBadge } : {}),
       ...(bonus.iconAsset ? { iconAsset: bonus.iconAsset } : {}),
       ...(bonus.shortLabel ? { shortLabel: bonus.shortLabel } : {}),
-      ...(bonus.category ? { category: bonus.category } : {})
+      ...(bonus.category ? { category: bonus.category } : {}),
+      ...(bonus.tier ? { tier: bonus.tier } : {})
     });
     if (topBonuses.length >= 2) break;
   }
+
+  // Project lightweight per-day summaries when multi-day daySchedules exist
+  const daySummaries: EventDaySummary[] | undefined =
+    Array.isArray(details.daySchedules) && details.daySchedules.length >= 2
+      ? details.daySchedules.map((day, idx) => {
+          const dayMons: EventDaySummary['featuredPokemon'] = [];
+          const daySeen = new Set<string>();
+          const pushDayMon = (name: string, image?: string, isShinyAvailable?: boolean) => {
+            const k = (name || '').toLowerCase().trim();
+            if (!k || daySeen.has(k) || dayMons.length >= 3) return;
+            daySeen.add(k);
+            dayMons.push({
+              name,
+              image: image || resolveCleanPokemonSprite(name, { isShiny: false }),
+              ...(isShinyAvailable ? { isShinyAvailable: true } : {})
+            });
+          };
+          for (const g of day.raids || []) {
+            for (const b of g.list || []) pushDayMon(b.name, b.image, b.canBeShiny);
+          }
+          for (const s of day.spawns || []) {
+            pushDayMon(s.name, s.image, s.isShinyAvailable);
+          }
+          for (const a of day.featuredAttacks || []) {
+            pushDayMon(a.pokemonName, a.pokemonImage, false);
+          }
+          for (const g of day.eggs || []) {
+            for (const e of g.contents || []) pushDayMon(e.name, e.image, e.isShinyAvailable);
+          }
+          if (dayMons.length === 0) {
+            featuredPokemon.slice(0, 3).forEach(m => pushDayMon(m.name, m.image, m.isShinyAvailable));
+          }
+          return {
+            dayIndex: day.dayIndex || idx + 1,
+            date: day.date,
+            ...(day.startTime ? { startTime: day.startTime } : {}),
+            ...(day.endTime ? { endTime: day.endTime } : {}),
+            ...(day.label ? { label: day.label } : {}),
+            featuredPokemon: dayMons
+          };
+        })
+      : undefined;
 
   // Numeric grind score (0..100) derived from valueMeter
   const vm = details.highlights?.valueMeter;
@@ -1622,6 +1830,7 @@ export function buildEventSummaryPreview(
     topBonuses,
     ...(typeof grindScore === 'number' ? { grindScore } : {}),
     scopeType: scope.type,
-    summaryArchetype: archetype
+    summaryArchetype: archetype,
+    ...(daySummaries && daySummaries.length >= 2 ? { daySummaries } : {})
   };
 }

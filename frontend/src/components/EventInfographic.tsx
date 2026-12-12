@@ -22,6 +22,7 @@ import type { EventData } from './EventCard';
 import { getLocalizedText } from './EventCard';
 import type { Language } from '../data/translations';
 import type {
+  EventDaySchedule,
   EventScope,
   EventValueMeter,
   PriorityTarget,
@@ -52,9 +53,11 @@ interface EventInfographicProps {
   event: EventData;
   lang: Language;
   timezone?: string;
-  /** Merged special-event details (bonuses, spawns, eggs, research, debuts, raids, goPass, highlights) */
+  /** Merged special-event details (bonuses, spawns, eggs, research, debuts, raids, goPass, daySchedules, highlights) */
   specialDetails?: any;
   isAdmin?: boolean;
+  /** Optional 1-based dayIndex to pre-select when opened from a calendar day cell */
+  initialDayIndex?: number | null;
 }
 
 // ── Per event-type theming ─────────────────────────────────────────────────────
@@ -71,6 +74,16 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
   const type = (eventType || '').toLowerCase();
   const name = (eventName || '').toLowerCase();
 
+  if (type === 'community-day' || name.includes('community day')) {
+    return {
+      accent: '#a855f7',
+      accentLight: 'rgba(168,85,247,0.18)',
+      accentGlow: 'rgba(168,85,247,0.32)',
+      badge: 'rgba(168,85,247,0.20)',
+      icon: <Sparkles size={13} />,
+      badgeLabel: () => 'COMMUNITY DAY',
+    };
+  }
   if (name.includes('catch mastery') || type === 'catch-mastery') {
     return {
       accent: '#c084fc',
@@ -232,6 +245,10 @@ const EI_LABELS: Record<
     generating: string;
     downloadPart: (part: string) => string;
     downloadInfographic: string;
+    scopeSummary: string;
+    daySpawnsHeading: string;
+    dayMovesHeading: string;
+    dayBonusesHeading: string;
   }
 > = {
   cs: {
@@ -264,6 +281,10 @@ const EI_LABELS: Record<
     generating: 'Generuji...',
     downloadPart: (part) => `Stáhnout tuto část (${part})`,
     downloadInfographic: 'Stáhnout Infografiku',
+    scopeSummary: 'Celý souhrn',
+    daySpawnsHeading: 'Hlavní Pokémoni tohoto dne',
+    dayMovesHeading: 'Exkluzivní útoky dne',
+    dayBonusesHeading: 'Aktivní bonusy',
   },
   en: {
     wildSpawnsDefault: 'Wild Spawns',
@@ -295,6 +316,10 @@ const EI_LABELS: Record<
     generating: 'Generating...',
     downloadPart: (part) => `Download Part (${part})`,
     downloadInfographic: 'Download Infographic',
+    scopeSummary: 'Full Summary',
+    daySpawnsHeading: 'Featured Pokémon Today',
+    dayMovesHeading: 'Featured Moves',
+    dayBonusesHeading: 'Active Bonuses',
   },
   ja: {
     wildSpawnsDefault: '野生出現',
@@ -326,6 +351,10 @@ const EI_LABELS: Record<
     generating: '生成中...',
     downloadPart: (part) => `このスライドを保存 (${part})`,
     downloadInfographic: 'インフォグラフィック保存',
+    scopeSummary: '全体まとめ',
+    daySpawnsHeading: '本日の対象ポケモン',
+    dayMovesHeading: '特別なわざ',
+    dayBonusesHeading: '開催ボーナス',
   },
   ru: {
     wildSpawnsDefault: 'Дикие спавны',
@@ -357,6 +386,10 @@ const EI_LABELS: Record<
     generating: 'Генерация...',
     downloadPart: (part) => `Скачать часть (${part})`,
     downloadInfographic: 'Скачать инфографику',
+    scopeSummary: 'Полная сводка',
+    daySpawnsHeading: 'Покемоны этого дня',
+    dayMovesHeading: 'Особые атаки дня',
+    dayBonusesHeading: 'Активные бонусы',
   },
 };
 
@@ -398,6 +431,7 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
   lang,
   specialDetails,
   isAdmin = false,
+  initialDayIndex = null,
 }) => {
   const { posterRef, isExporting, exportSuccess, exportAsPng } = useInfographicExport();
   const [isBulkExporting, setIsBulkExporting] = useState(false);
@@ -410,15 +444,45 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
 
   // Pull data from scraper extraData, top-level event fields, and local/dynamic specialDetails
   const extraData = (event.extraData || {}) as any;
+  const daySchedules: EventDaySchedule[] =
+    (Array.isArray(specialDetails?.daySchedules) && specialDetails.daySchedules.length >= 2
+      ? specialDetails.daySchedules
+      : Array.isArray(extraData?.daySchedules) && extraData.daySchedules.length >= 2
+        ? extraData.daySchedules
+        : []);
+  const hasDaySchedules = daySchedules.length >= 2;
+  const resolveInitialScope = (): 'summary' | number => {
+    if (
+      typeof initialDayIndex === 'number' &&
+      daySchedules.some((d) => d.dayIndex === initialDayIndex)
+    ) {
+      return initialDayIndex;
+    }
+    return 'summary';
+  };
+  const [selectedScope, setSelectedScope] = useState<'summary' | number>(resolveInitialScope);
+
+  useEffect(() => {
+    setSelectedScope(resolveInitialScope());
+  }, [event.eventID, initialDayIndex, daySchedules.length]);
+
+  const activeDaySchedule: EventDaySchedule | null =
+    typeof selectedScope === 'number'
+      ? daySchedules.find((d) => d.dayIndex === selectedScope) || null
+      : null;
+
   const spawns: any[] = extraData?.spawns || (event as any).spawns || specialDetails?.spawns || [];
   const rawLocalizedBonuses = Array.isArray(event.localizedBonuses?.[lang])
     ? event.localizedBonuses![lang].map((text) => ({ text, icon: '✨' }))
+    : [];
+  const previewFallbackBonuses = Array.isArray(extraData?.summaryPreview?.topBonuses)
+    ? extraData.summaryPreview.topBonuses
     : [];
   const bonuses: any[] =
     extraData?.bonuses ||
     (event as any).bonuses ||
     specialDetails?.bonuses ||
-    rawLocalizedBonuses;
+    (rawLocalizedBonuses.length > 0 ? rawLocalizedBonuses : previewFallbackBonuses);
   const eggs: any[] = extraData?.eggs || specialDetails?.eggs || [];
   const research: any[] = extraData?.research || specialDetails?.research || [];
   const debuts: any[] = extraData?.debuts || specialDetails?.debuts || [];
@@ -538,6 +602,20 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
           meta: s.meta || { dexId: 0, types: [] },
         });
       });
+
+    if (derived.length === 0 && Array.isArray(extraData?.summaryPreview?.featuredPokemon)) {
+      extraData.summaryPreview.featuredPokemon.forEach((m: any) => {
+        if (!m?.name) return;
+        pushUnique({
+          name: m.name,
+          image: m.image || '',
+          isShinyAvailable: Boolean(m.isShinyAvailable),
+          source: 'wild',
+          reasonTag: 'pve-top',
+          meta: { dexId: 0, types: [] },
+        });
+      });
+    }
 
     return derived;
   })();
@@ -871,7 +949,11 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
   const handleDownloadCurrent = async () => {
     editor.setIsExporting(true);
     const namePart = buildFileSlug();
-    const partSuffix = activePart !== 'all' ? `_${activePart}` : '';
+    const partSuffix = activeDaySchedule
+      ? `_day${activeDaySchedule.dayIndex}`
+      : activePart !== 'all'
+        ? `_${activePart}`
+        : '';
     await exportAsPng(`pogo_event_${namePart}_${event.eventID}${partSuffix}_4x5`, { lang });
     editor.setIsExporting(false);
   };
@@ -881,22 +963,40 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
     const partsToExport: InfographicPart[] =
       availableParts.length > 0 ? availableParts : ['overview'];
     const previousPart = activePart;
+    const previousScope = selectedScope;
     const namePart = buildFileSlug();
+    const totalExports = partsToExport.length + (hasDaySchedules ? daySchedules.length : 0);
+    let exportIdx = 0;
 
     setIsBulkExporting(true);
     editor.setIsExporting(true);
     try {
+      setSelectedScope('summary');
       for (let i = 0; i < partsToExport.length; i++) {
         const part = partsToExport[i];
         setActivePart(part);
         await waitForPosterRender();
-        const isLast = i === partsToExport.length - 1;
+        exportIdx++;
+        const isLast = exportIdx === totalExports;
         await exportAsPng(`pogo_event_${namePart}_${event.eventID}_${part}_4x5`, {
           lang,
           skipSuccessToast: !isLast,
         });
       }
+      if (hasDaySchedules) {
+        for (const day of daySchedules) {
+          setSelectedScope(day.dayIndex);
+          await waitForPosterRender();
+          exportIdx++;
+          const isLast = exportIdx === totalExports;
+          await exportAsPng(`pogo_event_${namePart}_${event.eventID}_day${day.dayIndex}_4x5`, {
+            lang,
+            skipSuccessToast: !isLast,
+          });
+        }
+      }
     } finally {
+      setSelectedScope(previousScope);
       setActivePart(previousPart);
       editor.setIsExporting(false);
       setIsBulkExporting(false);
@@ -908,11 +1008,81 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
     event.localizedName?.[lang]?.trim() ||
     (typeof event.name === 'object' ? getLocalizedText(event.name, lang) : event.name);
 
+  // Per-day derived header date/time and pools when a specific Day tab is selected
+  const activeDayDateStr = (() => {
+    if (!activeDaySchedule?.date) return dateStr;
+    const parts = activeDaySchedule.date.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return activeDaySchedule.date;
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    const locale = lang === 'cs' ? 'cs-CZ' : lang === 'ja' ? 'ja-JP' : lang === 'ru' ? 'ru-RU' : 'en-US';
+    return d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  })();
+  const activeDayTimeStr =
+    activeDaySchedule?.startTime && activeDaySchedule?.endTime
+      ? `${activeDaySchedule.startTime} – ${activeDaySchedule.endTime}`
+      : activeDaySchedule?.startTime || '';
+  const activeDaySpawns: any[] = activeDaySchedule
+    ? [...(activeDaySchedule.spawns || [])].sort((a, b) => scoreSpawnForSort(b) - scoreSpawnForSort(a))
+    : [];
+  const activeDayRaids: any[] = activeDaySchedule
+    ? (activeDaySchedule.raids || []).flatMap((rg: any) =>
+        (rg?.list || []).map((b: any) => (typeof b === 'string' ? { name: b, tier: rg.tier } : { ...b, tier: rg.tier }))
+      )
+    : [];
+  const activeDayAttacks: any[] = activeDaySchedule ? activeDaySchedule.featuredAttacks || [] : [];
+  const activeDayBonuses: any[] = activeDaySchedule
+    ? activeDaySchedule.bonuses && activeDaySchedule.bonuses.length > 0
+      ? activeDaySchedule.bonuses
+      : displayBonuses.slice(0, 4)
+    : [];
+  const activeDaySpawnsGrid = getAdaptiveTileGrid(activeDaySpawns.length, 8, false);
+  const activeDayLabel = activeDaySchedule
+    ? getLocalizedText(activeDaySchedule.label, lang) || `Day ${activeDaySchedule.dayIndex}`
+    : '';
+  const activeDaySubtitle = activeDaySchedule?.subtitle
+    ? getLocalizedText(activeDaySchedule.subtitle, lang)
+    : '';
+
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="ei-wrapper">
-      {/* Multi-Part Tab Bar (If Event is Extensive) */}
-      {isExtensive && (
+      {/* Top Scope Switcher (Full Summary vs Per-Day Breakdown for multi-day events like December CD) */}
+      {hasDaySchedules && (
+        <div className="ei-scope-switcher" role="tablist" aria-label="Event Schedule Scope">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedScope === 'summary'}
+            className={`ei-scope-btn ${selectedScope === 'summary' ? 'active' : ''}`}
+            onClick={() => setSelectedScope('summary')}
+          >
+            <Layers size={13} />
+            <span>{t.scopeSummary}</span>
+          </button>
+          {daySchedules.map((day) => {
+            const label = getLocalizedText(day.label, lang) || `Day ${day.dayIndex}`;
+            const hrs = day.startTime && day.endTime ? `${day.startTime}–${day.endTime}` : '';
+            const isSelected = selectedScope === day.dayIndex;
+            return (
+              <button
+                key={day.dayIndex}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={`ei-scope-btn ${isSelected ? 'active' : ''}`}
+                onClick={() => setSelectedScope(day.dayIndex)}
+              >
+                <Calendar size={13} />
+                <span>{label}</span>
+                {hrs && <span className="ei-scope-time-badge">{hrs}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Multi-Part Tab Bar (Overall Summary Mode — 100% preserved) */}
+      {!activeDaySchedule && isExtensive && (
         <div className="ei-parts-nav">
           {hasOverview && (
             <button
@@ -1033,21 +1203,21 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                 <Calendar size={12} />
                 <span>
                   <EditableText
-                    value={editor.getTextOverride('date', dateStr)}
-                    onChange={(v) => editor.setTextOverride('date', v)}
+                    value={editor.getTextOverride(activeDaySchedule ? `date_day${activeDaySchedule.dayIndex}` : 'date', activeDaySchedule ? activeDayDateStr : dateStr)}
+                    onChange={(v) => editor.setTextOverride(activeDaySchedule ? `date_day${activeDaySchedule.dayIndex}` : 'date', v)}
                     isEditing={isEditing}
                   />
                 </span>
               </div>
-              {!isMultiDay && timeStr && (
+              {((activeDaySchedule && activeDayTimeStr) || (!activeDaySchedule && !isMultiDay && timeStr)) && (
                 <>
                   <div className="ei-time-sep">•</div>
                   <div className="ei-time-item">
                     <Clock size={12} />
                     <span>
                       <EditableText
-                        value={editor.getTextOverride('time', timeStr)}
-                        onChange={(v) => editor.setTextOverride('time', v)}
+                        value={editor.getTextOverride(activeDaySchedule ? `time_day${activeDaySchedule.dayIndex}` : 'time', activeDaySchedule ? activeDayTimeStr : timeStr)}
+                        onChange={(v) => editor.setTextOverride(activeDaySchedule ? `time_day${activeDaySchedule.dayIndex}` : 'time', v)}
                         isEditing={isEditing}
                       />
                     </span>
@@ -1059,18 +1229,18 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
 
           <h2 className="ei-title">
             <EditableText
-              value={editor.getTextOverride('title', displayTitle)}
-              onChange={(v) => editor.setTextOverride('title', v)}
+              value={editor.getTextOverride(activeDaySchedule ? `title_day${activeDaySchedule.dayIndex}` : 'title', activeDaySchedule ? `${displayTitle} — ${activeDayLabel}` : displayTitle)}
+              onChange={(v) => editor.setTextOverride(activeDaySchedule ? `title_day${activeDaySchedule.dayIndex}` : 'title', v)}
               isEditing={isEditing}
             />
           </h2>
 
-          {/* Optional concise 1-line tagline (NEVER long editorial prose) */}
-          {shortTagline && (
+          {/* Optional concise 1-line tagline (or Day subtitle in Day mode) */}
+          {(activeDaySchedule ? activeDaySubtitle : shortTagline) && (
             <p className="ei-tagline">
               <EditableText
-                value={editor.getTextOverride('shortTagline', shortTagline)}
-                onChange={(v) => editor.setTextOverride('shortTagline', v)}
+                value={editor.getTextOverride(activeDaySchedule ? `subtitle_day${activeDaySchedule.dayIndex}` : 'shortTagline', activeDaySchedule ? activeDaySubtitle : shortTagline)}
+                onChange={(v) => editor.setTextOverride(activeDaySchedule ? `subtitle_day${activeDaySchedule.dayIndex}` : 'shortTagline', v)}
                 isEditing={isEditing}
               />
             </p>
@@ -1114,9 +1284,119 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
 
         {/* ── Poster Body ── */}
         <div
-          className={`ei-body ei-density-${slideDensity} ei-part-${activePart}`}
-          data-density={slideDensity}
+          className={`ei-body ei-density-${activeDaySchedule ? 'dense' : slideDensity} ei-part-${activeDaySchedule ? 'day' : activePart}`}
+          data-density={activeDaySchedule ? 'dense' : slideDensity}
         >
+          {/* ════════════════════════════════════════════════════════════════════════
+              PER-DAY 4:5 POSTER VIEW (e.g. December Community Day — Day 1 / Day 2)
+          ════════════════════════════════════════════════════════════════════════ */}
+          {activeDaySchedule ? (
+            <>
+              {activeDaySpawns.length > 0 && (
+                <div className="ei-section ei-section-spawns">
+                  <div className="ei-section-title" style={{ color: '#facc15' }}>
+                    <Sparkles size={12} />
+                    <span>{t.daySpawnsHeading}</span>
+                  </div>
+                  <div className={`ei-compact-tiles-grid ${activeDaySpawnsGrid.colsClass}`}>
+                    {activeDaySpawns.slice(0, 8).map((s: any, i: number) => (
+                      <PokemonSummaryTile
+                        key={`${s.name}-${i}`}
+                        name={getPokeName(s)}
+                        image={s?.image}
+                        isShinyAvailable={Boolean(s?.isShinyAvailable || s?.canBeShiny)}
+                        meta={s?.meta}
+                        source="wild"
+                        variant={activeDaySpawns.length <= 4 ? 'medium' : 'compact'}
+                        theme="poster"
+                        lang={lang}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeDayRaids.length > 0 && (
+                <div className="ei-section ei-section-raids">
+                  <div className="ei-section-title" style={{ color: '#f87171' }}>
+                    <Swords size={12} />
+                    <span>{t.megaRaidsAndBosses}</span>
+                  </div>
+                  <div className={`ei-compact-tiles-grid cols-${Math.min(Math.max(activeDayRaids.length, 2), 4)}`}>
+                    {activeDayRaids.slice(0, 8).map((ob: any, obi: number) => (
+                      <PokemonSummaryTile
+                        key={obi}
+                        name={getPokeName(ob)}
+                        image={ob.image}
+                        isShinyAvailable={ob.canBeShiny !== false}
+                        meta={ob.meta}
+                        tierBadge={ob.tier ? `${ob.tier}★`.replace('★★', '★') : '5★'}
+                        source="raid"
+                        cpContext="raid"
+                        variant="compact"
+                        theme="poster"
+                        lang={lang}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeDayAttacks.length > 0 && (
+                <div className="ei-section ei-section-attacks">
+                  <div className="ei-section-title" style={{ color: '#ec4899' }}>
+                    <Zap size={12} />
+                    <span>{t.dayMovesHeading}</span>
+                  </div>
+                  <div className="ei-attacks-grid ei-day-attacks-grid">
+                    {activeDayAttacks.slice(0, 8).map((att: any, ai: number) => {
+                      const pName = att.pokemonName || '';
+                      const pokeLabel = getPokemonName(pName, lang) || pName;
+                      const acqKey = (att.acquisition || (att.isEliteMove ? 'evolve' : 'evolve')) as
+                        | 'evolve'
+                        | 'catch'
+                        | 'super-max'
+                        | 'tm';
+                      const acqLabel = ACQUISITION_LABELS[acqKey]?.[lang] || acqKey;
+                      return (
+                        <div key={ai} className="ei-attack-card ei-attack-card-compact">
+                          <img
+                            src={resolveImage(att.pokemonImage, 'event', pName)}
+                            alt={pokeLabel}
+                            className="ei-attack-sprite"
+                            onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, pName)}
+                          />
+                          <div className="ei-attack-info">
+                            <span className="ei-attack-poke">{pokeLabel}</span>
+                            <span className="ei-attack-move">
+                              {att.moveType && <TypeIcon type={att.moveType} size={10} />}
+                              <span>{att.moveName}</span>
+                            </span>
+                          </div>
+                          <span className={`ei-acq-chip acq-${acqKey}`}>{acqLabel}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {activeDayBonuses.length > 0 && (
+                <div className="ei-section ei-section-bonuses">
+                  <div className="ei-section-title" style={{ color: theme.accent }}>
+                    <Gift size={12} />
+                    <span>{t.dayBonusesHeading}</span>
+                  </div>
+                  <div className="ei-bonus-pills-grid">
+                    {activeDayBonuses.slice(0, 4).map((b: any, bi: number) => (
+                      <BonusIconPill key={bi} bonus={b} lang={lang} theme="poster" />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
           {/* ════════════════════════════════════════════════════════════════════════
               SLIDE 1: SUMMARY CUT (TOP TARGETS + VISUAL BONUS PILLS + POOL PREVIEW)
           ════════════════════════════════════════════════════════════════════════ */}
@@ -1714,6 +1994,8 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
               )}
             </>
           )}
+            </>
+          )}
         </div>
 
         {/* ── Footer ── */}
@@ -1740,7 +2022,7 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
 
       {/* ── Action Buttons Row ── */}
       <div className="ei-actions-row" style={{ marginTop: '12px' }}>
-        {isExtensive && (
+        {(isExtensive || hasDaySchedules) && (
           <button
             type="button"
             className="ei-download-secondary-btn"
@@ -1775,9 +2057,11 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
           ) : (
             <>
               <Download size={17} />
-              {isExtensive && activePart !== 'all'
-                ? t.downloadPart(activePart)
-                : t.downloadInfographic}
+              {activeDaySchedule
+                ? t.downloadPart(activeDayLabel)
+                : isExtensive && activePart !== 'all'
+                  ? t.downloadPart(activePart)
+                  : t.downloadInfographic}
             </>
           )}
         </button>

@@ -5,7 +5,13 @@ import { getLocalizedText } from './EventCard';
 describe('EventInfographicRouter — resolveInfographicArchetype', () => {
   it('routes standard single-archetype events to their dedicated infographics', () => {
     expect(resolveInfographicArchetype({ eventID: 'sh-1', eventType: 'pokemon-spotlight-hour', name: 'Starly Spotlight Hour' })).toBe('spotlight');
-    expect(resolveInfographicArchetype({ eventID: 'cd-1', eventType: 'community-day', name: 'December Community Day 2026' })).toBe('community-day');
+    expect(resolveInfographicArchetype({ eventID: 'cd-single', eventType: 'community-day', name: 'Frigibax Community Day' })).toBe('community-day');
+    expect(resolveInfographicArchetype({ eventID: 'cd-dec', eventType: 'community-day', name: 'December Community Day 2026' })).toBe('special-event');
+    expect(
+      resolveInfographicArchetype(
+        { eventID: 'cd-multi', eventType: 'community-day', name: 'Community Day Recap', start: '2026-12-12T14:00:00.000', end: '2026-12-13T17:00:00.000' }
+      )
+    ).toBe('special-event');
     expect(resolveInfographicArchetype({ eventID: 'r-1', eventType: 'raid-battles', name: 'Shadow Dialga in 5-Star Raids' })).toBe('raid');
     expect(resolveInfographicArchetype({ eventID: 'rh-1', eventType: 'raid-hour', name: 'Latios Raid Hour' })).toBe('raid');
     expect(resolveInfographicArchetype({ eventID: 'rd-1', eventType: 'raid-day', name: 'Clone Special Raid Day' })).toBe('raid');

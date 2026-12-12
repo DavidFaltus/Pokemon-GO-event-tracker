@@ -317,7 +317,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "go-pass-december-2026": {
     "eventID": "go-pass-december-2026",
@@ -424,7 +424,7 @@
           "ja": "タマゴふか",
           "ru": "Инкубаторы"
         },
-        "tier": "free"
+        "tier": "deluxe"
       }
     ],
     "debuts": [],
@@ -495,7 +495,7 @@
       "type": "global",
       "ticketMode": "optional-ticket"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "season-daydream-destinations-2026": {
     "eventID": "season-daydream-destinations-2026",
@@ -643,7 +643,7 @@
       "type": "global",
       "ticketMode": "optional-ticket"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-rotation-shadow-5-2026-12-02-shadow-dialga": {
     "eventID": "raid-rotation-shadow-5-2026-12-02-shadow-dialga",
@@ -812,7 +812,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "pokemon-go-summer-splash-2026": {
     "eventID": "pokemon-go-summer-splash-2026",
@@ -1199,7 +1199,7 @@
       ],
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "pokemon-champions-celebration-event-2026": {
     "eventID": "pokemon-champions-celebration-event-2026",
@@ -2159,7 +2159,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2026-12-08-great-league-mega-edition": {
     "eventID": "gbl-2026-12-08-great-league-mega-edition",
@@ -2241,7 +2241,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-rotation-5-2026-12-09-": {
     "eventID": "raid-rotation-5-2026-12-09-",
@@ -2352,7 +2352,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-rotation-mega-2026-12-09-mega-gengar": {
     "eventID": "raid-rotation-mega-2026-12-09-mega-gengar",
@@ -2509,100 +2509,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
-  },
-  "raid-hour-2026-12-09-": {
-    "eventID": "raid-hour-2026-12-09-",
-    "officialLink": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "localizedName": {
-      "cs": "Raid Hour: ???",
-      "en": "??? Raid Hour",
-      "ja": "レイドアワー：???",
-      "ru": "Час рейдов: ???"
-    },
-    "editorialSummary": {
-      "cs": "Středeční Raid Hour (2026-12-09, 18:00–19:00) přináší zvýšený výskyt 5★ Raidů s ??? na většině Gymů.\n\nIdeální příležitost pro rychlé farmení XL Candy a 100% IV s lokální komunitou nebo Party Play bonusem.",
-      "en": "Wednesday's Raid Hour (2026-12-09, 6:00 p.m. – 7:00 p.m. local time) spawns 5-Star Raids featuring ??? across almost every Gym.\n\nTeam up with local trainers and activate Party Play to chain raids quickly for XL Candy and Hundo hunting.",
-      "ja": "水曜日のレイドアワー（2026-12-09 18:00〜19:00）では、ほとんどのジムに ??? の伝説レイドが出現します。\n\nチームコラボを活用して高個体値とアメXLを効率よく狙いましょう。",
-      "ru": "Час рейдов по средам (2026-12-09, 18:00–19:00) открывает массовые 5★ рейды на ??? почти на всех гимах.\n\nОтличная возможность быстро пофармить XL-конфеты и 100% IV в компании с Party Play."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "Zvýšený počet 5★ Raidů na Gymech mezi 18:00 a 19:00"
-      ],
-      "en": [
-        "Increased 5-Star Raids on Gyms from 6:00 p.m. to 7:00 p.m."
-      ],
-      "ja": [
-        "18:00〜19:00の間、伝説レイドが大量発生"
-      ],
-      "ru": [
-        "Повышенное количество 5★ рейдов с 18:00 до 19:00"
-      ]
-    },
-    "bonuses": [
-      {
-        "text": {
-          "cs": "Zvýšený počet 5★ Raidů na Gymech mezi 18:00 a 19:00",
-          "en": "Increased 5-Star Raids on Gyms from 6:00 p.m. to 7:00 p.m.",
-          "ja": "18:00〜19:00の間、伝説レイドが大量発生",
-          "ru": "Повышенное количество 5★ рейдов с 18:00 до 19:00"
-        },
-        "icon": "🎟️",
-        "category": "general",
-        "iconAsset": "/images/items/poke-ball.svg",
-        "shortLabel": {
-          "cs": "Event bonus",
-          "en": "Event Bonus",
-          "ja": "イベント特典",
-          "ru": "Бонус события"
-        },
-        "tier": "free"
-      }
-    ],
-    "debuts": [],
-    "spawns": [],
-    "eggs": [],
-    "research": [],
-    "raids": [
-      {
-        "tier": "5",
-        "list": [
-          {
-            "name": "???",
-            "image": "/images/items/poke-ball.svg",
-            "canBeShiny": false
-          }
-        ]
-      }
-    ],
-    "featuredAttacks": [],
-    "showcases": [],
-    "sourcesMerged": [
-      "OfficialNews",
-      "ScheduleSynthesizer"
-    ],
-    "highlights": {
-      "pveTopPicks": [],
-      "pvpTopPicks": [],
-      "mustDoBonuses": [],
-      "grindScore": "C",
-      "priorityTargets": [],
-      "valueMeter": {
-        "shinyScore": 0,
-        "pvpScore": 0,
-        "pveScore": 0,
-        "farmScore": 0,
-        "shinyCount": 0,
-        "debutCount": 0
-      }
-    },
-    "summaryArchetype": "raid-max",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "pikachus-indonesia-journey-2026": {
     "eventID": "pikachus-indonesia-journey-2026",
@@ -3299,145 +3206,7 @@
       ],
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
-  },
-  "spotlight-2026-12-10-starly": {
-    "eventID": "spotlight-2026-12-10-starly",
-    "officialLink": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "localizedName": {
-      "cs": "Spotlight Hour: Starly",
-      "en": "Starly Spotlight Hour",
-      "ja": "スポットライトアワー：Starly",
-      "ru": "Час спавна: Starly"
-    },
-    "editorialSummary": {
-      "cs": "[object Object] Pokémon Spotlight Hour (2026-12-10, 18:00–19:00) výrazně navyšuje výskyt Starly v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× Stardust za chytání Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
-      "en": "Thursday's Pokémon Spotlight Hour (2026-12-10, 6:00 p.m. – 7:00 p.m. local time) boosts wild spawns of Starly for one full hour.\n\nFeatured bonus: 2× Catch Stardust. Activate a matching-type Mega Evolution for extra Catch Candy/XL Candy and pair the hour with Star Pieces or Lucky Eggs if relevant.",
-      "ja": "木曜日のスポットライトアワー（2026-12-10 18:00〜19:00）では Starly が野生で大量発生します。\n\nボーナスは「ポケモン捕獲時のほしのすな2倍」です。同タイプのメガシンカを発動してアメとアメXLの獲得効率を高めましょう。",
-      "ru": "Час спавна (2026-12-10, 18:00–19:00) значительно увеличивает появление Starly в дикой природе на один час.\n\nБонус часа: 2× Звёздная пыль за поимку. Активируйте подходящую Мега-эволюцию для дополнительных конфет и XL-конфет."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "2× Stardust za chytání Pokémonů"
-      ],
-      "en": [
-        "2× Catch Stardust"
-      ],
-      "ja": [
-        "ポケモン捕獲時のほしのすな2倍"
-      ],
-      "ru": [
-        "2× Звёздная пыль за поимку"
-      ]
-    },
-    "bonuses": [
-      {
-        "text": {
-          "cs": "2× Stardust za chytání Pokémonů",
-          "en": "2× Catch Stardust",
-          "ja": "ポケモン捕獲時のほしのすな2倍",
-          "ru": "2× Звёздная пыль за поимку"
-        },
-        "icon": "✨",
-        "category": "stardust",
-        "iconAsset": "/images/items/stardust.svg",
-        "valueBadge": "2×",
-        "shortLabel": {
-          "cs": "Stardust za chytání",
-          "en": "Catch Stardust",
-          "ja": "捕獲ほしのすな",
-          "ru": "Пыль за поимку"
-        },
-        "tier": "free"
-      }
-    ],
-    "debuts": [],
-    "spawns": [
-      {
-        "name": "Starly",
-        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/396.png",
-        "isShinyAvailable": true,
-        "isHighPriority": true,
-        "meta": {
-          "dexId": 396,
-          "types": [
-            "Normal",
-            "Flying"
-          ],
-          "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/396.png",
-          "hundoCp": {
-            "l50": 813
-          },
-          "pve": {
-            "tier": "S",
-            "type": "Flying",
-            "typeRank": 7,
-            "dps": 54.1,
-            "evolvedFrom": "Staraptor"
-          }
-        }
-      }
-    ],
-    "eggs": [],
-    "research": [],
-    "raids": [],
-    "featuredAttacks": [],
-    "showcases": [],
-    "sourcesMerged": [
-      "OfficialNews",
-      "ScheduleSynthesizer"
-    ],
-    "highlights": {
-      "pveTopPicks": [
-        "Starly (Staraptor - S-Tier Flying #7)"
-      ],
-      "pvpTopPicks": [],
-      "mustDoBonuses": [
-        "✨ 2× Stardust za chytání Pokémonů (Vynikající pro farmení prachu)"
-      ],
-      "grindScore": "B",
-      "priorityTargets": [
-        {
-          "name": "Starly",
-          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/396.png",
-          "isShinyAvailable": true,
-          "source": "wild",
-          "reasonTag": "pve-top",
-          "meta": {
-            "dexId": 396,
-            "types": [
-              "Normal",
-              "Flying"
-            ],
-            "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/396.png",
-            "hundoCp": {
-              "l50": 813
-            },
-            "pve": {
-              "tier": "S",
-              "type": "Flying",
-              "typeRank": 7,
-              "dps": 54.1,
-              "evolvedFrom": "Staraptor"
-            }
-          }
-        }
-      ],
-      "valueMeter": {
-        "shinyScore": 1,
-        "pvpScore": 0,
-        "pveScore": 2,
-        "farmScore": 1,
-        "shinyCount": 1,
-        "debutCount": 0
-      }
-    },
-    "summaryArchetype": "single-feature",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "monthly-event-2026-12-11-minior-shower": {
     "eventID": "monthly-event-2026-12-11-minior-shower",
@@ -3556,7 +3325,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "community-day-december-2026": {
     "eventID": "community-day-december-2026",
@@ -4359,12 +4128,534 @@
         "debutCount": 0
       }
     },
-    "summaryArchetype": "single-feature",
+    "daySchedules": [
+      {
+        "dayIndex": 1,
+        "date": "2026-12-12",
+        "startTime": "14:00",
+        "endTime": "17:00",
+        "label": {
+          "cs": "Den 1 (So 12. 12.)",
+          "en": "Day 1 (Sat Dec 12)",
+          "ja": "1日目（12/12 土）",
+          "ru": "День 1 (Сб 12.12.)"
+        },
+        "subtitle": {
+          "cs": "Zvýšený výskyt & ~1:25 Shiny (14:00–17:00)",
+          "en": "Featured Spawns & ~1:25 Shiny (2–5 PM)",
+          "ja": "対象ポケモン大量発生＆色違いアップ (14:00〜17:00)",
+          "ru": "Повышенный спавн и шанс Shiny (14:00–17:00)"
+        },
+        "spawns": [
+          {
+            "name": "Vulpix",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/37.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 37,
+              "types": [
+                "Fire"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/37.png",
+              "hundoCp": {
+                "l50": 998
+              },
+              "pvp": {
+                "league": "GL",
+                "rank": 3,
+                "score": 92.6,
+                "isShadow": true,
+                "evolvedFrom": "Ninetales"
+              }
+            }
+          },
+          {
+            "name": "Alolan Vulpix",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10103.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 37,
+              "types": [
+                "Ice"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/10103.png",
+              "formBadge": "regional",
+              "hundoCp": {
+                "l50": 998
+              },
+              "pvp": {
+                "league": "GL",
+                "rank": 3,
+                "score": 92.6,
+                "isShadow": true,
+                "evolvedFrom": "Ninetales"
+              }
+            }
+          },
+          {
+            "name": "Grookey",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/810.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 810,
+              "types": [
+                "Grass"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/810.png",
+              "hundoCp": {
+                "l50": 1227
+              },
+              "pve": {
+                "tier": "A",
+                "type": "Grass",
+                "typeRank": 17,
+                "dps": 43.9,
+                "evolvedFrom": "Rillaboom"
+              },
+              "pvp": {
+                "league": "GL",
+                "rank": 28,
+                "score": 90.1,
+                "evolvedFrom": "Rillaboom"
+              }
+            }
+          },
+          {
+            "name": "Scorbunny",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/813.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 813,
+              "types": [
+                "Fire"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/813.png",
+              "hundoCp": {
+                "l50": 1240
+              },
+              "pve": {
+                "tier": "A",
+                "type": "Fire",
+                "typeRank": 11,
+                "dps": 50.6,
+                "evolvedFrom": "Cinderace"
+              }
+            }
+          },
+          {
+            "name": "Lechonk",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/915.png",
+            "isShinyAvailable": true,
+            "isHighPriority": false,
+            "meta": {
+              "dexId": 915,
+              "types": [
+                "Normal"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/915.png",
+              "hundoCp": {
+                "l50": 828
+              }
+            }
+          },
+          {
+            "name": "Tinkatink",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/957.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 957,
+              "types": [
+                "Fairy",
+                "Steel"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/957.png",
+              "hundoCp": {
+                "l50": 973
+              },
+              "pve": {
+                "tier": "S",
+                "type": "Steel",
+                "typeRank": 6,
+                "dps": 51.5,
+                "evolvedFrom": "Tinkaton"
+              },
+              "pvp": {
+                "league": "UL",
+                "rank": 1,
+                "score": 94.2,
+                "evolvedFrom": "Tinkaton"
+              }
+            }
+          },
+          {
+            "name": "Piplup",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/393.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 393,
+              "types": [
+                "Water"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/393.png",
+              "hundoCp": {
+                "l50": 1215
+              },
+              "pve": {
+                "tier": "A",
+                "type": "Water",
+                "typeRank": 20,
+                "dps": 44.1,
+                "evolvedFrom": "Empoleon"
+              },
+              "pvp": {
+                "league": "UL",
+                "rank": 10,
+                "score": 91.8,
+                "evolvedFrom": "Empoleon"
+              }
+            }
+          }
+        ],
+        "featuredAttacks": [
+          {
+            "pokemonName": "Ninetales",
+            "moveName": "Energy Ball",
+            "isEliteMove": true,
+            "moveType": "Grass",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/38.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Alolan Ninetales",
+            "moveName": "Chilling Water",
+            "isEliteMove": true,
+            "moveType": "Water",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10104.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Rillaboom",
+            "moveName": "Frenzy Plant",
+            "isEliteMove": true,
+            "moveType": "Grass",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/812.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Cinderace",
+            "moveName": "Blast Burn",
+            "isEliteMove": true,
+            "moveType": "Fire",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/815.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Oinkologne",
+            "moveName": "Mud Slap",
+            "isEliteMove": true,
+            "moveType": "Ground",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/916.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Tinkaton",
+            "moveName": "Gigaton Hammer",
+            "isEliteMove": true,
+            "moveType": "Steel",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/959.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Empoleon",
+            "moveName": "Hydro Cannon",
+            "isEliteMove": true,
+            "moveType": "Water",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/395.png",
+            "acquisition": "evolve"
+          }
+        ]
+      },
+      {
+        "dayIndex": 2,
+        "date": "2026-12-13",
+        "startTime": "14:00",
+        "endTime": "17:00",
+        "label": {
+          "cs": "Den 2 (Ne 13. 12.)",
+          "en": "Day 2 (Sun Dec 13)",
+          "ja": "2日目（12/13 日）",
+          "ru": "День 2 (Вс 13.12.)"
+        },
+        "subtitle": {
+          "cs": "Zvýšený výskyt & ~1:25 Shiny (14:00–17:00)",
+          "en": "Featured Spawns & ~1:25 Shiny (2–5 PM)",
+          "ja": "対象ポケモン大量発生＆色違いアップ (14:00〜17:00)",
+          "ru": "Повышенный спавн и шанс Shiny (14:00–17:00)"
+        },
+        "spawns": [
+          {
+            "name": "Zorua",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/570.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 570,
+              "types": [
+                "Dark"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/570.png",
+              "hundoCp": {
+                "l50": 1360
+              },
+              "pve": {
+                "tier": "A",
+                "type": "Ghost",
+                "typeRank": 11,
+                "dps": 48.6,
+                "evolvedFrom": "Zoroark"
+              }
+            }
+          },
+          {
+            "name": "Pawniard",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/624.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 624,
+              "types": [
+                "Dark",
+                "Steel"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/624.png",
+              "hundoCp": {
+                "l50": 1620
+              },
+              "pve": {
+                "tier": "S",
+                "type": "Dark",
+                "typeRank": 2,
+                "dps": 52.5,
+                "evolvedFrom": "Kingambit"
+              },
+              "pvp": {
+                "league": "ML",
+                "rank": 52,
+                "score": 80.6,
+                "evolvedFrom": "Kingambit"
+              }
+            }
+          },
+          {
+            "name": "Sobble",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 816,
+              "types": [
+                "Water"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/816.png",
+              "hundoCp": {
+                "l50": 1240
+              },
+              "pve": {
+                "tier": "A",
+                "type": "Water",
+                "typeRank": 6,
+                "dps": 50,
+                "evolvedFrom": "Inteleon"
+              }
+            }
+          },
+          {
+            "name": "Nickit",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/827.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 827,
+              "types": [
+                "Dark"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/827.png",
+              "hundoCp": {
+                "l50": 808
+              },
+              "pvp": {
+                "league": "GL",
+                "rank": 18,
+                "score": 90.6,
+                "evolvedFrom": "Thievul"
+              }
+            }
+          },
+          {
+            "name": "Frigibax",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/996.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 996,
+              "types": [
+                "Dragon",
+                "Ice"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/996.png",
+              "hundoCp": {
+                "l50": 1410
+              },
+              "pve": {
+                "tier": "S",
+                "type": "Ice",
+                "typeRank": 10,
+                "dps": 52.1,
+                "evolvedFrom": "Baxcalibur"
+              },
+              "pvp": {
+                "league": "ML",
+                "rank": 79,
+                "score": 76,
+                "evolvedFrom": "Baxcalibur"
+              }
+            }
+          },
+          {
+            "name": "Gible",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/443.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 443,
+              "types": [
+                "Dragon",
+                "Ground"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/443.png",
+              "hundoCp": {
+                "l50": 1258
+              },
+              "pve": {
+                "tier": "S",
+                "type": "Ground",
+                "typeRank": 2,
+                "dps": 56.6,
+                "evolvedFrom": "Garchomp"
+              },
+              "pvp": {
+                "league": "ML",
+                "rank": 29,
+                "score": 86.3,
+                "isShadow": true,
+                "evolvedFrom": "Garchomp"
+              }
+            }
+          },
+          {
+            "name": "Deino",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/633.png",
+            "isShinyAvailable": true,
+            "isHighPriority": true,
+            "meta": {
+              "dexId": 633,
+              "types": [
+                "Dark",
+                "Dragon"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/633.png",
+              "hundoCp": {
+                "l50": 1200
+              },
+              "pve": {
+                "tier": "A",
+                "type": "Dark",
+                "typeRank": 16,
+                "dps": 44.4,
+                "evolvedFrom": "Hydreigon"
+              },
+              "pvp": {
+                "league": "GL",
+                "rank": 15,
+                "score": 90.7,
+                "isShadow": true,
+                "evolvedFrom": "Hydreigon"
+              }
+            }
+          }
+        ],
+        "featuredAttacks": [
+          {
+            "pokemonName": "Zoroark",
+            "moveName": "Sucker Punch",
+            "isEliteMove": true,
+            "moveType": "Dark",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/571.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Kingambit",
+            "moveName": "Kowtow Cleave",
+            "isEliteMove": true,
+            "moveType": "Dark",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/983.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Inteleon",
+            "moveName": "Hydro Cannon",
+            "isEliteMove": true,
+            "moveType": "Water",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/818.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Thievul",
+            "moveName": "Icy Wind",
+            "isEliteMove": true,
+            "moveType": "Ice",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/828.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Baxcalibur",
+            "moveName": "Glaive Rush",
+            "isEliteMove": true,
+            "moveType": "Dragon",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/998.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Garchomp",
+            "moveName": "Earth Power",
+            "isEliteMove": true,
+            "moveType": "Ground",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/445.png",
+            "acquisition": "evolve"
+          },
+          {
+            "pokemonName": "Hydreigon",
+            "moveName": "Brutal Swing",
+            "isEliteMove": true,
+            "moveType": "Dark",
+            "pokemonImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/635.png",
+            "acquisition": "evolve"
+          }
+        ]
+      }
+    ],
+    "summaryArchetype": "festival",
     "scope": {
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "max-monday-2026-12-14-dynamax-eevee": {
     "eventID": "max-monday-2026-12-14-dynamax-eevee",
@@ -4535,7 +4826,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "choose-your-path-daydream-destinations-2026-12-15": {
     "eventID": "choose-your-path-daydream-destinations-2026-12-15",
@@ -4600,10 +4891,8 @@
     "highlights": {
       "pveTopPicks": [],
       "pvpTopPicks": [],
-      "mustDoBonuses": [
-        "⚡ Výběr ze tří cest Timed Research: Explore, Catch nebo Battle"
-      ],
-      "grindScore": "B",
+      "mustDoBonuses": [],
+      "grindScore": "C",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 0,
@@ -4619,7 +4908,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2026-12-15-ultra-league-mega-edition": {
     "eventID": "gbl-2026-12-15-ultra-league-mega-edition",
@@ -4701,7 +4990,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-rotation-5-2026-12-16-ho-oh": {
     "eventID": "raid-rotation-5-2026-12-16-ho-oh",
@@ -4868,7 +5157,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-rotation-mega-2026-12-16-mega-skarmory": {
     "eventID": "raid-rotation-mega-2026-12-16-mega-skarmory",
@@ -5025,7 +5314,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-hour-2026-12-16-ho-oh": {
     "eventID": "raid-hour-2026-12-16-ho-oh",
@@ -5192,7 +5481,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "spotlight-2026-12-17-bergmite": {
     "eventID": "spotlight-2026-12-17-bergmite",
@@ -5312,7 +5601,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "clone-special-raid-day-2026": {
     "eventID": "clone-special-raid-day-2026",
@@ -5794,7 +6083,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "max-monday-2026-12-21-dynamax-alolan-sandshrew": {
     "eventID": "max-monday-2026-12-21-dynamax-alolan-sandshrew",
@@ -5937,7 +6226,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "winter-holiday-2026": {
     "eventID": "winter-holiday-2026",
@@ -6018,7 +6307,7 @@
           "ja": "ギフトほしのすな",
           "ru": "Пыль из подарков"
         },
-        "tier": "free"
+        "tier": "deluxe"
       },
       {
         "text": {
@@ -6056,10 +6345,181 @@
           "ja": "レイドパス",
           "ru": "Рейд-пассы"
         },
-        "tier": "free"
+        "tier": "deluxe"
       }
     ],
-    "debuts": [],
+    "debuts": [
+      {
+        "name": "Rolycoly",
+        "debutKind": "shiny",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/837.png",
+        "description": {
+          "cs": "První výskyt Shiny Rolycolyho v Pokémon GO.",
+          "en": "Shiny Rolycoly makes its Pokémon GO debut.",
+          "ja": "タンドンの色違いがPokémon GOに初登場。",
+          "ru": "Дебют Shiny Роликоли в Pokémon GO."
+        },
+        "meta": {
+          "dexId": 837,
+          "types": [
+            "Rock"
+          ],
+          "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/837.png",
+          "isDebut": true,
+          "isShinyDebut": true,
+          "hundoCp": {
+            "l50": 691
+          }
+        }
+      },
+      {
+        "name": "Tangela wearing holiday attire",
+        "debutKind": "costume",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/114.png",
+        "description": {
+          "cs": "Nový kostýmovaný Tangela ve svátečním oblečení (může být Shiny).",
+          "en": "Tangela wearing holiday attire debuts (can be Shiny).",
+          "ja": "ホリデー衣装のモンジャラが初登場（色違いあり）。",
+          "ru": "Дебют Тангелы в праздничном наряде (может быть Shiny)."
+        },
+        "meta": {
+          "dexId": 114,
+          "types": [
+            "Grass"
+          ],
+          "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/114.png",
+          "formBadge": "costume",
+          "costumeLabel": "holiday attire",
+          "isDebut": true,
+          "isShinyDebut": true,
+          "hundoCp": {
+            "l50": 2530
+          },
+          "pve": {
+            "tier": "A",
+            "type": "Grass",
+            "typeRank": 38,
+            "dps": 40.7,
+            "evolvedFrom": "Tangrowth"
+          }
+        }
+      },
+      {
+        "name": "Tangrowth wearing holiday attire",
+        "debutKind": "costume",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/465.png",
+        "description": {
+          "cs": "Nový kostýmovaný Tangrowth ve svátečním oblečení (3★ Raidy / evoluce).",
+          "en": "Tangrowth wearing holiday attire debuts (3-Star Raids / evolution).",
+          "ja": "ホリデー衣装のモジャンボが初登場。",
+          "ru": "Дебют Тангроута в праздничном наряде."
+        },
+        "meta": {
+          "dexId": 465,
+          "types": [
+            "Grass"
+          ],
+          "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/465.png",
+          "formBadge": "costume",
+          "costumeLabel": "holiday attire",
+          "isDebut": true,
+          "hundoCp": {
+            "l50": 3425
+          },
+          "pve": {
+            "tier": "A",
+            "type": "Grass",
+            "typeRank": 38,
+            "dps": 40.7
+          }
+        }
+      },
+      {
+        "name": "Paldean Wooper wearing holiday attire",
+        "debutKind": "costume",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10253.png",
+        "description": {
+          "cs": "Nový kostýmovaný Paldean Wooper ve svátečním oblečení (může být Shiny).",
+          "en": "Paldean Wooper wearing holiday attire debuts (can be Shiny).",
+          "ja": "ホリデー衣装のパルデアウパーが初登場。",
+          "ru": "Дебют Палдейского Упера в праздничном наряде."
+        },
+        "meta": {
+          "dexId": 194,
+          "types": [
+            "Poison",
+            "Ground"
+          ],
+          "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/10253.png",
+          "formBadge": "costume",
+          "costumeLabel": "holiday attire",
+          "isDebut": true,
+          "isShinyDebut": true,
+          "hundoCp": {
+            "l50": 725
+          },
+          "pvp": {
+            "league": "GL",
+            "rank": 16,
+            "score": 90.6,
+            "evolvedFrom": "Clodsire"
+          }
+        }
+      },
+      {
+        "name": "Clodsire wearing holiday attire",
+        "debutKind": "costume",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/980.png",
+        "description": {
+          "cs": "Nový kostýmovaný Clodsire ve svátečním oblečení (3★ Raidy / evoluce).",
+          "en": "Clodsire wearing holiday attire debuts (3-Star Raids / evolution).",
+          "ja": "ホリデー衣装のドオーが初登場。",
+          "ru": "Дебют Клодсайра в праздничном наряде."
+        },
+        "meta": {
+          "dexId": 980,
+          "types": [
+            "Poison",
+            "Ground"
+          ],
+          "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/980.png",
+          "formBadge": "costume",
+          "costumeLabel": "holiday attire",
+          "isDebut": true,
+          "hundoCp": {
+            "l50": 2207
+          },
+          "pvp": {
+            "league": "GL",
+            "rank": 16,
+            "score": 90.6
+          }
+        }
+      },
+      {
+        "name": "Mega Glalie",
+        "debutKind": "mega",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10074.png",
+        "description": {
+          "cs": "Debut Super Max úrovně pro Mega Glalie s útokem Ice Beam+.",
+          "en": "Super Max Level debut for Mega Glalie featuring Ice Beam+.",
+          "ja": "メガオニゴーリのスーパーマックスレベル＆れいとうビーム＋初実装。",
+          "ru": "Дебют уровня Super Max для Мега Глали с атакой Ice Beam+."
+        },
+        "meta": {
+          "dexId": 362,
+          "types": [
+            "Ice"
+          ],
+          "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/10074.png",
+          "formBadge": "mega",
+          "isDebut": true,
+          "hundoCp": {
+            "l50": 2380
+          }
+        }
+      }
+    ],
     "spawns": [
       {
         "name": "Delibird wearing a holiday ribbon",
@@ -6167,13 +6627,13 @@
     "research": [
       {
         "task": {
-          "cs": "Event-themed Field Research tasks",
+          "cs": "Úkoly Field Research v tématu Zimních prázdnin",
           "en": "Event-themed Field Research tasks",
-          "ja": "イベントテーマイールドリサーチタスク",
-          "ru": "Полевые исследования в тематике события"
+          "ja": "ウィンターホリデー限定フィールドリサーチ",
+          "ru": "Тематические полевые исследования события"
         },
-        "reward": "Swinub",
-        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/220.png",
+        "reward": "Swinub, Delibird wearing a holiday ribbon, Cetoddle, Glalie Mega Energy",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/225.png",
         "isShinyAvailable": true,
         "rewardItems": [
           {
@@ -6205,6 +6665,60 @@
                 "score": 86.1,
                 "isShadow": true,
                 "evolvedFrom": "Piloswine"
+              }
+            }
+          },
+          {
+            "name": "Delibird wearing a holiday ribbon",
+            "kind": "pokemon",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/225.png",
+            "isShinyAvailable": true,
+            "l15MaxCp": 469,
+            "meta": {
+              "dexId": 225,
+              "types": [
+                "Ice",
+                "Flying"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/225.png",
+              "formBadge": "costume",
+              "costumeLabel": "holiday ribbon",
+              "hundoCp": {
+                "l15": 469
+              }
+            }
+          },
+          {
+            "name": "Cetoddle",
+            "kind": "pokemon",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/974.png",
+            "isShinyAvailable": true,
+            "l15MaxCp": 557,
+            "meta": {
+              "dexId": 974,
+              "types": [
+                "Ice"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/974.png",
+              "hundoCp": {
+                "l15": 557
+              }
+            }
+          },
+          {
+            "name": "Glalie",
+            "kind": "pokemon",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/362.png",
+            "isShinyAvailable": true,
+            "l15MaxCp": 902,
+            "meta": {
+              "dexId": 362,
+              "types": [
+                "Ice"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/362.png",
+              "hundoCp": {
+                "l15": 902
               }
             }
           }
@@ -6471,15 +6985,15 @@
     "showcases": [],
     "highlights": {
       "pveTopPicks": [
-        "Charjabug wearing holiday attire (Vikavolt - A-Tier Bug #15)",
-        "Tangrowth wearing holiday attire (A-Tier Grass #38)",
         "Tangela wearing holiday attire (Tangrowth - A-Tier Grass #38)",
+        "Tangrowth wearing holiday attire (A-Tier Grass #38)",
+        "Charjabug wearing holiday attire (Vikavolt - A-Tier Bug #15)",
         "Swinub (Mamoswine - A-Tier Ice #8)"
       ],
       "pvpTopPicks": [
-        "Charjabug wearing holiday attire (GL #44)",
+        "Paldean Wooper wearing holiday attire (Clodsire - GL #16)",
         "Clodsire wearing holiday attire (GL #16)",
-        "Paldean Wooper wearing holiday attire (Clodsire - GL #16)"
+        "Charjabug wearing holiday attire (GL #44)"
       ],
       "mustDoBonuses": [
         "⚔️ Speciální útok: Glalie získá útok Ice Beam+",
@@ -6491,86 +7005,11 @@
       "grindScore": "S",
       "priorityTargets": [
         {
-          "name": "Charjabug wearing holiday attire",
-          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/737.png",
-          "isShinyAvailable": true,
-          "source": "raid",
-          "reasonTag": "costume",
-          "meta": {
-            "dexId": 737,
-            "types": [
-              "Bug",
-              "Electric"
-            ],
-            "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/737.png",
-            "formBadge": "costume",
-            "costumeLabel": "holiday attire",
-            "hundoCp": {
-              "l20": 970,
-              "l25": 1212
-            },
-            "pve": {
-              "tier": "A",
-              "type": "Bug",
-              "typeRank": 15,
-              "dps": 45.3,
-              "evolvedFrom": "Vikavolt"
-            },
-            "pvp": {
-              "league": "GL",
-              "rank": 44,
-              "score": 89.6
-            },
-            "raidDifficulty": {
-              "tier": "solo",
-              "players": "1-2",
-              "topCounters": [
-                "Shadow Blacephalon",
-                "Mega Chandelure"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Clodsire wearing holiday attire",
-          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/980.png",
-          "isShinyAvailable": true,
-          "source": "raid",
-          "reasonTag": "pvp-top",
-          "meta": {
-            "dexId": 980,
-            "types": [
-              "Poison",
-              "Ground"
-            ],
-            "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/980.png",
-            "formBadge": "costume",
-            "costumeLabel": "holiday attire",
-            "hundoCp": {
-              "l20": 1115,
-              "l25": 1394
-            },
-            "pvp": {
-              "league": "GL",
-              "rank": 16,
-              "score": 90.6
-            },
-            "raidDifficulty": {
-              "tier": "solo",
-              "players": "1-2",
-              "topCounters": [
-                "Primal Groudon",
-                "Mega Garchomp"
-              ]
-            }
-          }
-        },
-        {
           "name": "Paldean Wooper wearing holiday attire",
           "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10253.png",
           "isShinyAvailable": true,
-          "source": "wild",
-          "reasonTag": "pvp-top",
+          "source": "debut",
+          "reasonTag": "shiny-debut",
           "meta": {
             "dexId": 194,
             "types": [
@@ -6580,6 +7019,8 @@
             "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/10253.png",
             "formBadge": "costume",
             "costumeLabel": "holiday attire",
+            "isDebut": true,
+            "isShinyDebut": true,
             "hundoCp": {
               "l50": 725
             },
@@ -6592,11 +7033,65 @@
           }
         },
         {
+          "name": "Clodsire wearing holiday attire",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/980.png",
+          "isShinyAvailable": true,
+          "source": "debut",
+          "reasonTag": "debut",
+          "meta": {
+            "dexId": 980,
+            "types": [
+              "Poison",
+              "Ground"
+            ],
+            "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/980.png",
+            "formBadge": "costume",
+            "costumeLabel": "holiday attire",
+            "isDebut": true,
+            "hundoCp": {
+              "l50": 2207
+            },
+            "pvp": {
+              "league": "GL",
+              "rank": 16,
+              "score": 90.6
+            }
+          }
+        },
+        {
+          "name": "Tangela wearing holiday attire",
+          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/114.png",
+          "isShinyAvailable": true,
+          "source": "debut",
+          "reasonTag": "shiny-debut",
+          "meta": {
+            "dexId": 114,
+            "types": [
+              "Grass"
+            ],
+            "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/114.png",
+            "formBadge": "costume",
+            "costumeLabel": "holiday attire",
+            "isDebut": true,
+            "isShinyDebut": true,
+            "hundoCp": {
+              "l50": 2530
+            },
+            "pve": {
+              "tier": "A",
+              "type": "Grass",
+              "typeRank": 38,
+              "dps": 40.7,
+              "evolvedFrom": "Tangrowth"
+            }
+          }
+        },
+        {
           "name": "Tangrowth wearing holiday attire",
           "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/465.png",
           "isShinyAvailable": true,
-          "source": "raid",
-          "reasonTag": "costume",
+          "source": "debut",
+          "reasonTag": "debut",
           "meta": {
             "dexId": 465,
             "types": [
@@ -6605,23 +7100,15 @@
             "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/465.png",
             "formBadge": "costume",
             "costumeLabel": "holiday attire",
+            "isDebut": true,
             "hundoCp": {
-              "l20": 1731,
-              "l25": 2164
+              "l50": 3425
             },
             "pve": {
               "tier": "A",
               "type": "Grass",
               "typeRank": 38,
               "dps": 40.7
-            },
-            "raidDifficulty": {
-              "tier": "solo",
-              "players": "1-2",
-              "topCounters": [
-                "Shadow Blacephalon",
-                "Mega Chandelure"
-              ]
             }
           }
         }
@@ -6631,8 +7118,8 @@
         "pvpScore": 3,
         "pveScore": 2,
         "farmScore": 3,
-        "shinyCount": 13,
-        "debutCount": 1
+        "shinyCount": 15,
+        "debutCount": 6
       }
     },
     "summaryArchetype": "festival",
@@ -6640,7 +7127,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2026-12-22-master-league-mega-edition": {
     "eventID": "gbl-2026-12-22-master-league-mega-edition",
@@ -6709,7 +7196,7 @@
       "mustDoBonuses": [
         "✨ 4× Stardust za výhry v zápasech (nezahrnuje odměnu za konec setu) (Vynikající pro farmení prachu)"
       ],
-      "grindScore": "B",
+      "grindScore": "A",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 0,
@@ -6725,7 +7212,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-rotation-5-2026-12-23-lugia": {
     "eventID": "raid-rotation-5-2026-12-23-lugia",
@@ -6892,7 +7379,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-rotation-mega-2026-12-23-mega-glalie": {
     "eventID": "raid-rotation-mega-2026-12-23-mega-glalie",
@@ -7033,7 +7520,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-hour-2026-12-23-lugia": {
     "eventID": "raid-hour-2026-12-23-lugia",
@@ -7200,7 +7687,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "spotlight-2026-12-24-delibird": {
     "eventID": "spotlight-2026-12-24-delibird",
@@ -7322,7 +7809,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "chingling-hatch-day-2026": {
     "eventID": "chingling-hatch-day-2026",
@@ -7563,7 +8050,7 @@
       "type": "global",
       "ticketMode": "optional-ticket"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "max-monday-2026-12-28-dynamax-magikarp": {
     "eventID": "max-monday-2026-12-28-dynamax-magikarp",
@@ -7736,7 +8223,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "new-years-2027": {
     "eventID": "new-years-2027",
@@ -8763,7 +9250,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2026-12-29-great-league-mega-edition": {
     "eventID": "gbl-2026-12-29-great-league-mega-edition",
@@ -8832,7 +9319,7 @@
       "mustDoBonuses": [
         "✨ 4× Stardust za výhry v zápasech (nezahrnuje odměnu za konec setu) (Vynikající pro farmení prachu)"
       ],
-      "grindScore": "B",
+      "grindScore": "A",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 0,
@@ -8848,7 +9335,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-rotation-5-2026-12-30-tornadus-therian-forme": {
     "eventID": "raid-rotation-5-2026-12-30-tornadus-therian-forme",
@@ -9143,7 +9630,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-rotation-mega-2026-12-30-mega-falinks": {
     "eventID": "raid-rotation-mega-2026-12-30-mega-falinks",
@@ -9298,7 +9785,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "raid-hour-2026-12-30-tornadus-therian-forme": {
     "eventID": "raid-hour-2026-12-30-tornadus-therian-forme",
@@ -9593,7 +10080,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "spotlight-2026-12-31-plusle-and-minun": {
     "eventID": "spotlight-2026-12-31-plusle-and-minun",
@@ -9695,7 +10182,7 @@
       "mustDoBonuses": [
         "🍬 2× Candy za chytání Pokémonů"
       ],
-      "grindScore": "C",
+      "grindScore": "B",
       "priorityTargets": [
         {
           "name": "Minun",
@@ -9746,7 +10233,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "save-the-date-2027-01-02-community-day-classic": {
     "eventID": "save-the-date-2027-01-02-community-day-classic",
@@ -9828,7 +10315,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2027-01-05-great-league-mega-edition": {
     "eventID": "gbl-2027-01-05-great-league-mega-edition",
@@ -9910,7 +10397,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "save-the-date-2027-01-09-super-mega-raid-day": {
     "eventID": "save-the-date-2027-01-09-super-mega-raid-day",
@@ -9992,7 +10479,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "choose-your-path-daydream-destinations-2027-01-12": {
     "eventID": "choose-your-path-daydream-destinations-2027-01-12",
@@ -10057,10 +10544,8 @@
     "highlights": {
       "pveTopPicks": [],
       "pvpTopPicks": [],
-      "mustDoBonuses": [
-        "⚡ Výběr ze tří cest Timed Research: Explore, Catch nebo Battle"
-      ],
-      "grindScore": "B",
+      "mustDoBonuses": [],
+      "grindScore": "C",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 0,
@@ -10076,7 +10561,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2027-01-12-ultra-league-mega-edition": {
     "eventID": "gbl-2027-01-12-ultra-league-mega-edition",
@@ -10158,7 +10643,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "save-the-date-2027-01-16-community-day": {
     "eventID": "save-the-date-2027-01-16-community-day",
@@ -10240,7 +10725,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2027-01-19-master-league-mega-edition": {
     "eventID": "gbl-2027-01-19-master-league-mega-edition",
@@ -10309,7 +10794,7 @@
       "mustDoBonuses": [
         "✨ 4× Stardust za výhry v zápasech (nezahrnuje odměnu za konec setu) (Vynikající pro farmení prachu)"
       ],
-      "grindScore": "B",
+      "grindScore": "A",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 0,
@@ -10325,7 +10810,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "save-the-date-2027-01-23-max-battle-day": {
     "eventID": "save-the-date-2027-01-23-max-battle-day",
@@ -10407,7 +10892,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "choose-your-path-daydream-destinations-2027-01-26": {
     "eventID": "choose-your-path-daydream-destinations-2027-01-26",
@@ -10472,10 +10957,8 @@
     "highlights": {
       "pveTopPicks": [],
       "pvpTopPicks": [],
-      "mustDoBonuses": [
-        "⚡ Výběr ze tří cest Timed Research: Explore, Catch nebo Battle"
-      ],
-      "grindScore": "B",
+      "mustDoBonuses": [],
+      "grindScore": "C",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 0,
@@ -10491,7 +10974,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2027-01-26-great-league-mega-edition": {
     "eventID": "gbl-2027-01-26-great-league-mega-edition",
@@ -10560,7 +11043,7 @@
       "mustDoBonuses": [
         "✨ 4× Stardust za výhry v zápasech (nezahrnuje odměnu za konec setu) (Vynikající pro farmení prachu)"
       ],
-      "grindScore": "B",
+      "grindScore": "A",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 0,
@@ -10576,7 +11059,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "save-the-date-2027-01-30-super-mega-raid-day": {
     "eventID": "save-the-date-2027-01-30-super-mega-raid-day",
@@ -10658,7 +11141,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2027-02-02-great-league-mega-edition": {
     "eventID": "gbl-2027-02-02-great-league-mega-edition",
@@ -10740,7 +11223,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "save-the-date-2027-02-06-community-day": {
     "eventID": "save-the-date-2027-02-06-community-day",
@@ -10822,7 +11305,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2027-02-09-ultra-league-mega-edition": {
     "eventID": "gbl-2027-02-09-ultra-league-mega-edition",
@@ -10904,7 +11387,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "save-the-date-2027-02-13-raid-day": {
     "eventID": "save-the-date-2027-02-13-raid-day",
@@ -10986,7 +11469,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "choose-your-path-daydream-destinations-2027-02-16": {
     "eventID": "choose-your-path-daydream-destinations-2027-02-16",
@@ -11051,10 +11534,8 @@
     "highlights": {
       "pveTopPicks": [],
       "pvpTopPicks": [],
-      "mustDoBonuses": [
-        "⚡ Výběr ze tří cest Timed Research: Explore, Catch nebo Battle"
-      ],
-      "grindScore": "B",
+      "mustDoBonuses": [],
+      "grindScore": "C",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 0,
@@ -11070,7 +11551,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2027-02-16-master-league-mega-edition": {
     "eventID": "gbl-2027-02-16-master-league-mega-edition",
@@ -11139,7 +11620,7 @@
       "mustDoBonuses": [
         "✨ 4× Stardust za výhry v zápasech (nezahrnuje odměnu za konec setu) (Vynikající pro farmení prachu)"
       ],
-      "grindScore": "B",
+      "grindScore": "A",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 0,
@@ -11155,7 +11636,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "pokemon-go-tour-alola-in-person-2027": {
     "eventID": "pokemon-go-tour-alola-in-person-2027",
@@ -11240,13 +11721,51 @@
       "OfficialNews",
       "ScheduleSynthesizer"
     ],
+    "daySchedules": [
+      {
+        "dayIndex": 1,
+        "date": "2027-02-19",
+        "startTime": "09:00",
+        "endTime": "17:00",
+        "label": {
+          "cs": "Den 1 (Pá 19. 2.)",
+          "en": "Day 1 (Fri 2/19)",
+          "ja": "1日目（2/19 金）",
+          "ru": "День 1 (Пт 19.2.)"
+        }
+      },
+      {
+        "dayIndex": 2,
+        "date": "2027-02-20",
+        "startTime": "09:00",
+        "endTime": "17:00",
+        "label": {
+          "cs": "Den 2 (So 20. 2.)",
+          "en": "Day 2 (Sat 2/20)",
+          "ja": "2日目（2/20 土）",
+          "ru": "День 2 (Сб 20.2.)"
+        }
+      },
+      {
+        "dayIndex": 3,
+        "date": "2027-02-21",
+        "startTime": "09:00",
+        "endTime": "17:00",
+        "label": {
+          "cs": "Den 3 (Ne 21. 2.)",
+          "en": "Day 3 (Sun 2/21)",
+          "ja": "3日目（2/21 日）",
+          "ru": "День 3 (Вс 21.2.)"
+        }
+      }
+    ],
     "highlights": {
       "pveTopPicks": [],
       "pvpTopPicks": [],
       "mustDoBonuses": [
         "✨ Exclusive Speciální výzkum & boosted Shiny odds"
       ],
-      "grindScore": "C",
+      "grindScore": "B",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 2,
@@ -11266,7 +11785,7 @@
       ],
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "gbl-2027-02-23-great-league-mega-edition": {
     "eventID": "gbl-2027-02-23-great-league-mega-edition",
@@ -11335,7 +11854,7 @@
       "mustDoBonuses": [
         "✨ 4× Stardust za výhry v zápasech (nezahrnuje odměnu za konec setu) (Vynikající pro farmení prachu)"
       ],
-      "grindScore": "B",
+      "grindScore": "A",
       "priorityTargets": [],
       "valueMeter": {
         "shinyScore": 0,
@@ -11351,7 +11870,7 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   },
   "pokemon-go-tour-alola-global-2027": {
     "eventID": "pokemon-go-tour-alola-global-2027",
@@ -11436,6 +11955,32 @@
       "OfficialNews",
       "ScheduleSynthesizer"
     ],
+    "daySchedules": [
+      {
+        "dayIndex": 1,
+        "date": "2027-02-27",
+        "startTime": "10:00",
+        "endTime": "18:00",
+        "label": {
+          "cs": "Den 1 (So 27. 2.)",
+          "en": "Day 1 (Sat 2/27)",
+          "ja": "1日目（2/27 土）",
+          "ru": "День 1 (Сб 27.2.)"
+        }
+      },
+      {
+        "dayIndex": 2,
+        "date": "2027-02-28",
+        "startTime": "10:00",
+        "endTime": "18:00",
+        "label": {
+          "cs": "Den 2 (Ne 28. 2.)",
+          "en": "Day 2 (Sun 2/28)",
+          "ja": "2日目（2/28 日）",
+          "ru": "День 2 (Вс 28.2.)"
+        }
+      }
+    ],
     "highlights": {
       "pveTopPicks": [],
       "pvpTopPicks": [],
@@ -11456,6 +12001,6 @@
       "type": "global",
       "ticketMode": "free"
     },
-    "enrichmentVersion": 2
+    "enrichmentVersion": 3
   }
 }

@@ -2,22 +2,26 @@ import React, { useRef, useState } from 'react';
 import { useInfographicExport } from '../hooks/useInfographicExport';
 import { Download, Sparkles, Clock, Calendar, Zap, Check, ShieldCheck, Flame } from 'lucide-react';
 import type { EventData } from './EventCard';
+import { getLocalizedText } from './EventCard';
 import type { Language } from '../data/translations';
 import { resolveImage, handlePokemonImageError } from '../utils/imageResolver';
 import { getSpecialEventDetails, getPokemonImage } from '../data/specialEvents';
 import { findPokemonMeta } from '../data/pokemonMeta';
 import { getPokemonName } from '../utils/pokemonTranslator';
-import { API_BASE_URL } from '../config';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { EditableText, EditableImage, EditToolbar } from './InfographicEditable';
+import { BonusIconPill } from './BonusIconPill';
 import './CommunityDayInfographic.css';
 
 interface CommunityDayInfographicProps {
   event: EventData;
   lang: Language;
   timezone?: string;
+  specialDetails?: any;
   isAdmin?: boolean;
 }
+
+const MONTH_NAME_RE = /^(january|february|march|april|may|june|july|august|september|october|november|december|save the date|community|classic|20\d{2})$/i;
 
 // Vector SVG Pokémon GO Bonus Icons
 const BonusIcon: React.FC<{ type: string; color: string }> = ({ type, color }) => {
@@ -90,57 +94,81 @@ const BonusIcon: React.FC<{ type: string; color: string }> = ({ type, color }) =
   }
 };
 
-export const CommunityDayInfographic: React.FC<CommunityDayInfographicProps> = ({ event, lang, isAdmin = false }) => {
+export const CommunityDayInfographic: React.FC<CommunityDayInfographicProps> = ({
+  event,
+  lang,
+  specialDetails,
+  isAdmin = false
+}) => {
   const { posterRef, isExporting, exportSuccess, exportAsPng } = useInfographicExport();
   const editor = useInfographicEditor(event.eventID, 'communityDay');
   const isEditing = isAdmin && editor.isEditing;
 
-  // Extract featured Pokemon & details
-  const eventName = event.name;
+  const eventName = event.localizedName?.[lang]?.trim() || event.name;
+  const rawEnName = event.name || '';
 
-  let featuredPokemon = "Featured Pokémon";
-  const cdMatch = eventName.match(/([A-Za-z-'\s]+?)\s+(?:Community\s+Day|Classic)/i);
-  if (cdMatch) {
+  let featuredPokemon = '';
+  const cdMatch = rawEnName.match(/([A-Za-z-'\s]+?)\s+(?:Community\s+Day|Classic)/i);
+  if (cdMatch && !MONTH_NAME_RE.test(cdMatch[1].trim())) {
     featuredPokemon = cdMatch[1].trim();
   } else {
-    featuredPokemon = eventName.replace(/community\s*day/gi, "").replace(/classic/gi, "").trim();
+    const cleaned = rawEnName.replace(/community\s*day/gi, '').replace(/classic/gi, '').replace(/\b20\d{2}\b/g, '').trim();
+    if (cleaned && !MONTH_NAME_RE.test(cleaned)) {
+      featuredPokemon = cleaned;
+    }
   }
 
   const cdData = event.extraData?.communityday;
-  const staticDetails = getSpecialEventDetails(event.eventID, event.name);
-  const meta = findPokemonMeta(featuredPokemon);
+  const summaryPreviewMon = event.extraData?.summaryPreview?.featuredPokemon?.[0];
+  const liveSpawn = specialDetails?.spawns?.[0];
+  const staticDetails = specialDetails || getSpecialEventDetails(event.eventID, event.name);
 
-  const mainPokemonName = cdData?.spawns?.[0]?.name || featuredPokemon;
-  const pokemonImg = cdData?.spawns?.[0]?.image || getPokemonImage(mainPokemonName);
-  const finalEvolution = meta ? meta.evolution : mainPokemonName;
+  const mainPokemonName =
+    cdData?.spawns?.[0]?.name ||
+    liveSpawn?.name ||
+    summaryPreviewMon?.name ||
+    featuredPokemon ||
+    'Featured Pokémon';
+  const meta = findPokemonMeta(mainPokemonName);
+  const pokemonImg =
+    cdData?.spawns?.[0]?.image ||
+    liveSpawn?.image ||
+    summaryPreviewMon?.image ||
+    getPokemonImage(mainPokemonName);
+  const liveAttack = specialDetails?.featuredAttacks?.[0];
+  const finalEvolution = liveAttack?.pokemonName || (meta ? meta.evolution : mainPokemonName);
 
-  // Extract special move
-  let specialMove = "";
-  if (staticDetails?.bonuses) {
-    const moveBonus = staticDetails.bonuses.find((b: any) => b.icon === '⚔️');
+  // Extract special move (prefer live specialDetails.featuredAttacks[0])
+  let specialMove = liveAttack?.moveName
+    ? `${getPokemonName(liveAttack.pokemonName, lang)} — ${liveAttack.moveName}`
+    : '';
+  if (!specialMove && staticDetails?.bonuses) {
+    const moveBonus = staticDetails.bonuses.find((b: any) => b.icon === '⚔️' || b.category === 'move');
     if (moveBonus) {
-      const text = typeof moveBonus.text === 'object' ? moveBonus.text[lang] || moveBonus.text.en : moveBonus.text;
+      const text = getLocalizedText(moveBonus.text, lang);
       const match = text.match(/(?:exkluzivní útok|featured move):\s*([^\.]+)/i) || text.match(/útok:\s*([^\.]+)/i);
-      if (match) {
-        specialMove = match[1].trim();
-      } else {
-        specialMove = text;
-      }
+      specialMove = match ? match[1].trim() : text;
     }
   }
+
+  const liveBonuses: any[] =
+    Array.isArray(specialDetails?.bonuses) && specialDetails.bonuses.length > 0
+      ? specialDetails.bonuses
+      : [];
 
   // Format dates & times
   const startDate = new Date(event.start);
   const endDate = new Date(event.end);
+  const locale = lang === 'cs' ? 'cs-CZ' : lang === 'ja' ? 'ja-JP' : lang === 'ru' ? 'ru-RU' : 'en-US';
 
-  const dateStr = startDate.toLocaleDateString(lang === 'cs' ? 'cs-CZ' : lang === 'ja' ? 'ja-JP' : 'en-US', {
+  const dateStr = startDate.toLocaleDateString(locale, {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
     day: 'numeric'
   });
 
-  const timeStr = `${startDate.toLocaleTimeString(lang === 'cs' ? 'cs-CZ' : 'en-US', { hour: '2-digit', minute: '2-digit' })} - ${endDate.toLocaleTimeString(lang === 'cs' ? 'cs-CZ' : 'en-US', { hour: '2-digit', minute: '2-digit' })}`;
+  const timeStr = `${startDate.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })} - ${endDate.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}`;
 
   // Bonuses list with authentic vector icons
   const bonusItems = [
@@ -327,17 +355,21 @@ export const CommunityDayInfographic: React.FC<CommunityDayInfographicProps> = (
           </div>
           
           <div className="cd-bonuses-grid">
-            {bonusItems.map((item, idx) => (
-              <div key={idx} className="cd-bonus-tile">
-                <div className="cd-bonus-tile-icon" style={{ borderColor: item.color, backgroundColor: `${item.color}15` }}>
-                  <BonusIcon type={item.type} color={item.color} />
-                </div>
-                <div className="cd-bonus-tile-info">
-                  <EditableText value={editor.getTextOverride(`bonusTitle_${idx}`, item.title)} onChange={(v) => editor.setTextOverride(`bonusTitle_${idx}`, v)} isEditing={editor.isEditing} as="div" className="cd-bonus-tile-title" />
-                  <EditableText value={editor.getTextOverride(`bonusSubtitle_${idx}`, item.subtitle)} onChange={(v) => editor.setTextOverride(`bonusSubtitle_${idx}`, v)} isEditing={editor.isEditing} as="div" className="cd-bonus-tile-subtitle" />
-                </div>
-              </div>
-            ))}
+            {liveBonuses.length > 0
+              ? liveBonuses.slice(0, 8).map((bonus, idx) => (
+                  <BonusIconPill key={idx} bonus={bonus} lang={lang} theme="poster" />
+                ))
+              : bonusItems.map((item, idx) => (
+                  <div key={idx} className="cd-bonus-tile">
+                    <div className="cd-bonus-tile-icon" style={{ borderColor: item.color, backgroundColor: `${item.color}15` }}>
+                      <BonusIcon type={item.type} color={item.color} />
+                    </div>
+                    <div className="cd-bonus-tile-info">
+                      <EditableText value={editor.getTextOverride(`bonusTitle_${idx}`, item.title)} onChange={(v) => editor.setTextOverride(`bonusTitle_${idx}`, v)} isEditing={editor.isEditing} as="div" className="cd-bonus-tile-title" />
+                      <EditableText value={editor.getTextOverride(`bonusSubtitle_${idx}`, item.subtitle)} onChange={(v) => editor.setTextOverride(`bonusSubtitle_${idx}`, v)} isEditing={editor.isEditing} as="div" className="cd-bonus-tile-subtitle" />
+                    </div>
+                  </div>
+                ))}
           </div>
         </div>
 

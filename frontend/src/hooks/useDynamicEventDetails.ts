@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import type { SpecialEventDetails } from '../data/specialEvents';
 import { apiFetch } from '../config';
 
+const DETAILS_CACHE_VERSION = 3;
+const buildCacheKey = (eventID: string) => `pogo_scraped_details_v${DETAILS_CACHE_VERSION}_${eventID}`;
+
 let staticFallbackDetailsPromise: Promise<Record<string, SpecialEventDetails> | null> | null = null;
 
 async function loadStaticFallbackEventDetails(eventID: string): Promise<SpecialEventDetails | null> {
@@ -34,9 +37,9 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
       const customEvent = e as CustomEvent;
       const targetId = customEvent.detail?.eventID;
       if (!targetId || targetId === eventID) {
-        const cacheKey = `pogo_scraped_details_${eventID}`;
         if (typeof window !== 'undefined') {
-          localStorage.removeItem(cacheKey);
+          localStorage.removeItem(buildCacheKey(eventID));
+          localStorage.removeItem(`pogo_scraped_details_${eventID}`);
         }
         staticFallbackDetailsPromise = null;
         setUpdateTick((prev) => prev + 1);
@@ -57,17 +60,22 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
     if (!isExpanded || !eventID) return;
 
     let cancelled = false;
-    const cacheKey = `pogo_scraped_details_${eventID}`;
+    const cacheKey = buildCacheKey(eventID);
 
-    // 1. Check local storage cache
+    // 1. Check versioned local storage cache (reject entries below current enrichmentVersion)
     if (typeof window !== 'undefined') {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         try {
-          setDetails(JSON.parse(cached));
-          return;
+          const parsed = JSON.parse(cached) as SpecialEventDetails;
+          if ((parsed?.enrichmentVersion || 0) >= DETAILS_CACHE_VERSION) {
+            setDetails(parsed);
+            return;
+          }
+          localStorage.removeItem(cacheKey);
         } catch (e) {
           console.error('Failed to parse cached details', e);
+          localStorage.removeItem(cacheKey);
         }
       }
     }

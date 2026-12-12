@@ -265,7 +265,7 @@ function getDetailRaidGroupOrderRank(tier: string): number {
  */
 export function normalizeSpecialEventDetailsQuality(
   details: SpecialEventDetails,
-  event?: Pick<EventData, 'eventID' | 'name' | 'eventType'>
+  event?: Pick<EventData, 'eventID' | 'name' | 'eventType'> & { start?: string | null; end?: string | null }
 ): SpecialEventDetails {
   if (!details || typeof details !== 'object') return details;
 

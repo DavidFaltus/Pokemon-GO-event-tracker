@@ -280,4 +280,127 @@ describe('Deterministic Event Stats Enricher & Phase 2/3 Backend Pipeline', () =
     expect(copy.localizedBonuses.ru[1]).toContain('1/2');
     expect(copy.shortTagline.en.length).toBeLessThanOrEqual(68);
   });
+
+  it('detects GO Pass Deluxe tier from localizedBonuses and prioritizes FREE bonuses on summaryPreview', () => {
+    const whDetails = enrichSpecialEventDetails(
+      {
+        eventID: 'winter-holiday-2026',
+        localizedBonuses: {
+          cs: [
+            '1/2 vzdálenost líhnutí v inkubátorech',
+            '2× Stardust za otevírání dárků (GO Pass Deluxe)',
+            '1,5× XP z raidů',
+            'Jeden dodatečný bezplatný Raid Pass denně (GO Pass Deluxe)'
+          ],
+          en: [
+            '1/2 Egg Hatch Distance when Eggs are placed in an Incubator',
+            '2× Stardust from opening Gifts (GO Pass Deluxe)',
+            '1.5× XP from Raid Battles',
+            'One additional free Raid Pass per day (GO Pass Deluxe)'
+          ],
+          ja: ['', '', '', ''],
+          ru: ['', '', '', '']
+        },
+        bonuses: [
+          { text: { cs: '1/2 vzdálenost líhnutí v inkubátorech', en: '1/2 Egg Hatch Distance' }, icon: '🥚' },
+          { text: { cs: '2× Stardust za otevírání dárků', en: '2× Stardust from opening Gifts' }, icon: '✨' },
+          { text: { cs: '1,5× XP z raidů', en: '1.5× XP from Raid Battles' }, icon: '⚡' },
+          { text: { cs: 'Dodatečný Raid Pass denně', en: 'One additional free Raid Pass per day' }, icon: '🎟️' }
+        ],
+        spawns: [{ name: 'Delibird wearing a holiday ribbon', image: '', isShinyAvailable: true, isHighPriority: false }]
+      },
+      {
+        eventID: 'winter-holiday-2026',
+        name: 'Winter Holiday',
+        eventType: 'event',
+        start: '2026-12-22T10:00:00.000',
+        end: '2026-12-28T20:00:00.000'
+      }
+    );
+
+    expect(whDetails.bonuses?.[0].tier).toBe('free');
+    expect(whDetails.bonuses?.[1].tier).toBe('deluxe');
+    expect(whDetails.bonuses?.[2].tier).toBe('free');
+    expect(whDetails.bonuses?.[3].tier).toBe('deluxe');
+    // Continuous 7-day event must NOT be synthetically split into 7 days
+    expect(whDetails.daySchedules).toBeUndefined();
+
+    const preview = buildEventSummaryPreview(
+      {
+        eventID: 'winter-holiday-2026',
+        name: 'Winter Holiday',
+        eventType: 'event',
+        heading: 'In-Game Event',
+        link: 'https://pokemongo.com/en/news/winter-holiday-2026',
+        image: '',
+        start: '2026-12-22T10:00:00.000',
+        end: '2026-12-28T20:00:00.000'
+      },
+      whDetails
+    );
+    expect(preview?.topBonuses).toHaveLength(2);
+    expect(preview?.topBonuses.every(b => b.tier === 'free')).toBe(true);
+  });
+
+  it('enriches multi-day daySchedules and projects daySummaries onto summaryPreview for December CD', () => {
+    const cdDetails = enrichSpecialEventDetails(
+      {
+        eventID: 'community-day-december-2026',
+        spawns: [
+          { name: 'Vulpix', image: '', isShinyAvailable: true, isHighPriority: false },
+          { name: 'Grookey', image: '', isShinyAvailable: true, isHighPriority: false },
+          { name: 'Gible', image: '', isShinyAvailable: true, isHighPriority: true },
+          { name: 'Deino', image: '', isShinyAvailable: true, isHighPriority: true }
+        ],
+        bonuses: [
+          { text: { cs: '2× XP za chytání', en: '2× Catch XP' }, icon: '⚡' }
+        ],
+        daySchedules: [
+          {
+            dayIndex: 1,
+            date: '2026-12-12',
+            startTime: '14:00',
+            endTime: '17:00',
+            spawns: [{ name: 'Gible', image: '', isShinyAvailable: true, isHighPriority: true }]
+          },
+          {
+            dayIndex: 2,
+            date: '2026-12-13',
+            startTime: '14:00',
+            endTime: '17:00',
+            spawns: [{ name: 'Deino', image: '', isShinyAvailable: true, isHighPriority: true }]
+          }
+        ]
+      },
+      {
+        eventID: 'community-day-december-2026',
+        name: 'December Community Day 2026',
+        eventType: 'community-day',
+        start: '2026-12-12T14:00:00.000',
+        end: '2026-12-13T17:00:00.000'
+      }
+    );
+
+    expect(cdDetails.summaryArchetype).toBe('festival');
+    expect(cdDetails.daySchedules).toHaveLength(2);
+    expect(cdDetails.daySchedules?.[0].label?.cs).toContain('Den 1');
+    expect(cdDetails.daySchedules?.[0].spawns?.[0].meta?.dexId).toBe(443);
+
+    const preview = buildEventSummaryPreview(
+      {
+        eventID: 'community-day-december-2026',
+        name: 'December Community Day 2026',
+        eventType: 'community-day',
+        heading: 'Community Day',
+        link: 'https://pokemongo.com/en/news/community-day-december-2026',
+        image: '',
+        start: '2026-12-12T14:00:00.000',
+        end: '2026-12-13T17:00:00.000'
+      },
+      cdDetails
+    );
+    expect(preview?.daySummaries).toHaveLength(2);
+    expect(preview?.daySummaries?.[0].featuredPokemon[0].name).toBe('Gible');
+    expect(preview?.daySummaries?.[1].featuredPokemon[0].name).toBe('Deino');
+  });
 });

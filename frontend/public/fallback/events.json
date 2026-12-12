@@ -48,11 +48,6 @@
     },
     "contentHash": "7fd862e8b66bae1cf8130ad8c909efbeb7a37939790dba4103bde8e1a5944ceb",
     "source": "pokemongo.com",
-    "summaryArchetype": "hatch-research",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
     "extraData": {
       "summaryPreview": {
         "featuredPokemon": [
@@ -89,7 +84,8 @@
               "ja": "色違い確率",
               "ru": "Шанс Shiny"
             },
-            "category": "shiny"
+            "category": "shiny",
+            "tier": "free"
           },
           {
             "iconAsset": "/images/items/ticket-pass.svg",
@@ -99,13 +95,19 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 42,
         "scopeType": "global",
         "summaryArchetype": "hatch-research"
       }
+    },
+    "summaryArchetype": "hatch-research",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -165,11 +167,6 @@
     },
     "contentHash": "7824eccc48fd2fdf8d926255eba1c584a86ae0238acf106bae4cadf54ff8349f",
     "source": "pokemongo.com",
-    "summaryArchetype": "seasonal-mini",
-    "scope": {
-      "type": "global",
-      "ticketMode": "optional-ticket"
-    },
     "extraData": {
       "summaryPreview": {
         "featuredPokemon": [
@@ -190,23 +187,31 @@
               "ja": "レイドXP",
               "ru": "XP за рейды"
             },
-            "category": "xp"
+            "category": "xp",
+            "tier": "free"
           },
           {
-            "iconAsset": "/images/items/super-incubator.svg",
+            "valueBadge": "2×",
+            "iconAsset": "/images/items/incense.svg",
             "shortLabel": {
-              "cs": "Líhnutí vajec",
-              "en": "Hatch Dist.",
-              "ja": "タマゴふか",
-              "ru": "Инкубаторы"
+              "cs": "Kadidlo",
+              "en": "Incense",
+              "ja": "おこう効果",
+              "ru": "Благовоние"
             },
-            "category": "hatch"
+            "category": "incense",
+            "tier": "free"
           }
         ],
         "grindScore": 42,
         "scopeType": "global",
         "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "global",
+      "ticketMode": "optional-ticket"
     }
   },
   {
@@ -274,7 +279,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           },
           {
             "iconAsset": "/images/items/ticket-pass.svg",
@@ -284,7 +290,8 @@
               "ja": "チケット特典",
               "ru": "Билет / Pass"
             },
-            "category": "ticket"
+            "category": "ticket",
+            "tier": "deluxe"
           }
         ],
         "grindScore": 0,
@@ -357,7 +364,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 42,
@@ -420,14 +428,6 @@
     },
     "contentHash": "3cfe274554e864fc591e7bd71c69499a1ac02c9bff28eb0fc92f93f4854634d6",
     "source": "pokemongo.com",
-    "summaryArchetype": "seasonal-mini",
-    "scope": {
-      "type": "regional",
-      "regions": [
-        "Southern Hemisphere"
-      ],
-      "ticketMode": "free"
-    },
     "extraData": {
       "summaryPreview": {
         "featuredPokemon": [
@@ -464,13 +464,22 @@
               "ja": "ほしのすな",
               "ru": "Звёздная пыль"
             },
-            "category": "stardust"
+            "category": "stardust",
+            "tier": "free"
           }
         ],
         "grindScore": 50,
         "scopeType": "regional",
         "summaryArchetype": "seasonal-mini"
       }
+    },
+    "summaryArchetype": "seasonal-mini",
+    "scope": {
+      "type": "regional",
+      "regions": [
+        "Southern Hemisphere"
+      ],
+      "ticketMode": "free"
     }
   },
   {
@@ -526,11 +535,6 @@
     },
     "contentHash": "ebddf26bd99271d835940bbfcd527786c9094442d1dfdb693a85589af3f08efb",
     "source": "pokemongo.com",
-    "summaryArchetype": "festival",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
     "extraData": {
       "summaryPreview": {
         "featuredPokemon": [
@@ -569,7 +573,8 @@
               "ja": "捕獲アメ",
               "ru": "Конфеты за поимку"
             },
-            "category": "candy"
+            "category": "candy",
+            "tier": "free"
           },
           {
             "valueBadge": "+3,000",
@@ -580,13 +585,19 @@
               "ja": "レイドXP",
               "ru": "XP за рейды"
             },
-            "category": "xp"
+            "category": "xp",
+            "tier": "free"
           }
         ],
         "grindScore": 75,
         "scopeType": "global",
         "summaryArchetype": "festival"
       }
+    },
+    "summaryArchetype": "festival",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -645,7 +656,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -665,7 +677,7 @@
     "eventType": "raid-battles",
     "heading": "Raid Battles",
     "link": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
+    "image": "/images/items/poke-ball.svg",
     "start": "2026-12-09T06:00:00.000",
     "end": "2026-12-15T22:00:00.000",
     "localizedName": {
@@ -700,7 +712,7 @@
         "bosses": [
           {
             "name": "???",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
+            "image": "/images/items/poke-ball.svg",
             "canBeShiny": false
           }
         ]
@@ -725,7 +737,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -803,86 +816,11 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 25,
-        "scopeType": "global",
-        "summaryArchetype": "raid-max"
-      }
-    },
-    "summaryArchetype": "raid-max",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    }
-  },
-  {
-    "eventID": "raid-hour-2026-12-09-",
-    "name": "??? Raid Hour",
-    "eventType": "raid-hour",
-    "heading": "Raid Hour",
-    "link": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
-    "start": "2026-12-09T18:00:00.000",
-    "end": "2026-12-09T19:00:00.000",
-    "localizedName": {
-      "cs": "Raid Hour: ???",
-      "en": "??? Raid Hour",
-      "ja": "レイドアワー：???",
-      "ru": "Час рейдов: ???"
-    },
-    "editorialSummary": {
-      "cs": "Středeční Raid Hour (2026-12-09, 18:00–19:00) přináší zvýšený výskyt 5★ Raidů s ??? na většině Gymů.\n\nIdeální příležitost pro rychlé farmení XL Candy a 100% IV s lokální komunitou nebo Party Play bonusem.",
-      "en": "Wednesday's Raid Hour (2026-12-09, 6:00 p.m. – 7:00 p.m. local time) spawns 5-Star Raids featuring ??? across almost every Gym.\n\nTeam up with local trainers and activate Party Play to chain raids quickly for XL Candy and Hundo hunting.",
-      "ja": "水曜日のレイドアワー（2026-12-09 18:00〜19:00）では、ほとんどのジムに ??? の伝説レイドが出現します。\n\nチームコラボを活用して高個体値とアメXLを効率よく狙いましょう。",
-      "ru": "Час рейдов по средам (2026-12-09, 18:00–19:00) открывает массовые 5★ рейды на ??? почти на всех гимах.\n\nОтличная возможность быстро пофармить XL-конфеты и 100% IV в компании с Party Play."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "Zvýšený počet 5★ Raidů na Gymech mezi 18:00 a 19:00"
-      ],
-      "en": [
-        "Increased 5-Star Raids on Gyms from 6:00 p.m. to 7:00 p.m."
-      ],
-      "ja": [
-        "18:00〜19:00の間、伝説レイドが大量発生"
-      ],
-      "ru": [
-        "Повышенное количество 5★ рейдов с 18:00 до 19:00"
-      ]
-    },
-    "source": "pokemongo.com",
-    "extraData": {
-      "raidbattles": {
-        "bosses": [
-          {
-            "name": "???",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
-            "canBeShiny": false
-          }
-        ]
-      },
-      "summaryPreview": {
-        "featuredPokemon": [
-          {
-            "name": "???",
-            "image": "/images/items/poke-ball.svg"
-          }
-        ],
-        "topBonuses": [
-          {
-            "iconAsset": "/images/items/poke-ball.svg",
-            "shortLabel": {
-              "cs": "Event bonus",
-              "en": "Event Bonus",
-              "ja": "イベント特典",
-              "ru": "Бонус события"
-            },
-            "category": "general"
-          }
-        ],
-        "grindScore": 0,
         "scopeType": "global",
         "summaryArchetype": "raid-max"
       }
@@ -946,14 +884,6 @@
     },
     "contentHash": "1cc069c99fa5fa4afb104fd0ce967f8f31365a81f80383d475aa0e78b1c9091d",
     "source": "pokemongo.com",
-    "summaryArchetype": "festival",
-    "scope": {
-      "type": "in-person",
-      "regions": [
-        "Jakarta"
-      ],
-      "ticketMode": "free"
-    },
     "extraData": {
       "summaryPreview": {
         "featuredPokemon": [
@@ -992,7 +922,8 @@
               "ja": "捕獲アメ",
               "ru": "Конфеты за поимку"
             },
-            "category": "candy"
+            "category": "candy",
+            "tier": "free"
           },
           {
             "valueBadge": "2h",
@@ -1003,88 +934,21 @@
               "ja": "ルアー効果",
               "ru": "Приманки"
             },
-            "category": "lure"
+            "category": "lure",
+            "tier": "free"
           }
         ],
         "grindScore": 75,
         "scopeType": "in-person",
         "summaryArchetype": "festival"
       }
-    }
-  },
-  {
-    "eventID": "spotlight-2026-12-10-starly",
-    "name": "Starly Spotlight Hour",
-    "eventType": "pokemon-spotlight-hour",
-    "heading": "Pokémon Spotlight Hour",
-    "link": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/396.png",
-    "start": "2026-12-10T18:00:00.000",
-    "end": "2026-12-10T19:00:00.000",
-    "localizedName": {
-      "cs": "Spotlight Hour: Starly",
-      "en": "Starly Spotlight Hour",
-      "ja": "スポットライトアワー：Starly",
-      "ru": "Час спавна: Starly"
     },
-    "editorialSummary": {
-      "cs": "[object Object] Pokémon Spotlight Hour (2026-12-10, 18:00–19:00) výrazně navyšuje výskyt Starly v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× Stardust za chytání Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
-      "en": "Thursday's Pokémon Spotlight Hour (2026-12-10, 6:00 p.m. – 7:00 p.m. local time) boosts wild spawns of Starly for one full hour.\n\nFeatured bonus: 2× Catch Stardust. Activate a matching-type Mega Evolution for extra Catch Candy/XL Candy and pair the hour with Star Pieces or Lucky Eggs if relevant.",
-      "ja": "木曜日のスポットライトアワー（2026-12-10 18:00〜19:00）では Starly が野生で大量発生します。\n\nボーナスは「ポケモン捕獲時のほしのすな2倍」です。同タイプのメガシンカを発動してアメとアメXLの獲得効率を高めましょう。",
-      "ru": "Час спавна (2026-12-10, 18:00–19:00) значительно увеличивает появление Starly в дикой природе на один час.\n\nБонус часа: 2× Звёздная пыль за поимку. Активируйте подходящую Мега-эволюцию для дополнительных конфет и XL-конфет."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "2× Stardust za chytání Pokémonů"
-      ],
-      "en": [
-        "2× Catch Stardust"
-      ],
-      "ja": [
-        "ポケモン捕獲時のほしのすな2倍"
-      ],
-      "ru": [
-        "2× Звёздная пыль за поимку"
-      ]
-    },
-    "source": "pokemongo.com",
-    "extraData": {
-      "spotlight": {
-        "name": "Starly",
-        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/396.png",
-        "canBeShiny": true,
-        "bonus": "2× Catch Stardust"
-      },
-      "summaryPreview": {
-        "featuredPokemon": [
-          {
-            "name": "Starly",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/396.png",
-            "isShinyAvailable": true,
-            "badge": "S Flying"
-          }
-        ],
-        "topBonuses": [
-          {
-            "valueBadge": "2×",
-            "iconAsset": "/images/items/stardust.svg",
-            "shortLabel": {
-              "cs": "Stardust za chytání",
-              "en": "Catch Stardust",
-              "ja": "捕獲ほしのすな",
-              "ru": "Пыль за поимку"
-            },
-            "category": "stardust"
-          }
-        ],
-        "grindScore": 33,
-        "scopeType": "global",
-        "summaryArchetype": "single-feature"
-      }
-    },
-    "summaryArchetype": "single-feature",
+    "summaryArchetype": "festival",
     "scope": {
-      "type": "global",
+      "type": "in-person",
+      "regions": [
+        "Jakarta"
+      ],
       "ticketMode": "free"
     }
   },
@@ -1142,7 +1006,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -1225,11 +1090,6 @@
     },
     "contentHash": "b13bdd84d017813c51714814cdf5d8b92e6396c130c03d5df2350613742f40b7",
     "source": "pokemongo.com",
-    "summaryArchetype": "single-feature",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
     "extraData": {
       "summaryPreview": {
         "featuredPokemon": [
@@ -1267,7 +1127,8 @@
               "ja": "捕獲ほしのすな",
               "ru": "Пыль за поимку"
             },
-            "category": "stardust"
+            "category": "stardust",
+            "tier": "free"
           },
           {
             "valueBadge": "2×",
@@ -1278,13 +1139,79 @@
               "ja": "アメXL",
               "ru": "Конфеты XL"
             },
-            "category": "xl_candy"
+            "category": "xl_candy",
+            "tier": "free"
           }
         ],
         "grindScore": 92,
         "scopeType": "global",
-        "summaryArchetype": "single-feature"
+        "summaryArchetype": "festival",
+        "daySummaries": [
+          {
+            "dayIndex": 1,
+            "date": "2026-12-12",
+            "startTime": "14:00",
+            "endTime": "17:00",
+            "label": {
+              "cs": "Den 1 (So 12. 12.)",
+              "en": "Day 1 (Sat Dec 12)",
+              "ja": "1日目（12/12 土）",
+              "ru": "День 1 (Сб 12.12.)"
+            },
+            "featuredPokemon": [
+              {
+                "name": "Vulpix",
+                "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/37.png",
+                "isShinyAvailable": true
+              },
+              {
+                "name": "Alolan Vulpix",
+                "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10103.png",
+                "isShinyAvailable": true
+              },
+              {
+                "name": "Grookey",
+                "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/810.png",
+                "isShinyAvailable": true
+              }
+            ]
+          },
+          {
+            "dayIndex": 2,
+            "date": "2026-12-13",
+            "startTime": "14:00",
+            "endTime": "17:00",
+            "label": {
+              "cs": "Den 2 (Ne 13. 12.)",
+              "en": "Day 2 (Sun Dec 13)",
+              "ja": "2日目（12/13 日）",
+              "ru": "День 2 (Вс 13.12.)"
+            },
+            "featuredPokemon": [
+              {
+                "name": "Zorua",
+                "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/570.png",
+                "isShinyAvailable": true
+              },
+              {
+                "name": "Pawniard",
+                "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/624.png",
+                "isShinyAvailable": true
+              },
+              {
+                "name": "Sobble",
+                "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png",
+                "isShinyAvailable": true
+              }
+            ]
+          }
+        ]
       }
+    },
+    "summaryArchetype": "festival",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1351,7 +1278,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 25,
@@ -1418,7 +1346,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -1483,7 +1412,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -1561,7 +1491,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 42,
@@ -1639,7 +1570,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 25,
@@ -1717,7 +1649,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 42,
@@ -1792,7 +1725,8 @@
               "ja": "XPボーナス",
               "ru": "Бонус XP"
             },
-            "category": "xp"
+            "category": "xp",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
@@ -1851,11 +1785,6 @@
     },
     "contentHash": "23e399eb9cf32b9e580be188a36ac593803f80ffa20c900779fb6daab51cc183",
     "source": "pokemongo.com",
-    "summaryArchetype": "raid-max",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
     "extraData": {
       "summaryPreview": {
         "featuredPokemon": [
@@ -1890,7 +1819,8 @@
               "ja": "レイドパス",
               "ru": "Рейд-пассы"
             },
-            "category": "raid_pass"
+            "category": "raid_pass",
+            "tier": "free"
           },
           {
             "valueBadge": "20 Remote",
@@ -1901,13 +1831,19 @@
               "ja": "リモート上限",
               "ru": "Лимит Remote-рейдов"
             },
-            "category": "raid_pass"
+            "category": "raid_pass",
+            "tier": "free"
           }
         ],
         "grindScore": 58,
         "scopeType": "global",
         "summaryArchetype": "raid-max"
       }
+    },
+    "summaryArchetype": "raid-max",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -1973,7 +1909,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 8,
@@ -2036,67 +1973,69 @@
     },
     "contentHash": "431f28c9c0e452ad440b55d3bac669e33665ac374a943ba5ee4614146e243126",
     "source": "pokemongo.com",
-    "summaryArchetype": "festival",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
     "extraData": {
       "summaryPreview": {
         "featuredPokemon": [
           {
-            "name": "Charjabug wearing holiday attire",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/737.png",
+            "name": "Paldean Wooper wearing holiday attire",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10253.png",
             "isShinyAvailable": true,
-            "badge": "COSTUME"
+            "badge": "NEW ✨"
           },
           {
             "name": "Clodsire wearing holiday attire",
             "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/980.png",
             "isShinyAvailable": true,
-            "badge": "GL #16"
+            "badge": "NEW"
           },
           {
-            "name": "Paldean Wooper wearing holiday attire",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10253.png",
+            "name": "Tangela wearing holiday attire",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/114.png",
             "isShinyAvailable": true,
-            "badge": "GL #16"
+            "badge": "NEW ✨"
           },
           {
             "name": "Tangrowth wearing holiday attire",
             "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/465.png",
             "isShinyAvailable": true,
-            "badge": "COSTUME"
+            "badge": "NEW"
           }
         ],
         "topBonuses": [
           {
-            "valueBadge": "2×",
-            "iconAsset": "/images/items/stardust.svg",
+            "valueBadge": "½",
+            "iconAsset": "/images/items/super-incubator.svg",
             "shortLabel": {
-              "cs": "Stardust z dárků",
-              "en": "Gift Stardust",
-              "ja": "ギフトほしのすな",
-              "ru": "Пыль из подарков"
+              "cs": "Líhnutí vajec",
+              "en": "Hatch Dist.",
+              "ja": "タマゴふか",
+              "ru": "Инкубаторы"
             },
-            "category": "stardust"
+            "category": "hatch",
+            "tier": "free"
           },
           {
-            "valueBadge": "+1",
-            "iconAsset": "/images/items/premium-battle-pass.svg",
+            "valueBadge": "1.5×",
+            "iconAsset": "/images/items/xp-badge.svg",
             "shortLabel": {
-              "cs": "Raid Passy",
-              "en": "Raid Passes",
-              "ja": "レイドパス",
-              "ru": "Рейд-пассы"
+              "cs": "XP z raidů",
+              "en": "Raid XP",
+              "ja": "レイドXP",
+              "ru": "XP за рейды"
             },
-            "category": "raid_pass"
+            "category": "xp",
+            "tier": "free"
           }
         ],
         "grindScore": 92,
         "scopeType": "global",
         "summaryArchetype": "festival"
       }
+    },
+    "summaryArchetype": "festival",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2156,7 +2095,8 @@
               "ja": "ほしのすな",
               "ru": "Звёздная пыль"
             },
-            "category": "stardust"
+            "category": "stardust",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
@@ -2234,7 +2174,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 42,
@@ -2311,7 +2252,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 8,
@@ -2389,7 +2331,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 42,
@@ -2464,7 +2407,8 @@
               "ja": "捕獲XP",
               "ru": "XP за поимку"
             },
-            "category": "xp"
+            "category": "xp",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
@@ -2527,11 +2471,6 @@
     },
     "contentHash": "52361a7a217f5ffaad2cb582c19416988e25629749106c729c7817e69bc516f0",
     "source": "pokemongo.com",
-    "summaryArchetype": "hatch-research",
-    "scope": {
-      "type": "global",
-      "ticketMode": "optional-ticket"
-    },
     "extraData": {
       "summaryPreview": {
         "featuredPokemon": [
@@ -2551,7 +2490,8 @@
               "ja": "タマゴふか",
               "ru": "Инкубаторы"
             },
-            "category": "hatch"
+            "category": "hatch",
+            "tier": "free"
           },
           {
             "valueBadge": "½",
@@ -2562,13 +2502,19 @@
               "ja": "タマゴふか",
               "ru": "Инкубаторы"
             },
-            "category": "hatch"
+            "category": "hatch",
+            "tier": "free"
           }
         ],
         "grindScore": 25,
         "scopeType": "global",
         "summaryArchetype": "hatch-research"
       }
+    },
+    "summaryArchetype": "hatch-research",
+    "scope": {
+      "type": "global",
+      "ticketMode": "optional-ticket"
     }
   },
   {
@@ -2635,7 +2581,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 33,
@@ -2694,11 +2641,6 @@
     },
     "contentHash": "ad726922718a0eec962df4b7d66ee68c472dbdfe014b74d810d1c7d9ba2ebec1",
     "source": "pokemongo.com",
-    "summaryArchetype": "festival",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
     "extraData": {
       "summaryPreview": {
         "featuredPokemon": [
@@ -2734,7 +2676,8 @@
               "ja": "色違い確率",
               "ru": "Шанс Shiny"
             },
-            "category": "shiny"
+            "category": "shiny",
+            "tier": "free"
           },
           {
             "valueBadge": "Lucky 55",
@@ -2745,13 +2688,19 @@
               "ja": "キラ確定上限",
               "ru": "Гарант. Lucky"
             },
-            "category": "trade"
+            "category": "trade",
+            "tier": "free"
           }
         ],
         "grindScore": 83,
         "scopeType": "global",
         "summaryArchetype": "festival"
       }
+    },
+    "summaryArchetype": "festival",
+    "scope": {
+      "type": "global",
+      "ticketMode": "free"
     }
   },
   {
@@ -2812,7 +2761,8 @@
               "ja": "ほしのすな",
               "ru": "Звёздная пыль"
             },
-            "category": "stardust"
+            "category": "stardust",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
@@ -2911,7 +2861,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 42,
@@ -2988,7 +2939,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
@@ -3087,7 +3039,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 42,
@@ -3167,7 +3120,8 @@
               "ja": "捕獲アメ",
               "ru": "Конфеты за поимку"
             },
-            "category": "candy"
+            "category": "candy",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
@@ -3230,7 +3184,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -3300,7 +3255,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -3363,7 +3319,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -3430,7 +3387,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -3495,7 +3453,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -3558,7 +3517,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -3629,7 +3589,8 @@
               "ja": "ほしのすな",
               "ru": "Звёздная пыль"
             },
-            "category": "stardust"
+            "category": "stardust",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
@@ -3692,7 +3653,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -3759,7 +3721,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -3826,7 +3789,8 @@
               "ja": "ほしのすな",
               "ru": "Звёздная пыль"
             },
-            "category": "stardust"
+            "category": "stardust",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
@@ -3889,7 +3853,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -3959,7 +3924,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -4022,7 +3988,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -4093,7 +4060,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -4156,7 +4124,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -4223,7 +4192,8 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 0,
@@ -4290,7 +4260,8 @@
               "ja": "ほしのすな",
               "ru": "Звёздная пыль"
             },
-            "category": "stardust"
+            "category": "stardust",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
@@ -4366,7 +4337,8 @@
               "ja": "色違い確率",
               "ru": "Шанс Shiny"
             },
-            "category": "shiny"
+            "category": "shiny",
+            "tier": "free"
           },
           {
             "iconAsset": "/images/items/poke-ball.svg",
@@ -4376,12 +4348,54 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 25,
         "scopeType": "in-person",
-        "summaryArchetype": "festival"
+        "summaryArchetype": "festival",
+        "daySummaries": [
+          {
+            "dayIndex": 1,
+            "date": "2027-02-19",
+            "startTime": "09:00",
+            "endTime": "17:00",
+            "label": {
+              "cs": "Den 1 (Pá 19. 2.)",
+              "en": "Day 1 (Fri 2/19)",
+              "ja": "1日目（2/19 金）",
+              "ru": "День 1 (Пт 19.2.)"
+            },
+            "featuredPokemon": []
+          },
+          {
+            "dayIndex": 2,
+            "date": "2027-02-20",
+            "startTime": "09:00",
+            "endTime": "17:00",
+            "label": {
+              "cs": "Den 2 (So 20. 2.)",
+              "en": "Day 2 (Sat 2/20)",
+              "ja": "2日目（2/20 土）",
+              "ru": "День 2 (Сб 20.2.)"
+            },
+            "featuredPokemon": []
+          },
+          {
+            "dayIndex": 3,
+            "date": "2027-02-21",
+            "startTime": "09:00",
+            "endTime": "17:00",
+            "label": {
+              "cs": "Den 3 (Ne 21. 2.)",
+              "en": "Day 3 (Sun 2/21)",
+              "ja": "3日目（2/21 日）",
+              "ru": "День 3 (Вс 21.2.)"
+            },
+            "featuredPokemon": []
+          }
+        ]
       }
     }
   },
@@ -4444,7 +4458,8 @@
               "ja": "ほしのすな",
               "ru": "Звёздная пыль"
             },
-            "category": "stardust"
+            "category": "stardust",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
@@ -4516,7 +4531,8 @@
               "ja": "色違い確率",
               "ru": "Шанс Shiny"
             },
-            "category": "shiny"
+            "category": "shiny",
+            "tier": "free"
           },
           {
             "iconAsset": "/images/items/poke-ball.svg",
@@ -4526,12 +4542,41 @@
               "ja": "イベント特典",
               "ru": "Бонус события"
             },
-            "category": "general"
+            "category": "general",
+            "tier": "free"
           }
         ],
         "grindScore": 17,
         "scopeType": "global",
-        "summaryArchetype": "festival"
+        "summaryArchetype": "festival",
+        "daySummaries": [
+          {
+            "dayIndex": 1,
+            "date": "2027-02-27",
+            "startTime": "10:00",
+            "endTime": "18:00",
+            "label": {
+              "cs": "Den 1 (So 27. 2.)",
+              "en": "Day 1 (Sat 2/27)",
+              "ja": "1日目（2/27 土）",
+              "ru": "День 1 (Сб 27.2.)"
+            },
+            "featuredPokemon": []
+          },
+          {
+            "dayIndex": 2,
+            "date": "2027-02-28",
+            "startTime": "10:00",
+            "endTime": "18:00",
+            "label": {
+              "cs": "Den 2 (Ne 28. 2.)",
+              "en": "Day 2 (Sun 2/28)",
+              "ja": "2日目（2/28 日）",
+              "ru": "День 2 (Вс 28.2.)"
+            },
+            "featuredPokemon": []
+          }
+        ]
       }
     }
   }

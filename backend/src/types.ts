@@ -85,6 +85,20 @@ export interface EventValueMeter {
   debutCount: number;
 }
 
+export interface EventDaySummary {
+  dayIndex: number;
+  date: string;
+  startTime?: string;
+  endTime?: string;
+  label?: Partial<Record<Language, string>>;
+  featuredPokemon: Array<{
+    name: string;
+    image: string;
+    isShinyAvailable?: boolean;
+    badge?: string;
+  }>;
+}
+
 export interface EventSummaryPreview {
   featuredPokemon: Array<{
     name: string;
@@ -97,10 +111,12 @@ export interface EventSummaryPreview {
     iconAsset?: string;
     shortLabel?: Record<Language, string>;
     category?: BonusCategory | string;
+    tier?: 'free' | 'ticket' | 'deluxe';
   }>;
   grindScore?: number;
   scopeType?: 'global' | 'regional' | 'in-person';
   summaryArchetype?: SummaryArchetype;
+  daySummaries?: EventDaySummary[];
 }
 
 export interface EventData {
@@ -312,6 +328,28 @@ export interface SpecialEventMechanics {
   }[];
 }
 
+export interface EventDaySchedule {
+  dayIndex: number;
+  date: string;
+  startTime?: string;
+  endTime?: string;
+  label?: Record<Language, string>;
+  subtitle?: Record<Language, string>;
+  spawns?: SpecialEventSpawn[];
+  raids?: {
+    tier: string;
+    list: {
+      name: string;
+      image: string;
+      canBeShiny: boolean;
+      meta?: PokemonStatSnapshot;
+    }[];
+  }[];
+  eggs?: SpecialEventEgg[];
+  bonuses?: SpecialEventBonus[];
+  featuredAttacks?: SpecialEventAttack[];
+}
+
 export interface SpecialEventDetails {
   eventID: string;
   officialLink?: string;
@@ -343,6 +381,7 @@ export interface SpecialEventDetails {
   goPass?: SpecialEventGoPass;
   catchMastery?: SpecialEventCatchMastery;
   mechanics?: SpecialEventMechanics;
+  daySchedules?: EventDaySchedule[];
   highlights?: EventHighlights;
   sourcesMerged?: string[];
 }

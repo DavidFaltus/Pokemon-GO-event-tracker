@@ -3,6 +3,7 @@ import { getPokemonIconUrl, getOfficialArtworkUrl, LOCAL_POKEBALL_FALLBACK } fro
 import type { Language } from './translations';
 import type {
   BonusCategory,
+  EventDaySchedule,
   EventScope,
   EventValueMeter,
   PokemonStatSnapshot,
@@ -13,6 +14,7 @@ import type {
 
 export type {
   BonusCategory,
+  EventDaySchedule,
   EventScope,
   EventValueMeter,
   PokemonStatSnapshot,
@@ -152,6 +154,7 @@ export interface SpecialEventDetails {
   showcases?: SpecialEventShowcase[];
   paidTicket?: SpecialEventPaidTicket;
   goPass?: SpecialEventGoPass;
+  daySchedules?: EventDaySchedule[];
   highlights?: EventHighlights;
   sourcesMerged?: string[];
 }
@@ -604,6 +607,7 @@ export function resolveSpecialEventDetails(
       showcases: liveOrSsrDetails.showcases?.length ? liveOrSsrDetails.showcases : exact.showcases,
       paidTicket: liveOrSsrDetails.paidTicket || exact.paidTicket,
       goPass: liveOrSsrDetails.goPass || exact.goPass,
+      daySchedules: liveOrSsrDetails.daySchedules?.length ? liveOrSsrDetails.daySchedules : exact.daySchedules,
       highlights: liveOrSsrDetails.highlights || exact.highlights,
     };
   }

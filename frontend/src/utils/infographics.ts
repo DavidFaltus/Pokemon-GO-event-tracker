@@ -1,4 +1,5 @@
 import type { EventData } from '../components/EventCard';
+import type { EventDaySummary } from '../types';
 
 export interface InfographicCategory {
   title: string;
@@ -8,6 +9,7 @@ export interface InfographicCategory {
 
 export interface CategorizedEvents {
   communityDays: InfographicCategory;
+  specialEvents: InfographicCategory;
   raids: InfographicCategory;
   spotlights: InfographicCategory;
   raidHours: InfographicCategory;
@@ -20,6 +22,9 @@ export interface DayTimeline {
   date: Date;
   dayName: string;
   event: EventData | null;
+  daySummary?: EventDaySummary;
+  secondaryEvent?: EventData | null;
+  secondaryDaySummary?: EventDaySummary;
 }
 
 const DAY_NAMES_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -98,7 +103,14 @@ export const filterEventsForMonth = (events: EventData[], monthIndex: number, ye
     if (!overlaps) return false;
 
     const nameLower = e.name.toLowerCase();
-    const isPvP = (e.extraData as any)?.isPvP || e.eventType === 'gbl' || nameLower.includes('ultra league') || nameLower.includes('master league') || nameLower.includes('great league') || nameLower.includes('fantasy cup');
+    const isPvP =
+      (e.extraData as any)?.isPvP ||
+      e.eventType === 'gbl' ||
+      e.eventType === 'go-battle-league' ||
+      nameLower.includes('ultra league') ||
+      nameLower.includes('master league') ||
+      nameLower.includes('great league') ||
+      nameLower.includes('fantasy cup');
     
     return !isPvP;
   });
@@ -109,6 +121,7 @@ export const filterEventsForMonth = (events: EventData[], monthIndex: number, ye
  */
 export const categorizeMonthlyEvents = (events: EventData[]): CategorizedEvents => {
   const communityDays: EventData[] = [];
+  const specialEvents: EventData[] = [];
   const raids: EventData[] = [];
   const spotlights: EventData[] = [];
   const raidHours: EventData[] = [];
@@ -118,9 +131,9 @@ export const categorizeMonthlyEvents = (events: EventData[]): CategorizedEvents 
 
   events.forEach((e) => {
     const nameLower = e.name.toLowerCase();
-    const type = e.eventType;
+    const type = (e.eventType || '').toLowerCase();
 
-    if (type === 'ticket-event' || nameLower.includes('ticket') || nameLower.includes('pass') || nameLower.includes('bounty')) {
+    if (type === 'ticket-event' || type === 'go-pass' || nameLower.includes('ticket') || nameLower.includes('pass') || nameLower.includes('bounty')) {
       goPass.push(e);
     }
     else if (type === 'max-mondays' || nameLower.includes('dynamax') || nameLower.includes('gigantamax') || nameLower.includes('max battle') || type.startsWith('max-')) {
@@ -131,7 +144,9 @@ export const categorizeMonthlyEvents = (events: EventData[]): CategorizedEvents 
       type === 'hatch-day' ||
       type === 'research-day' ||
       type === 'wild-area' ||
+      type === 'go-wild-area' ||
       type === 'go-fest' ||
+      type === 'pokemon-go-tour' ||
       type === 'safari-zone' ||
       nameLower.includes('community day')
     ) {
@@ -151,6 +166,14 @@ export const categorizeMonthlyEvents = (events: EventData[]): CategorizedEvents 
     else if (type === 'pokemon-spotlight-hour' || nameLower.includes('spotlight hour')) {
       spotlights.push(e);
     }
+    else if (
+      type === 'event' ||
+      type === 'catch-mastery' ||
+      type === 'rocket-takeover' ||
+      type === 'team-go-rocket'
+    ) {
+      specialEvents.push(e);
+    }
     else {
       other.push(e);
     }
@@ -158,6 +181,7 @@ export const categorizeMonthlyEvents = (events: EventData[]): CategorizedEvents 
 
   return {
     communityDays: { title: 'Community Days & Major', colorTheme: 'green', events: communityDays },
+    specialEvents: { title: 'Special Events & Festivals', colorTheme: 'gold', events: specialEvents },
     raids: { title: 'Legendary & Mega Raids', colorTheme: 'blue', events: raids },
     spotlights: { title: 'Spotlight Hours', colorTheme: 'orange', events: spotlights },
     raidHours: { title: 'Raid Hours', colorTheme: 'blue', events: raidHours },
@@ -169,7 +193,8 @@ export const categorizeMonthlyEvents = (events: EventData[]): CategorizedEvents 
 
 /**
  * Generate a weekly timeline from Monday to Sunday for the specified week number.
- * Skip days with no active/starting events.
+ * Supports multi-day events with `daySummaries[]` (expanding onto each scheduled day with daily hours)
+ * and keeps an optional compact secondary event when 2+ important events share the same day.
  */
 export const generateWeeklyTimeline = (
   events: EventData[],
@@ -179,66 +204,98 @@ export const generateWeeklyTimeline = (
 ): DayTimeline[] => {
   const { monday } = getWeekMondayToSundayRange(weekNum, monthIndex, year);
   const timeline: DayTimeline[] = [];
+  const pad2 = (n: number) => String(n).padStart(2, '0');
 
   for (let i = 0; i < 7; i++) {
     const dayDate = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
     const dayStart = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), 0, 0, 0, 0);
     const dayEnd = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), 23, 59, 59, 999);
+    const dayIso = `${dayDate.getFullYear()}-${pad2(dayDate.getMonth() + 1)}-${pad2(dayDate.getDate())}`;
 
-    const activeEvents = events.filter((e) => {
-      const s = new Date(e.start);
-      const end = new Date(e.end);
+    const dayCandidates: Array<{ event: EventData; daySummary?: EventDaySummary }> = [];
 
+    events.forEach((e) => {
       const nameLower = e.name.toLowerCase();
-      if (nameLower.includes('ultra league') || nameLower.includes('master league') || nameLower.includes('gbl') || nameLower.includes('fantasy cup')) {
-        return false;
+      if (
+        e.eventType === 'go-battle-league' ||
+        e.eventType === 'gbl' ||
+        nameLower.includes('ultra league') ||
+        nameLower.includes('master league') ||
+        nameLower.includes('great league') ||
+        nameLower.includes('gbl') ||
+        nameLower.includes('fantasy cup')
+      ) {
+        return;
       }
 
+      const daySummaries = e.extraData?.summaryPreview?.daySummaries;
+      if (Array.isArray(daySummaries) && daySummaries.length >= 2) {
+        const matched = daySummaries.find((ds) => ds.date === dayIso);
+        if (matched) {
+          dayCandidates.push({ event: e, daySummary: matched });
+        }
+        return;
+      }
+
+      const s = new Date(e.start);
+      const end = new Date(e.end);
       const isActiveToday = s <= dayEnd && end >= dayStart;
-      if (!isActiveToday) return false;
+      if (!isActiveToday) return;
 
       const durationMs = end.getTime() - s.getTime();
       const isLongTerm = durationMs > (1.5 * 24 * 60 * 60 * 1000);
       if (isLongTerm) {
-        const startDay = s.getDate();
-        const startMonth = s.getMonth();
-        const startYear = s.getFullYear();
-        
-        const isStartToday = startDay === dayDate.getDate() && startMonth === dayDate.getMonth() && startYear === dayDate.getFullYear();
-        return isStartToday;
+        const isStartToday =
+          s.getDate() === dayDate.getDate() &&
+          s.getMonth() === dayDate.getMonth() &&
+          s.getFullYear() === dayDate.getFullYear();
+        if (!isStartToday) return;
       }
 
-      return true;
+      dayCandidates.push({ event: e });
     });
 
-    if (activeEvents.length > 0) {
+    if (dayCandidates.length > 0) {
       const getPriority = (ev: EventData) => {
-        const type = ev.eventType;
+        const type = (ev.eventType || '').toLowerCase();
         const nameLower = ev.name.toLowerCase();
-        
-        if (type === 'community-day' || type === 'go-fest' || type === 'wild-area' || nameLower.includes('community day')) return 100;
+
+        if (type === 'community-day' || type === 'go-fest' || type === 'wild-area' || type === 'go-wild-area' || type === 'pokemon-go-tour' || nameLower.includes('community day')) return 100;
         if (type === 'raid-day' || type === 'hatch-day' || type === 'research-day') return 90;
         if (
-          type === 'max-mondays' || 
-          type === 'max-monday' || 
-          nameLower.includes('max monday') || 
-          nameLower.includes('dynamax') || 
-          nameLower.includes('gigantamax') || 
+          type === 'max-mondays' ||
+          type === 'max-monday' ||
+          nameLower.includes('max monday') ||
+          nameLower.includes('dynamax') ||
+          nameLower.includes('gigantamax') ||
           type.startsWith('max-')
         ) return 85;
         if (type === 'raid-hour' || type === 'pokemon-spotlight-hour' || nameLower.includes('spotlight hour') || nameLower.includes('raid hour')) return 80;
-        if (type === 'ticket-event' || nameLower.includes('ticket') || nameLower.includes('pass')) return 30;
+        if (type === 'event' || type === 'catch-mastery' || type === 'rocket-takeover' || type === 'team-go-rocket') return 75;
+        if (type === 'ticket-event' || type === 'go-pass' || nameLower.includes('ticket') || nameLower.includes('pass')) return 30;
         if (type.includes('raid') || nameLower.includes('raid')) return 70;
-        if (type === 'other-event' || type === 'season') return 10;
+        if (type === 'other-event' || type === 'season' || type === 'choose-your-path') return 10;
         return 50;
       };
 
-      activeEvents.sort((a, b) => getPriority(b) - getPriority(a));
+      dayCandidates.sort((a, b) => getPriority(b.event) - getPriority(a.event));
+      const primary = dayCandidates[0];
+      const secondaryCandidate =
+        dayCandidates.length >= 2 && getPriority(dayCandidates[1].event) >= 70
+          ? dayCandidates[1]
+          : null;
 
       timeline.push({
         date: dayDate,
         dayName: DAY_NAMES_EN[dayDate.getDay()],
-        event: activeEvents[0]
+        event: primary.event,
+        ...(primary.daySummary ? { daySummary: primary.daySummary } : {}),
+        ...(secondaryCandidate
+          ? {
+              secondaryEvent: secondaryCandidate.event,
+              ...(secondaryCandidate.daySummary ? { secondaryDaySummary: secondaryCandidate.daySummary } : {})
+            }
+          : {})
       });
     }
   }

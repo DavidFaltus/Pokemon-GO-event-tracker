@@ -422,6 +422,7 @@ STRICT WRITING RULES:
 - "debuts": explicitly list EVERY new species, new Shiny, new costume, new Mega/Shadow/Dynamax/Gigantamax debut.
 - "research": ALWAYS list individual rewards in "rewards": ["Pokemon or Item"] (never "Mamoswine, Popplio and more").
 - "goPass": if a GO Pass is featured, extract "featuredEncounter" (e.g. "Kyurem"), "canBeShiny", "deluxeHighlight", and "milestones".
+- "daySchedules": ONLY for multi-day events with distinct per-day programs OR repeated daily time windows (e.g. December Community Day Saturday vs Sunday 14:00-17:00, GO Fest Day 1 vs Day 2, GO Tour Day 1 vs Day 2, Wild Area, or multi-part Part 1 / Part 2 events). Omit or return [] for single-day events, continuous weekly events, or raid/GBL rotations without distinct per-day programs. Keep the top-level spawns/raids/bonuses/featuredAttacks as the FULL overall summary as well.
 - If start or end date/time is not clearly specified, set start/end to null (NEVER invent dates). Use ISO 8601 ("2026-12-06T14:00:00.000").
 
 Return strictly valid JSON:
@@ -443,7 +444,8 @@ Return strictly valid JSON:
   "research": [{ "task": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "rewards": ["Pokemon or Item"], "isShinyAvailable": false }],
   "featuredAttacks": [{ "pokemonName": "Pokemon Name", "moveName": "Move Name", "isEliteMove": true }],
   "goPass": { "featuredEncounter": "Pokemon Name", "canBeShiny": true, "deluxeHighlight": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "milestones": [] },
-  "paidTicket": { "name": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "price": "$4.99", "bonuses": [] }
+  "paidTicket": { "name": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "price": "$4.99", "bonuses": [] },
+  "daySchedules": [{ "dayIndex": 1, "date": "YYYY-MM-DD", "startTime": "14:00", "endTime": "17:00", "label": { "cs": "Den 1 (Sobota)", "en": "Day 1 (Saturday)", "ja": "1日目（土）", "ru": "День 1 (Суббота)" }, "spawns": [{ "name": "Pokemon Name", "image": "", "isShinyAvailable": true, "isHighPriority": false }], "raids": [], "eggs": [], "bonuses": [], "featuredAttacks": [] }]
 }
 
 Article Title: ${article.title}
@@ -539,6 +541,35 @@ ${cleanText.slice(0, 14000)}`;
           }
         : undefined;
 
+    const daySchedules =
+      Array.isArray(raw.daySchedules) && raw.daySchedules.length >= 2
+        ? raw.daySchedules
+            .filter((d: any) => d && typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d.date.trim()))
+            .map((d: any, idx: number) => ({
+              dayIndex: typeof d.dayIndex === 'number' && d.dayIndex >= 1 ? Math.round(d.dayIndex) : idx + 1,
+              date: d.date.trim().slice(0, 10),
+              ...(typeof d.startTime === 'string' && /^\d{1,2}:\d{2}/.test(d.startTime.trim())
+                ? { startTime: d.startTime.trim().slice(0, 5) }
+                : {}),
+              ...(typeof d.endTime === 'string' && /^\d{1,2}:\d{2}/.test(d.endTime.trim())
+                ? { endTime: d.endTime.trim().slice(0, 5) }
+                : {}),
+              ...(d.label && typeof d.label === 'object'
+                ? { label: ensureLangRecord(d.label, `Day ${idx + 1}`) }
+                : {}),
+              ...(d.subtitle && typeof d.subtitle === 'object'
+                ? { subtitle: ensureLangRecord(d.subtitle, '') }
+                : {}),
+              ...(Array.isArray(d.spawns) && d.spawns.length > 0 ? { spawns: d.spawns } : {}),
+              ...(Array.isArray(d.raids) && d.raids.length > 0 ? { raids: d.raids } : {}),
+              ...(Array.isArray(d.eggs) && d.eggs.length > 0 ? { eggs: d.eggs } : {}),
+              ...(normalizeExtractedBonuses(d.bonuses) ? { bonuses: normalizeExtractedBonuses(d.bonuses) } : {}),
+              ...(Array.isArray(d.featuredAttacks) && d.featuredAttacks.length > 0
+                ? { featuredAttacks: d.featuredAttacks }
+                : {})
+            }))
+        : undefined;
+
     const rawDetails: SpecialEventDetails = {
       eventID: article.eventID,
       officialLink: article.url,
@@ -556,14 +587,19 @@ ${cleanText.slice(0, 14000)}`;
       featuredAttacks: Array.isArray(raw.featuredAttacks) ? raw.featuredAttacks : undefined,
       ...(goPass ? { goPass } : {}),
       ...(paidTicket ? { paidTicket } : {}),
+      ...(daySchedules && daySchedules.length >= 2 ? { daySchedules } : {}),
       sourcesMerged: ['OfficialNews', GEMINI_PRIMARY_MODEL]
     };
     const resolvedEventType =
       typeof raw.eventType === 'string' && raw.eventType.trim() ? raw.eventType.trim() : 'event';
+    const resolvedStart = normalizeNullableDate(raw.start);
+    const resolvedEnd = normalizeNullableDate(raw.end);
     const details = normalizeSpecialEventDetailsQuality(rawDetails, {
       eventID: article.eventID,
       name,
-      eventType: resolvedEventType
+      eventType: resolvedEventType,
+      start: resolvedStart,
+      end: resolvedEnd
     });
 
     return {
@@ -571,8 +607,8 @@ ${cleanText.slice(0, 14000)}`;
       name,
       eventType: resolvedEventType,
       heading: typeof raw.heading === 'string' && raw.heading.trim() ? raw.heading.trim() : 'Event',
-      start: normalizeNullableDate(raw.start),
-      end: normalizeNullableDate(raw.end),
+      start: resolvedStart,
+      end: resolvedEnd,
       officialLink: article.url,
       localizedName: details.localizedName || localizedName,
       ...(details.shortTagline ? { shortTagline: details.shortTagline } : {}),

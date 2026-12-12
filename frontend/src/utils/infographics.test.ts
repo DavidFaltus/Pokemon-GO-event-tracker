@@ -118,5 +118,70 @@ describe('Infographics Utilities', () => {
       const thursday = timeline.find(day => day.date.getDate() === 13);
       expect(thursday).toBeUndefined();
     });
+
+    it('categorizes general thematic events (Winter Holiday) into specialEvents and expands multi-day daySummaries with secondary events', () => {
+      const winterHoliday = createMockEvent(
+        'winter-holiday-2026',
+        'Winter Holiday',
+        'event',
+        '2026-12-22T10:00:00.000',
+        '2026-12-28T20:00:00.000'
+      );
+      const decCd = createMockEvent(
+        'community-day-december-2026',
+        'December Community Day 2026',
+        'community-day',
+        '2026-12-12T14:00:00.000',
+        '2026-12-13T17:00:00.000',
+        {
+          summaryPreview: {
+            featuredPokemon: [{ name: 'Gible', image: '' }],
+            topBonuses: [],
+            daySummaries: [
+              {
+                dayIndex: 1,
+                date: '2026-12-12',
+                startTime: '14:00',
+                endTime: '17:00',
+                label: { cs: 'Den 1', en: 'Day 1' },
+                featuredPokemon: [{ name: 'Tinkatink', image: '' }]
+              },
+              {
+                dayIndex: 2,
+                date: '2026-12-13',
+                startTime: '14:00',
+                endTime: '17:00',
+                label: { cs: 'Den 2', en: 'Day 2' },
+                featuredPokemon: [{ name: 'Gible', image: '' }]
+              }
+            ]
+          }
+        }
+      );
+      const satRaidDay = createMockEvent(
+        'extra-raid-day',
+        'Bonus Raid Day',
+        'raid-day',
+        '2026-12-12T11:00:00.000',
+        '2026-12-12T14:00:00.000'
+      );
+
+      const categories = categorizeMonthlyEvents([winterHoliday, decCd]);
+      expect(categories.specialEvents.events.map(e => e.eventID)).toContain('winter-holiday-2026');
+      expect(categories.communityDays.events.map(e => e.eventID)).toContain('community-day-december-2026');
+
+      // December 2026: Week 1 Monday is Dec 7 -> Dec 12 is Saturday, Dec 13 is Sunday
+      const week1 = generateWeeklyTimeline([decCd, satRaidDay], 1, 11, 2026);
+      const sat = week1.find(d => d.date.getDate() === 12);
+      const sun = week1.find(d => d.date.getDate() === 13);
+
+      expect(sat?.event?.eventID).toBe('community-day-december-2026');
+      expect(sat?.daySummary?.dayIndex).toBe(1);
+      expect(sat?.daySummary?.startTime).toBe('14:00');
+      expect(sat?.secondaryEvent?.eventID).toBe('extra-raid-day');
+
+      expect(sun?.event?.eventID).toBe('community-day-december-2026');
+      expect(sun?.daySummary?.dayIndex).toBe(2);
+    });
   });
 });

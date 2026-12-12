@@ -1052,6 +1052,99 @@
   white-space: nowrap;
 }
 
+/* ── Multi-Day Scope Switcher (Full Summary vs Day 1 / Day 2) ─────────── */
+.ei-scope-switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+}
+
+.ei-scope-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ei-scope-btn:hover {
+  background: rgba(168, 85, 247, 0.18);
+  color: #ffffff;
+}
+
+.ei-scope-btn.active {
+  background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+  border-color: rgba(216, 180, 254, 0.7);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+}
+
+.ei-scope-time-badge {
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(0, 0, 0, 0.28);
+  color: #f8fafc;
+}
+
+.ei-day-attacks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ei-attack-card-compact {
+  padding: 4px 7px !important;
+  gap: 6px !important;
+}
+
+.ei-attack-card-compact .ei-attack-sprite {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+.ei-attack-card-compact .ei-attack-poke {
+  font-size: 10.5px !important;
+}
+
+.ei-attack-card-compact .ei-attack-move {
+  font-size: 9.5px !important;
+}
+
+body.light-mode .ei-scope-switcher,
+[data-theme='light'] .ei-scope-switcher {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+body.light-mode .ei-scope-btn,
+[data-theme='light'] .ei-scope-btn {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.15);
+  color: #334155;
+}
+
+body.light-mode .ei-scope-btn.active,
+[data-theme='light'] .ei-scope-btn.active {
+  background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
+  color: #ffffff;
+}
+
 /* ── Multi-Part Navigation Bar ────────────────────────────────────────── */
 .ei-parts-nav {
   display: flex;

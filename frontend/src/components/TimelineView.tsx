@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import './TimelineView.css';
 import './CalendarView.css';
-import { EventCard } from './EventCard';
+import { EventCard, getLocalizedText } from './EventCard';
 import type { EventData } from './EventCard';
+import type { EventDaySummary } from '../types';
 import { translations } from '../data/translations';
 import type { Language } from '../data/translations';
 import { resolveImage } from '../utils/imageResolver';
@@ -41,7 +42,7 @@ const WEEKDAY_NAMES: { [key in Language]: string[] } = {
 };
 
 export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezone }) => {
-  const [activeModalEvent, setActiveModalEvent] = useState<EventData | null>(null);
+  const [activeModalState, setActiveModalState] = useState<{ event: EventData; dayIndex: number | null } | null>(null);
   
   const t = translations[lang];
 
@@ -91,8 +92,12 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
     return 'other-event';
   };
 
-  // Helper to extract pokemon icon
-  const getEventIcon = (event: EventData): string | null => {
+  // Helper to extract pokemon icon (supports daySummary & summaryPreview.featuredPokemon)
+  const getEventIcon = (event: EventData, daySummary?: EventDaySummary): string | null => {
+    const dayMon = daySummary?.featuredPokemon?.[0];
+    if (dayMon?.image || dayMon?.name) {
+      return resolveImage(dayMon.image, event.eventType, dayMon.name);
+    }
     if (event.eventType === 'pokemon-spotlight-hour' && event.extraData?.spotlight?.image) {
       return resolveImage(event.extraData.spotlight.image, event.eventType, event.extraData.spotlight.name);
     }
@@ -111,6 +116,10 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
       const bossName = typeof boss === 'string' ? boss : (boss?.name || event.name);
       const bossImg = typeof boss === 'object' ? boss?.image : undefined;
       return resolveImage(bossImg, event.eventType, bossName);
+    }
+    const previewMon = event.extraData?.summaryPreview?.featuredPokemon?.[0];
+    if (previewMon?.image || previewMon?.name) {
+      return resolveImage(previewMon.image, event.eventType, previewMon.name);
     }
     return null;
   };
@@ -160,15 +169,40 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
         return start <= weekEnd && end >= weekStart;
       });
 
-      // Split into multi-day and single-day events (multi-day = duration >= 24h)
+      // Split into multi-day continuous bars vs single-day / per-day scheduled blocks
+      const hasSplitDaySchedules = (e: EventData) =>
+        Array.isArray(e.extraData?.summaryPreview?.daySummaries) &&
+        e.extraData!.summaryPreview!.daySummaries.length >= 2;
+
       const multiDayEvents = allWeekEvents.filter(e => {
+        if (hasSplitDaySchedules(e)) return false;
         const duration = new Date(e.end).getTime() - new Date(e.start).getTime();
         return duration >= 24 * 60 * 60 * 1000;
       });
 
-      const singleDayEvents = allWeekEvents.filter(e => {
+      const singleDayEntries: Array<{ event: EventData; dateStr: string; timeLabel: string; daySummary?: EventDaySummary }> = [];
+      allWeekEvents.forEach(e => {
+        if (hasSplitDaySchedules(e)) {
+          e.extraData!.summaryPreview!.daySummaries!.forEach(ds => {
+            singleDayEntries.push({
+              event: e,
+              dateStr: ds.date,
+              timeLabel: ds.startTime || formatEventTime(e.start),
+              daySummary: ds
+            });
+          });
+          return;
+        }
         const duration = new Date(e.end).getTime() - new Date(e.start).getTime();
-        return duration < 24 * 60 * 60 * 1000;
+        if (duration < 24 * 60 * 60 * 1000) {
+          const s = new Date(e.start);
+          const pad2 = (n: number) => String(n).padStart(2, '0');
+          singleDayEntries.push({
+            event: e,
+            dateStr: `${s.getFullYear()}-${pad2(s.getMonth() + 1)}-${pad2(s.getDate())}`,
+            timeLabel: formatEventTime(e.start)
+          });
+        }
       });
 
       // Sort multi-day events by start date, then duration (longest first)
@@ -225,7 +259,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
         weekDays,
         multiLayout,
         numTracks: tracks.length,
-        singleDayEvents
+        singleDayEntries
       });
     }
 
@@ -346,7 +380,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                           gridRowStart: trackIdx + 1,
                           gridRowEnd: trackIdx + 2
                         }}
-                        onClick={() => setActiveModalEvent(event)}
+                        onClick={() => setActiveModalState({ event, dayIndex: null })}
                         title={`${event.name} (${new Date(event.start).toLocaleString()} - ${new Date(event.end).toLocaleString()})`}
                       >
                         {getEventIcon(event) && (
@@ -385,12 +419,11 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
               <div className="calendar-short-events-row">
                 {week.weekDays.map((day, dIdx) => {
                   const isCurrentMonth = day.getMonth() === month;
-                  
-                  // Filter short single-day events starting on this day
-                  const dayEvents = week.singleDayEvents.filter(e => {
-                    const sDate = new Date(e.start);
-                    return sDate.toDateString() === day.toDateString();
-                  });
+                  const pad2 = (n: number) => String(n).padStart(2, '0');
+                  const dayIso = `${day.getFullYear()}-${pad2(day.getMonth() + 1)}-${pad2(day.getDate())}`;
+
+                  // Filter short single-day events and split daySchedules entries matching this calendar day
+                  const dayEntries = week.singleDayEntries.filter(entry => entry.dateStr === dayIso);
 
                   return (
                     <div 
@@ -398,20 +431,28 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                       className={`calendar-short-events-cell ${isCurrentMonth ? '' : 'other-month'}`}
                     >
                       <div className="calendar-day-events-list" style={{ display: 'flex', flexDirection: 'column', gap: '2px', overflow: 'hidden', width: '100%', minWidth: 0 }}>
-                        {dayEvents.map((e, idx) => {
+                        {dayEntries.map(({ event: e, timeLabel, daySummary }, idx) => {
                           const colorClass = getEventColorClass(e.eventType, e.name);
+                          const iconUrl = getEventIcon(e, daySummary);
+                          const baseTitle = e.localizedName?.[lang]?.trim() || e.name;
+                          const daySuffix = daySummary
+                            ? ` (${getLocalizedText(daySummary.label, lang) || `Day ${daySummary.dayIndex}`})`
+                            : '';
+                          const timeRangeTooltip = daySummary?.startTime && daySummary?.endTime
+                            ? `${daySummary.startTime} - ${daySummary.endTime}`
+                            : `${formatEventTime(e.start)} - ${formatEventTime(e.end)}`;
 
                           return (
                             <div 
-                              key={idx} 
+                              key={`${e.eventID}-${daySummary?.dayIndex ?? idx}`} 
                               className={`calendar-short-event ${colorClass}`}
-                              onClick={() => setActiveModalEvent(e)}
-                              title={`${e.name} (${formatEventTime(e.start)} - ${formatEventTime(e.end)})`}
+                              onClick={() => setActiveModalState({ event: e, dayIndex: daySummary?.dayIndex ?? null })}
+                              title={`${baseTitle}${daySuffix} (${timeRangeTooltip})`}
                             >
                               <span className="short-event-dot" />
-                              {getEventIcon(e) && (
+                              {iconUrl && (
                                 <img
-                                  src={getEventIcon(e)!}
+                                  src={iconUrl}
                                   className="short-event-icon"
                                   width={18}
                                   height={18}
@@ -420,7 +461,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                                   alt=""
                                 />
                               )}
-                              <span className="short-event-time">{formatEventTime(e.start)}</span>
+                              <span className="short-event-time">{timeLabel}</span>
                               <a
                                 href={`/${lang}/events/${e.eventID}`}
                                 className="short-event-name"
@@ -433,7 +474,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                                 }}
                                 style={{ color: 'inherit', textDecoration: 'none' }}
                               >
-                                {e.localizedName?.[lang]?.trim() || e.name}
+                                {baseTitle}
+                                {daySummary ? ` • D${daySummary.dayIndex}` : ''}
                               </a>
                             </div>
                           );
@@ -450,17 +492,18 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
       </div>
 
       {/* Expanded Modal Popup with Event Card Details */}
-      {activeModalEvent && (
-        <div className="calendar-modal-overlay" onClick={() => setActiveModalEvent(null)}>
+      {activeModalState && (
+        <div className="calendar-modal-overlay" onClick={() => setActiveModalState(null)}>
           <div className="calendar-modal-content" onClick={e => e.stopPropagation()}>
-            <button className="calendar-modal-close" onClick={() => setActiveModalEvent(null)} aria-label="Close">✕</button>
+            <button className="calendar-modal-close" onClick={() => setActiveModalState(null)} aria-label="Close">✕</button>
             <EventCard 
-              event={activeModalEvent} 
+              event={activeModalState.event} 
               lang={lang} 
               timezone={timezone} 
               defaultExpanded={true} 
-              useInline={true} 
-              onToggleExpand={(id, exp) => { if (!exp) setActiveModalEvent(null); }}
+              useInline={true}
+              initialDayIndex={activeModalState.dayIndex}
+              onToggleExpand={(id, exp) => { if (!exp) setActiveModalState(null); }}
             />
           </div>
         </div>

@@ -348,4 +348,62 @@ describe('EventInfographic Phase 2 visual-first redesign', () => {
     expect(container.querySelector('.ei-body')).toHaveClass('ei-density-sparse');
     expect(container.querySelector('.ei-mega-grid.count-1.mega-only')).not.toBeNull();
   });
+
+  it('renders Full Summary + Day 1 / Day 2 scope switcher for multi-day events and switches poster cleanly', () => {
+    const decCdEvent: EventData = {
+      ...sampleSpecialEvent,
+      eventID: 'community-day-december-2026',
+      name: 'December Community Day 2026',
+      localizedName: {
+        cs: 'Prosincový Community Day 2026',
+        en: 'December Community Day 2026',
+        ja: '12月コミュニティ・デイ2026',
+        ru: 'Декабрьский День сообщества 2026',
+      },
+      eventType: 'community-day',
+      start: '2026-12-12T14:00:00.000',
+      end: '2026-12-13T17:00:00.000',
+    };
+
+    const decCdDetails = {
+      ...sampleSpecialDetails,
+      daySchedules: [
+        {
+          dayIndex: 1,
+          date: '2026-12-12',
+          startTime: '14:00',
+          endTime: '17:00',
+          label: { cs: 'Den 1 (So 12. 12.)', en: 'Day 1 (Sat Dec 12)' },
+          spawns: [{ name: 'Tinkatink', image: '/images/items/poke-ball.svg', isShinyAvailable: true }],
+          featuredAttacks: [{ pokemonName: 'Tinkaton', moveName: 'Gigaton Hammer', isEliteMove: true }],
+        },
+        {
+          dayIndex: 2,
+          date: '2026-12-13',
+          startTime: '14:00',
+          endTime: '17:00',
+          label: { cs: 'Den 2 (Ne 13. 12.)', en: 'Day 2 (Sun Dec 13)' },
+          spawns: [{ name: 'Gible', image: '/images/items/poke-ball.svg', isShinyAvailable: true }],
+          featuredAttacks: [{ pokemonName: 'Garchomp', moveName: 'Earth Power', isEliteMove: true }],
+        },
+      ],
+    };
+
+    render(<EventInfographic event={decCdEvent} lang="cs" specialDetails={decCdDetails} />);
+
+    // Default keeps Full Summary slides intact
+    expect(screen.getByRole('tab', { name: /Celý souhrn/i })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /1\. Přehled & Bonusy/i })).toBeInTheDocument();
+
+    // Switch to Day 1
+    fireEvent.click(screen.getByRole('tab', { name: /Den 1 \(So 12\. 12\.\)/i }));
+    expect(screen.getByText('Tinkatink')).toBeInTheDocument();
+    expect(screen.getByText('Gigaton Hammer')).toBeInTheDocument();
+    expect(screen.getByText('14:00 – 17:00')).toBeInTheDocument();
+
+    // Switch to Day 2
+    fireEvent.click(screen.getByRole('tab', { name: /Den 2 \(Ne 13\. 12\.\)/i }));
+    expect(screen.getByText('Gible')).toBeInTheDocument();
+    expect(screen.getByText('Earth Power')).toBeInTheDocument();
+  });
 });

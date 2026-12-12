@@ -107,6 +107,7 @@ const UI_COPY: Record<
     stardust4xLabel: string;
     eliteMoveTag: string;
     hundoLabel: string;
+    dayScheduleTitle: string;
   }
 > = {
   cs: {
@@ -148,6 +149,7 @@ const UI_COPY: Record<
     stardust4xLabel: '4× Stardust za výhry',
     eliteMoveTag: 'Elite TM',
     hundoLabel: '100% IV:',
+    dayScheduleTitle: 'Rozpis programu po dnech',
   },
   en: {
     backToCalendar: 'Back to Event Calendar',
@@ -188,6 +190,7 @@ const UI_COPY: Record<
     stardust4xLabel: '4× Win Stardust',
     eliteMoveTag: 'Elite TM',
     hundoLabel: '100% IV:',
+    dayScheduleTitle: 'Day-by-Day Event Schedule',
   },
   ja: {
     backToCalendar: 'イベントカレンダーへ戻る',
@@ -228,6 +231,7 @@ const UI_COPY: Record<
     stardust4xLabel: '勝利リワードすな4倍',
     eliteMoveTag: 'すごいわざマシン',
     hundoLabel: '100% IV:',
+    dayScheduleTitle: '日程別スケジュール',
   },
   ru: {
     backToCalendar: 'Назад к календарю',
@@ -268,6 +272,7 @@ const UI_COPY: Record<
     stardust4xLabel: '4× Пыли за победы',
     eliteMoveTag: 'Elite TM',
     hundoLabel: '100% IV:',
+    dayScheduleTitle: 'Расписание по дням',
   },
 };
 
@@ -1130,6 +1135,66 @@ export default async function EventPage({ params }: EventPageProps) {
                 </div>
               </Link>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── MULTI-DAY SCHEDULE BREAKDOWN (Day 1 / Day 2 — only when daySchedules[] exists) ── */}
+      {Array.isArray(mergedDetails?.daySchedules) && mergedDetails.daySchedules.length >= 2 && (
+        <section className="standalone-event-card">
+          <h2 className="event-section-heading">📅 {ui.dayScheduleTitle}</h2>
+          <div className="event-day-schedules-grid">
+            {mergedDetails.daySchedules.map((day: any) => {
+              const dayLabel = extractLocalizedText(day.label, validLang) || `Day ${day.dayIndex}`;
+              const daySubtitle = extractLocalizedText(day.subtitle, validLang);
+              const hrs = day.startTime && day.endTime ? `${day.startTime}–${day.endTime}` : day.startTime || '';
+              return (
+                <div key={day.dayIndex} className="event-fact-box event-day-schedule-card">
+                  <div className="event-day-schedule-head">
+                    <h3 className="event-fact-box-title cyan" style={{ margin: 0 }}>
+                      {dayLabel}
+                    </h3>
+                    {hrs && <span className="event-day-time-pill">🕒 {hrs}</span>}
+                  </div>
+                  {daySubtitle && <p className="event-day-schedule-sub">{daySubtitle}</p>}
+                  {Array.isArray(day.spawns) && day.spawns.length > 0 && (
+                    <div className="event-spawn-chips-grid">
+                      {day.spawns.map((sp: any, sIdx: number) => {
+                        const enName = typeof sp === 'string' ? sp : extractLocalizedText(sp?.name || sp, 'en');
+                        const displayName = getPokemonName(enName, validLang) || enName;
+                        const art = getPokemonArtworkWithFallback(enName, false);
+                        const catalogSlug = art.dexId && POKEDEX_MAP[art.dexId] ? POKEDEX_MAP[art.dexId].slug : null;
+                        const chip = (
+                          <>
+                            <PokemonArtworkImg
+                              src={art.imageUrl}
+                              fallbackSrc={art.fallbackUrl}
+                              pokemonName={enName}
+                              alt={displayName}
+                              width={28}
+                              height={28}
+                            />
+                            <span>
+                              {displayName}
+                              {sp?.isShinyAvailable !== false ? ' ✨' : ''}
+                            </span>
+                          </>
+                        );
+                        return catalogSlug ? (
+                          <Link key={`${enName}-${sIdx}`} href={`/${validLang}/pokedex/${catalogSlug}`} className="event-spawn-chip">
+                            {chip}
+                          </Link>
+                        ) : (
+                          <span key={`${enName}-${sIdx}`} className="event-spawn-chip">
+                            {chip}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       )}

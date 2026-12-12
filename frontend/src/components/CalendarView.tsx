@@ -189,9 +189,22 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, lang, timezo
           )
         ) : (
           <div className="selected-events-list">
-            {selectedDayEvents.map(event => (
-              <EventCard key={event.eventID} event={event} lang={lang} timezone={timezone} />
-            ))}
+            {selectedDayEvents.map(event => {
+              const pad2 = (n: number) => String(n).padStart(2, '0');
+              const selectedIso = selectedDay ? `${year}-${pad2(month + 1)}-${pad2(selectedDay)}` : '';
+              const matchedDay = selectedIso
+                ? event.extraData?.summaryPreview?.daySummaries?.find(ds => ds.date === selectedIso)
+                : undefined;
+              return (
+                <EventCard
+                  key={event.eventID}
+                  event={event}
+                  lang={lang}
+                  timezone={timezone}
+                  initialDayIndex={matchedDay?.dayIndex ?? null}
+                />
+              );
+            })}
           </div>
         )}
       </div>
