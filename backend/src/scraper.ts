@@ -1811,14 +1811,35 @@ export function parseComplexEventHtml(html: string, eventID: string = 'event'): 
   let officialLink: string | undefined;
   $('a').each((_, aEl) => {
     const href = $(aEl).attr('href');
-    if (href) {
-      if (href.includes('pokemongolive.com/post') || href.includes('pokemongolive.com/news') || href.includes('pokemongolive.com/en/post') || href.includes('pokemongolive.com/en/news') || href.includes('pokemongo.com/en/news') || href.includes('pokemongo.com/news')) {
-        officialLink = href;
-      } else if ((href.includes('pokemongolive.com') || href.includes('pokemongo.com')) && !officialLink) {
-        officialLink = href;
-      } else if (href.includes('nianticlabs.com') && !officialLink) {
-        officialLink = href;
+    if (!href) return;
+    try {
+      const parsed = new URL(href);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
+      const host = parsed.hostname.toLowerCase();
+      const pathname = parsed.pathname.toLowerCase();
+      const isPokemonGoHost =
+        host === 'pokemongo.com' ||
+        host.endsWith('.pokemongo.com') ||
+        host === 'pokemongolive.com' ||
+        host.endsWith('.pokemongolive.com');
+      const isNianticHost =
+        host === 'nianticlabs.com' || host.endsWith('.nianticlabs.com');
+
+      if (
+        isPokemonGoHost &&
+        (pathname.startsWith('/post') ||
+          pathname.startsWith('/news') ||
+          pathname.startsWith('/en/post') ||
+          pathname.startsWith('/en/news'))
+      ) {
+        officialLink = parsed.toString();
+      } else if (isPokemonGoHost && !officialLink) {
+        officialLink = parsed.toString();
+      } else if (isNianticHost && !officialLink) {
+        officialLink = parsed.toString();
       }
+    } catch {
+      // Ignore relative or malformed hrefs
     }
   });
 

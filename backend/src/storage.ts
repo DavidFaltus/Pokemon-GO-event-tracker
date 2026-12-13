@@ -288,7 +288,7 @@ export async function addFriendListing(data: {
     (data.ownerToken && data.ownerToken.trim().length >= 8 ? data.ownerToken.trim() : crypto.randomBytes(16).toString('hex'));
 
   const newListing: FriendListing = {
-    id: existing?.id || `trainer-${now}-${Math.random().toString(36).substring(2, 7)}`,
+    id: existing?.id || `trainer-${now}-${crypto.randomBytes(4).toString('hex')}`,
     trainerCode: cleanCode,
     trainerName: (data.trainerName || 'Trainer').trim().substring(0, 30),
     vivillonPattern: (data.vivillonPattern || 'continental').toLowerCase().trim(),

@@ -45,6 +45,11 @@ scratch/
 
 # Local secrets & temporary test copies
 client_secret_*.json
+**/client_secret_*.json
+google-services.json
+**/google-services.json
+GoogleService-Info.plist
+**/GoogleService-Info.plist
 NO_PROBLEM_TEST/
 
 # Ignore all Markdown files except root README.md

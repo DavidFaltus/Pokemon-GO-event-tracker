@@ -3,6 +3,7 @@ import { Copy, Check, Zap, Sliders } from 'lucide-react';
 import { getTopCountersFilterString } from '../utils/pokemonCountersHelper';
 import { getPokemonIconUrl, handlePokemonImageError } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
+import { trackCopyFilterString } from '../utils/analytics';
 import type { Language } from '../data/translations';
 import './DirectRaidFilterBox.css';
 
@@ -27,6 +28,12 @@ export const DirectRaidFilterBox: React.FC<DirectRaidFilterBoxProps> = ({
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation();
     navigator.clipboard.writeText(filterString);
+    trackCopyFilterString({
+      source: 'raid_card',
+      filterType: 'raid_counters',
+      target: bossName,
+      filterLength: filterString.length,
+    });
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };

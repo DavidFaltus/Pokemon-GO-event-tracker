@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { trackPokedleComplete } from '../utils/analytics';
 import {
   Gamepad2,
   BookOpen,
@@ -741,6 +742,13 @@ export const PokedleView: React.FC<PokedleViewProps> = ({ lang }) => {
         inFlightRecordsRef.current.add(dedupKey);
         markSubmittedDaily(roundDateKey, roundMode);
       }
+
+      trackPokedleComplete({
+        mode: roundMode,
+        playType: roundPlayType,
+        won: roundWon,
+        attempts: finalGuessIds.length,
+      });
 
       apiFetch('/api/pokedle/record', {
         method: 'POST',

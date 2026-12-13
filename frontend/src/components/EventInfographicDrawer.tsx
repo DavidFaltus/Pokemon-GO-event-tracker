@@ -14,11 +14,13 @@ import {
 } from 'lucide-react';
 import {
   CardErrorBoundary,
+  isOfficialPokemonGoLink,
   shouldDisableExternalLinks,
   type EventData,
 } from './EventCard';
 import { EventInfographicRouter } from './EventInfographicRouter';
 import type { Language } from '../data/translations';
+import { trackAddToCalendar, trackCopyFilterString } from '../utils/analytics';
 import './EventInfographicDrawer.css';
 
 interface EventInfographicDrawerProps {
@@ -136,6 +138,14 @@ export const EventInfographicDrawer: React.FC<EventInfographicDrawerProps> = ({
         document.execCommand('copy');
         document.body.removeChild(el);
       }
+      if (kind === 'filter') {
+        trackCopyFilterString({
+          source: 'event_drawer',
+          filterType: 'event_spawns',
+          target: event.eventType,
+          filterLength: value.length,
+        });
+      }
       setCopiedKind(kind);
       setTimeout(() => setCopiedKind(null), 2000);
     } catch {
@@ -154,9 +164,9 @@ export const EventInfographicDrawer: React.FC<EventInfographicDrawerProps> = ({
 
   const isLinkDisabled = shouldDisableExternalLinks(event);
   const officialTarget = !isLinkDisabled
-    ? event.officialLink && /pokemongo(live)?\.com/i.test(event.officialLink)
+    ? isOfficialPokemonGoLink(event.officialLink) && event.officialLink
       ? event.officialLink
-      : event.link && /pokemongo(live)?\.com/i.test(event.link)
+      : isOfficialPokemonGoLink(event.link) && event.link
         ? event.link
         : ''
     : '';
@@ -188,6 +198,7 @@ export const EventInfographicDrawer: React.FC<EventInfographicDrawerProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           className="event-action-btn"
+          onClick={() => trackAddToCalendar({ eventId: event.eventID, eventType: event.eventType })}
         >
           <Calendar size={15} />
           <span>{t.addCalendar}</span>

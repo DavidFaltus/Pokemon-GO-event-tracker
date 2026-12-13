@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import './PogoFilterGeneratorModal.css';
 import type { Language } from '../data/translations';
 import { getTopCountersByName, getCounterTypesForName, generateRaidSearchString } from '../utils/pokemonCountersHelper';
+import { trackCopyFilterString } from '../utils/analytics';
 import { Copy, Check, Filter, Zap, Sparkles, Shield, X, Search, Award } from 'lucide-react';
 import type { EventData } from './EventCard';
 
@@ -188,6 +189,12 @@ export const PogoFilterGeneratorModal: React.FC<PogoFilterGeneratorModalProps> =
 
   const copyToClipboard = (text: string, type: string) => {
     navigator.clipboard.writeText(text);
+    trackCopyFilterString({
+      source: 'event_modal',
+      filterType: type === 'mega' ? 'mega' : type === 'moves' ? 'moves' : 'full',
+      target: type === 'mega' ? selectedEvent?.eventType : selectedBoss,
+      filterLength: text.length,
+    });
     setCopiedType(type);
     setTimeout(() => setCopiedType(null), 2500);
   };

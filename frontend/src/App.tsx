@@ -14,6 +14,7 @@ import type { Language } from './data/translations';
 import { apiFetch } from './config';
 import { AdContainer } from './components/AdContainer';
 import { setPokemonIconOverrides } from './utils/imageResolver';
+import { trackGAEvent } from './utils/analytics';
 import { useAppNavigate } from './hooks/useAppNavigate';
 import { Calendar, Swords, Shield, Settings, Play, Clock, Egg, Sparkles, Trophy, Filter, LayoutList, BookOpen } from 'lucide-react';
 import { Footer, InstagramLogo, TikTokLogo } from './components/Footer';
@@ -144,15 +145,6 @@ const sanitizeEvents = (eventList: EventData[]): EventData[] => {
     return !name.includes('example') && !name.includes('vzor') && !name.includes('test') &&
            !id.includes('example') && !id.includes('vzor') && !id.includes('test');
   });
-};
-
-const trackGAEvent = (action: string, category: string, label?: string) => {
-  if (typeof window !== 'undefined' && (window as any).gtag) {
-    (window as any).gtag('event', action, {
-      event_category: category,
-      event_label: label
-    });
-  }
 };
 
 const getLangFromPath = (path: string): Language | null => {

@@ -161,15 +161,24 @@ function translateSpotlightBonus(bonusEn: string): Record<Language, string> {
 
 function isOfficialImageUrl(url?: string): boolean {
   if (!url) return false;
-  const lower = url.toLowerCase();
-  if (
-    lower.includes('leekduck') ||
-    lower.includes('scrapedduck') ||
-    lower.includes('pokemongohub')
-  ) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === 'leekduck.com' ||
+      host.endsWith('.leekduck.com') ||
+      host === 'scrapedduck.com' ||
+      host.endsWith('.scrapedduck.com') ||
+      host === 'pokemongohub.net' ||
+      host.endsWith('.pokemongohub.net')
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
     return false;
   }
-  return lower.startsWith('http://') || lower.startsWith('https://');
 }
 
 // ============================================================================

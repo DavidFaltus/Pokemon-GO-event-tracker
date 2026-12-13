@@ -76,23 +76,41 @@
 
     <!-- Google Analytics & AdSense - deferred to first user interaction or 3.5s idle timer for max performance -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-17PT93VMXQ');
-      gtag('config', 'G-MKGYZSS7GK');
-
       (function() {
+        var GA_ID = 'G-MKGYZSS7GK';
+        var path = (window.location.pathname || '').toLowerCase();
+        var host = (window.location.hostname || '').toLowerCase();
+        var isAdminPath = /(^|\/)admin(\/|$)/.test(path);
+        var isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0';
+        var isBrowserExcluded = false;
+        try {
+          isBrowserExcluded =
+            localStorage.getItem('pogo_ga_exclude') === '1' ||
+            Boolean(localStorage.getItem('pogo_admin_token'));
+        } catch (e) {}
+
+        var disableGa = isAdminPath || isLocalHost || isBrowserExcluded;
+        if (disableGa) {
+          window['ga-disable-' + GA_ID] = true;
+        } else {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+          window.gtag('js', new Date());
+          window.gtag('config', GA_ID);
+        }
+
         var loaded = false;
         function loadThirdPartyScripts() {
           if (loaded) return;
           loaded = true;
 
-          // Google Analytics
-          var ga = document.createElement('script');
-          ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-17PT93VMXQ';
-          ga.async = true;
-          document.head.appendChild(ga);
+          // Google Analytics (skipped on /admin, localhost, and excluded owner browsers)
+          if (!disableGa) {
+            var ga = document.createElement('script');
+            ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+            ga.async = true;
+            document.head.appendChild(ga);
+          }
 
           // Google AdSense
           var ads = document.createElement('script');

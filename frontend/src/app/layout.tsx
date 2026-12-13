@@ -95,19 +95,40 @@ export default function RootLayout({
         />
       </head>
       <body className={outfit.className} suppressHydrationWarning>
-        {/* Google Tag (gtag.js) - lazyOnload loads analytics without competing for initial render */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-17PT93VMXQ"
-          strategy="lazyOnload"
-        />
+        {/* Google Tag (gtag.js) - loads G-MKGYZSS7GK only for non-admin, non-localhost, non-excluded browsers */}
         <Script id="google-analytics" strategy="lazyOnload">
           {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
+            (function() {
+              try {
+                var GA_ID = 'G-MKGYZSS7GK';
+                var path = (window.location.pathname || '').toLowerCase();
+                var host = (window.location.hostname || '').toLowerCase();
+                var isAdminPath = /(^|\\/)admin(\\/|$)/.test(path);
+                var isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0';
+                var isBrowserExcluded = false;
+                try {
+                  isBrowserExcluded =
+                    localStorage.getItem('pogo_ga_exclude') === '1' ||
+                    Boolean(localStorage.getItem('pogo_admin_token'));
+                } catch (e) {}
 
-            gtag('config', 'G-17PT93VMXQ');
-            gtag('config', 'G-MKGYZSS7GK');
+                if (isAdminPath || isLocalHost || isBrowserExcluded) {
+                  window['ga-disable-' + GA_ID] = true;
+                  return;
+                }
+
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){window.dataLayer.push(arguments);}
+                window.gtag = window.gtag || gtag;
+                window.gtag('js', new Date());
+                window.gtag('config', GA_ID);
+
+                var ga = document.createElement('script');
+                ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+                ga.async = true;
+                document.head.appendChild(ga);
+              } catch (e) {}
+            })();
           `}
         </Script>
 

@@ -8,8 +8,8 @@ on:
       - 'backend/**'
       - '.github/workflows/deploy-backend.yml'
 
-env:
-  ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: 'true'
+permissions:
+  contents: read
 
 jobs:
   deploy:

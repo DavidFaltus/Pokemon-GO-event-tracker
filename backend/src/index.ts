@@ -117,7 +117,14 @@ setInterval(() => {
 }, 5 * 60 * 1000);
 
 const app = express();
-app.set('trust proxy', true);
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
 const PORT = Number(process.env.PORT) || 8080;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 // Cryptographic fallback hash (SHA-256) so no plain-text password exists in the codebase
@@ -184,19 +191,26 @@ app.use(
 );
 
 // Serve sitemaps (index and sub-sitemaps) directly with fast streaming
+const SAFE_SITEMAP_SUB_RE = /^[a-z0-9-]+$/i;
 app.get(['/sitemap.xml', '/sitemap-:sub.xml'], (req, res) => {
-  const filename = req.params.sub ? `sitemap-${req.params.sub}.xml` : 'sitemap.xml';
-  const possiblePaths = [
-    path.join(__dirname, '..', filename),
-    path.join(__dirname, '..', 'dist', filename),
-    path.join(__dirname, '..', '..', 'frontend', 'out', filename),
-    path.join(__dirname, '..', '..', 'frontend', 'dist', filename),
+  const rawSub = req.params.sub;
+  if (rawSub !== undefined && !SAFE_SITEMAP_SUB_RE.test(rawSub)) {
+    return res.status(400).send('Invalid sitemap name');
+  }
+  const filename = rawSub ? `sitemap-${rawSub}.xml` : 'sitemap.xml';
+  const baseDirs = [
+    path.resolve(__dirname, '..'),
+    path.resolve(__dirname, '..', 'dist'),
+    path.resolve(__dirname, '..', '..', 'frontend', 'out'),
+    path.resolve(__dirname, '..', '..', 'frontend', 'dist'),
   ];
-  for (const p of possiblePaths) {
-    if (fs.existsSync(p)) {
+  for (const baseDir of baseDirs) {
+    const resolved = path.resolve(baseDir, filename);
+    if (!resolved.startsWith(baseDir + path.sep)) continue;
+    if (fs.existsSync(resolved)) {
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
-      return res.sendFile(path.resolve(p));
+      return res.sendFile(resolved);
     }
   }
   return res.status(404).send('Sitemap not found');
@@ -247,7 +261,20 @@ interface CacheEntry<T> {
 }
 
 const cache = new Map<string, CacheEntry<any>>();
-const CACHE_DIR = path.join(__dirname, '..', '.cache');
+const CACHE_DIR = path.resolve(__dirname, '..', '.cache');
+const SAFE_EVENT_ID_RE = /^[a-z0-9][a-z0-9._-]{0,160}$/i;
+
+function resolveSafeCachePath(key: string): string | null {
+  const safeKey = String(key || '').replace(/[^a-zA-Z0-9._-]/g, '_');
+  if (!safeKey || safeKey === '.' || safeKey === '..' || safeKey.includes('..')) {
+    return null;
+  }
+  const resolved = path.resolve(CACHE_DIR, `${safeKey}.json`);
+  if (!resolved.startsWith(CACHE_DIR + path.sep)) {
+    return null;
+  }
+  return resolved;
+}
 
 /**
  * Returns fresh cached data if age < ttlMs.
@@ -259,8 +286,8 @@ function getFromCache<T>(key: string, ttlMs: number): T | null {
   }
 
   try {
-    const cacheFilePath = path.join(CACHE_DIR, `${key}.json`);
-    if (fs.existsSync(cacheFilePath)) {
+    const cacheFilePath = resolveSafeCachePath(key);
+    if (cacheFilePath && fs.existsSync(cacheFilePath)) {
       const stats = fs.statSync(cacheFilePath);
       const ageMs = Date.now() - stats.mtimeMs;
       if (ageMs < ttlMs) {
@@ -287,8 +314,8 @@ function getStaleCache<T>(key: string): T | null {
   }
 
   try {
-    const cacheFilePath = path.join(CACHE_DIR, `${key}.json`);
-    if (fs.existsSync(cacheFilePath)) {
+    const cacheFilePath = resolveSafeCachePath(key);
+    if (cacheFilePath && fs.existsSync(cacheFilePath)) {
       const content = fs.readFileSync(cacheFilePath, 'utf-8');
       const data = JSON.parse(content);
       if (data) {
@@ -314,10 +341,11 @@ function setToCache<T>(key: string, data: T, ttlMs: number) {
 
   cache.set(key, { data, expiry: Date.now() + ttlMs });
   try {
+    const cacheFilePath = resolveSafeCachePath(key);
+    if (!cacheFilePath) return;
     if (!fs.existsSync(CACHE_DIR)) {
       fs.mkdirSync(CACHE_DIR, { recursive: true });
     }
-    const cacheFilePath = path.join(CACHE_DIR, `${key}.json`);
     fs.writeFileSync(cacheFilePath, JSON.stringify(data, null, 2), 'utf-8');
   } catch (err) {
     console.error(`Failed to write persistent cache for ${key}:`, err);
@@ -327,8 +355,8 @@ function setToCache<T>(key: string, data: T, ttlMs: number) {
 function deleteFromCache(key: string) {
   cache.delete(key);
   try {
-    const cacheFilePath = path.join(CACHE_DIR, `${key}.json`);
-    if (fs.existsSync(cacheFilePath)) fs.unlinkSync(cacheFilePath);
+    const cacheFilePath = resolveSafeCachePath(key);
+    if (cacheFilePath && fs.existsSync(cacheFilePath)) fs.unlinkSync(cacheFilePath);
   } catch (err) {
     console.error(`Failed to delete cache file for ${key}:`, err);
   }
@@ -516,14 +544,21 @@ async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = '
 // Authentication Middleware
 // ==========================================
 
+function timingSafeStringEqual(a: string, b: string): boolean {
+  const aHash = crypto.createHash('sha256').update(a).digest();
+  const bHash = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(aHash, bHash);
+}
+
 function isValidAdminToken(token: string): boolean {
   if (!token) return false;
   const effectivePassword = ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
   const hmacKey = effectivePassword || DEFAULT_ADMIN_HASH;
 
-  // 1. Raw password or hash fallback
-  if (effectivePassword && token === effectivePassword) return true;
-  if (crypto.createHash('sha256').update(token).digest('hex') === DEFAULT_ADMIN_HASH) return true;
+  // 1. Raw password or hash fallback (constant-time)
+  if (effectivePassword && timingSafeStringEqual(token, effectivePassword)) return true;
+  const tokenSha256 = crypto.createHash('sha256').update(token).digest('hex');
+  if (timingSafeStringEqual(tokenSha256, DEFAULT_ADMIN_HASH)) return true;
 
   // 2. In-memory set check
   if (activeAdminTokens.has(token)) return true;
@@ -581,27 +616,89 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+const ALLOWED_PROXY_IMAGE_HOSTS = new Set<string>([
+  'raw.githubusercontent.com',
+  'storage.googleapis.com',
+  'pogoevents.app',
+  'pokemon-go-event-tracker.web.app',
+  'pokemongo.com',
+  'www.pokemongo.com',
+  'pokemongolive.com',
+  'www.pokemongolive.com',
+  'lh3.googleusercontent.com',
+  'lh3.ggpht.com',
+  'assets.pokemon.com',
+  'cdn.nianticlabs.com',
+]);
+
+const ALLOWED_PROXY_IMAGE_TYPES = new Set<string>([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+]);
+
+function validateProxyImageUrl(rawUrl: string): URL | null {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return null;
+    if (parsed.username || parsed.password) return null;
+    const host = parsed.hostname.toLowerCase();
+
+    const extraCdnBase = process.env.SPRITES_CDN_BASE;
+    let extraCdnHost: string | null = null;
+    if (extraCdnBase) {
+      try {
+        extraCdnHost = new URL(extraCdnBase).hostname.toLowerCase();
+      } catch { /* ignore malformed env */ }
+    }
+
+    const isAllowed =
+      ALLOWED_PROXY_IMAGE_HOSTS.has(host) ||
+      host.endsWith('.pokemongo.com') ||
+      host.endsWith('.pokemongolive.com') ||
+      (extraCdnHost !== null && host === extraCdnHost);
+
+    return isAllowed ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 // Proxy Image Endpoint (bypasses browser CORS restrictions for infographic export)
-app.get('/api/proxy-image', async (req, res) => {
-  const targetUrl = req.query.url as string;
+app.get('/api/proxy-image', rateLimit(60 * 1000, 120), async (req, res) => {
+  const targetUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
   if (!targetUrl) {
     return res.status(400).send('Missing url parameter');
   }
+  const validatedUrl = validateProxyImageUrl(targetUrl);
+  if (!validatedUrl) {
+    return res.status(400).send('Unsupported or disallowed image URL');
+  }
   try {
-    const response = await axios.get(targetUrl, {
+    const response = await axios.get(validatedUrl.toString(), {
       responseType: 'arraybuffer',
+      timeout: 10000,
+      maxRedirects: 0,
+      maxContentLength: 10 * 1024 * 1024,
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
       }
     });
-    const rawContentType = response.headers['content-type'];
-    const contentType = typeof rawContentType === 'string' ? rawContentType : 'image/png';
-    res.setHeader('Content-Type', contentType);
+    const rawContentType = typeof response.headers['content-type'] === 'string'
+      ? response.headers['content-type'].split(';')[0].trim().toLowerCase()
+      : '';
+    if (!ALLOWED_PROXY_IMAGE_TYPES.has(rawContentType)) {
+      return res.status(415).send('Unsupported image content type');
+    }
+    res.setHeader('Content-Type', rawContentType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
     return res.send(Buffer.from(response.data));
-  } catch (err: any) {
-    return res.status(500).send(`Error proxying image: ${err?.message || err}`);
+  } catch {
+    return res.status(502).send('Failed to proxy image');
   }
 });
 
@@ -983,6 +1080,9 @@ app.get('/api/events/:id', async (req, res) => {
 // Get Event Details — nocache=true strictly gated behind admin token
 app.get('/api/events/:id/details', async (req, res) => {
   const eventId = req.params.id;
+  if (!SAFE_EVENT_ID_RE.test(eventId)) {
+    return res.status(400).json({ error: 'Invalid event ID' });
+  }
   const link = req.query.link as string;
 
   // 1. Check custom overrides first
@@ -1490,6 +1590,9 @@ app.delete('/api/admin/friends/:code', requireAuth, async (req, res) => {
 // Clear cache for a specific event (admin only)
 app.delete('/api/admin/cache/:id', requireAuth, (req, res) => {
   const eventId = req.params.id;
+  if (!SAFE_EVENT_ID_RE.test(eventId)) {
+    return res.status(400).json({ error: 'Invalid cache ID' });
+  }
   try {
     deleteFromCache(`details_${eventId}`);
     res.json({ success: true, message: `Cache cleared for ${eventId}` });
@@ -1563,14 +1666,17 @@ app.post('/api/admin/import', requireAuth, async (req, res) => {
 
 // Login
 app.post('/api/admin/login', (req, res) => {
-  const { password } = req.body;
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
   if (!password) return res.status(400).json({ error: 'Missing password' });
   const effectivePassword = ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
   const hmacKey = effectivePassword || DEFAULT_ADMIN_HASH;
 
   const isPasswordValid = effectivePassword
-    ? (password === effectivePassword)
-    : (crypto.createHash('sha256').update(password).digest('hex') === DEFAULT_ADMIN_HASH);
+    ? timingSafeStringEqual(password, effectivePassword)
+    : timingSafeStringEqual(
+        crypto.createHash('sha256').update(password).digest('hex'),
+        DEFAULT_ADMIN_HASH
+      );
 
   if (isPasswordValid) {
     const timestampStr = Date.now().toString();

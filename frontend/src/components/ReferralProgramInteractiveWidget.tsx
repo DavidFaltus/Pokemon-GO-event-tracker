@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import type { Language } from '../data/translations';
+import { trackCopyCode } from '../utils/analytics';
 import { 
   Copy, 
   Check, 
@@ -484,6 +485,10 @@ export const ReferralProgramInteractiveWidget: React.FC<ReferralProgramInteracti
   const [copied, setCopied] = useState(false);
 
   const handleCopyCode = async () => {
+    trackCopyCode({
+      codeType: 'referral',
+      source: 'referral_widget',
+    });
     try {
       await navigator.clipboard.writeText(REFERRAL_CODE);
       setCopied(true);

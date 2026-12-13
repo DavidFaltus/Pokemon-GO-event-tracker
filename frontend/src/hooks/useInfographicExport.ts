@@ -7,6 +7,7 @@ import {
   getExportFontFamilyStack,
 } from '../utils/exportPoster';
 import { fetchImageAsBase64 } from '../utils/imageResolver';
+import { trackExportPoster } from '../utils/analytics';
 import type { Language } from '../data/translations';
 
 export interface ExportAsPngOptions {
@@ -121,11 +122,13 @@ export function useInfographicExport(): UseInfographicExportResult {
         },
       });
 
+      const finalFilename = filename.endsWith('.png') ? filename : `${filename}.png`;
       const link = document.createElement('a');
-      link.download = filename.endsWith('.png') ? filename : `${filename}.png`;
+      link.download = finalFilename;
       link.href = dataUrl;
       document.body.appendChild(link);
       link.click();
+      trackExportPoster({ fileName: finalFilename, lang: options?.lang });
       setTimeout(() => {
         if (link.parentNode) {
           link.parentNode.removeChild(link);

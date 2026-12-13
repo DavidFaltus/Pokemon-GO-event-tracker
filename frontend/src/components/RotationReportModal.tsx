@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Flag, X, Send, CheckCircle, AlertTriangle } from 'lucide-react';
 import { apiFetch } from '../config';
 import type { Language } from '../data/translations';
+import { trackCrowdsourceSubmit } from '../utils/analytics';
 
 export type RotationCategory = 'raids' | 'rocket' | 'eggs' | 'research';
 
@@ -188,6 +189,7 @@ export const RotationReportModal: React.FC<RotationReportModalProps> = ({
       });
 
       if (res.ok) {
+        trackCrowdsourceSubmit({ category });
         setSubmitted(true);
         setSummary('');
         setDetails('');

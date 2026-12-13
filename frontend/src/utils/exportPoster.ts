@@ -1,5 +1,6 @@
 import { toPng } from 'html-to-image';
 import { fetchImageAsBase64 } from './imageResolver';
+import { trackExportPoster } from './analytics';
 import type { Language } from '../data/translations';
 
 export type FontScriptProfile = 'latin' | 'cyrillic' | 'japanese';
@@ -134,6 +135,7 @@ export function disableTextClipping(node: HTMLElement): () => void {
 
 export interface ExportPosterOptions {
   fileName: string;
+  lang?: Language;
   pixelRatio?: number;
   targetWidth?: number;
   backgroundColor?: string;
@@ -246,6 +248,7 @@ export async function exportPosterToPng(
     link.href = dataUrl;
     document.body.appendChild(link);
     link.click();
+    trackExportPoster({ fileName: options.fileName, lang: options.lang });
     setTimeout(() => {
       if (link.parentNode) {
         link.parentNode.removeChild(link);

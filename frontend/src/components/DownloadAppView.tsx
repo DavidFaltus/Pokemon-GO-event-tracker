@@ -5,6 +5,7 @@ import './DownloadAppView.css';
 import { translations, type Language } from '../data/translations';
 import { PokeballLogo } from './PokeballLogo';
 import { Download, Smartphone, CheckCircle, ExternalLink, ShieldCheck, Sparkles, Star, GitBranch, Bell, Zap, Copy } from 'lucide-react';
+import { trackAppDownloadClick } from '../utils/analytics';
 
 const GithubIcon = ({ size = 20 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0, display: 'inline-block', verticalAlign: 'middle' }}>
@@ -37,11 +38,19 @@ export const DownloadAppView: React.FC<DownloadAppViewProps> = ({ lang = 'cs' })
     if (deferredPrompt) {
       deferredPrompt.prompt();
       const choiceResult = await deferredPrompt.userChoice;
+      trackAppDownloadClick({
+        target: 'pwa_install',
+        outcome: choiceResult.outcome === 'accepted' ? 'accepted' : 'dismissed',
+      });
       if (choiceResult.outcome === 'accepted') {
         setCanInstallPwa(false);
       }
       setDeferredPrompt(null);
     } else {
+      trackAppDownloadClick({
+        target: 'pwa_install',
+        outcome: 'manual_hint',
+      });
       alert(lang === 'cs'
         ? 'Pro instalaci aplikace v prohlížeči použijte menu prohlížeče a zvolte „Přidat na plochu“ nebo „Instalovat aplikaci“.'
         : 'To install the PWA, open your browser menu and select "Add to Home Screen" or "Install App".');
@@ -75,6 +84,7 @@ export const DownloadAppView: React.FC<DownloadAppViewProps> = ({ lang = 'cs' })
             target="_blank"
             rel="noopener noreferrer"
             className="download-apk-btn"
+            onClick={() => trackAppDownloadClick({ target: 'android_apk' })}
           >
             <Download size={20} />
             <span>{t.download_apk_btn}</span>
@@ -85,6 +95,7 @@ export const DownloadAppView: React.FC<DownloadAppViewProps> = ({ lang = 'cs' })
             target="_blank"
             rel="noopener noreferrer"
             className="download-github-btn"
+            onClick={() => trackAppDownloadClick({ target: 'github_repo' })}
           >
             <GithubIcon size={20} />
             <span>{t.download_github_btn}</span>

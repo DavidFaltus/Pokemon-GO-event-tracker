@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import QRCode from 'qrcode';
 import { translations, type Language } from '../data/translations';
 import { apiFetch } from '../config';
+import { trackCopyCode, trackFriendCodePublish } from '../utils/analytics';
 import { 
   Users, 
   Copy, 
@@ -345,6 +346,11 @@ export const FriendFinderView: React.FC<FriendFinderViewProps> = ({ lang }) => {
   const copyToClipboard = (listing: FriendListing) => {
     const plainCode = listing.trainerCode.replace(/\s/g, '');
     navigator.clipboard.writeText(plainCode);
+    trackCopyCode({
+      codeType: 'friend',
+      source: 'friend_finder',
+      context: listing.purpose || listing.vivillonPattern,
+    });
     setCopiedId(listing.id);
     setToastMessage(`${listing.trainerName}: ${plainCode} ${t.friends_copied_toast}`);
     setTimeout(() => setCopiedId(null), 2500);
@@ -439,6 +445,11 @@ export const FriendFinderView: React.FC<FriendFinderViewProps> = ({ lang }) => {
       const json = await res.json();
       if (res.ok && json.listing) {
         const newListing: FriendListing = json.listing;
+        trackFriendCodePublish({
+          purpose: newListing.purpose,
+          vivillonPattern: newListing.vivillonPattern,
+          team: newListing.team,
+        });
         if (json.ownerToken) {
           try {
             localStorage.setItem('pogo_my_owner_token', json.ownerToken);

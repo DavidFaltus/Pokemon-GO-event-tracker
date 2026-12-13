@@ -23,6 +23,7 @@ import { TypeIcon } from './icons/TypeIcons';
 import { BonusIconPill } from './BonusIconPill';
 import { PokemonCostumeArtwork } from './PokemonCostumeArtwork';
 import { SCOPE_LABELS } from '../utils/infographicLabels';
+import { trackOpenEventDetail } from '../utils/analytics';
 import type { EventScope, EventSummaryPreview, SummaryArchetype } from '../types';
 
 const EggIcon = ({ size = 16 }: { size?: number }) => (
@@ -74,6 +75,36 @@ export function shouldDisableExternalLinks(event?: EventData | null): boolean {
   }
 
   return false;
+}
+
+export function isOfficialPokemonGoLink(rawUrl?: string | null): boolean {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'pokemongo.com' ||
+      host.endsWith('.pokemongo.com') ||
+      host === 'pokemongolive.com' ||
+      host.endsWith('.pokemongolive.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function isSafeSecondaryLink(rawUrl?: string | null): boolean {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'leekduck.com' || host.endsWith('.leekduck.com')) return false;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export interface EventData {
@@ -434,9 +465,9 @@ export const EventCard: React.FC<EventCardProps> = ({
     
     // Link to details (trust backend verified pokemongo.com / pokemongolive.com or internal event guide)
     const calendarUrl =
-      event.officialLink && /pokemongo(live)?\.com/i.test(event.officialLink)
+      isOfficialPokemonGoLink(event.officialLink) && event.officialLink
         ? event.officialLink
-        : event.link && /pokemongo(live)?\.com/i.test(event.link)
+        : isOfficialPokemonGoLink(event.link) && event.link
           ? event.link
           : `https://pogoevents.app/${lang}/events/${event.eventID}`;
     descriptionParts.push(`${lang === 'cs' ? 'Oficiální odkaz' : 'Official Link'}: ${calendarUrl}`);
@@ -556,6 +587,7 @@ export const EventCard: React.FC<EventCardProps> = ({
       if (cardSiblings.length === 0) {
         setUseInline(true);
         setIsExpanded(true);
+        trackOpenEventDetail({ eventId: event.eventID, eventType: event.eventType });
         onToggleExpand?.(event.eventID, true);
         return;
       }
@@ -571,6 +603,7 @@ export const EventCard: React.FC<EventCardProps> = ({
     }
 
     setIsExpanded(true);
+    trackOpenEventDetail({ eventId: event.eventID, eventType: event.eventType });
     onToggleExpand?.(event.eventID, true);
   };
 
@@ -593,15 +626,15 @@ export const EventCard: React.FC<EventCardProps> = ({
   const renderExpandedDetails = () => {
     const isLinkDisabled = shouldDisableExternalLinks(event);
     const candidateOfficial =
-      event.officialLink && /pokemongo(live)?\.com/i.test(event.officialLink)
+      isOfficialPokemonGoLink(event.officialLink) && event.officialLink
         ? event.officialLink
-        : event.link && /pokemongo(live)?\.com/i.test(event.link)
+        : isOfficialPokemonGoLink(event.link) && event.link
           ? event.link
           : '';
     const officialTarget = !isLinkDisabled ? candidateOfficial : '';
     const hasOfficial = Boolean(officialTarget);
     const candidateSecondary =
-      event.secondaryLink && !/leekduck\.com/i.test(event.secondaryLink)
+      isSafeSecondaryLink(event.secondaryLink) && event.secondaryLink
         ? event.secondaryLink
         : '';
     const secondaryTarget = !isLinkDisabled && candidateSecondary && candidateSecondary !== officialTarget ? candidateSecondary : '';

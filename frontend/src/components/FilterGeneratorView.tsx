@@ -20,6 +20,7 @@ import { getRecommendedMegaForEvents } from '../utils/megaFilterHelper';
 import { apiFetch } from '../config';
 import { syncRaidDataToNativeOverlay } from '../utils/overlaySyncHelper';
 import { getRaidFilterBucket, normalizeRaidTier, sortRaidBossesDescending } from '../utils/raidTierUtils';
+import { trackCopyFilterString } from '../utils/analytics';
 import { Copy, Check, Search, Filter, Zap, Sparkles, Dna, ShieldCheck, ShieldAlert, Sliders, Globe, Sprout, CloudSun } from 'lucide-react';
 
 interface FilterGeneratorViewProps {
@@ -277,6 +278,12 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
   const handleCopyRaid = () => {
     if (!searchFilterString) return;
     navigator.clipboard.writeText(searchFilterString);
+    trackCopyFilterString({
+      source: 'filter_generator',
+      filterType: 'raid_counters',
+      target: selectedBoss,
+      filterLength: searchFilterString.length,
+    });
     setCopiedRaid(true);
     setTimeout(() => setCopiedRaid(false), 2500);
   };
@@ -284,6 +291,12 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
   const handleCopyMega = () => {
     if (!recommendedMega.filterString) return;
     navigator.clipboard.writeText(recommendedMega.filterString);
+    trackCopyFilterString({
+      source: 'filter_generator',
+      filterType: 'mega',
+      target: selectedBoss,
+      filterLength: recommendedMega.filterString.length,
+    });
     setCopiedMega(true);
     setTimeout(() => setCopiedMega(false), 2500);
   };

@@ -18,6 +18,7 @@ import { MonthSummaryInfographic } from './MonthSummaryInfographic';
 import { EventInfographicRouter } from './EventInfographicRouter';
 import { useDynamicEventDetails } from '../hooks/useDynamicEventDetails';
 import { resolveSpecialEventDetails } from '../data/specialEvents';
+import { markBrowserAsAdminExcluded } from '../utils/analytics';
 import { getPokemonIconUrl, resolveImage, setPokemonIconOverrides, setCustomCostumeOverrides, type CustomCostumeEntry } from '../utils/imageResolver';
 import { normalizeCostumeSlug } from '../utils/costumeVisualResolver';
 
@@ -1129,6 +1130,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   useEffect(() => {
     const savedToken = localStorage.getItem('pogo_admin_token');
     if (savedToken) {
+      markBrowserAsAdminExcluded();
       setToken(savedToken);
       setIsLoggedIn(true);
       fetchAdminData(savedToken);
@@ -1147,6 +1149,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       const data = await res.json();
       if (res.ok && data.success) {
         localStorage.setItem('pogo_admin_token', data.token);
+        markBrowserAsAdminExcluded();
         setToken(data.token);
         setIsLoggedIn(true);
         fetchAdminData(data.token);
