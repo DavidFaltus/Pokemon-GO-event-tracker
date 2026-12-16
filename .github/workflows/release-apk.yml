@@ -52,22 +52,33 @@ jobs:
         run: npm run build:android
 
       - name: Restore Android google-services.json (if configured)
-        if: ${{ secrets.GOOGLE_SERVICES_JSON_B64 != '' }}
         env:
           GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
-        run: echo "$GOOGLE_SERVICES_JSON_B64" | base64 -d > frontend/android/app/google-services.json
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_B64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_B64" | base64 -d > frontend/android/app/google-services.json
+          fi
 
       - name: Make Gradle executable
         run: chmod +x frontend/android/gradlew
 
-      - name: Restore Android Release Keystore (if configured)
-        if: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
+      - name: Prepare Android Release Signing
+        id: signing
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-        run: echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "has_release_signing=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_release_signing=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build Signed Release APK with Gradle
-        if: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
+        if: steps.signing.outputs.has_release_signing == 'true'
         working-directory: frontend/android
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
@@ -77,7 +88,7 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Build Debug APK with Gradle (fallback when release keystore is not configured)
-        if: ${{ secrets.ANDROID_KEYSTORE_B64 == '' }}
+        if: steps.signing.outputs.has_release_signing != 'true'
         working-directory: frontend/android
         run: ./gradlew assembleDebug --no-daemon
 
