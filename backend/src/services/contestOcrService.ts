@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import axios from 'axios';
-import { dataStore } from '../dataStore';
+import { dataStore, withResourceLock } from '../dataStore';
 import { getPokedexMetaIndex } from '../data/staticDatasetLoader';
 
 export type InventoryComboRuleMode = 'alphabetical' | 'word_cipher' | 'specific_pokemon';
@@ -51,6 +51,95 @@ export interface OcrMonthlyUsage {
 }
 
 export const VISION_MONTHLY_FREE_CAP = 950;
+const MAX_OCR_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB decoded cap
+const MAX_OCR_IMAGE_DIMENSION = 8192;
+const MAX_OCR_IMAGE_PIXELS = 25_000_000;
+const MAX_CONCURRENT_TESSERACT_WORKERS = 2;
+const MAX_TESSERACT_WAITERS = 8;
+
+let activeTesseractWorkers = 0;
+const tesseractWaitQueue: Array<() => void> = [];
+
+async function withTesseractSlot<R>(fn: () => Promise<R>): Promise<R> {
+  if (activeTesseractWorkers >= MAX_CONCURRENT_TESSERACT_WORKERS) {
+    if (tesseractWaitQueue.length >= MAX_TESSERACT_WAITERS) {
+      throw new Error('OCR server is currently busy, please try again shortly.');
+    }
+    await new Promise<void>(resolve => {
+      tesseractWaitQueue.push(resolve);
+    });
+  }
+  activeTesseractWorkers++;
+  try {
+    return await fn();
+  } finally {
+    activeTesseractWorkers = Math.max(0, activeTesseractWorkers - 1);
+    const next = tesseractWaitQueue.shift();
+    if (next) next();
+  }
+}
+
+export function validateOcrImageBuffer(
+  buffer: Buffer,
+  declaredMime?: string
+): { valid: true; format: 'png' | 'jpeg' | 'webp' } | { valid: false; error: string } {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) {
+    return { valid: false, error: 'Neplatný nebo poškozený obrázek.' };
+  }
+  if (buffer.length > MAX_OCR_IMAGE_BYTES) {
+    return { valid: false, error: 'Obrázek překračuje maximální povolenou velikost.' };
+  }
+
+  let detected: 'png' | 'jpeg' | 'webp' | null = null;
+  // PNG magic bytes: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    detected = 'png';
+    // Guard against PNG decompression bombs by checking IHDR width & height
+    if (buffer.length >= 24 && buffer.toString('ascii', 12, 16) === 'IHDR') {
+      const width = buffer.readUInt32BE(16);
+      const height = buffer.readUInt32BE(20);
+      if (
+        width === 0 ||
+        height === 0 ||
+        width > MAX_OCR_IMAGE_DIMENSION ||
+        height > MAX_OCR_IMAGE_DIMENSION ||
+        width * height > MAX_OCR_IMAGE_PIXELS
+      ) {
+        return { valid: false, error: 'Rozlišení PNG obrázku je neplatné nebo příliš velké.' };
+      }
+    }
+  } else if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    detected = 'jpeg';
+  } else if (
+    buffer.toString('ascii', 0, 4) === 'RIFF' &&
+    buffer.toString('ascii', 8, 12) === 'WEBP'
+  ) {
+    detected = 'webp';
+  }
+
+  if (!detected) {
+    return { valid: false, error: 'Nepodporovaný formát obrázku (vyžadováno PNG, JPEG nebo WebP).' };
+  }
+
+  if (declaredMime) {
+    const norm = declaredMime.toLowerCase();
+    const expected = norm === 'jpg' ? 'jpeg' : norm;
+    if (expected !== detected) {
+      return { valid: false, error: 'Hlavička obrázku neodpovídá deklarovanému formátu.' };
+    }
+  }
+
+  return { valid: true, format: detected };
+}
 
 // Cached Pokédex dictionary (normalized key -> display name)
 let pokedexMapCache: Map<string, string> | null = null;
@@ -281,10 +370,13 @@ function getCurrentMonthKey(): string {
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-export async function getOcrMonthlyUsage(): Promise<OcrMonthlyUsage> {
+export async function getOcrMonthlyUsage(options?: { forceCloud?: boolean }): Promise<OcrMonthlyUsage> {
   const month = getCurrentMonthKey();
   const key = `contest_ocr_usage_${month}`;
-  const stored = await dataStore.get<{ count: number }>(key, { defaultValue: { count: 0 } });
+  const stored = await dataStore.get<{ count: number }>(key, {
+    defaultValue: { count: 0 },
+    forceCloud: options?.forceCloud ?? false,
+  });
   return {
     month,
     visionCalls: stored?.count || 0,
@@ -578,7 +670,7 @@ async function runTesseractFallbackOcr(
 }
 
 export async function extractTextFromScreenshot(dataUrl: string): Promise<OcrExtractionResult> {
-  const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i);
+  const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/i);
   if (!match) {
     const usage = await getOcrMonthlyUsage();
     return {
@@ -591,22 +683,42 @@ export async function extractTextFromScreenshot(dataUrl: string): Promise<OcrExt
     };
   }
 
+  const declaredMime = match[1].toLowerCase();
   const base64Content = match[2];
-  const usage = await getOcrMonthlyUsage();
+  const buffer = Buffer.from(base64Content, 'base64');
+  const validation = validateOcrImageBuffer(buffer, declaredMime);
+  if (!validation.valid) {
+    const usage = await getOcrMonthlyUsage();
+    return {
+      provider: 'none',
+      rawText: '',
+      orderedLines: [],
+      error: validation.error,
+      visionCallsThisMonth: usage.visionCalls,
+      visionMonthlyLimit: usage.visionLimit,
+    };
+  }
 
-  // 1. Primary: Google Cloud Vision API (if under 950/month free safety cap)
-  if (usage.visionCalls < VISION_MONTHLY_FREE_CAP) {
+  // 1. Primary: Google Cloud Vision API (serialized with mutex + fresh cloud usage read to prevent racing past 950/month cap)
+  const visionOutcome = await withResourceLock('contest_ocr_vision_quota', async () => {
+    const usage = await getOcrMonthlyUsage({ forceCloud: true });
+    if (usage.visionCalls >= VISION_MONTHLY_FREE_CAP) {
+      return { result: null as OcrExtractionResult | null, usage };
+    }
     try {
       const visionRes = await runGoogleCloudVisionOcr(base64Content);
       if (visionRes) {
         const updatedCalls = await incrementVisionUsage();
         return {
-          provider: 'google_vision',
-          rawText: visionRes.rawText,
-          orderedLines: visionRes.orderedLines,
-          words: visionRes.words,
-          visionCallsThisMonth: updatedCalls,
-          visionMonthlyLimit: VISION_MONTHLY_FREE_CAP,
+          result: {
+            provider: 'google_vision' as const,
+            rawText: visionRes.rawText,
+            orderedLines: visionRes.orderedLines,
+            words: visionRes.words,
+            visionCallsThisMonth: updatedCalls,
+            visionMonthlyLimit: VISION_MONTHLY_FREE_CAP,
+          },
+          usage: { ...usage, visionCalls: updatedCalls },
         };
       }
     } catch (err: any) {
@@ -614,12 +726,17 @@ export async function extractTextFromScreenshot(dataUrl: string): Promise<OcrExt
         `[ContestOCR] Google Cloud Vision unavailable/failed (${err?.message || err}), falling back to Tesseract.js`
       );
     }
-  }
+    return { result: null as OcrExtractionResult | null, usage };
+  });
 
-  // 2. Fallback: Tesseract.js local OCR
+  if (visionOutcome.result) {
+    return visionOutcome.result;
+  }
+  const usage = visionOutcome.usage;
+
+  // 2. Fallback: Tesseract.js local OCR (capped via concurrency semaphore)
   try {
-    const buffer = Buffer.from(base64Content, 'base64');
-    const tessRes = await runTesseractFallbackOcr(buffer);
+    const tessRes = await withTesseractSlot(() => runTesseractFallbackOcr(buffer));
     return {
       provider: 'tesseract',
       rawText: tessRes.rawText,

@@ -2447,24 +2447,61 @@ export function generateEventHighlights(
   return evaluateEventMetaAndHighlights(details, pokemonMetaDb, eventName);
 }
 
+let pendingDetailsCacheMap: Record<string, any> | null = null;
+let detailsCacheFlushTimer: ReturnType<typeof setTimeout> | null = null;
+const DETAILS_CACHE_COALESCE_MS = 1500;
+
+function scheduleEventDetailsCacheSave(cacheMap: Record<string, any>): void {
+  pendingDetailsCacheMap = cacheMap;
+  if (detailsCacheFlushTimer) return;
+  detailsCacheFlushTimer = setTimeout(() => {
+    detailsCacheFlushTimer = null;
+    const toSave = pendingDetailsCacheMap;
+    pendingDetailsCacheMap = null;
+    if (toSave) {
+      saveEventDetailsCache(toSave).catch(() => {});
+    }
+  }, DETAILS_CACHE_COALESCE_MS);
+  if (typeof (detailsCacheFlushTimer as any).unref === 'function') {
+    (detailsCacheFlushTimer as any).unref();
+  }
+}
+
+export async function flushEventDetailsCache(): Promise<void> {
+  if (detailsCacheFlushTimer) {
+    clearTimeout(detailsCacheFlushTimer);
+    detailsCacheFlushTimer = null;
+  }
+  const toSave = pendingDetailsCacheMap;
+  pendingDetailsCacheMap = null;
+  if (toSave) {
+    await saveEventDetailsCache(toSave).catch(() => {});
+  }
+}
+
 export async function scrapeEventDetails(
   eventID: string,
   link: string,
   name?: string,
-  forceRescrape: boolean = false
+  forceRescrape: boolean = false,
+  options?: { knownEvent?: EventData; allowUnlisted?: boolean }
 ): Promise<SpecialEventDetails | null> {
   if (!eventID) return null;
 
-  const cacheMap: Record<string, any> = await loadEventDetailsCache().catch(() => ({}));
+  const cacheMap: Record<string, any> =
+    pendingDetailsCacheMap || (await loadEventDetailsCache().catch(() => ({})));
   const isSynthesizedCard =
     isSynthesizedScheduleEventId(eventID) || isParentScheduleContainerUrl(link, eventID);
 
   // Short-circuit synthesized schedule cards so they NEVER fetch or get clobbered by parent overview articles
   if (isSynthesizedCard) {
-    const eventsList = await loadEventsListCache().catch(() => []);
-    const matchedEvent = Array.isArray(eventsList)
-      ? eventsList.find((e: any) => e && e.eventID === eventID)
-      : null;
+    let matchedEvent: EventData | null = options?.knownEvent || null;
+    if (!matchedEvent) {
+      const eventsList = await loadEventsListCache().catch(() => []);
+      matchedEvent = Array.isArray(eventsList)
+        ? eventsList.find((e: any) => e && e.eventID === eventID) || null
+        : null;
+    }
 
     const baseEvent: EventData = matchedEvent || {
       eventID,
@@ -2478,11 +2515,14 @@ export async function scrapeEventDetails(
     };
 
     const synthesized = buildSynthesizedEventDetails(baseEvent);
-    cacheMap[eventID] = {
-      details: synthesized,
-      updatedAt: Date.now()
-    };
-    saveEventDetailsCache(cacheMap).catch(() => {});
+    // Only persist to event_details_cache for verified known events (never poison cache for unlisted IDs)
+    if (matchedEvent || options?.allowUnlisted) {
+      cacheMap[eventID] = {
+        details: synthesized,
+        updatedAt: Date.now()
+      };
+      scheduleEventDetailsCacheSave(cacheMap);
+    }
     return synthesized;
   }
 
@@ -2543,13 +2583,18 @@ export async function scrapeEventDetails(
     return populateSpecialEventDetailsImages(cacheMap[eventID].details);
   }
 
+  // Never persist empty placeholder details for non-existent events when no official article matched
+  if (!officialResult && !options?.knownEvent && !options?.allowUnlisted) {
+    return null;
+  }
+
   const mergedDetails = await mergeEventDetails(eventID, officialResult, null, officialLink);
 
   cacheMap[eventID] = {
     details: mergedDetails,
     updatedAt: Date.now()
   };
-  saveEventDetailsCache(cacheMap).catch(() => {});
+  scheduleEventDetailsCacheSave(cacheMap);
 
   return mergedDetails;
 }

@@ -1,6 +1,47 @@
 import * as cheerio from 'cheerio';
 import { EventData, SpecialEventDetails, ScrapedRaidBoss, RocketMember } from './types';
 import { CANONICAL_RAID_TIER_ORDER, sortRaidBossesDescending } from './ingest/enrichmentPipelines';
+import { isProhibitedAssetUrl } from './assets/assetResolver';
+
+const DEFAULT_OG_IMAGE_URL = 'https://pogoevents.app/logo-banner.jpg';
+
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+  '`': '&#96;',
+};
+
+export function escapeHtml(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  return String(value).replace(/[&<>"'`]/g, (ch) => HTML_ESCAPE_MAP[ch] || ch);
+}
+
+export function escapeAttr(value: unknown): string {
+  return escapeHtml(value);
+}
+
+export function sanitizeSsrImageUrl(rawUrl?: unknown): string {
+  if (typeof rawUrl !== 'string') return DEFAULT_OG_IMAGE_URL;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || /[\s"'<>\\]/.test(trimmed)) return DEFAULT_OG_IMAGE_URL;
+  if (isProhibitedAssetUrl(trimmed)) return DEFAULT_OG_IMAGE_URL;
+  if (trimmed.startsWith('/')) {
+    if (trimmed.startsWith('//') || trimmed.includes('..')) return DEFAULT_OG_IMAGE_URL;
+    return `https://pogoevents.app${trimmed}`;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return DEFAULT_OG_IMAGE_URL;
+    if (parsed.username || parsed.password) return DEFAULT_OG_IMAGE_URL;
+    if (isProhibitedAssetUrl(parsed.toString())) return DEFAULT_OG_IMAGE_URL;
+    return parsed.toString();
+  } catch {
+    return DEFAULT_OG_IMAGE_URL;
+  }
+}
 
 export type Language = 'cs' | 'en' | 'ja' | 'ru';
 
@@ -370,7 +411,7 @@ export async function generateBotHtml(
           const sTips = sec.tips ? (sec.tips[lang] || sec.tips.cs || sec.tips.en || []) : [];
           const sPokemon = Array.isArray(sec.pokemon) ? sec.pokemon : [];
 
-          const paragraphs = (sContent || '').split('\n').filter((p: string) => p.trim()).map((p: string) => `<p>${p.trim()}</p>`).join('');
+          const paragraphs = (sContent || '').split('\n').filter((p: string) => p.trim()).map((p: string) => `<p>${escapeHtml(p.trim())}</p>`).join('');
 
           let tipsHtml = '';
           if (Array.isArray(sTips) && sTips.length > 0) {
@@ -378,7 +419,7 @@ export async function generateBotHtml(
               <div class="tips-box" style="background: rgba(168, 85, 247, 0.1); border-left: 3px solid #a855f7; padding: 12px 16px; margin: 16px 0; border-radius: 6px;">
                 <h4 style="margin: 0 0 8px 0; color: #c084fc;">💡 ${lang === 'cs' ? 'Tipy pro maximální efektivitu' : 'Pro Tips'}</h4>
                 <ul style="margin: 0; padding-left: 20px;">
-                  ${sTips.map((tip: string) => `<li>${tip}</li>`).join('')}
+                  ${sTips.map((tip: string) => `<li>${escapeHtml(tip)}</li>`).join('')}
                 </ul>
               </div>
             `;
@@ -388,14 +429,14 @@ export async function generateBotHtml(
           if (sPokemon.length > 0) {
             pokeChips = `
               <div style="display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0;">
-                ${sPokemon.map((pName: string) => `<span style="background: rgba(255,255,255,0.08); padding: 3px 8px; border-radius: 6px; font-size: 0.85rem;">✨ ${pName}</span>`).join('')}
+                ${sPokemon.map((pName: string) => `<span style="background: rgba(255,255,255,0.08); padding: 3px 8px; border-radius: 6px; font-size: 0.85rem;">✨ ${escapeHtml(pName)}</span>`).join('')}
               </div>
             `;
           }
 
           return `
             <section class="guide-section" style="margin-top: 30px;">
-              <h2>${sHeading}</h2>
+              <h2>${escapeHtml(sHeading)}</h2>
               ${pokeChips}
               <div class="article-text">${paragraphs}</div>
               ${tipsHtml}
@@ -408,13 +449,13 @@ export async function generateBotHtml(
         <article class="guide-article-view">
           <p><a href="/${lang}/guides" style="color: var(--accent-color); font-weight: bold;">&larr; ${lang === 'cs' ? 'Zpět na všechny průvodce' : 'Back to all guides'}</a></p>
           <div class="guide-hero" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; margin: 20px 0;">
-            <span style="color: #a855f7; font-weight: bold; font-size: 0.85rem; text-transform: uppercase;">${gCategory}</span>
-            <h1 style="font-size: 2rem; margin: 10px 0;">${gTitle}</h1>
-            ${gSubtitle ? `<p style="font-size: 1.1rem; color: #cbd5e1; margin-bottom: 16px;">${gSubtitle}</p>` : ''}
+            <span style="color: #a855f7; font-weight: bold; font-size: 0.85rem; text-transform: uppercase;">${escapeHtml(gCategory)}</span>
+            <h1 style="font-size: 2rem; margin: 10px 0;">${escapeHtml(gTitle)}</h1>
+            ${gSubtitle ? `<p style="font-size: 1.1rem; color: #cbd5e1; margin-bottom: 16px;">${escapeHtml(gSubtitle)}</p>` : ''}
             <div style="font-size: 0.85rem; color: #94a3b8; display: flex; gap: 15px; flex-wrap: wrap;">
-              <span>👤 ${guide.author || 'PoGo Events Team'}</span>
-              <span>⏱️ ${guide.readTime || '8 min'}</span>
-              <span>📅 ${guide.updatedAt || '2026'}</span>
+              <span>👤 ${escapeHtml(guide.author || 'PoGo Events Team')}</span>
+              <span>⏱️ ${escapeHtml(guide.readTime || '8 min')}</span>
+              <span>📅 ${escapeHtml(guide.updatedAt || '2026')}</span>
             </div>
           </div>
           ${sectionsHtml}
@@ -424,20 +465,21 @@ export async function generateBotHtml(
   } else if (type === 'guides') {
     mainContentHtml = `
       <section class="guides-catalog">
-        <h2>${t.guidesHeading}</h2>
+        <h2>${escapeHtml(t.guidesHeading)}</h2>
         <div class="guides-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 20px;">
           ${guides.map((g: any) => {
             const gTitle = (g.title && (g.title[lang] || g.title.cs || g.title.en)) || g.slug;
             const gSubtitle = (g.subtitle && (g.subtitle[lang] || g.subtitle.cs || g.subtitle.en)) || '';
             const gCategory = (g.category && (g.category[lang] || g.category.cs || g.category.en)) || 'Guide';
+            const safeSlug = encodeURIComponent(String(g.slug || ''));
             return `
               <div class="guide-card" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; display: flex; flex-direction: column;">
-                <span style="font-size: 0.75rem; color: #a855f7; font-weight: bold; text-transform: uppercase;">${gCategory}</span>
-                <h3 style="margin: 8px 0; font-size: 1.15rem;"><a href="/${lang}/guides/${g.slug}" style="color: #ffffff; text-decoration: none;">${gTitle}</a></h3>
-                <p style="font-size: 0.9rem; color: var(--text-color); flex: 1; margin: 0 0 12px 0;">${gSubtitle}</p>
+                <span style="font-size: 0.75rem; color: #a855f7; font-weight: bold; text-transform: uppercase;">${escapeHtml(gCategory)}</span>
+                <h3 style="margin: 8px 0; font-size: 1.15rem;"><a href="/${lang}/guides/${escapeAttr(safeSlug)}" style="color: #ffffff; text-decoration: none;">${escapeHtml(gTitle)}</a></h3>
+                <p style="font-size: 0.9rem; color: var(--text-color); flex: 1; margin: 0 0 12px 0;">${escapeHtml(gSubtitle)}</p>
                 <div style="font-size: 0.8rem; color: #888; display: flex; justify-content: space-between; align-items: center;">
-                  <span>⏱️ ${g.readTime || '8 min'}</span>
-                  <a href="/${lang}/guides/${g.slug}" style="color: var(--accent-color); font-weight: bold;">Číst &rarr;</a>
+                  <span>⏱️ ${escapeHtml(g.readTime || '8 min')}</span>
+                  <a href="/${lang}/guides/${escapeAttr(safeSlug)}" style="color: var(--accent-color); font-weight: bold;">Číst &rarr;</a>
                 </div>
               </div>
             `;
@@ -471,19 +513,20 @@ export async function generateBotHtml(
           ? `${t.ends}: ${new Date(event.end).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}`
           : `${t.starts}: ${new Date(event.start).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}`;
 
-        const eventUrl = `/${lang}/events/${event.eventID}`;
+        const safeEventId = encodeURIComponent(String(event.eventID || ''));
+        const eventUrl = `/${lang}/events/${safeEventId}`;
 
         eventsHtml += `
-        <article class="event-card ${isActive ? 'active-card' : 'upcoming-card'}" id="event-${event.eventID}">
+        <article class="event-card ${isActive ? 'active-card' : 'upcoming-card'}" id="event-${escapeAttr(event.eventID)}">
           <div class="event-header">
-            <span class="event-status-badge">${statusLabel}</span>
-            <span class="event-type">${event.eventType}</span>
+            <span class="event-status-badge">${escapeHtml(statusLabel)}</span>
+            <span class="event-type">${escapeHtml(event.eventType)}</span>
           </div>
           <h3 class="event-title">
-            <a href="${eventUrl}" title="${event.name}">${event.name}</a>
+            <a href="${escapeAttr(eventUrl)}" title="${escapeAttr(event.name)}">${escapeHtml(event.name)}</a>
           </h3>
-          <p class="event-time">${timeLabel}</p>
-          ${event.heading ? `<p class="event-summary">${event.heading}</p>` : ''}
+          <p class="event-time">${escapeHtml(timeLabel)}</p>
+          ${event.heading ? `<p class="event-summary">${escapeHtml(event.heading)}</p>` : ''}
       `;
 
         const details = getDetails(event.eventID);
@@ -493,10 +536,10 @@ export async function generateBotHtml(
           if (details.debuts && details.debuts.length > 0) {
             eventsHtml += `
             <div class="detail-block">
-              <h4>${t.debuts}</h4>
+              <h4>${escapeHtml(t.debuts)}</h4>
               <ul>
                 ${details.debuts.map(d => `
-                  <li><strong>${d.name}</strong>: ${lang === 'cs' ? d.description.cs : d.description.en}</li>
+                  <li><strong>${escapeHtml(d.name)}</strong>: ${escapeHtml(lang === 'cs' ? d.description?.cs : d.description?.en)}</li>
                 `).join('')}
               </ul>
             </div>
@@ -506,10 +549,10 @@ export async function generateBotHtml(
           if (details.bonuses && details.bonuses.length > 0) {
             eventsHtml += `
             <div class="detail-block">
-              <h4>${t.bonuses}</h4>
+              <h4>${escapeHtml(t.bonuses)}</h4>
               <ul>
                 ${details.bonuses.map(b => `
-                  <li><span class="bonus-icon">${b.icon || '🎁'}</span> ${lang === 'cs' ? b.text.cs : b.text.en}</li>
+                  <li><span class="bonus-icon">${escapeHtml(b.icon || '🎁')}</span> ${escapeHtml(lang === 'cs' ? b.text?.cs : b.text?.en)}</li>
                 `).join('')}
               </ul>
             </div>
@@ -519,8 +562,8 @@ export async function generateBotHtml(
           if (details.spawns && details.spawns.length > 0) {
             eventsHtml += `
             <div class="detail-block">
-              <h4>${t.spawns}</h4>
-              <p>${details.spawns.map(s => `${s.name}${s.isShinyAvailable ? ' ✨' : ''}`).join(', ')}</p>
+              <h4>${escapeHtml(t.spawns)}</h4>
+              <p>${details.spawns.map(s => `${escapeHtml(s.name)}${s.isShinyAvailable ? ' ✨' : ''}`).join(', ')}</p>
             </div>
           `;
           }
@@ -528,10 +571,10 @@ export async function generateBotHtml(
           if (details.eggs && details.eggs.length > 0) {
             eventsHtml += `
             <div class="detail-block">
-              <h4>${t.eggTitle}</h4>
+              <h4>${escapeHtml(t.eggTitle)}</h4>
               <ul>
                 ${details.eggs.map(e => `
-                  <li><strong>${e.distance}:</strong> ${e.contents.map(c => `${c.name}${c.isShinyAvailable ? ' ✨' : ''}`).join(', ')}</li>
+                  <li><strong>${escapeHtml(e.distance)}:</strong> ${(e.contents || []).map(c => `${escapeHtml(c.name)}${c.isShinyAvailable ? ' ✨' : ''}`).join(', ')}</li>
                 `).join('')}
               </ul>
             </div>
@@ -541,10 +584,10 @@ export async function generateBotHtml(
           if (details.research && details.research.length > 0) {
             eventsHtml += `
             <div class="detail-block">
-              <h4>${t.research}</h4>
+              <h4>${escapeHtml(t.research)}</h4>
               <ul>
                 ${details.research.map(r => `
-                  <li><strong>${lang === 'cs' ? r.task.cs : r.task.en}</strong> &rarr; ${t.reward}: ${r.reward}${r.isShinyAvailable ? ' ✨' : ''}</li>
+                  <li><strong>${escapeHtml(lang === 'cs' ? r.task?.cs : r.task?.en)}</strong> &rarr; ${escapeHtml(t.reward)}: ${escapeHtml(r.reward)}${r.isShinyAvailable ? ' ✨' : ''}</li>
                 `).join('')}
               </ul>
             </div>
@@ -555,7 +598,7 @@ export async function generateBotHtml(
 
         eventsHtml += `
         <div class="event-card-actions">
-          <a href="${eventUrl}" class="btn-event-detail">${t.viewDetails} &rarr;</a>
+          <a href="${escapeAttr(eventUrl)}" class="btn-event-detail">${escapeHtml(t.viewDetails)} &rarr;</a>
         </div>
       </article>`;
       });
@@ -594,18 +637,18 @@ export async function generateBotHtml(
         const bosses = bossesByTier[tier];
         if (!bosses || bosses.length === 0) return;
 
-        raidsHtml += `<section class="raid-tier-section"><h3>${tierNames[tier] || `${tier}-Star Raids`}</h3><div class="raid-grid">`;
+        raidsHtml += `<section class="raid-tier-section"><h3>${escapeHtml(tierNames[tier] || `${tier}-Star Raids`)}</h3><div class="raid-grid">`;
         
         bosses.forEach(boss => {
           raidsHtml += `
           <div class="raid-card">
-            <h4 class="boss-name">${boss.name} ${boss.canBeShiny ? '✨' : ''}</h4>
-            ${boss.cpRange ? `<p class="cp-range">CP: <strong>${boss.cpRange}</strong> ${boss.boostedCpRange ? `(Weather: <strong>${boss.boostedCpRange}</strong>)` : ''}</p>` : ''}
+            <h4 class="boss-name">${escapeHtml(boss.name)} ${boss.canBeShiny ? '✨' : ''}</h4>
+            ${boss.cpRange ? `<p class="cp-range">CP: <strong>${escapeHtml(boss.cpRange)}</strong> ${boss.boostedCpRange ? `(Weather: <strong>${escapeHtml(boss.boostedCpRange)}</strong>)` : ''}</p>` : ''}
             ${boss.counters ? `
               <div class="boss-counters">
-                <p><strong>${t.weaknesses}:</strong> ${boss.counters.weaknesses?.join(', ') || 'N/A'}</p>
-                ${boss.counters.megaCounters?.length ? `<p><strong>Mega ${t.counters}:</strong> ${boss.counters.megaCounters.join(', ')}</p>` : ''}
-                ${boss.counters.advancedCounters?.length ? `<p><strong>Best ${t.counters}:</strong> ${boss.counters.advancedCounters.join(', ')}</p>` : ''}
+                <p><strong>${escapeHtml(t.weaknesses)}:</strong> ${escapeHtml(boss.counters.weaknesses?.join(', ') || 'N/A')}</p>
+                ${boss.counters.megaCounters?.length ? `<p><strong>Mega ${escapeHtml(t.counters)}:</strong> ${escapeHtml(boss.counters.megaCounters.join(', '))}</p>` : ''}
+                ${boss.counters.advancedCounters?.length ? `<p><strong>Best ${escapeHtml(t.counters)}:</strong> ${escapeHtml(boss.counters.advancedCounters.join(', '))}</p>` : ''}
               </div>
             ` : ''}
           </div>
@@ -619,24 +662,24 @@ export async function generateBotHtml(
     // Process Rocket Sestavy
     let rocketHtml = '';
     if (!rocket || (!rocket.giovanni && (!rocket.leaders || rocket.leaders.length === 0) && (!rocket.grunts || rocket.grunts.length === 0))) {
-      rocketHtml = `<p class="empty-state">${t.noRocket}</p>`;
+      rocketHtml = `<p class="empty-state">${escapeHtml(t.noRocket)}</p>`;
     } else {
       if (rocket.giovanni) {
         const boss = rocket.giovanni;
         rocketHtml += `
         <div class="rocket-card shadow-boss">
-          <h3 class="rocket-name">${boss.name} <span class="badge-boss">Boss</span></h3>
+          <h3 class="rocket-name">${escapeHtml(boss.name)} <span class="badge-boss">Boss</span></h3>
           ${boss.reward ? `
             <div class="rocket-reward">
-              <p><strong>${t.reward}:</strong> ${boss.reward.name} ${boss.reward.worthGrinding ? `🎉 (${t.worthGrinding})` : ''}</p>
+              <p><strong>${escapeHtml(t.reward)}:</strong> ${escapeHtml(boss.reward.name)} ${boss.reward.worthGrinding ? `🎉 (${escapeHtml(t.worthGrinding)})` : ''}</p>
             </div>
           ` : ''}
           <div class="rocket-lineup">
-            <h4>${t.lineup}:</h4>
+            <h4>${escapeHtml(t.lineup)}:</h4>
             <ol>
-              <li>Slot 1: ${boss.lineup.slot1.map((p: any) => p.name).join(', ')}</li>
-              <li>Slot 2: ${boss.lineup.slot2.map((p: any) => p.name).join(', ')}</li>
-              <li>Slot 3: ${boss.lineup.slot3.map((p: any) => p.name).join(', ')}</li>
+              <li>Slot 1: ${escapeHtml((boss.lineup?.slot1 || []).map((p: any) => p.name).join(', '))}</li>
+              <li>Slot 2: ${escapeHtml((boss.lineup?.slot2 || []).map((p: any) => p.name).join(', '))}</li>
+              <li>Slot 3: ${escapeHtml((boss.lineup?.slot3 || []).map((p: any) => p.name).join(', '))}</li>
             </ol>
           </div>
         </div>
@@ -647,14 +690,14 @@ export async function generateBotHtml(
         rocket.leaders.forEach((leader: any) => {
           rocketHtml += `
           <div class="rocket-card">
-            <h3 class="rocket-name">${leader.name} <span class="badge-leader">Leader</span></h3>
-            ${leader.reward ? `<p class="rocket-reward"><strong>${t.reward}:</strong> ${leader.reward.name}</p>` : ''}
+            <h3 class="rocket-name">${escapeHtml(leader.name)} <span class="badge-leader">Leader</span></h3>
+            ${leader.reward ? `<p class="rocket-reward"><strong>${escapeHtml(t.reward)}:</strong> ${escapeHtml(leader.reward.name)}</p>` : ''}
             <div class="rocket-lineup">
-              <h4>${t.lineup}:</h4>
+              <h4>${escapeHtml(t.lineup)}:</h4>
               <ol>
-                <li>Slot 1: ${leader.lineup.slot1.map((p: any) => p.name).join(', ')}</li>
-                <li>Slot 2: ${leader.lineup.slot2.map((p: any) => p.name).join(', ')}</li>
-                <li>Slot 3: ${leader.lineup.slot3.map((p: any) => p.name).join(', ')}</li>
+                <li>Slot 1: ${escapeHtml((leader.lineup?.slot1 || []).map((p: any) => p.name).join(', '))}</li>
+                <li>Slot 2: ${escapeHtml((leader.lineup?.slot2 || []).map((p: any) => p.name).join(', '))}</li>
+                <li>Slot 3: ${escapeHtml((leader.lineup?.slot3 || []).map((p: any) => p.name).join(', '))}</li>
               </ol>
             </div>
           </div>
@@ -667,8 +710,8 @@ export async function generateBotHtml(
         rocket.grunts.forEach((grunt: any) => {
           rocketHtml += `
           <div class="grunt-card">
-            <h4 class="grunt-phrase">"${lang === 'cs' ? grunt.phraseCs : grunt.phraseEn}"</h4>
-            <p class="grunt-info"><strong>Type:</strong> ${grunt.type} | <strong>Shadow:</strong> ${grunt.shadowPokemon?.join(', ') || 'N/A'}</p>
+            <h4 class="grunt-phrase">&quot;${escapeHtml(lang === 'cs' ? grunt.phraseCs : grunt.phraseEn)}&quot;</h4>
+            <p class="grunt-info"><strong>Type:</strong> ${escapeHtml(grunt.type)} | <strong>Shadow:</strong> ${escapeHtml(grunt.shadowPokemon?.join(', ') || 'N/A')}</p>
           </div>
         `;
         });
@@ -677,47 +720,53 @@ export async function generateBotHtml(
     }
 
     mainContentHtml = `
-      <h2>${t.events}</h2>
+      <h2>${escapeHtml(t.events)}</h2>
       ${eventsHtml}
 
-      <h2>${t.raids}</h2>
+      <h2>${escapeHtml(t.raids)}</h2>
       ${raidsHtml}
 
-      <h2>${t.rocket}</h2>
+      <h2>${escapeHtml(t.rocket)}</h2>
       ${rocketHtml}
 
       <section class="guide-section">
-        <h2>${t.guidesHeading}</h2>
-        <h3>${t.raids}</h3>
-        <p>${t.raidsGuideText}</p>
-        <h3>${t.rocket}</h3>
-        <p>${t.rocketGuideText}</p>
+        <h2>${escapeHtml(t.guidesHeading)}</h2>
+        <h3>${escapeHtml(t.raids)}</h3>
+        <p>${escapeHtml(t.raidsGuideText)}</p>
+        <h3>${escapeHtml(t.rocket)}</h3>
+        <p>${escapeHtml(t.rocketGuideText)}</p>
       </section>
     `;
   }
 
+  const safeTitle = escapeHtml(pageTitle);
+  const safeDesc = escapeAttr(pageDesc);
+  const safeCanonicalUrl = escapeAttr(canonicalUrl);
+  const safePathSuffix = escapeAttr(pathSuffix);
+  const safeOgImage = escapeAttr(sanitizeSsrImageUrl(targetEvent?.image));
+
   // Generate complete HTML page with structured internal navigation (<a href>)
   return `<!DOCTYPE html>
-<html lang="${lang}">
+<html lang="${escapeAttr(lang)}">
 <head>
   <meta charset="utf-8">
-  <title>${pageTitle}</title>
-  <meta name="description" content="${pageDesc}">
+  <title>${safeTitle}</title>
+  <meta name="description" content="${safeDesc}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="${canonicalUrl}">
-  <link rel="alternate" hreflang="cs" href="https://pogoevents.app/cs${pathSuffix}">
-  <link rel="alternate" hreflang="en" href="https://pogoevents.app/en${pathSuffix}">
-  <link rel="alternate" hreflang="ja" href="https://pogoevents.app/ja${pathSuffix}">
-  <link rel="alternate" hreflang="ru" href="https://pogoevents.app/ru${pathSuffix}">
-  <link rel="alternate" hreflang="x-default" href="https://pogoevents.app/en${pathSuffix}">
+  <link rel="canonical" href="${safeCanonicalUrl}">
+  <link rel="alternate" hreflang="cs" href="https://pogoevents.app/cs${safePathSuffix}">
+  <link rel="alternate" hreflang="en" href="https://pogoevents.app/en${safePathSuffix}">
+  <link rel="alternate" hreflang="ja" href="https://pogoevents.app/ja${safePathSuffix}">
+  <link rel="alternate" hreflang="ru" href="https://pogoevents.app/ru${safePathSuffix}">
+  <link rel="alternate" hreflang="x-default" href="https://pogoevents.app/en${safePathSuffix}">
   <link rel="describedby" href="/llms.txt" type="text/plain">
   <link rel="alternate" type="text/markdown" href="https://pogoevents.app/api/agent/events.md">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="${pageTitle}">
-  <meta property="og:description" content="${pageDesc}">
-  <meta property="og:url" content="${canonicalUrl}">
-  ${targetEvent?.image ? `<meta property="og:image" content="${targetEvent.image}">` : `<meta property="og:image" content="https://pogoevents.app/logo-banner.jpg">`}
+  <meta property="og:title" content="${escapeAttr(pageTitle)}">
+  <meta property="og:description" content="${safeDesc}">
+  <meta property="og:url" content="${safeCanonicalUrl}">
+  <meta property="og:image" content="${safeOgImage}">
   <style>
     :root {
       --bg-color: #0b0c10;
@@ -864,38 +913,38 @@ export async function generateBotHtml(
 </head>
 <body>
   <header>
-    <h1><a href="/${lang}">${t.h1}</a></h1>
+    <h1><a href="/${escapeAttr(lang)}">${escapeHtml(t.h1)}</a></h1>
     <div class="lang-switcher">
-      <a href="/cs${pathSuffix}">CS</a>
-      <a href="/en${pathSuffix}">EN</a>
-      <a href="/ja${pathSuffix}">JA</a>
-      <a href="/ru${pathSuffix}">RU</a>
+      <a href="/cs${safePathSuffix}">CS</a>
+      <a href="/en${safePathSuffix}">EN</a>
+      <a href="/ja${safePathSuffix}">JA</a>
+      <a href="/ru${safePathSuffix}">RU</a>
     </div>
     <nav class="site-nav">
-      <a href="/${lang}" class="${type === 'events' || type === 'event-detail' ? 'active' : ''}">${t.events}</a>
-      <a href="/${lang}/raids" class="${type === 'raids' || type === 'raid-counters' ? 'active' : ''}">${t.raids}</a>
-      <a href="/${lang}/rankings" class="${type === 'rankings' || type === 'ranking-category' || type === 'pokemon-detail' ? 'active' : ''}">${t.rankings}</a>
-      <a href="/${lang}/rocket" class="${type === 'rocket' || type === 'rocket-leader' ? 'active' : ''}">${t.rocket}</a>
-      <a href="/${lang}/guides" class="${type === 'guides' || type === 'guide-detail' ? 'active' : ''}">Guides</a>
-      <a href="/${lang}/friends" class="${type === 'friends' ? 'active' : ''}">${lang === 'cs' ? 'Přátelé & Kódy' : 'Friend Codes'}</a>
-      <a href="/${lang}/guides/ditto-disguises-guide" class="${type === 'ditto' ? 'active' : ''}">${t.ditto}</a>
-      <a href="/${lang}/guides/egg-hatching-guide" class="${type === 'eggs' ? 'active' : ''}">${t.eggs}</a>
-      <a href="/${lang}/filter" class="${type === 'filter' ? 'active' : ''}">${t.filter}</a>
+      <a href="/${escapeAttr(lang)}" class="${type === 'events' || type === 'event-detail' ? 'active' : ''}">${escapeHtml(t.events)}</a>
+      <a href="/${escapeAttr(lang)}/raids" class="${type === 'raids' || type === 'raid-counters' ? 'active' : ''}">${escapeHtml(t.raids)}</a>
+      <a href="/${escapeAttr(lang)}/rankings" class="${type === 'rankings' || type === 'ranking-category' || type === 'pokemon-detail' ? 'active' : ''}">${escapeHtml(t.rankings)}</a>
+      <a href="/${escapeAttr(lang)}/rocket" class="${type === 'rocket' || type === 'rocket-leader' ? 'active' : ''}">${escapeHtml(t.rocket)}</a>
+      <a href="/${escapeAttr(lang)}/guides" class="${type === 'guides' || type === 'guide-detail' ? 'active' : ''}">Guides</a>
+      <a href="/${escapeAttr(lang)}/friends" class="${type === 'friends' ? 'active' : ''}">${lang === 'cs' ? 'Přátelé &amp; Kódy' : 'Friend Codes'}</a>
+      <a href="/${escapeAttr(lang)}/guides/ditto-disguises-guide" class="${type === 'ditto' ? 'active' : ''}">${escapeHtml(t.ditto)}</a>
+      <a href="/${escapeAttr(lang)}/guides/egg-hatching-guide" class="${type === 'eggs' ? 'active' : ''}">${escapeHtml(t.eggs)}</a>
+      <a href="/${escapeAttr(lang)}/filter" class="${type === 'filter' ? 'active' : ''}">${escapeHtml(t.filter)}</a>
     </nav>
   </header>
 
   <main>
     <div class="intro-box">
-      <p>${pageDesc || t.intro}</p>
-      <small style="display:block; margin-top: 8px; color: var(--accent-color);">Data updated: ${nowStr}</small>
+      <p>${escapeHtml(pageDesc || t.intro)}</p>
+      <small style="display:block; margin-top: 8px; color: var(--accent-color);">Data updated: ${escapeHtml(nowStr)}</small>
     </div>
 
     ${mainContentHtml}
   </main>
 
   <footer>
-    <p>&copy; ${new Date().getFullYear()} Pokémon GO Event Tracker. ${t.rightsReserved}</p>
-    <p><a href="/${lang}/privacy">${t.privacyPolicy}</a></p>
+    <p>&copy; ${new Date().getFullYear()} Pokémon GO Event Tracker. ${escapeHtml(t.rightsReserved)}</p>
+    <p><a href="/${escapeAttr(lang)}/privacy">${escapeHtml(t.privacyPolicy)}</a></p>
   </footer>
 </body>
 </html>`;

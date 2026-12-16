@@ -17,6 +17,7 @@ import {
   submitInventoryComboEntry,
   submitStatsDeltaBaseline,
   submitStatsDeltaFinal,
+  StatsDeltaOwnershipError,
   syncContestsFromProduction,
   updateContestEntryStatus,
   updateContestHubSettings,
@@ -26,8 +27,19 @@ import {
 
 type RateLimiterFactory = (
   windowMs: number,
-  maxRequests: number
+  maxRequests: number,
+  scope?: string
 ) => express.RequestHandler;
+
+const largeJsonParser = express.json({ limit: '6mb' });
+
+function safeServerError(err: unknown, fallback: string): string {
+  console.error('[ContestRoutes]', err);
+  if (process.env.NODE_ENV === 'production' || Boolean(process.env.K_SERVICE)) {
+    return fallback;
+  }
+  return (err instanceof Error && err.message) ? err.message : fallback;
+}
 
 function requireContestAuth(
   req: express.Request,
@@ -55,7 +67,7 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
       res.setHeader('Cache-Control', 'no-cache');
       res.json(data);
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Nepodařilo se načíst soutěže.' });
+      res.status(500).json({ error: safeServerError(err, 'Nepodařilo se načíst soutěže.') });
     }
   });
 
@@ -72,12 +84,12 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
       }
       res.json(status);
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Nepodařilo se zjistit stav přihlášky.' });
+      res.status(500).json({ error: safeServerError(err, 'Nepodařilo se zjistit stav přihlášky.') });
     }
   });
 
   // Public: submit a classic registration entry
-  router.post('/:id/entries', rateLimit(10 * 60 * 1000, 120), async (req, res) => {
+  router.post('/:id/entries', rateLimit(10 * 60 * 1000, 60, 'contest:entries'), async (req, res) => {
     try {
       const entry = await addContestEntry(req.params.id, req.body || {}, {
         addedByAdmin: false,
@@ -101,7 +113,11 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
   });
 
   // Public: Template 1 — submit Inventářová štafeta screenshot + automatic OCR check
-  router.post('/:id/inventory-combo', rateLimit(10 * 60 * 1000, 120), async (req, res) => {
+  router.post(
+    '/:id/inventory-combo',
+    rateLimit(10 * 60 * 1000, 20, 'contest:inventory-combo'),
+    largeJsonParser,
+    async (req, res) => {
     try {
       const entry = await submitInventoryComboEntry(req.params.id, req.body || {});
       res.status(201).json({
@@ -124,11 +140,12 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
   });
 
   // Public: Template 2 (Phase 1) — submit Stats Delta baseline (no screenshot)
-  router.post('/:id/stats-baseline', rateLimit(10 * 60 * 1000, 120), async (req, res) => {
+  router.post('/:id/stats-baseline', rateLimit(10 * 60 * 1000, 60, 'contest:stats-baseline'), async (req, res) => {
     try {
       const entry = await submitStatsDeltaBaseline(req.params.id, req.body || {});
       res.status(201).json({
         success: true,
+        submissionToken: entry.submissionToken,
         entry: {
           id: entry.id,
           contestId: entry.contestId,
@@ -136,6 +153,7 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
           status: entry.status,
           statusReason: entry.statusReason,
           statsPhase: entry.statsPhase,
+          submissionToken: entry.submissionToken,
           baselineValues: entry.baselineValues,
           baselineSubmittedAt: entry.baselineSubmittedAt,
         },
@@ -148,9 +166,16 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
   });
 
   // Public: Template 2 (Phase 2) — submit Stats Delta final values (no screenshot)
-  router.post('/:id/stats-final', rateLimit(10 * 60 * 1000, 120), async (req, res) => {
+  router.post('/:id/stats-final', rateLimit(10 * 60 * 1000, 60, 'contest:stats-final'), async (req, res) => {
     try {
-      const entry = await submitStatsDeltaFinal(req.params.id, req.body || {});
+      const headerToken = typeof req.headers['x-submission-token'] === 'string'
+        ? req.headers['x-submission-token'].trim()
+        : undefined;
+      const bodyPayload = {
+        ...(req.body || {}),
+        submissionToken: req.body?.submissionToken || headerToken,
+      };
+      const entry = await submitStatsDeltaFinal(req.params.id, bodyPayload);
       res.json({
         success: true,
         entry: {
@@ -168,6 +193,9 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
         },
       });
     } catch (err: any) {
+      if (err instanceof StatsDeltaOwnershipError) {
+        return res.status(403).json({ error: err.message });
+      }
       const msg = err?.message || 'Nepodařilo se vyhodnotit finální statistiky.';
       const status = msg.includes('nebyla nalezena') ? 404 : 400;
       res.status(status).json({ error: msg });
@@ -175,7 +203,7 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
   });
 
   // Public: Template 3 — submit honor-system Bingo card
-  router.post('/:id/bingo', rateLimit(10 * 60 * 1000, 120), async (req, res) => {
+  router.post('/:id/bingo', rateLimit(10 * 60 * 1000, 60, 'contest:bingo'), async (req, res) => {
     try {
       const entry = await submitBingoContestEntry(req.params.id, req.body || {});
       res.status(201).json({
@@ -199,7 +227,7 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
   });
 
   // Admin auth: login with username & password
-  router.post('/admin/login', rateLimit(60 * 1000, 15), (req, res) => {
+  router.post('/admin/login', rateLimit(60 * 1000, 15, 'contest:admin-login'), (req, res) => {
     const { username, password } = req.body || {};
     if (!username || !password) {
       return res.status(400).json({ error: 'Vyplň prosím uživatelské jméno i heslo.' });
@@ -242,7 +270,7 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
         ocrUsage,
       });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Nepodařilo se načíst administraci soutěží.' });
+      res.status(500).json({ error: safeServerError(err, 'Nepodařilo se načíst administraci soutěží.') });
     }
   });
 
@@ -275,7 +303,7 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
   });
 
   // Admin: create contest
-  router.post('/admin/contests', requireContestAuth, async (req, res) => {
+  router.post('/admin/contests', requireContestAuth, largeJsonParser, async (req, res) => {
     try {
       const { contest } = await upsertContest(req.body || {});
       res.status(201).json({ success: true, contest });
@@ -285,7 +313,7 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
   });
 
   // Admin: update contest
-  router.put('/admin/contests/:id', requireContestAuth, async (req, res) => {
+  router.put('/admin/contests/:id', requireContestAuth, largeJsonParser, async (req, res) => {
     try {
       const { contest } = await upsertContest(req.body || {}, req.params.id);
       res.json({ success: true, contest });
@@ -303,7 +331,7 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
       }
       res.json({ success: true });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Nepodařilo se smazat soutěž.' });
+      res.status(500).json({ error: safeServerError(err, 'Nepodařilo se smazat soutěž.') });
     }
   });
 
@@ -347,7 +375,7 @@ export function createContestRouter(rateLimit: RateLimiterFactory): express.Rout
       }
       res.json({ success: true });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Nepodařilo se odstranit přihlášku.' });
+      res.status(500).json({ error: safeServerError(err, 'Nepodařilo se odstranit přihlášku.') });
     }
   });
 

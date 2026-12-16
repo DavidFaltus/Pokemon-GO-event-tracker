@@ -131,9 +131,11 @@ export function normalizeOfficialUrl(rawUrl: string): string {
 }
 
 export function isOfficialPokemonGoUrl(url?: string): boolean {
-  if (!url) return false;
+  if (!url || typeof url !== 'string') return false;
   try {
-    const parsed = new URL(url);
+    const parsed = new URL(url.trim());
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    if (parsed.username || parsed.password) return false;
     const host = parsed.hostname.toLowerCase();
     return (
       host === 'pokemongo.com' ||
@@ -952,6 +954,9 @@ export async function ingestSingleOfficialArticle(
     apiKey?: string;
     title?: string;
     image?: string;
+    sharedCacheState?: OfficialNewsHttpCacheState;
+    deferSave?: boolean;
+    onCacheMutated?: () => void;
   }
 ): Promise<{
   event: EventData;
@@ -967,7 +972,13 @@ export async function ingestSingleOfficialArticle(
     return null;
   }
 
-  const cacheState = await loadHttpCacheState();
+  const cacheState = options?.sharedCacheState ?? (await loadHttpCacheState());
+  const persistCacheIfNeeded = async () => {
+    options?.onCacheMutated?.();
+    if (!options?.deferSave) {
+      await saveHttpCacheState(cacheState);
+    }
+  };
   const cached = cacheState.articlesByUrl[normalizedUrl];
   const resolvedSlugHint = eventID || slugifyEventId(normalizedUrl);
   const isMonthly =
@@ -1049,7 +1060,7 @@ export async function ingestSingleOfficialArticle(
     if (response.status === 304 && cached) {
       cached.fetchedAt = nowIso;
       cached.event = normalizeEventTypeAndHeading(cached.event);
-      await saveHttpCacheState(cacheState);
+      await persistCacheIfNeeded();
       return {
         event: cached.event,
         details: cached.details,
@@ -1086,7 +1097,7 @@ export async function ingestSingleOfficialArticle(
       cached.fetchedAt = nowIso;
       cached.updatedAt = nowIso;
       cached.event = normalizeEventTypeAndHeading(cached.event);
-      await saveHttpCacheState(cacheState);
+      await persistCacheIfNeeded();
       return {
         event: cached.event,
         details: cached.details,
@@ -1275,7 +1286,7 @@ export async function ingestSingleOfficialArticle(
       ...(expandedEvents !== undefined ? { expandedEvents } : {}),
       ...(monthlySchedule ? { monthlySchedule } : {})
     };
-    await saveHttpCacheState(cacheState);
+    await persistCacheIfNeeded();
 
     return {
       event,
@@ -1336,6 +1347,9 @@ export async function ingestOfficialPokemonGoNews(options?: {
   };
 
   let listingItems = cacheState.listingItems;
+  let cacheDirty = false;
+  let mutationsSinceFlush = 0;
+  const BATCH_FLUSH_THRESHOLD = 10;
 
   const headers: Record<string, string> = {
     'User-Agent': OFFICIAL_USER_AGENT,
@@ -1366,7 +1380,7 @@ export async function ingestOfficialPokemonGoNews(options?: {
         cacheState.listingEtag = res.headers?.etag as string | undefined;
         cacheState.listingLastModified = res.headers?.['last-modified'] as string | undefined;
         cacheState.listingContentHash = computeContentHash(res.data);
-        await saveHttpCacheState(cacheState);
+        cacheDirty = true;
       }
     }
   } catch (err: any) {
@@ -1379,54 +1393,74 @@ export async function ingestOfficialPokemonGoNews(options?: {
   const monthlySchedules: MonthlyScheduleData[] = [];
   const processedUrls = new Set<string>();
 
-  for (const item of listingItems.slice(0, maxArticles)) {
-    if (isNonEventNewsArticle(item.slug, item.title)) {
-      continue;
-    }
-
-    const normalizedItemUrl = normalizeOfficialUrl(item.url);
-    processedUrls.add(normalizedItemUrl);
-
-    const isSchedule =
-      isExpandableScheduleSlug(item.slug) || isExpandableScheduleSlug(normalizedItemUrl);
-    const result = await ingestSingleOfficialArticle(normalizedItemUrl, item.slug, {
-      force: options?.force,
-      forceAi: options?.forceAi,
-      skipIfCachedWithinMs: isSchedule ? scheduleRecheckMs : articleRecheckMs,
-      apiKey: options?.apiKey,
-      title: item.title,
-      image: item.image
-    });
-
-    if (result) {
-      if (result.monthlySchedule) {
-        monthlySchedules.push(result.monthlySchedule);
+  try {
+    for (const item of listingItems.slice(0, maxArticles)) {
+      if (isNonEventNewsArticle(item.slug, item.title)) {
+        continue;
       }
-      if (result.expandedEvents && result.expandedEvents.length > 0) {
-        for (const expEv of result.expandedEvents) {
-          if (expEv.extraData?.isSaveTheDate) {
-            saveTheDateEvents.push(expEv);
-          } else {
-            rawEvents.push(expEv);
-          }
+
+      const normalizedItemUrl = normalizeOfficialUrl(item.url);
+      processedUrls.add(normalizedItemUrl);
+
+      const isSchedule =
+        isExpandableScheduleSlug(item.slug) || isExpandableScheduleSlug(normalizedItemUrl);
+      const result = await ingestSingleOfficialArticle(normalizedItemUrl, item.slug, {
+        force: options?.force,
+        forceAi: options?.forceAi,
+        skipIfCachedWithinMs: isSchedule ? scheduleRecheckMs : articleRecheckMs,
+        apiKey: options?.apiKey,
+        title: item.title,
+        image: item.image,
+        sharedCacheState: cacheState,
+        deferSave: true,
+        onCacheMutated: () => {
+          cacheDirty = true;
+          mutationsSinceFlush++;
         }
-      } else if (!result.isMonthlyContainer) {
-        rawEvents.push(result.event);
+      });
+
+      if (mutationsSinceFlush >= BATCH_FLUSH_THRESHOLD) {
+        await saveHttpCacheState(cacheState);
+        cacheDirty = false;
+        mutationsSinceFlush = 0;
       }
-      if (!result.isMonthlyContainer) {
-        detailsByEventId[result.event.eventID] = result.details;
+
+      if (result) {
+        if (result.monthlySchedule) {
+          monthlySchedules.push(result.monthlySchedule);
+        }
+        if (result.expandedEvents && result.expandedEvents.length > 0) {
+          for (const expEv of result.expandedEvents) {
+            if (expEv.extraData?.isSaveTheDate) {
+              saveTheDateEvents.push(expEv);
+            } else {
+              rawEvents.push(expEv);
+            }
+          }
+        } else if (!result.isMonthlyContainer) {
+          rawEvents.push(result.event);
+        }
+        if (!result.isMonthlyContainer) {
+          detailsByEventId[result.event.eventID] = result.details;
+        }
+        stats.fetched++;
+        if (result.cacheHit === 'cache-skip') stats.cacheSkips++;
+        else if (result.cacheHit === 'not-modified') stats.notModified++;
+        else if (result.cacheHit === 'hash-hit') stats.hashHits++;
+        else if (result.cacheHit === 'gemini') stats.geminiCalls++;
+        else stats.deterministicFallbacks++;
       }
-      stats.fetched++;
-      if (result.cacheHit === 'cache-skip') stats.cacheSkips++;
-      else if (result.cacheHit === 'not-modified') stats.notModified++;
-      else if (result.cacheHit === 'hash-hit') stats.hashHits++;
-      else if (result.cacheHit === 'gemini') stats.geminiCalls++;
-      else stats.deterministicFallbacks++;
+    }
+  } finally {
+    // Coalesce all official_news_http_cache updates into a single batched GCS write
+    if (cacheDirty) {
+      await saveHttpCacheState(cacheState);
+      cacheDirty = false;
     }
   }
 
   // Retain previously scraped still-active/upcoming events that have scrolled off the top 30 of /en/news
-  const latestCache = await loadHttpCacheState();
+  const latestCache = cacheState;
   const nowMs = options?.nowMs ?? Date.now();
   for (const [cachedUrl, entry] of Object.entries(latestCache.articlesByUrl || {})) {
     if (processedUrls.has(cachedUrl)) continue;

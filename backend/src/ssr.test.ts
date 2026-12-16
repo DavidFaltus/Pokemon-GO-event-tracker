@@ -242,7 +242,7 @@ describe('ssr', () => {
         []
       );
       expect(htmlJa).toContain('<html lang="ja">');
-      expect(htmlJa).toContain('<title>MEWTWO Raid Counters & Weaknesses | Pokémon GO</title>');
+      expect(htmlJa).toContain('<title>MEWTWO Raid Counters &amp; Weaknesses | Pokémon GO</title>');
       expect(htmlJa).toContain('レイドボスの情報はありません。');
 
       const htmlRu = await generateBotHtml(
@@ -254,8 +254,39 @@ describe('ssr', () => {
         []
       );
       expect(htmlRu).toContain('<html lang="ru">');
-      expect(htmlRu).toContain('<title>DRAGON Type - Weakness & Counters Guide | Pokémon GO</title>');
+      expect(htmlRu).toContain('<title>DRAGON Type - Weakness &amp; Counters Guide | Pokémon GO</title>');
       expect(htmlRu).toContain('Нет активных или предстоящих событий.');
+    });
+
+    it('escapes HTML/XSS payloads across event, guide, raid, and rocket fields and blocks prohibited og:image hosts (BE-003, CDN-01)', async () => {
+      const xssEvent = {
+        eventID: 'xss-test-event',
+        name: 'Event "><script>alert(1)</script>',
+        eventType: '<img src=x onerror=alert(2)>',
+        heading: 'Summary <b>bold</b> & "quotes"',
+        image: 'https://cdn.leekduck.com/assets/banner.jpg',
+        start: new Date(now - 1000).toISOString(),
+        end: new Date(now + 3600_000).toISOString(),
+      };
+      const html = await generateBotHtml(
+        { type: 'event-detail', lang: 'en', canonicalPath: '/en/events/xss-test-event', param: 'xss-test-event' },
+        [xssEvent],
+        [{ name: 'Boss<script>x()</script>', tier: '5', canBeShiny: false }],
+        {
+          grunts: [{ type: 'Fire<svg/onload=1>', phraseEn: 'Burn "all" <script>bad()</script>', shadowPokemon: ['<img src=x>'] }],
+        },
+        () => null,
+        []
+      );
+
+      expect(html).not.toContain('<script>alert(1)</script>');
+      expect(html).not.toContain('<img src=x onerror=alert(2)>');
+      expect(html).not.toContain('<script>x()</script>');
+      expect(html).not.toContain('<svg/onload=1>');
+      expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+      // Prohibited leekduck og:image must fall back to default banner
+      expect(html).not.toContain('leekduck.com');
+      expect(html).toContain('<meta property="og:image" content="https://pogoevents.app/logo-banner.jpg">');
     });
   });
 });

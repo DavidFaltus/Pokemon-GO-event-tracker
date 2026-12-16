@@ -7,6 +7,7 @@ import cron from 'node-cron';
 import axios from 'axios';
 import crypto from 'crypto';
 import {
+  flushEventDetailsCache,
   isClobberedSynthesizedDetails,
   scrapeEvents,
   scrapeEventDetails,
@@ -37,6 +38,7 @@ import {
   deleteFriendListing,
   importFriendListings,
   FriendListing,
+  FriendListingOwnershipError,
   loadCustomGuides,
   saveCustomGuides,
   getEnrichedGuidesList,
@@ -66,7 +68,7 @@ import { generateRankings } from './scripts/generateRankings';
 import { createContestRouter } from './routes/contestRoutes';
 import { createRotationRouter } from './routes/rotationRoutes';
 import { populateSpecialEventDetailsImages, resolveCleanPokemonSprite } from './ingest/pokemonStatsEngine';
-import { setCustomCostumeOverrides } from './assets/assetResolver';
+import { isProhibitedAssetUrl, setCustomCostumeOverrides } from './assets/assetResolver';
 import {
   deleteCustomCostumeEntry,
   SAFE_COSTUME_ASSET_FILENAME_RE,
@@ -88,16 +90,38 @@ import {
 } from './services/raidReconciliationService';
 import type { MaxBattleBoss, RaidReconciliationReport } from './types';
 
-// Simple in-memory rate limiter
+// Simple in-memory rate limiter with explicit scope isolation & bounded memory
+const MAX_RATE_LIMIT_ENTRIES = 20_000;
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-function rateLimit(windowMs: number, maxRequests: number) {
+let autoLimiterScopeSeq = 0;
+
+function pruneRateLimitMap(now: number): void {
+  for (const [key, entry] of rateLimitMap) {
+    if (now > entry.resetAt) rateLimitMap.delete(key);
+  }
+  while (rateLimitMap.size >= MAX_RATE_LIMIT_ENTRIES) {
+    const oldestKey = rateLimitMap.keys().next().value;
+    if (oldestKey === undefined) break;
+    rateLimitMap.delete(oldestKey);
+  }
+}
+
+export function resetRateLimitStore(): void {
+  rateLimitMap.clear();
+}
+
+export function rateLimit(windowMs: number, maxRequests: number, scope?: string) {
+  const scopePrefix = scope || `rl_${++autoLimiterScopeSeq}`;
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    const forwarded = req.headers['x-forwarded-for'];
-    const clientIp = (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '') || req.ip || req.socket.remoteAddress || 'unknown';
-    const key = `${req.baseUrl || req.path}:${clientIp}`;
+    // Use Express req.ip (respecting `trust proxy = 1`) instead of raw spoofable leftmost X-Forwarded-For
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const key = `${scopePrefix}:${clientIp}`;
     const now = Date.now();
     const entry = rateLimitMap.get(key);
     if (!entry || now > entry.resetAt) {
+      if (rateLimitMap.size >= MAX_RATE_LIMIT_ENTRIES) {
+        pruneRateLimitMap(now);
+      }
       rateLimitMap.set(key, { count: 1, resetAt: now + windowMs });
       return next();
     }
@@ -109,45 +133,76 @@ function rateLimit(windowMs: number, maxRequests: number) {
   };
 }
 // Clean up old rate limit entries every 5 minutes
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, entry] of rateLimitMap) {
-    if (now > entry.resetAt) rateLimitMap.delete(key);
-  }
-}, 5 * 60 * 1000).unref();
+const rateLimitCleanupTimer = setInterval(() => {
+  pruneRateLimitMap(Date.now());
+}, 5 * 60 * 1000);
+rateLimitCleanupTimer.unref();
 
-const app = express();
+function isProductionEnv(): boolean {
+  return process.env.NODE_ENV === 'production' || Boolean(process.env.K_SERVICE);
+}
+
+function safeServerErrorMessage(err: unknown, fallback: string, context?: string): string {
+  if (context) {
+    console.error(`[${context}]`, err);
+  } else {
+    console.error(err);
+  }
+  if (isProductionEnv()) {
+    return fallback;
+  }
+  return err instanceof Error && err.message ? err.message : fallback;
+}
+
+export const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  const isHttps =
+    isProductionEnv() ||
+    req.secure ||
+    String(req.headers['x-forwarded-proto'] || '').toLowerCase() === 'https';
+  if (isHttps) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  // Prevent search engines from indexing direct Cloud Run *.run.app origin hostnames (GCP-12)
+  const hostHeader = String(req.headers.host || '').split(':')[0].toLowerCase();
+  if (hostHeader.endsWith('.run.app')) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
   next();
 });
 const PORT = Number(process.env.PORT) || 8080;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-// Cryptographic fallback hash (SHA-256) so no plain-text password exists in the codebase
-const DEFAULT_ADMIN_HASH = 'c0596c79573a2a5ecb180ad1123a692aa2269433dfe08b6c0aa8ac5f229b81ac';
-const activeAdminTokens = new Set<string>();
+const MAX_ACTIVE_ADMIN_TOKENS = 1000;
+const ADMIN_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const activeAdminTokens = new Map<string, number>();
 
-const ALLOWED_ORIGINS = [
+const PROD_ALLOWED_ORIGINS = [
   'https://pogoevents.app',
   'https://pokemon-go-event-tracker.web.app',
+];
+const DEV_ALLOWED_ORIGINS = [
+  ...PROD_ALLOWED_ORIGINS,
   'http://localhost:3000',
   'http://localhost:4000',
   'http://127.0.0.1:3000',
-  'http://127.0.0.1:4000'
+  'http://127.0.0.1:4000',
 ];
 
-// Enable CORS so the React app can call the API
+// Enable CORS so the frontend app can call the API (localhost strictly disabled in production)
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
+    if (isProductionEnv()) {
+      return callback(null, PROD_ALLOWED_ORIGINS.includes(origin));
+    }
     if (
-      process.env.NODE_ENV !== 'production' ||
-      ALLOWED_ORIGINS.includes(origin) ||
+      DEV_ALLOWED_ORIGINS.includes(origin) ||
       /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
     ) {
       return callback(null, true);
@@ -156,15 +211,34 @@ app.use(cors({
   },
   credentials: true
 }));
-app.use(express.json({ limit: '6mb' }));
 
-// Apply rate limiting:
+// Tighten global JSON payload limit to 1mb; keep 6mb only on routes that require bulk/image uploads
+const largeJsonParser = express.json({ limit: '6mb' });
+app.use((req, res, next) => {
+  const isLargeUploadRoute =
+    req.path === '/api/admin/import' ||
+    req.path === '/api/admin/costumes' ||
+    req.path === '/api/admin/guides/import' ||
+    req.path === '/api/admin/friends/import' ||
+    /^\/api\/contests\/[^/]+\/inventory-combo$/.test(req.path) ||
+    /^\/api\/contests\/admin\/contests(?:\/[^/]+)?$/.test(req.path);
+  if (isLargeUploadRoute) {
+    return largeJsonParser(req, res, next);
+  }
+  return express.json({ limit: '1mb' })(req, res, next);
+});
+
+// Apply rate limiting with isolated per-limiter scopes:
 // 1) Login route (prevent brute-force): max 30 requests / min
-app.use('/api/admin/login', rateLimit(60 * 1000, 30));
+app.use('/api/admin/login', rateLimit(60 * 1000, 30, 'admin:login'));
 // 2) Authenticated admin routes: max 600 requests / min
-app.use('/api/admin', rateLimit(60 * 1000, 600));
-// 3) General public API routes: max 300 requests / min
-app.use('/api', rateLimit(60 * 1000, 300));
+app.use('/api/admin', rateLimit(60 * 1000, 600, 'admin:all'));
+// 3) General public API routes: max 300 requests / min (skip /admin which has its own 600/min bucket)
+const publicApiRateLimiter = rateLimit(60 * 1000, 300, 'api:public');
+app.use('/api', (req, res, next) => {
+  if (req.path.startsWith('/admin')) return next();
+  return publicApiRateLimiter(req, res, next);
+});
 
 // Dedicated local community contests API (/api/contests/*)
 app.use('/api/contests', createContestRouter(rateLimit));
@@ -260,9 +334,21 @@ interface CacheEntry<T> {
   expiry: number;
 }
 
+const MAX_MEMORY_CACHE_ENTRIES = 500;
 const cache = new Map<string, CacheEntry<any>>();
 const CACHE_DIR = path.resolve(__dirname, '..', '.cache');
 const SAFE_EVENT_ID_RE = /^[a-z0-9][a-z0-9._-]{0,160}$/i;
+
+function pruneMemoryCache(now: number): void {
+  for (const [k, entry] of cache) {
+    if (now > entry.expiry) cache.delete(k);
+  }
+  while (cache.size >= MAX_MEMORY_CACHE_ENTRIES) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey === undefined) break;
+    cache.delete(oldestKey);
+  }
+}
 
 function resolveSafeCachePath(key: string): string | null {
   const safeKey = String(key || '').replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -339,14 +425,20 @@ function setToCache<T>(key: string, data: T, ttlMs: number) {
     }
   }
 
-  cache.set(key, { data, expiry: Date.now() + ttlMs });
+  const now = Date.now();
+  if (cache.size >= MAX_MEMORY_CACHE_ENTRIES && !cache.has(key)) {
+    pruneMemoryCache(now);
+  }
+  cache.set(key, { data, expiry: now + ttlMs });
   try {
     const cacheFilePath = resolveSafeCachePath(key);
     if (!cacheFilePath) return;
     if (!fs.existsSync(CACHE_DIR)) {
       fs.mkdirSync(CACHE_DIR, { recursive: true });
     }
-    fs.writeFileSync(cacheFilePath, JSON.stringify(data, null, 2), 'utf-8');
+    const tmpPath = `${cacheFilePath}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(data), 'utf-8');
+    fs.renameSync(tmpPath, cacheFilePath);
   } catch (err) {
     console.error('Failed to write persistent cache for %s:', key, err);
   }
@@ -402,6 +494,14 @@ const SCRAPE_INTERVAL_MS = SCRAPE_INTERVAL_HOURS * 60 * 60 * 1000;
 // ==========================================
 
 let scraperRunning = false;
+let activeScraperRunId: number | null = null;
+let scraperStartedAtMs = 0;
+let nextScraperRunId = 0;
+const SCRAPER_STALE_LOCK_MS = 15 * 60 * 1000; // Only allow force override if an old run is stuck >15 min
+
+function isScraperActivelyLocked(): boolean {
+  return scraperRunning && activeScraperRunId !== null && Date.now() - scraperStartedAtMs < SCRAPER_STALE_LOCK_MS;
+}
 
 /**
  * Main scheduled official news & rotation ingest job.
@@ -413,14 +513,21 @@ let scraperRunning = false;
  *  3. Refresh active/upcoming event details when new or stale
  *  4. Refresh rotation caches & emit static fallback snapshots
  */
-async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = 'cron') {
-  if (scraperRunning) {
-    console.log(`[Scheduler] Already running — skipping trigger: ${triggeredBy}`);
-    return;
+async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = 'cron', allowStaleOverride = false) {
+  if (scraperRunning && activeScraperRunId !== null) {
+    const lockAgeMs = Date.now() - scraperStartedAtMs;
+    if (!allowStaleOverride || lockAgeMs < SCRAPER_STALE_LOCK_MS) {
+      console.log(`[Scheduler] Already running (run #${activeScraperRunId}) — skipping trigger: ${triggeredBy}`);
+      return;
+    }
+    console.warn(`[Scheduler] Reclaiming stale scraper lock from run #${activeScraperRunId} (age ${Math.round(lockAgeMs / 1000)}s)`);
   }
 
+  const myRunId = ++nextScraperRunId;
+  activeScraperRunId = myRunId;
   scraperRunning = true;
-  console.log(`\n[Scheduler] ▶ Starting scrape (trigger: ${triggeredBy}) at ${new Date().toISOString()}`);
+  scraperStartedAtMs = Date.now();
+  console.log(`\n[Scheduler] ▶ Starting scrape run #${myRunId} (trigger: ${triggeredBy}) at ${new Date().toISOString()}`);
 
   try {
     // ── 1. Fetch event list ─────────────────────────────────────────
@@ -473,7 +580,7 @@ async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = '
     for (const event of eventsToScrape) {
       try {
         // Never force-bypass SHA-256 / ETag cache even on admin trigger (saves Gemini quota on unchanged articles)
-        const details = await scrapeEventDetails(event.eventID, event.link, event.name, false);
+        const details = await scrapeEventDetails(event.eventID, event.link, event.name, false, { knownEvent: event });
         if (details) {
           setToCache(`details_${event.eventID}`, details, DETAIL_CACHE_TTL);
           successCount++;
@@ -536,7 +643,11 @@ async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = '
       nextScrapeAt
     });
   } finally {
-    scraperRunning = false;
+    await flushEventDetailsCache().catch(() => {});
+    if (activeScraperRunId === myRunId) {
+      activeScraperRunId = null;
+      scraperRunning = false;
+    }
   }
 }
 
@@ -545,34 +656,70 @@ async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = '
 // ==========================================
 
 function timingSafeStringEqual(a: string, b: string): boolean {
-  const aHash = crypto.createHash('sha256').update(a).digest();
-  const bHash = crypto.createHash('sha256').update(b).digest();
+  const aHash = crypto.createHash('sha256').update(a, 'utf8').digest();
+  const bHash = crypto.createHash('sha256').update(b, 'utf8').digest();
   return crypto.timingSafeEqual(aHash, bHash);
 }
 
-function isValidAdminToken(token: string): boolean {
-  if (!token) return false;
-  const effectivePassword = ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
-  const hmacKey = effectivePassword || DEFAULT_ADMIN_HASH;
+function getEffectiveAdminPassword(): string | null {
+  const pwd = (process.env.ADMIN_PASSWORD || '').trim();
+  return pwd || null;
+}
 
-  // 1. Raw password or hash fallback (constant-time)
-  if (effectivePassword && timingSafeStringEqual(token, effectivePassword)) return true;
-  const tokenSha256 = crypto.createHash('sha256').update(token).digest('hex');
-  if (timingSafeStringEqual(tokenSha256, DEFAULT_ADMIN_HASH)) return true;
+function getAdminHmacSigningKey(): string | null {
+  const tokenSecret = (process.env.ADMIN_TOKEN_SECRET || '').trim();
+  if (tokenSecret) {
+    return crypto.createHash('sha256').update(`admin-token-v2:${tokenSecret}`, 'utf8').digest('hex');
+  }
+  const effectivePassword = getEffectiveAdminPassword();
+  if (effectivePassword) {
+    return crypto.createHash('sha256').update(`admin-token-v2:${effectivePassword}`, 'utf8').digest('hex');
+  }
+  return null;
+}
 
-  // 2. In-memory set check
-  if (activeAdminTokens.has(token)) return true;
+function pruneActiveAdminTokens(now = Date.now()): void {
+  for (const [tok, exp] of activeAdminTokens) {
+    if (exp <= now) activeAdminTokens.delete(tok);
+  }
+  while (activeAdminTokens.size > MAX_ACTIVE_ADMIN_TOKENS) {
+    const oldest = activeAdminTokens.keys().next().value;
+    if (oldest === undefined) break;
+    activeAdminTokens.delete(oldest);
+  }
+}
+
+export function isValidAdminToken(token: string): boolean {
+  if (!token || typeof token !== 'string') return false;
+  const effectivePassword = getEffectiveAdminPassword();
+  const hmacKey = getAdminHmacSigningKey();
+
+  // Fail closed when ADMIN_PASSWORD is not configured (no hardcoded default password/hash backdoor)
+  if (!effectivePassword || !hmacKey) return false;
+
+  // 1. Constant-time configured ADMIN_PASSWORD check (for existing admin automation/Bearer password)
+  if (timingSafeStringEqual(token, effectivePassword)) return true;
+
+  const now = Date.now();
+  // 2. Bounded in-memory active session token check
+  const activeExpiry = activeAdminTokens.get(token);
+  if (activeExpiry !== undefined) {
+    if (activeExpiry > now) return true;
+    activeAdminTokens.delete(token);
+  }
 
   // 3. Stateless HMAC verification (Format: <timestamp>.<signature>)
   const parts = token.split('.');
   if (parts.length === 2) {
     const [timestampStr, hash] = parts;
+    if (!/^\d{10,16}$/.test(timestampStr)) return false;
     const timestamp = parseInt(timestampStr, 10);
     if (!isNaN(timestamp)) {
-      // Token valid for 30 days
-      if (Date.now() - timestamp < 30 * 24 * 60 * 60 * 1000) {
+      const ageMs = now - timestamp;
+      // Reject future timestamps (>60s clock skew) and expired tokens (>30 days)
+      if (ageMs >= -60_000 && ageMs < ADMIN_TOKEN_TTL_MS) {
         const expectedHash = crypto.createHmac('sha256', hmacKey).update(timestampStr).digest('hex');
-        if (hash.length === expectedHash.length && crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(expectedHash))) {
+        if (timingSafeStringEqual(hash, expectedHash)) {
           return true;
         }
       }
@@ -639,12 +786,21 @@ const ALLOWED_PROXY_IMAGE_TYPES = new Set<string>([
   'image/avif',
 ]);
 
-function validateProxyImageUrl(rawUrl: string): URL | null {
+export function validateProxyImageUrl(rawUrl: string): URL | null {
   try {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== 'https:') return null;
     if (parsed.username || parsed.password) return null;
+    if (isProhibitedAssetUrl(parsed.toString())) return null;
     const host = parsed.hostname.toLowerCase();
+
+    // Narrow raw.githubusercontent.com strictly to official PokeAPI/sprites path (BE-015 / CDN-01)
+    if (host === 'raw.githubusercontent.com') {
+      if (!parsed.pathname.startsWith('/PokeAPI/sprites/') || parsed.pathname.includes('..')) {
+        return null;
+      }
+      return parsed;
+    }
 
     const extraCdnBase = process.env.SPRITES_CDN_BASE;
     let extraCdnHost: string | null = null;
@@ -667,7 +823,7 @@ function validateProxyImageUrl(rawUrl: string): URL | null {
 }
 
 // Proxy Image Endpoint (bypasses browser CORS restrictions for infographic export)
-app.get('/api/proxy-image', rateLimit(60 * 1000, 120), async (req, res) => {
+app.get('/api/proxy-image', rateLimit(60 * 1000, 120, 'api:proxy-image'), async (req, res) => {
   const targetUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
   if (!targetUrl) {
     return res.status(400).send('Missing url parameter');
@@ -681,7 +837,7 @@ app.get('/api/proxy-image', rateLimit(60 * 1000, 120), async (req, res) => {
       responseType: 'arraybuffer',
       timeout: 10000,
       maxRedirects: 0,
-      maxContentLength: 10 * 1024 * 1024,
+      maxContentLength: 5 * 1024 * 1024,
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
       }
@@ -1077,20 +1233,20 @@ app.get('/api/events/:id', async (req, res) => {
   }
 });
 
-// Get Event Details — nocache=true strictly gated behind admin token
+// Get Event Details — nocache=true strictly gated behind admin token; never trusts public link/name overrides
 app.get('/api/events/:id/details', async (req, res) => {
   const eventId = req.params.id;
   if (!SAFE_EVENT_ID_RE.test(eventId)) {
     return res.status(400).json({ error: 'Invalid event ID' });
   }
-  const link = req.query.link as string;
 
   // 1. Check custom overrides first
+  let matchedCustomEvent: CustomEvent | undefined;
   try {
     const customEvents = await loadCustomEvents();
-    const match = customEvents.find(e => e.eventID === eventId);
-    if (match && match.extraData) {
-      return res.json(match.extraData);
+    matchedCustomEvent = customEvents.find(e => e.eventID === eventId);
+    if (matchedCustomEvent && matchedCustomEvent.extraData) {
+      return res.json(matchedCustomEvent.extraData);
     }
   } catch (err: any) {
     console.error('Error checking custom event details:', err.message);
@@ -1105,10 +1261,35 @@ app.get('/api/events/:id/details', async (req, res) => {
     return res.json(normalizeSpecialEventDetailsQuality(cachedData));
   }
 
-  // Cache miss or expired — attempt official news ingest (or clean synthesis for schedule cards)
+  // 2. Resolve event strictly from server-side known events list (never trust attacker query params link/name)
+  const knownEvents = await getEnrichedEventsList(false).catch(() => []);
+  const knownEvent =
+    knownEvents.find((e: any) => e && e.eventID === eventId) ||
+    (matchedCustomEvent && !matchedCustomEvent.isDeleted ? matchedCustomEvent : undefined);
+
+  // If unknown event ID, check existing persistent details cache only (never scrape or poison cache!)
+  if (!knownEvent) {
+    try {
+      const allDetails = await loadEventDetailsCache();
+      const diskEntry = allDetails?.[eventId]?.details;
+      if (diskEntry && !isClobberedSynthesizedDetails(eventId, diskEntry)) {
+        return res.json(normalizeSpecialEventDetailsQuality(diskEntry));
+      }
+    } catch {
+      // Ignore disk cache read error
+    }
+    return res.status(404).json({ error: 'Details not found' });
+  }
+
+  // Cache miss or expired for a verified known event — scrape using ONLY server-side link & name
   try {
-    const eventName = req.query.name as string || undefined;
-    const data = await scrapeEventDetails(eventId, link || '', eventName, forceNoCache);
+    const serverLink = typeof knownEvent.link === 'string' && isOfficialPokemonGoUrl(knownEvent.link)
+      ? knownEvent.link
+      : '';
+    const serverName = typeof knownEvent.name === 'string' ? knownEvent.name : undefined;
+    const data = await scrapeEventDetails(eventId, serverLink, serverName, forceNoCache, {
+      knownEvent,
+    });
     if (data) {
       const populated = normalizeSpecialEventDetailsQuality(data);
       setToCache(cacheKey, populated, 24 * 60 * 60 * 1000);
@@ -1133,7 +1314,9 @@ app.get('/api/events/:id/details', async (req, res) => {
     if (diskEntry && !isClobberedSynthesizedDetails(eventId, diskEntry)) {
       return res.json(normalizeSpecialEventDetailsQuality(diskEntry));
     }
-  } catch {}
+  } catch {
+    // Ignore disk cache read error
+  }
 
   return res.status(404).json({ error: 'Details not found' });
 });
@@ -1171,7 +1354,7 @@ app.get('/api/raids/schedule', async (_req, res) => {
       upcoming: report?.upcoming || []
     });
   } catch (error: any) {
-    res.status(500).json({ error: error?.message || 'Failed to load raid schedule' });
+    res.status(500).json({ error: safeServerErrorMessage(error, 'Failed to load raid schedule', 'GET /api/raids/schedule') });
   }
 });
 
@@ -1259,7 +1442,7 @@ app.get('/api/agent/events.md', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=1800, stale-while-revalidate=86400');
     res.send(md);
   } catch (err: any) {
-    res.status(500).send(`# Error generating events markdown: ${err.message}`);
+    res.status(500).send(`# Error: ${safeServerErrorMessage(err, 'Failed to generate events markdown', 'GET /api/agent/events.md')}`);
   }
 });
 
@@ -1268,6 +1451,10 @@ app.get('/api/agent/events/:id.md', async (req, res) => {
   try {
     const lang = parseAgentLanguage(req.query.lang);
     const eventId = req.params.id;
+    if (!SAFE_EVENT_ID_RE.test(eventId)) {
+      res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      return res.status(400).send('# Invalid Event ID\n');
+    }
     const events = await getEnrichedEventsList(false).catch(() => []);
     const event = events.find((e: any) => e.eventID === eventId);
     if (!event) {
@@ -1280,7 +1467,7 @@ app.get('/api/agent/events/:id.md', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=1800, stale-while-revalidate=86400');
     res.send(md);
   } catch (err: any) {
-    res.status(500).send(`# Error generating event detail markdown: ${err.message}`);
+    res.status(500).send(`# Error: ${safeServerErrorMessage(err, 'Failed to generate event detail markdown', 'GET /api/agent/events/:id.md')}`);
   }
 });
 
@@ -1294,7 +1481,7 @@ app.get('/api/agent/raids.md', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=1800, stale-while-revalidate=86400');
     res.send(md);
   } catch (err: any) {
-    res.status(500).send(`# Error generating raids markdown: ${err.message}`);
+    res.status(500).send(`# Error: ${safeServerErrorMessage(err, 'Failed to generate raids markdown', 'GET /api/agent/raids.md')}`);
   }
 });
 
@@ -1308,7 +1495,7 @@ app.get('/api/agent/research.md', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=1800, stale-while-revalidate=86400');
     res.send(md);
   } catch (err: any) {
-    res.status(500).send(`# Error generating research markdown: ${err.message}`);
+    res.status(500).send(`# Error: ${safeServerErrorMessage(err, 'Failed to generate research markdown', 'GET /api/agent/research.md')}`);
   }
 });
 
@@ -1322,7 +1509,7 @@ app.get('/api/agent/eggs.md', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=1800, stale-while-revalidate=86400');
     res.send(md);
   } catch (err: any) {
-    res.status(500).send(`# Error generating eggs markdown: ${err.message}`);
+    res.status(500).send(`# Error: ${safeServerErrorMessage(err, 'Failed to generate eggs markdown', 'GET /api/agent/eggs.md')}`);
   }
 });
 
@@ -1336,7 +1523,7 @@ app.get('/api/agent/rocket.md', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=1800, stale-while-revalidate=86400');
     res.send(md);
   } catch (err: any) {
-    res.status(500).send(`# Error generating rocket markdown: ${err.message}`);
+    res.status(500).send(`# Error: ${safeServerErrorMessage(err, 'Failed to generate rocket markdown', 'GET /api/agent/rocket.md')}`);
   }
 });
 
@@ -1356,7 +1543,7 @@ app.get('/api/agent/summary.md', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=1800, stale-while-revalidate=86400');
     res.send(md);
   } catch (err: any) {
-    res.status(500).send(`# Error generating summary markdown: ${err.message}`);
+    res.status(500).send(`# Error: ${safeServerErrorMessage(err, 'Failed to generate summary markdown', 'GET /api/agent/summary.md')}`);
   }
 });
 
@@ -1369,7 +1556,7 @@ app.get('/api/friends', async (req, res) => {
   try {
     const { pattern, purpose, team, search, limit, sync } = req.query;
     const allListings = await loadFriendListings({
-      forceCloud: sync === 'true'
+      forceCloud: sync === 'true' && isAdminRequest(req)
     });
 
     let filtered = allListings;
@@ -1410,9 +1597,9 @@ app.get('/api/friends', async (req, res) => {
 });
 
 // POST /api/friends - Submit or update a friend code
-app.post('/api/friends', rateLimit(10 * 60 * 1000, 20), async (req, res) => {
+app.post('/api/friends', rateLimit(10 * 60 * 1000, 20, 'friends:create'), async (req, res) => {
   try {
-    const { trainerCode, trainerName, vivillonPattern, team, purpose, country, note, ownerToken } = req.body;
+    const { trainerCode, trainerName, vivillonPattern, team, purpose, country, note, ownerToken } = req.body || {};
 
     if (!trainerCode || typeof trainerCode !== 'string') {
       return res.status(400).json({ success: false, error: 'Trainer code is required.' });
@@ -1423,6 +1610,11 @@ app.post('/api/friends', rateLimit(10 * 60 * 1000, 20), async (req, res) => {
       return res.status(400).json({ success: false, error: 'Trainer code must be exactly 12 digits.' });
     }
 
+    const headerOwnerToken =
+      typeof req.headers['x-owner-token'] === 'string' ? req.headers['x-owner-token'].trim() : undefined;
+    const providedOwnerToken =
+      headerOwnerToken || (typeof ownerToken === 'string' ? ownerToken.trim() : undefined);
+
     const newListing = await addFriendListing({
       trainerCode,
       trainerName: trainerName || 'Trainer',
@@ -1431,7 +1623,7 @@ app.post('/api/friends', rateLimit(10 * 60 * 1000, 20), async (req, res) => {
       purpose: purpose || 'all',
       country: country || '',
       note: note || '',
-      ownerToken: typeof ownerToken === 'string' ? ownerToken : undefined
+      ownerToken: providedOwnerToken
     });
 
     if (!newListing) {
@@ -1445,13 +1637,16 @@ app.post('/api/friends', rateLimit(10 * 60 * 1000, 20), async (req, res) => {
       ownerToken: resolvedOwnerToken
     });
   } catch (error: any) {
+    if (error instanceof FriendListingOwnershipError) {
+      return res.status(403).json({ success: false, error: error.message });
+    }
     console.error('Error in POST /api/friends:', error.message);
     res.status(500).json({ success: false, error: 'Internal server error submitting friend code' });
   }
 });
 
-// DELETE /api/friends/:code - Delete a friend code listing (owner or admin)
-app.delete('/api/friends/:code', rateLimit(10 * 60 * 1000, 15), async (req, res) => {
+// DELETE /api/friends/:code - Delete a friend code listing (owner via x-owner-token header/body or admin)
+app.delete('/api/friends/:code', rateLimit(10 * 60 * 1000, 15, 'friends:delete'), async (req, res) => {
   try {
     const { code } = req.params;
     if (!code) {
@@ -1463,17 +1658,10 @@ app.delete('/api/friends/:code', rateLimit(10 * 60 * 1000, 15), async (req, res)
       return res.status(400).json({ success: false, error: 'Invalid trainer code format.' });
     }
 
-    const authHeader = req.headers.authorization;
-    const isAdmin = Boolean(
-      authHeader &&
-      authHeader.startsWith('Bearer ') &&
-      isValidAdminToken(authHeader.split(' ')[1])
-    );
-    const ownerToken =
-      (req.headers['x-owner-token'] as string) ||
-      (req.query.ownerToken as string) ||
-      (req.body && req.body.ownerToken) ||
-      undefined;
+    const isAdmin = isAdminRequest(req);
+    const headerToken = typeof req.headers['x-owner-token'] === 'string' ? req.headers['x-owner-token'].trim() : '';
+    const bodyToken = req.body && typeof req.body.ownerToken === 'string' ? req.body.ownerToken.trim() : '';
+    const ownerToken = headerToken || bodyToken || undefined;
 
     const deleted = await deleteFriendListing(clean, { ownerToken, isAdmin });
     if (!deleted) {
@@ -1527,7 +1715,7 @@ app.get('/api/admin/cache-stats', requireAuth, async (req, res) => {
       friendsCount: friendsList.length
     });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to load cache stats', 'GET /api/admin/cache-stats') });
   }
 });
 
@@ -1542,7 +1730,7 @@ app.get('/api/admin/friends', requireAuth, async (req, res) => {
       gcsStatus: dataStore.gcsStatus()
     });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to load friend listings', 'GET /api/admin/friends') });
   }
 });
 
@@ -1564,7 +1752,7 @@ app.post('/api/admin/friends/import', requireAuth, async (req, res) => {
       gcsStatus: dataStore.gcsStatus()
     });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to import friend listings', 'POST /api/admin/friends/import') });
   }
 });
 
@@ -1583,7 +1771,7 @@ app.delete('/api/admin/friends/:code', requireAuth, async (req, res) => {
       listings: updatedListings
     });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to delete friend listing', 'DELETE /api/admin/friends/:code') });
   }
 });
 
@@ -1597,7 +1785,7 @@ app.delete('/api/admin/cache/:id', requireAuth, (req, res) => {
     deleteFromCache(`details_${eventId}`);
     res.json({ success: true, message: `Cache cleared for ${eventId}` });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to clear cache', 'DELETE /api/admin/cache/:id') });
   }
 });
 
@@ -1619,7 +1807,7 @@ app.post('/api/admin/import', requireAuth, async (req, res) => {
     let skippedCount = 0;
 
     for (const ev of importedEvents) {
-      if (!ev.eventID || !ev.name) {
+      if (!ev.eventID || !ev.name || !SAFE_EVENT_ID_RE.test(String(ev.eventID))) {
         skippedCount++;
         continue;
       }
@@ -1660,29 +1848,28 @@ app.post('/api/admin/import', requireAuth, async (req, res) => {
       total: mergedList.length,
     });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to import events', 'POST /api/admin/import') });
   }
 });
 
-// Login
+// Login (fail closed when ADMIN_PASSWORD is not configured)
 app.post('/api/admin/login', (req, res) => {
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
   if (!password) return res.status(400).json({ error: 'Missing password' });
-  const effectivePassword = ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
-  const hmacKey = effectivePassword || DEFAULT_ADMIN_HASH;
+  const effectivePassword = getEffectiveAdminPassword();
+  const hmacKey = getAdminHmacSigningKey();
 
-  const isPasswordValid = effectivePassword
-    ? timingSafeStringEqual(password, effectivePassword)
-    : timingSafeStringEqual(
-        crypto.createHash('sha256').update(password).digest('hex'),
-        DEFAULT_ADMIN_HASH
-      );
+  if (!effectivePassword || !hmacKey) {
+    return res.status(503).json({ error: 'Admin authentication is not configured' });
+  }
 
-  if (isPasswordValid) {
-    const timestampStr = Date.now().toString();
+  if (timingSafeStringEqual(password, effectivePassword)) {
+    const now = Date.now();
+    const timestampStr = now.toString();
     const signature = crypto.createHmac('sha256', hmacKey).update(timestampStr).digest('hex');
     const sessionToken = `${timestampStr}.${signature}`;
-    activeAdminTokens.add(sessionToken);
+    activeAdminTokens.set(sessionToken, now + ADMIN_TOKEN_TTL_MS);
+    pruneActiveAdminTokens(now);
     res.json({ success: true, token: sessionToken });
   } else {
     res.status(401).json({ error: 'Invalid password' });
@@ -1691,20 +1878,20 @@ app.post('/api/admin/login', (req, res) => {
 
 // Manually trigger scraper (admin only)
 app.post('/api/admin/scrape', requireAuth, (req, res) => {
-  if (scraperRunning && req.query.force !== 'true') {
-    return res.json({ 
+  const forceRequested = req.query.force === 'true';
+  if (isScraperActivelyLocked()) {
+    return res.status(forceRequested ? 409 : 200).json({ 
       success: false, 
-      message: 'Scraper na pozadí již právě běží. Pokud chcete vynutit nový start, použijte force parameter.' 
+      message: 'Scraper na pozadí již právě běží. Vyčkejte prosím na dokončení aktuálního běhu.' 
     });
   }
-  scraperRunning = false;
-  // Fire and forget — runs in background
-  runScheduledScraper('admin').catch(err => console.error('[Admin scrape] Error:', err));
+  // Fire and forget — runs in background (reclaims lock only if stale >15 min)
+  runScheduledScraper('admin', forceRequested).catch(err => console.error('[Admin scrape] Error:', err));
   res.json({ success: true, message: 'Scraper byl úspěšně spuštěn na pozadí' });
 });
 
 // Cloud Scheduler trigger endpoint (awaits completion so Cloud Run keeps CPU allocated)
-function isAuthorizedCronRequest(req: express.Request): boolean {
+export function isAuthorizedCronRequest(req: express.Request): boolean {
   if (isAdminRequest(req)) return true;
   const expectedSecret = (process.env.CRON_SECRET || '').trim();
   if (!expectedSecret) return false;
@@ -1712,34 +1899,31 @@ function isAuthorizedCronRequest(req: express.Request): boolean {
   const authHeader = String(req.headers.authorization || '').trim();
   const bearerSecret = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   const provided = headerSecret || bearerSecret;
-  if (!provided || provided.length !== expectedSecret.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expectedSecret));
+  if (!provided) return false;
+  return timingSafeStringEqual(provided, expectedSecret);
 }
 
 app.post('/api/cron/scrape', async (req, res) => {
   if (!isAuthorizedCronRequest(req)) {
     return res.status(401).json({ error: 'Unauthorized cron trigger' });
   }
-  if (scraperRunning && req.query.force !== 'true') {
+  const forceRequested = req.query.force === 'true';
+  if (isScraperActivelyLocked()) {
     return res.json({
       success: true,
       skipped: true,
       message: 'Scraper already running'
     });
   }
-  if (req.query.force === 'true') {
-    scraperRunning = false;
-  }
   try {
-    await runScheduledScraper('cron');
+    await runScheduledScraper('cron', forceRequested);
     return res.json({
       success: true,
       skipped: false,
       meta: loadScraperMeta()
     });
   } catch (err: any) {
-    console.error('[Cloud Scheduler scrape] Error:', err);
-    return res.status(500).json({ error: err?.message || 'Scheduled scrape failed' });
+    return res.status(500).json({ error: safeServerErrorMessage(err, 'Scheduled scrape failed', 'POST /api/cron/scrape') });
   }
 });
 
@@ -1788,8 +1972,7 @@ app.post('/api/cron/raids', async (req, res) => {
       updatedAt: new Date(lastRaidsCronAtMs).toISOString()
     });
   } catch (err: any) {
-    console.error('[Cloud Scheduler raids] Error:', err);
-    return res.status(500).json({ error: err?.message || 'Scheduled raids refresh failed' });
+    return res.status(500).json({ error: safeServerErrorMessage(err, 'Scheduled raids refresh failed', 'POST /api/cron/raids') });
   } finally {
     raidsCronRunning = false;
   }
@@ -1813,7 +1996,7 @@ app.get(['/api/rankings', '/api/rankings.json'], (_req, res) => {
 
     res.sendFile(rankingsPath);
   } catch (err: any) {
-    res.status(500).json({ error: err?.message || 'Internal server error' });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Internal server error', 'GET /api/rankings') });
   }
 });
 
@@ -1824,7 +2007,7 @@ app.post('/api/admin/sync-rankings', requireAuth, async (_req, res) => {
     await generateRankings();
     res.json({ success: true, message: 'Rankings successfully regenerated', sha: syncRes.sha });
   } catch (err: any) {
-    res.status(500).json({ error: err?.message || 'Failed to sync rankings' });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to sync rankings', 'POST /api/admin/sync-rankings') });
   }
 });
 
@@ -1860,12 +2043,19 @@ app.get('/api/costumes/assets/:filename', (req, res) => {
   if (!SAFE_COSTUME_ASSET_FILENAME_RE.test(filename)) {
     return res.status(400).json({ error: 'Invalid costume asset filename' });
   }
-  const filePath = path.join(COSTUME_ASSETS_LOCAL_DIR, filename);
+  const resolvedBase = path.resolve(COSTUME_ASSETS_LOCAL_DIR);
+  const filePath = path.resolve(resolvedBase, filename);
+  if (!filePath.startsWith(resolvedBase + path.sep)) {
+    return res.status(400).json({ error: 'Invalid costume asset path' });
+  }
   if (!fs.existsSync(filePath)) {
     return res.status(404).json({ error: 'Costume asset not found' });
   }
+  // Enforce sandboxed CSP + nosniff so uploaded SVGs can never execute scripts on origin (BE-015)
+  res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'");
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-  return res.sendFile(path.resolve(filePath));
+  return res.sendFile(filePath);
 });
 
 // Create or update a custom costume override (admin only)
@@ -1883,7 +2073,7 @@ app.post('/api/admin/costumes', requireAuth, async (req, res) => {
     deleteFromCache('events_list');
     return res.json({ success: true, entry: result.entry, costumes: result.costumes });
   } catch (err: any) {
-    return res.status(500).json({ error: err?.message || 'Failed to save custom costume override' });
+    return res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to save custom costume override', 'POST /api/admin/costumes') });
   }
 });
 
@@ -1900,7 +2090,7 @@ app.delete('/api/admin/costumes/:key', requireAuth, async (req, res) => {
     deleteFromCache('events_list');
     return res.json({ success: true, deletedKey: result.deletedKey, costumes: result.costumes });
   } catch (err: any) {
-    return res.status(500).json({ error: err?.message || 'Failed to delete custom costume override' });
+    return res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to delete custom costume override', 'DELETE /api/admin/costumes/:key') });
   }
 });
 
@@ -1916,11 +2106,11 @@ app.get('/api/pokedle/stats', async (req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
     res.json(stats);
   } catch (err: any) {
-    res.status(500).json({ error: err?.message || 'Failed to load PoGoDle stats' });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to load PoGoDle stats', 'GET /api/pokedle/stats') });
   }
 });
 
-app.post('/api/pokedle/record', rateLimit(60 * 1000, 30), async (req, res) => {
+app.post('/api/pokedle/record', rateLimit(60 * 1000, 30, 'pokedle:record'), async (req, res) => {
   try {
     const validated = validateRecordInput(req.body);
     if (!validated.valid) {
@@ -1929,7 +2119,7 @@ app.post('/api/pokedle/record', rateLimit(60 * 1000, 30), async (req, res) => {
     const updated = await recordPokedleRound(validated.data);
     res.json({ success: true, stats: updated });
   } catch (err: any) {
-    res.status(500).json({ error: err?.message || 'Failed to record PoGoDle round' });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to record PoGoDle round', 'POST /api/pokedle/record') });
   }
 });
 
@@ -1938,7 +2128,7 @@ app.get('/api/admin/pokedle/stats', requireAuth, async (_req, res) => {
     const stats = await getAdminPokedleStats();
     res.json({ success: true, stats });
   } catch (err: any) {
-    res.status(500).json({ error: err?.message || 'Failed to load admin PoGoDle stats' });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to load admin PoGoDle stats', 'GET /api/admin/pokedle/stats') });
   }
 });
 
@@ -1948,7 +2138,7 @@ app.delete('/api/admin/pokedle/stats', requireAuth, async (_req, res) => {
     const stats = await getAdminPokedleStats();
     res.json({ success: true, stats });
   } catch (err: any) {
-    res.status(500).json({ error: err?.message || 'Failed to reset PoGoDle stats' });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to reset PoGoDle stats', 'DELETE /api/admin/pokedle/stats') });
   }
 });
 
@@ -1967,7 +2157,7 @@ app.post('/api/admin/pokemon-icons', requireAuth, async (req, res) => {
       res.status(500).json({ error: 'Failed to save icon overrides' });
     }
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to save icon overrides', 'POST /api/admin/pokemon-icons') });
   }
 });
 
@@ -1979,7 +2169,7 @@ app.get('/api/admin/raids', requireAuth, async (req, res) => {
     const reconciliation = await getLastRaidReconciliationReport();
     res.json({ live, overrides, reconciliation, timerArmedFor: raidTransitionScheduledForIso });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to load admin raids', 'GET /api/admin/raids') });
   }
 });
 
@@ -2020,7 +2210,7 @@ app.post('/api/admin/raids/override', requireAuth, async (req, res) => {
 
     res.json({ success: true, live: updatedLive, overrides: current });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to save raid override', 'POST /api/admin/raids/override') });
   }
 });
 
@@ -2035,7 +2225,7 @@ app.delete('/api/admin/raids/override/:name/:tier', requireAuth, async (req, res
     const updatedLive = await getRaidBossesList(true);
     res.json({ success: true, live: updatedLive, overrides: current });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to remove raid override', 'DELETE /api/admin/raids/override') });
   }
 });
 
@@ -2058,7 +2248,7 @@ app.post(['/api/admin/raids/refresh', '/api/admin/raids/reconcile'], requireAuth
       timerArmedFor: raidTransitionScheduledForIso
     });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to reconcile raid bosses', 'POST /api/admin/raids/reconcile') });
   }
 });
 
@@ -2068,14 +2258,16 @@ app.get('/api/admin/events', requireAuth, async (req, res) => {
     const events = await loadCustomEvents();
     res.json(events);
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to load custom events', 'GET /api/admin/events') });
   }
 });
 
 // Create or update custom event / override
 app.post('/api/admin/events', requireAuth, async (req, res) => {
   const newEvent: CustomEvent = req.body;
-  if (!newEvent.eventID) return res.status(400).json({ error: 'Missing eventID' });
+  if (!newEvent?.eventID || !SAFE_EVENT_ID_RE.test(String(newEvent.eventID))) {
+    return res.status(400).json({ error: 'Missing or invalid eventID' });
+  }
 
   try {
     const events = await loadCustomEvents();
@@ -2091,17 +2283,20 @@ app.post('/api/admin/events', requireAuth, async (req, res) => {
     deleteFromCache(`details_${newEvent.eventID}`);
     res.json({ success: true, event: newEvent });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to save custom event', 'POST /api/admin/events') });
   }
 });
 
 // Re-scrape a specific event from a new URL (admin only)
 app.post('/api/admin/events/:id/rescrape', requireAuth, async (req, res) => {
   const eventId = req.params.id;
-  const { url } = req.body;
+  if (!SAFE_EVENT_ID_RE.test(eventId)) {
+    return res.status(400).json({ error: 'Invalid event ID' });
+  }
+  const { url } = req.body || {};
 
-  if (!url || typeof url !== 'string' || !url.startsWith('http')) {
-    return res.status(400).json({ error: 'Missing or invalid URL. Must start with http(s).' });
+  if (!url || typeof url !== 'string' || !isOfficialPokemonGoUrl(url)) {
+    return res.status(400).json({ error: 'Missing or invalid official Pokémon GO URL.' });
   }
 
   try {
@@ -2119,8 +2314,8 @@ app.post('/api/admin/events/:id/rescrape', requireAuth, async (req, res) => {
       }
     } catch { /* ignore */ }
 
-    // Run scraper with the new URL (forceRescrape = true)
-    const details = await scrapeEventDetails(eventId, url, eventName, true);
+    // Run scraper with the new URL (forceRescrape = true, allowUnlisted = true for explicit admin action)
+    const details = await scrapeEventDetails(eventId, url, eventName, true, { allowUnlisted: true });
 
     if (!details) {
       return res.status(404).json({ error: 'Scraper returned no data for the provided URL' });
@@ -2133,14 +2328,16 @@ app.post('/api/admin/events/:id/rescrape', requireAuth, async (req, res) => {
 
     res.json({ success: true, details });
   } catch (err: any) {
-    console.error('[Admin Rescrape] ❌ Failed for %s:', eventId, err.message);
-    res.status(500).json({ error: `Scraping failed: ${err.message}` });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Scraping failed', 'POST /api/admin/events/:id/rescrape') });
   }
 });
 
 // Delete custom event or hide scraped event
 app.delete('/api/admin/events/:id', requireAuth, async (req, res) => {
   const eventId = req.params.id;
+  if (!SAFE_EVENT_ID_RE.test(eventId)) {
+    return res.status(400).json({ error: 'Invalid event ID' });
+  }
   try {
     const events = await loadCustomEvents();
     const index = events.findIndex(e => e.eventID === eventId);
@@ -2159,7 +2356,7 @@ app.delete('/api/admin/events/:id', requireAuth, async (req, res) => {
     deleteFromCache(`details_${eventId}`);
     res.json({ success: true });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to delete event', 'DELETE /api/admin/events/:id') });
   }
 });
 
@@ -2178,7 +2375,7 @@ app.get('/api/guides', async (req, res) => {
     setToCache('guides_list', guides, 5 * 60 * 1000);
     res.json(guides);
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to load guides', 'GET /api/guides') });
   }
 });
 
@@ -2193,7 +2390,7 @@ app.get('/api/guides/:slug', async (req, res) => {
     }
     res.json(guide);
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to load guide', 'GET /api/guides/:slug') });
   }
 });
 
@@ -2203,7 +2400,7 @@ app.get('/api/admin/guides', requireAuth, async (req, res) => {
     const guides = await getEnrichedGuidesList(true);
     res.json({ success: true, guides });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to load admin guides', 'GET /api/admin/guides') });
   }
 });
 
@@ -2246,7 +2443,7 @@ app.post('/api/admin/guides', requireAuth, async (req, res) => {
     const updatedGuide = updatedList.find(g => g.slug === cleanSlug);
     res.json({ success: true, guide: updatedGuide, guides: updatedList });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to save guide', 'POST /api/admin/guides') });
   }
 });
 
@@ -2284,7 +2481,7 @@ app.delete('/api/admin/guides/:slug', requireAuth, async (req, res) => {
     const updatedList = await getEnrichedGuidesList(true);
     res.json({ success: true, guides: updatedList });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to delete guide', 'DELETE /api/admin/guides/:slug') });
   }
 });
 
@@ -2300,7 +2497,7 @@ app.post('/api/admin/guides/reset/:slug', requireAuth, async (req, res) => {
     const updatedList = await getEnrichedGuidesList(true);
     res.json({ success: true, guides: updatedList });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to reset guide', 'POST /api/admin/guides/reset/:slug') });
   }
 });
 
@@ -2336,7 +2533,7 @@ app.post('/api/admin/guides/import', requireAuth, async (req, res) => {
     const updatedList = await getEnrichedGuidesList(true);
     res.json({ success: true, added, updated, total: updatedList.length, guides: updatedList });
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to import guides', 'POST /api/admin/guides/import') });
   }
 });
 
@@ -2389,14 +2586,46 @@ async function getSpaShell(): Promise<string> {
 </html>`;
 }
 
+const VALID_RANKING_CATEGORIES = new Set<string>([
+  'great-league',
+  'ultra-league',
+  'master-league',
+  'little-cup',
+  'max-battles',
+  'best-mega',
+  'best-shadow',
+  'max-cp',
+  'best-gym-defenders',
+  'best-overall',
+  'overall',
+  'pve',
+  'pvp',
+  'attackers-fire',
+  'attackers-water',
+  'attackers-grass',
+  'attackers-electric',
+  'attackers-dragon',
+  'attackers-ghost',
+  'attackers-dark',
+  'attackers-fairy',
+  'attackers-steel',
+  'attackers-fighting',
+  'attackers-ice',
+  'attackers-rock',
+  'attackers-ground',
+  'attackers-flying',
+  'attackers-psychic',
+  'attackers-poison',
+  'attackers-bug',
+  'attackers-normal',
+]);
+const SAFE_SSR_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,80}$/;
+
 app.get('*', async (req, res, next) => {
   // Skip API routes and static files with extensions
   if (req.path.startsWith('/api/') || (req.path.includes('.') && !req.path.endsWith('.html'))) {
     return next();
   }
-
-  const userAgent = req.headers['user-agent'];
-  console.log(`[Request] Serving route: ${req.path} (UA: ${userAgent || 'Unknown'})`);
 
   // 1. Determine language
   let lang: Language = 'cs';
@@ -2416,14 +2645,14 @@ app.get('*', async (req, res, next) => {
     return res.status(404).send(generate404Html(lang));
   }
 
-  // 3. Resolve Target Route
+  // 3. Resolve Target Route (strict slug/allowlist validation prevents reflected XSS & CDN cache poisoning)
   let target: RouteTarget | null = null;
 
   if (cleanPath === '/' || cleanPath === '/events') {
     target = { type: 'events', lang, canonicalPath: `/${lang}/events` };
   } else if (cleanPath.startsWith('/events/')) {
     const eventSlug = cleanPath.replace('/events/', '').trim();
-    if (eventSlug && !eventSlug.includes('/')) {
+    if (SAFE_EVENT_ID_RE.test(eventSlug) && !eventSlug.includes('/')) {
       target = { type: 'event-detail', lang, canonicalPath: `/${lang}/events/${eventSlug}`, param: eventSlug };
     }
   } else if (cleanPath === '/pokemon' || cleanPath === '/rankings') {
@@ -2432,14 +2661,14 @@ app.get('*', async (req, res, next) => {
     const pokeId = cleanPath.replace('/pokemon/', '').trim();
     const num = parseInt(pokeId, 10);
     // Valid Pokédex ID is 1 to 1025
-    if (!isNaN(num) && num >= 1 && num <= 1025) {
+    if (/^\d+$/.test(pokeId) && !isNaN(num) && num >= 1 && num <= 1025) {
       target = { type: 'pokemon-detail', lang, canonicalPath: `/${lang}/pokemon/${num}`, param: num.toString() };
-    } else if (/^[a-zA-Z0-9-]+$/.test(pokeId)) {
-      target = { type: 'pokemon-detail', lang, canonicalPath: `/${lang}/pokemon/${pokeId}`, param: pokeId };
+    } else if (/^[a-z0-9][a-z0-9-]{0,80}$/i.test(pokeId)) {
+      target = { type: 'pokemon-detail', lang, canonicalPath: `/${lang}/pokemon/${pokeId.toLowerCase()}`, param: pokeId.toLowerCase() };
     }
   } else if (cleanPath.startsWith('/rankings/')) {
-    const cat = cleanPath.replace('/rankings/', '').trim();
-    if (cat && !cat.includes('/')) {
+    const cat = cleanPath.replace('/rankings/', '').trim().toLowerCase();
+    if (VALID_RANKING_CATEGORIES.has(cat)) {
       target = { type: 'ranking-category', lang, canonicalPath: `/${lang}/rankings/${cat}`, param: cat };
     }
   } else if (cleanPath.startsWith('/types/')) {
@@ -2451,8 +2680,8 @@ app.get('*', async (req, res, next) => {
   } else if (cleanPath === '/raids') {
     target = { type: 'raids', lang, canonicalPath: `/${lang}/raids` };
   } else if (cleanPath.startsWith('/raids/')) {
-    const raidSlug = cleanPath.replace('/raids/', '').trim();
-    if (raidSlug && !raidSlug.includes('/')) {
+    const raidSlug = cleanPath.replace('/raids/', '').trim().toLowerCase();
+    if (SAFE_SSR_SLUG_RE.test(raidSlug)) {
       target = { type: 'raid-counters', lang, canonicalPath: `/${lang}/raids/${raidSlug}`, param: raidSlug };
     }
   } else if (cleanPath === '/rocket') {
@@ -2465,8 +2694,8 @@ app.get('*', async (req, res, next) => {
   } else if (cleanPath === '/guides') {
     target = { type: 'guides', lang, canonicalPath: `/${lang}/guides` };
   } else if (cleanPath.startsWith('/guides/')) {
-    const guideSlug = cleanPath.replace('/guides/', '').trim();
-    if (guideSlug && !guideSlug.includes('/')) {
+    const guideSlug = cleanPath.replace('/guides/', '').trim().toLowerCase();
+    if (SAFE_SSR_SLUG_RE.test(guideSlug)) {
       target = { type: 'guide-detail', lang, canonicalPath: `/${lang}/guides/${guideSlug}`, param: guideSlug };
     }
   } else if (cleanPath === '/friends') {
@@ -2543,70 +2772,159 @@ app.get('*', async (req, res, next) => {
 });
 
 // ==========================================
-// Start Server + Schedule + Initial Scrape
+// Global 4-arg Express JSON Error Handler (BE-012)
 // ==========================================
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n🚀 Server running on port ${PORT} (0.0.0.0:${PORT})`);
+app.use((err: any, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+  if (err?.type === 'entity.parse.failed' || (err instanceof SyntaxError && (err as { status?: number }).status === 400 && 'body' in err)) {
+    return res.status(400).json({ error: 'Invalid JSON request body' });
+  }
+  if (err?.type === 'entity.too.large' || err?.status === 413) {
+    return res.status(413).json({ error: 'Request payload too large' });
+  }
+  const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 600 ? err.status : 500;
+  console.error('[Express Error]', err);
+  const message =
+    status >= 500
+      ? isProductionEnv()
+        ? 'Internal server error'
+        : err?.message || 'Internal server error'
+      : err?.message || 'Request failed';
+  return res.status(status).json({ error: message });
+});
 
-  // Hydrate persisted custom costume overrides into in-memory asset resolver on startup
-  loadCustomCostumes()
-    .then(costumes => {
-      setCustomCostumeOverrides(costumes);
-      console.log(`[Startup] Hydrated ${Object.keys(costumes).length} custom costume override(s)`);
-    })
-    .catch(err => console.warn('[Startup] Failed to hydrate custom costumes:', err?.message || err));
+// ==========================================
+// Start Server + Schedule + Graceful Shutdown (BE-022, BE-031)
+// ==========================================
 
-  // Schedule fallback scraper every SCRAPE_INTERVAL_HOURS (default 12h; Cloud Scheduler is primary on Cloud Run)
-  const cronExpr = SCRAPE_INTERVAL_HOURS >= 24 ? '0 0 * * *' : `0 */${SCRAPE_INTERVAL_HOURS} * * *`;
-  cron.schedule(cronExpr, () => {
-    console.log('[Cron] ⏰ Triggered scheduled scrape');
-    runScheduledScraper('cron').catch(err => console.error('[Cron] Error:', err));
-  });
+const scheduledCronTasks: Array<{ stop: () => void }> = [];
 
-  console.log(`[Cron] Scheduled: every ${SCRAPE_INTERVAL_HOURS} hours (${cronExpr})`);
+if (require.main === module) {
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`\n🚀 Server running on port ${PORT} (0.0.0.0:${PORT})`);
 
-  // Lightweight live JSON reconciliation & rotation check every 30 minutes
-  cron.schedule('*/30 * * * *', () => {
-    console.log('[Cron] ⏰ Triggered 30-min live raids JSON reconciliation');
-    getRaidBossesList(true)
-      .then(raids => {
-        if (raids.length > 0) {
-          return writeFallbackSnapshots({ raids }).catch(() => {});
-        }
+    // Hydrate persisted custom costume overrides into in-memory asset resolver on startup
+    loadCustomCostumes()
+      .then(costumes => {
+        setCustomCostumeOverrides(costumes);
+        console.log(`[Startup] Hydrated ${Object.keys(costumes).length} custom costume override(s)`);
       })
-      .catch(err => console.error('[Cron] Raids refresh error:', err));
-  });
-  console.log('[Cron] Scheduled: live raids JSON reconciliation every 30 minutes (*/30 * * * *)');
+      .catch(err => console.warn('[Startup] Failed to hydrate custom costumes:', err?.message || err));
 
-  // Schedule PvPoke Gamemaster check once daily at 04:00 AM
-  cron.schedule('0 4 * * *', async () => {
-    console.log('[Cron] ⏰ Checking PvPoke Gamemaster commit SHA for ranking updates...');
-    try {
-      const syncRes = await checkAndSyncPvPokeGamemaster();
-      if (syncRes.updated) {
-        console.log('[Cron] PvPoke Gamemaster updated, regenerating rankings...');
-        await generateRankings();
-      }
-    } catch (err) {
-      console.error('[Cron] Rankings sync error:', err);
+    const disableInProcessCron = process.env.DISABLE_IN_PROCESS_CRON === 'true';
+    if (disableInProcessCron) {
+      console.log('[Cron] In-process node-cron disabled via DISABLE_IN_PROCESS_CRON=true (Cloud Scheduler mode)');
+    } else {
+      // Schedule fallback scraper every SCRAPE_INTERVAL_HOURS (default 12h; Cloud Scheduler is primary on Cloud Run)
+      const cronExpr = SCRAPE_INTERVAL_HOURS >= 24 ? '0 0 * * *' : `0 */${SCRAPE_INTERVAL_HOURS} * * *`;
+      scheduledCronTasks.push(
+        cron.schedule(cronExpr, () => {
+          console.log('[Cron] ⏰ Triggered scheduled scrape');
+          runScheduledScraper('cron').catch(err => console.error('[Cron] Error:', err));
+        })
+      );
+      console.log(`[Cron] Scheduled: every ${SCRAPE_INTERVAL_HOURS} hours (${cronExpr})`);
+
+      // Lightweight live JSON reconciliation & rotation check every 30 minutes
+      scheduledCronTasks.push(
+        cron.schedule('*/30 * * * *', () => {
+          console.log('[Cron] ⏰ Triggered 30-min live raids JSON reconciliation');
+          getRaidBossesList(true)
+            .then(raids => {
+              if (raids.length > 0) {
+                return writeFallbackSnapshots({ raids }).catch(() => {});
+              }
+            })
+            .catch(err => console.error('[Cron] Raids refresh error:', err));
+        })
+      );
+      console.log('[Cron] Scheduled: live raids JSON reconciliation every 30 minutes (*/30 * * * *)');
+
+      // Schedule PvPoke Gamemaster check once daily at 04:00 AM
+      scheduledCronTasks.push(
+        cron.schedule('0 4 * * *', async () => {
+          console.log('[Cron] ⏰ Checking PvPoke Gamemaster commit SHA for ranking updates...');
+          try {
+            const syncRes = await checkAndSyncPvPokeGamemaster();
+            if (syncRes.updated) {
+              console.log('[Cron] PvPoke Gamemaster updated, regenerating rankings...');
+              await generateRankings();
+            }
+          } catch (err) {
+            console.error('[Cron] Rankings sync error:', err);
+          }
+        })
+      );
+      console.log('[Cron] Scheduled: PvPoke rankings check daily at 04:00');
+    }
+
+    // Run initial scrape on startup if cache is stale (older than SCRAPE_INTERVAL_HOURS) or missing
+    const meta = loadScraperMeta();
+    const lastScrapedMs = meta.lastScrapedAt ? Date.parse(meta.lastScrapedAt) : 0;
+    const cacheAgeMs = Date.now() - lastScrapedMs;
+
+    if (!disableInProcessCron && cacheAgeMs > SCRAPE_INTERVAL_MS) {
+      console.log(`[Startup] Cache is ${Math.round(cacheAgeMs / 60000)}min old — running initial scrape...`);
+      runScheduledScraper('startup').catch(err => console.error('[Startup] Scrape error:', err));
+    } else {
+      const minsUntilNext = Math.max(0, Math.round((SCRAPE_INTERVAL_MS - cacheAgeMs) / 60000));
+      console.log(`[Startup] Cache is fresh (${Math.round(cacheAgeMs / 60000)}min old). Next scrape in ~${minsUntilNext}min`);
+      // Ensure raid reconciliation & precision transition timer are armed right at boot
+      getRaidBossesList(false).catch(err => console.error('[Startup] Raid timer init error:', err));
     }
   });
 
-  console.log('[Cron] Scheduled: PvPoke rankings check daily at 04:00');
+  let shuttingDown = false;
+  const gracefulShutdown = (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`[Shutdown] Received ${signal} — stopping cron tasks and draining HTTP server...`);
 
-  // Run initial scrape on startup if cache is stale (older than SCRAPE_INTERVAL_HOURS) or missing
-  const meta = loadScraperMeta();
-  const lastScrapedMs = meta.lastScrapedAt ? Date.parse(meta.lastScrapedAt) : 0;
-  const cacheAgeMs = Date.now() - lastScrapedMs;
+    for (const task of scheduledCronTasks) {
+      try {
+        task.stop();
+      } catch {
+        // Ignore task stop errors
+      }
+    }
+    clearInterval(rateLimitCleanupTimer);
+    if (raidTransitionTimer) {
+      clearTimeout(raidTransitionTimer);
+      raidTransitionTimer = null;
+    }
 
-  if (cacheAgeMs > SCRAPE_INTERVAL_MS) {
-    console.log(`[Startup] Cache is ${Math.round(cacheAgeMs / 60000)}min old — running initial scrape...`);
-    runScheduledScraper('startup').catch(err => console.error('[Startup] Scrape error:', err));
-  } else {
-    const minsUntilNext = Math.round((SCRAPE_INTERVAL_MS - cacheAgeMs) / 60000);
-    console.log(`[Startup] Cache is fresh (${Math.round(cacheAgeMs / 60000)}min old). Next scrape in ~${minsUntilNext}min`);
-    // Ensure raid reconciliation & precision transition timer are armed right at boot
-    getRaidBossesList(false).catch(err => console.error('[Startup] Raid timer init error:', err));
-  }
-});
+    const forceExitTimer = setTimeout(() => {
+      console.warn('[Shutdown] Graceful drain timed out after 10s — exiting.');
+      process.exit(1);
+    }, 10_000);
+    forceExitTimer.unref();
+
+    Promise.resolve()
+      .then(() => flushEventDetailsCache())
+      .catch(() => {})
+      .finally(() => {
+        server.close(err => {
+          clearTimeout(forceExitTimer);
+          if (err) {
+            console.error('[Shutdown] Error closing HTTP server:', err);
+            process.exit(1);
+          }
+          console.log('[Shutdown] Clean shutdown complete.');
+          process.exit(0);
+        });
+      });
+  };
+
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+  process.on('unhandledRejection', reason => {
+    console.error('[Process] Unhandled Promise Rejection:', reason);
+  });
+  process.on('uncaughtException', err => {
+    console.error('[Process] Uncaught Exception:', err);
+    gracefulShutdown('uncaughtException');
+  });
+}

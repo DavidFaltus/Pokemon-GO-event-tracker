@@ -20,8 +20,17 @@ import { RotationCategory, RotationReportStatus } from '../types';
 
 export type RateLimiterFactory = (
   windowMs: number,
-  maxRequests: number
+  maxRequests: number,
+  scope?: string
 ) => express.RequestHandler;
+
+function safeRotationError(err: unknown, fallback: string): string {
+  console.error('[RotationRoutes]', err);
+  if (process.env.NODE_ENV === 'production' || Boolean(process.env.K_SERVICE)) {
+    return fallback;
+  }
+  return err instanceof Error && err.message ? err.message : fallback;
+}
 
 export interface RotationRouterDeps {
   requireAuth: express.RequestHandler;
@@ -47,7 +56,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       const raids = await getRaidsRotation();
       res.json({ success: true, total: raids.length, raids });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to load raids rotation' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to load raids rotation') });
     }
   });
 
@@ -61,7 +70,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       onRotationChanged?.('raids');
       res.json({ success: true, total: raids.length, raids });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to save raids rotation' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to save raids rotation') });
     }
   });
 
@@ -71,7 +80,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       const rocket = await getRocketRotation();
       res.json({ success: true, rocket });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to load rocket rotation' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to load rocket rotation') });
     }
   });
 
@@ -85,7 +94,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       onRotationChanged?.('rocket');
       res.json({ success: true, rocket });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to save rocket rotation' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to save rocket rotation') });
     }
   });
 
@@ -95,7 +104,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       const eggs = await getEggsRotation();
       res.json({ success: true, total: eggs.length, eggs });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to load eggs rotation' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to load eggs rotation') });
     }
   });
 
@@ -109,7 +118,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       onRotationChanged?.('eggs');
       res.json({ success: true, total: eggs.length, eggs });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to save eggs rotation' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to save eggs rotation') });
     }
   });
 
@@ -119,7 +128,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       const research = await getResearchRotation();
       res.json({ success: true, total: research.length, research });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to load research rotation' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to load research rotation') });
     }
   });
 
@@ -133,7 +142,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       onRotationChanged?.('research');
       res.json({ success: true, total: research.length, research });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to save research rotation' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to save research rotation') });
     }
   });
 
@@ -143,7 +152,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       const schedule = await getMonthlySchedule();
       res.json({ success: true, schedule });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to load monthly schedule' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to load monthly schedule') });
     }
   });
 
@@ -173,7 +182,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
         synthesizedCount: synthesizedEvents.length
       });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to save monthly schedule' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to save monthly schedule') });
     }
   });
 
@@ -186,7 +195,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       const schedule = await parseMonthlyScheduleText(text);
       res.json({ success: true, schedule });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to parse monthly schedule text' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to parse monthly schedule text') });
     }
   });
 
@@ -195,7 +204,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
   // ==========================================================================
 
   // Public submission — strict rate limit: 10 requests / 15 minutes per IP
-  router.post('/rotations/report', rateLimit(15 * 60 * 1000, 10), async (req, res) => {
+  router.post('/rotations/report', rateLimit(15 * 60 * 1000, 10, 'rotations:report'), async (req, res) => {
     try {
       const validation = validateRotationReportPayload(req.body);
       if (!validation.valid) {
@@ -206,7 +215,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
     } catch (err: any) {
       return res.status(500).json({
         success: false,
-        error: err?.message || 'Failed to submit rotation report.'
+        error: safeRotationError(err, 'Failed to submit rotation report.')
       });
     }
   });
@@ -222,7 +231,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       const reports = await listRotationReports(statusFilter);
       res.json({ success: true, total: reports.length, reports });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to load rotation reports.' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to load rotation reports.') });
     }
   });
 
@@ -236,7 +245,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       }
       res.json({ success: true, report: updated });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to approve rotation report.' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to approve rotation report.') });
     }
   });
 
@@ -250,7 +259,7 @@ export function createRotationRouter(deps: RotationRouterDeps): express.Router {
       }
       res.json({ success: true, report: updated });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message || 'Failed to reject rotation report.' });
+      res.status(500).json({ error: safeRotationError(err, 'Failed to reject rotation report.') });
     }
   });
 

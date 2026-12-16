@@ -1,6 +1,52 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { Storage } from '@google-cloud/storage';
+
+const SAFE_DATASTORE_KEY_RE = /^[a-zA-Z0-9._-]+$/;
+
+const resourceLocks = new Map<string, Promise<unknown>>();
+
+/**
+ * Serializes async read-modify-write operations sharing a logical resource key
+ * (e.g. `friends_listings`, `contests_store`, `contest_ocr_usage_YYYY-MM`).
+ * Uses an independent lock map from DataStore internal write locks so callers
+ * can safely invoke `dataStore.get()`/`dataStore.set()` inside `fn` without deadlocking.
+ */
+export async function withResourceLock<R>(resourceKey: string, fn: () => Promise<R>): Promise<R> {
+  const previous = resourceLocks.get(resourceKey) || Promise.resolve();
+  let releaseCurrent!: () => void;
+  const current = new Promise<void>(resolve => {
+    releaseCurrent = resolve;
+  });
+  const chained = previous.then(() => current);
+  resourceLocks.set(resourceKey, chained);
+
+  await previous;
+  try {
+    return await fn();
+  } finally {
+    releaseCurrent();
+    if (resourceLocks.get(resourceKey) === chained) {
+      resourceLocks.delete(resourceKey);
+    }
+  }
+}
+
+export function isValidDataStoreKey(key: string): boolean {
+  if (typeof key !== 'string' || key.length === 0 || key.length > 200) return false;
+  if (key === '.' || key === '..' || key.includes('..')) return false;
+  return SAFE_DATASTORE_KEY_RE.test(key);
+}
+
+export function isValidBinaryObjectPath(objectPath: string): boolean {
+  if (typeof objectPath !== 'string') return false;
+  const clean = objectPath.replace(/^\/+/, '');
+  if (!clean || clean.length > 512) return false;
+  if (/[\0\r\n\\]/.test(clean)) return false;
+  const segments = clean.split('/');
+  return segments.every(seg => seg.length > 0 && seg !== '.' && seg !== '..' && SAFE_DATASTORE_KEY_RE.test(seg));
+}
 
 export interface DataStoreOptions {
   ttlMs?: number;           // How long data is considered fresh (0 = permanent / no expiry)
@@ -54,11 +100,19 @@ interface CacheEntry<T> {
 
 const PERMANENT_TTL_MS = 365 * 24 * 60 * 60 * 1000; // 1 year
 
-export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bucketName?: string; gcsPrefix?: string }): DataStore {
+export function createDataStore(options?: {
+  cacheDir?: string;
+  gcs?: Storage;
+  bucketName?: string;
+  explicitBucket?: boolean;
+  gcsPrefix?: string;
+}): DataStore {
   const cache = new Map<string, CacheEntry<any>>();
-  const cacheDir = options?.cacheDir || path.join(__dirname, '..', '.cache');
+  const writeLocks = new Map<string, Promise<unknown>>();
+  const cacheDir = path.resolve(options?.cacheDir || path.join(__dirname, '..', '.cache'));
   const gcs = options?.gcs;
-  let configuredBucketName = options?.bucketName || '';
+  let configuredBucketName = (options?.bucketName || '').trim();
+  const explicitBucket = Boolean(options?.explicitBucket && configuredBucketName);
   let gcsPrefix = options?.gcsPrefix || '';
 
   let bucketResolved = false;
@@ -66,6 +120,56 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
   let lastGcsSyncAt: string | null = null;
   let lastGcsError: string | null = null;
   let gcsConnected = false;
+
+  async function withKeyWriteLock<R>(key: string, fn: () => Promise<R>): Promise<R> {
+    const previous = writeLocks.get(key) || Promise.resolve();
+    let releaseCurrent!: () => void;
+    const current = new Promise<void>(resolve => {
+      releaseCurrent = resolve;
+    });
+    const chained = previous.then(() => current);
+    writeLocks.set(key, chained);
+
+    await previous;
+    try {
+      return await fn();
+    } finally {
+      releaseCurrent();
+      if (writeLocks.get(key) === chained) {
+        writeLocks.delete(key);
+      }
+    }
+  }
+
+  function resolveSafeCacheFilePath(key: string): string {
+    if (!isValidDataStoreKey(key)) {
+      throw new Error(`Invalid DataStore key: "${String(key).slice(0, 64)}"`);
+    }
+    const fileName = key.endsWith('.json') ? key : `${key}.json`;
+    const resolved = path.resolve(cacheDir, fileName);
+    if (!resolved.startsWith(cacheDir + path.sep)) {
+      throw new Error(`DataStore path traversal blocked for key: "${key}"`);
+    }
+    return resolved;
+  }
+
+  function writeDiskAtomic(cacheFilePath: string, dataStr: string): void {
+    if (!fs.existsSync(cacheDir)) {
+      fs.mkdirSync(cacheDir, { recursive: true });
+    }
+    const tmpFilePath = `${cacheFilePath}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+    try {
+      fs.writeFileSync(tmpFilePath, dataStr, 'utf-8');
+      fs.renameSync(tmpFilePath, cacheFilePath);
+    } catch (err) {
+      try {
+        if (fs.existsSync(tmpFilePath)) fs.unlinkSync(tmpFilePath);
+      } catch {
+        // Ignore cleanup errors
+      }
+      throw err;
+    }
+  }
 
   // Ensure cache directory exists
   try {
@@ -94,26 +198,32 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
               console.log(`[DataStore] Connected to GCS bucket: ${configuredBucketName}`);
               return configuredBucketName;
             }
+            if (explicitBucket) {
+              lastGcsError = `Configured GCS_BUCKET "${configuredBucketName}" does not exist`;
+              console.error(`[DataStore] ${lastGcsError} — refusing to fall back to unrelated project buckets`);
+              return null;
+            }
           } catch (existsErr: any) {
-            // In unit tests with mock gcs or restricted permissions, exists() might not be mocked or might fail
-            if (typeof gcs.getBuckets !== 'function') {
+            // If GCS_BUCKET was explicitly configured (or in mock/restricted IAM without storage.buckets.get),
+            // trust the explicit bucket name instead of scanning unrelated project buckets.
+            if (explicitBucket || typeof gcs.getBuckets !== 'function') {
               bucketResolved = true;
               gcsConnected = true;
+              console.log(`[DataStore] Using configured GCS bucket directly: ${configuredBucketName}`);
               return configuredBucketName;
             }
             console.warn(`[DataStore] Bucket ${configuredBucketName} check failed: ${existsErr.message}`);
           }
         }
 
-        // 2. Discover existing buckets in the GCP project (e.g. run-sources-*, firebasestorage, etc.)
-        if (typeof gcs.getBuckets === 'function') {
+        // 2. Discover existing dedicated app buckets in the GCP project (never blindly pick arbitrary buckets[0])
+        if (!explicitBucket && typeof gcs.getBuckets === 'function') {
           try {
             const [buckets] = await gcs.getBuckets();
             if (buckets && buckets.length > 0) {
               const preferred =
                 buckets.find(b => b.name.includes('pogo-tracker') || b.name.includes('pokego-event-tracker')) ||
-                buckets.find(b => b.name.includes('run-sources')) ||
-                buckets[0];
+                buckets.find(b => b.name.includes('run-sources'));
               if (preferred?.name) {
                 configuredBucketName = preferred.name;
                 // Use a clean prefix if sharing a project bucket like run-sources-*
@@ -133,7 +243,7 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
         }
 
         // 3. Attempt to create a dedicated bucket in europe-west3
-        if (typeof gcs.createBucket === 'function') {
+        if (!explicitBucket && typeof gcs.createBucket === 'function') {
           const fallbackBucketName = 'pokego-event-tracker-2026-data';
           try {
             await gcs.createBucket(fallbackBucketName, { location: 'EUROPE-WEST3' });
@@ -164,12 +274,16 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
   }
 
   function getGcsObjectPath(key: string): string {
+    if (!isValidDataStoreKey(key)) {
+      throw new Error(`Invalid DataStore key: "${String(key).slice(0, 64)}"`);
+    }
     const fileName = key.endsWith('.json') ? key : `${key}.json`;
     return `${gcsPrefix}${fileName}`;
   }
 
   return {
     async get<T>(key: string, getOptions?: DataStoreOptions): Promise<T | null> {
+      const cacheFilePath = resolveSafeCacheFilePath(key);
       const ttlMs = getOptions?.ttlMs ?? 0;
       const swr = getOptions?.swr ?? false;
       const defaultValue = getOptions?.defaultValue ?? null;
@@ -199,9 +313,10 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
               lastGcsError = null;
 
               try {
-                const cacheFilePath = path.join(cacheDir, `${key}.json`);
-                fs.writeFileSync(cacheFilePath, JSON.stringify(data, null, 2), 'utf-8');
-              } catch {}
+                writeDiskAtomic(cacheFilePath, JSON.stringify(data));
+              } catch {
+                // Ignore local cache sync errors
+              }
 
               return data;
             }
@@ -230,7 +345,6 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
       // 2. Try disk storage
       if (!isFresh || (data === null && swr)) {
         try {
-          const cacheFilePath = path.join(cacheDir, `${key}.json`);
           if (fs.existsSync(cacheFilePath)) {
             const stats = fs.statSync(cacheFilePath);
             const ageMs = now - stats.mtimeMs;
@@ -282,11 +396,12 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
                 gcsConnected = true;
                 lastGcsError = null;
                 
-                // Sync to disk
+                // Sync to disk atomically
                 try {
-                  const cacheFilePath = path.join(cacheDir, `${key}.json`);
-                  fs.writeFileSync(cacheFilePath, JSON.stringify(data, null, 2), 'utf-8');
-                } catch {}
+                  writeDiskAtomic(cacheFilePath, JSON.stringify(data));
+                } catch {
+                  // Ignore local cache sync errors
+                }
               }
             }
           } catch (err: any) {
@@ -304,85 +419,88 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
     },
 
     async set<T>(key: string, data: T, setOptions?: DataStoreOptions): Promise<boolean> {
+      const cacheFilePath = resolveSafeCacheFilePath(key);
       if (data === null || data === undefined) return false;
-      const ttlMs = setOptions?.ttlMs ?? PERMANENT_TTL_MS;
-      const now = Date.now();
 
-      // Empty array protection for scraper caches (user-managed data like friends_listings can legitimately become empty only via explicit delete)
-      if (key !== 'friends_listings' && Array.isArray(data) && data.length === 0) {
-        const existing = await this.get<any>(key, { swr: true, ttlMs: 0 });
-        if (existing && Array.isArray(existing) && existing.length > 0) {
-          return false; // Skip write
-        }
-      }
+      return withKeyWriteLock(key, async () => {
+        const ttlMs = setOptions?.ttlMs ?? PERMANENT_TTL_MS;
+        const now = Date.now();
 
-      // In-memory
-      cache.set(key, { data, expiry: now + ttlMs, setAt: now });
-      const dataStr = JSON.stringify(data, null, 2);
-
-      // GCS
-      let gcsSuccess = false;
-      if (gcs) {
-        const activeBucket = await resolveGcsBucketName();
-        if (activeBucket) {
-          try {
-            const bucket = gcs.bucket(activeBucket);
-            const file = bucket.file(getGcsObjectPath(key));
-            await file.save(dataStr, {
-              contentType: 'application/json',
-              resumable: false
-            });
-            gcsSuccess = true;
-            gcsConnected = true;
-            lastGcsSyncAt = new Date(now).toISOString();
-            lastGcsError = null;
-          } catch (err: any) {
-            lastGcsError = err.message;
-            console.error(`Failed to save to GCS for ${key}:`, err.message);
+        // Empty array protection for scraper caches (user-managed data like friends_listings can legitimately become empty only via explicit delete)
+        if (key !== 'friends_listings' && Array.isArray(data) && data.length === 0) {
+          const existing = await this.get<any>(key, { swr: true, ttlMs: 0 });
+          if (existing && Array.isArray(existing) && existing.length > 0) {
+            return false; // Skip write
           }
         }
-      }
 
-      // Disk (Atomic write)
-      try {
-        const cacheFilePath = path.join(cacheDir, `${key}.json`);
-        const tmpFilePath = `${cacheFilePath}.tmp`;
-        fs.writeFileSync(tmpFilePath, dataStr, 'utf-8');
-        fs.renameSync(tmpFilePath, cacheFilePath);
-        return gcsSuccess || true;
-      } catch (err) {
-        console.error(`Failed to write persistent cache for ${key}:`, err);
-        return gcsSuccess;
-      }
+        // In-memory
+        cache.set(key, { data, expiry: now + ttlMs, setAt: now });
+        const dataStr = JSON.stringify(data);
+
+        // GCS
+        let gcsSuccess = false;
+        if (gcs) {
+          const activeBucket = await resolveGcsBucketName();
+          if (activeBucket) {
+            try {
+              const bucket = gcs.bucket(activeBucket);
+              const file = bucket.file(getGcsObjectPath(key));
+              await file.save(dataStr, {
+                contentType: 'application/json',
+                resumable: false
+              });
+              gcsSuccess = true;
+              gcsConnected = true;
+              lastGcsSyncAt = new Date(now).toISOString();
+              lastGcsError = null;
+            } catch (err: any) {
+              lastGcsError = err.message;
+              console.error(`Failed to save to GCS for ${key}:`, err.message);
+            }
+          }
+        }
+
+        // Disk (Unique-tmp atomic write)
+        try {
+          writeDiskAtomic(cacheFilePath, dataStr);
+          return gcsSuccess || true;
+        } catch (err) {
+          console.error(`Failed to write persistent cache for ${key}:`, err);
+          return gcsSuccess;
+        }
+      });
     },
 
     async delete(key: string): Promise<void> {
-      cache.delete(key);
-      try {
-        const cacheFilePath = path.join(cacheDir, `${key}.json`);
-        if (fs.existsSync(cacheFilePath)) {
-          fs.unlinkSync(cacheFilePath);
+      const cacheFilePath = resolveSafeCacheFilePath(key);
+      return withKeyWriteLock(key, async () => {
+        cache.delete(key);
+        try {
+          if (fs.existsSync(cacheFilePath)) {
+            fs.unlinkSync(cacheFilePath);
+          }
+        } catch (err) {
+          console.error(`Failed to delete cache file for ${key}:`, err);
         }
-      } catch (err) {
-        console.error(`Failed to delete cache file for ${key}:`, err);
-      }
-      
-      if (gcs) {
-        const activeBucket = await resolveGcsBucketName();
-        if (activeBucket) {
-          try {
-            const bucket = gcs.bucket(activeBucket);
-            const file = bucket.file(getGcsObjectPath(key));
-            const [exists] = await file.exists();
-            if (exists) {
-              await file.delete();
+        
+        if (gcs) {
+          const activeBucket = await resolveGcsBucketName();
+          if (activeBucket) {
+            try {
+              const bucket = gcs.bucket(activeBucket);
+              const file = bucket.file(getGcsObjectPath(key));
+              const [exists] = await file.exists();
+              if (exists) {
+                await file.delete();
+              }
+            } catch (err: any) {
+              lastGcsError = err.message;
+              console.error(`Failed to delete from GCS for ${key}:`, err.message);
             }
-          } catch (err: any) {
-            lastGcsError = err.message;
-            console.error(`Failed to delete from GCS for ${key}:`, err.message);
           }
         }
-      }
+      });
     },
 
     keys(): string[] {
@@ -419,14 +537,16 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
           isExpired = now > entry.expiry;
         } else {
           try {
-            const cacheFilePath = path.join(cacheDir, `${key}.json`);
+            const cacheFilePath = resolveSafeCacheFilePath(key);
             if (fs.existsSync(cacheFilePath)) {
               const fileStats = fs.statSync(cacheFilePath);
               size = fileStats.size;
               ageMs = now - fileStats.mtimeMs;
               isExpired = false;
             }
-          } catch (e) {}
+          } catch {
+            // Skip unreadable/invalid disk key
+          }
         }
         
         statsList.push({
@@ -456,6 +576,9 @@ export function createDataStore(options?: { cacheDir?: string; gcs?: Storage; bu
       contentType: string,
       uploadOptions?: { cacheControl?: string; makePublic?: boolean }
     ): Promise<BinaryUploadResult> {
+      if (!isValidBinaryObjectPath(objectPath)) {
+        throw new Error(`Invalid binary object path: "${String(objectPath).slice(0, 64)}"`);
+      }
       const cleanPath = objectPath.replace(/^\/+/, '');
       const fullObjectPath = `${gcsPrefix}${cleanPath}`;
       if (!gcs) {
@@ -520,7 +643,9 @@ if (isCloudEnvironment) {
   }
 }
 
+const explicitGcsBucket = (process.env.GCS_BUCKET || '').trim();
 export const dataStore: DataStore = createDataStore({
   gcs: storageInstance,
-  bucketName: process.env.GCS_BUCKET || 'pokego-event-tracker-2026.appspot.com'
+  bucketName: explicitGcsBucket || 'pokego-event-tracker-2026.appspot.com',
+  explicitBucket: Boolean(explicitGcsBucket)
 });

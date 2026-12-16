@@ -1,10 +1,11 @@
 import crypto from 'crypto';
 import axios from 'axios';
-import { dataStore } from '../dataStore';
+import { dataStore, withResourceLock } from '../dataStore';
 import {
   type InventoryComboConfig,
   type InventoryComboRuleMode,
   runInventoryComboVerification,
+  validateOcrImageBuffer,
 } from './contestOcrService';
 
 export type { InventoryComboConfig, InventoryComboRuleMode };
@@ -140,6 +141,7 @@ export interface ContestEntry {
   ocrResult?: ContestEntryOcrMeta;
   // Stats Delta fields (no screenshots!)
   statsPhase?: 'baseline_only' | 'completed';
+  submissionToken?: string;
   baselineValues?: Record<string, number>;
   baselineSubmittedAt?: string;
   finalValues?: Record<string, number>;
@@ -174,15 +176,45 @@ const AUTO_PROD_SYNC_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes
 let lastAutoProdSyncAttemptAt = 0;
 let inFlightAutoProdSync: Promise<void> | null = null;
 
-// Default fallback credentials (overridable via CONTEST_ADMIN_USERS or CONTEST_ADMIN_USERNAME + CONTEST_ADMIN_PASSWORD)
+// Dev-only fallback credentials (strictly disabled in production; use CONTEST_ADMIN_USERS in Cloud Run Secret Manager)
 const DEFAULT_CONTEST_USERNAME = 'admin';
 const DEFAULT_CONTEST_PASSWORD_HASH =
   '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
+const EPHEMERAL_DEV_CONTEST_SECRET = crypto.randomBytes(32).toString('hex');
 const CONTEST_TOKEN_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
 const MAX_IMAGE_DATA_URL_LENGTH = 700_000; // ~520KB binary
+const MAX_REVOKED_CONTEST_TOKENS = 5000;
 
-const activeContestTokens = new Set<string>();
+// Bounded revocation denylist: sha256(token) -> expiresAt timestamp (ms)
+const revokedContestTokens = new Map<string, number>();
 const inFlightInventorySubmissions = new Set<string>();
+
+export class StatsDeltaOwnershipError extends Error {
+  public readonly statusCode = 403;
+  constructor(
+    message = 'Chybí nebo nesouhlasí ověřovací kód (submissionToken) z 1. fáze pro dokončení 2. fáze.'
+  ) {
+    super(message);
+    this.name = 'StatsDeltaOwnershipError';
+  }
+}
+
+function isProductionRuntime(): boolean {
+  return process.env.NODE_ENV === 'production' || Boolean(process.env.K_SERVICE);
+}
+
+function pruneRevokedContestTokens(now = Date.now()): void {
+  for (const [tokenHash, expiresAt] of revokedContestTokens) {
+    if (expiresAt <= now) {
+      revokedContestTokens.delete(tokenHash);
+    }
+  }
+  while (revokedContestTokens.size > MAX_REVOKED_CONTEST_TOKENS) {
+    const oldestKey = revokedContestTokens.keys().next().value;
+    if (oldestKey === undefined) break;
+    revokedContestTokens.delete(oldestKey);
+  }
+}
 
 export const DEFAULT_STATS_METRICS: StatsMetricConfig[] = [
   {
@@ -246,13 +278,15 @@ function sha256Hex(value: string): string {
 }
 
 function timingSafeHexEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+  const aHash = crypto.createHash('sha256').update(a, 'utf8').digest();
+  const bHash = crypto.createHash('sha256').update(b, 'utf8').digest();
+  return crypto.timingSafeEqual(aHash, bHash);
 }
 
 interface ContestAccount {
   username: string;
   passwordHash: string;
+  isDevFallback?: boolean;
 }
 
 function getConfiguredContestAccounts(): ContestAccount[] {
@@ -311,11 +345,13 @@ function getConfiguredContestAccounts(): ContestAccount[] {
     }
   }
 
-  if (accounts.size === 0) {
+  // Fail closed in production when neither CONTEST_ADMIN_USERS nor CONTEST_ADMIN_PASSWORD is set
+  if (accounts.size === 0 && !isProductionRuntime()) {
     const fallbackUser = (process.env.CONTEST_ADMIN_USERNAME || DEFAULT_CONTEST_USERNAME).trim();
     accounts.set(fallbackUser.toLowerCase(), {
       username: fallbackUser,
       passwordHash: DEFAULT_CONTEST_PASSWORD_HASH,
+      isDevFallback: true,
     });
   }
 
@@ -323,7 +359,14 @@ function getConfiguredContestAccounts(): ContestAccount[] {
 }
 
 function getContestHmacSecretForAccount(account: ContestAccount): string {
-  return `contest-admin-v2:${account.username.toLowerCase()}:${account.passwordHash}`;
+  const configuredTokenSecret = (process.env.CONTEST_TOKEN_SECRET || '').trim();
+  if (configuredTokenSecret) {
+    return `contest-admin-v3:${configuredTokenSecret}:${account.username.toLowerCase()}:${account.passwordHash}`;
+  }
+  if (account.isDevFallback) {
+    return `contest-admin-dev:${EPHEMERAL_DEV_CONTEST_SECRET}:${account.username.toLowerCase()}:${account.passwordHash}`;
+  }
+  return `contest-admin-v3:env:${account.username.toLowerCase()}:${account.passwordHash}`;
 }
 
 export function verifyContestCredentials(username: string, password: string): boolean {
@@ -366,19 +409,27 @@ export function issueContestAdminToken(username: string): string {
     .update(payload)
     .digest('hex');
   const token = `${payload}.${signature}`;
-  activeContestTokens.add(token);
   return token;
 }
 
 export function isValidContestAdminToken(token: string): boolean {
   if (!token || typeof token !== 'string') return false;
+  const now = Date.now();
+  const tokenDigest = sha256Hex(token);
+  const revokedUntil = revokedContestTokens.get(tokenDigest);
+  if (revokedUntil !== undefined) {
+    if (revokedUntil > now) return false;
+    revokedContestTokens.delete(tokenDigest);
+  }
+
   const parts = token.split('.');
   if (parts.length !== 4 || parts[0] !== 'contest') return false;
 
   const [, timestampStr, userHash, signature] = parts;
+  if (!/^\d{10,16}$/.test(timestampStr)) return false;
   const timestamp = parseInt(timestampStr, 10);
   if (isNaN(timestamp)) return false;
-  const age = Date.now() - timestamp;
+  const age = now - timestamp;
   if (age < -60_000 || age > CONTEST_TOKEN_TTL_MS) return false;
 
   const payload = `contest.${timestampStr}.${userHash}`;
@@ -402,7 +453,18 @@ export function isValidContestAdminToken(token: string): boolean {
 }
 
 export function revokeContestAdminToken(token: string): void {
-  activeContestTokens.delete(token);
+  if (!token || typeof token !== 'string') return;
+  const now = Date.now();
+  let expiresAt = now + CONTEST_TOKEN_TTL_MS;
+  const parts = token.split('.');
+  if (parts.length === 4 && /^\d{10,16}$/.test(parts[1])) {
+    const issuedAt = parseInt(parts[1], 10);
+    if (!isNaN(issuedAt)) {
+      expiresAt = Math.max(now + 60_000, issuedAt + CONTEST_TOKEN_TTL_MS);
+    }
+  }
+  revokedContestTokens.set(sha256Hex(token), expiresAt);
+  pruneRevokedContestTokens(now);
 }
 
 export function slugifyContestTitle(input: string): string {
@@ -433,13 +495,13 @@ function sanitizeStringArray(value: unknown, maxItems: number, maxItemLen: numbe
 function sanitizeSafeDataImage(raw: unknown): string {
   if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
-  if (
-    trimmed.length <= MAX_IMAGE_DATA_URL_LENGTH &&
-    /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)
-  ) {
-    return trimmed;
-  }
-  return '';
+  if (trimmed.length > MAX_IMAGE_DATA_URL_LENGTH) return '';
+  const match = trimmed.match(/^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/i);
+  if (!match) return '';
+  const buffer = Buffer.from(match[2], 'base64');
+  const checked = validateOcrImageBuffer(buffer, match[1].toLowerCase());
+  if (!checked.valid) return '';
+  return trimmed;
 }
 
 function sanitizeMotif(raw: any): ContestMotif {
@@ -1231,204 +1293,240 @@ export async function submitStatsDeltaBaseline(
     values?: Record<string, number | string>;
   }
 ): Promise<ContestEntry> {
-  const state = await loadContestStore({ forceCloud: true });
-  const contest = state.contests.find((c) => c.id === contestId);
-  if (!contest) {
-    throw new Error('Soutěž nebyla nalezena.');
-  }
-  if (contest.contestType !== 'stats_delta' || !contest.statsDeltaConfig) {
-    throw new Error('Tato soutěž není typu Statistiky trenéra.');
-  }
-  if (contest.status !== 'active') {
-    throw new Error('Tato soutěž momentálně neprobíhá.');
-  }
-
-  const now = Date.now();
-  const phase1DeadlineStr = contest.startDate || contest.statsDeltaConfig.baselineDeadline;
-  if (phase1DeadlineStr) {
-    const deadlineMs = Date.parse(phase1DeadlineStr);
-    if (!isNaN(deadlineMs) && now > deadlineMs) {
-      throw new Error('Čas pro zadání 1. fáze (počátečních statistik) již vypršel.');
+  return withResourceLock(CONTESTS_STORE_KEY, async () => {
+    const state = await loadContestStore({ forceCloud: true });
+    const contest = state.contests.find((c) => c.id === contestId);
+    if (!contest) {
+      throw new Error('Soutěž nebyla nalezena.');
     }
-  }
-  if (contest.endDate) {
-    const endMs = Date.parse(contest.endDate);
-    if (!isNaN(endMs) && now > endMs) {
-      throw new Error('Čas pro zadání počátečních statistik již vypršel.');
+    if (contest.contestType !== 'stats_delta' || !contest.statsDeltaConfig) {
+      throw new Error('Tato soutěž není typu Statistiky trenéra.');
     }
-  }
+    if (contest.status !== 'active') {
+      throw new Error('Tato soutěž momentálně neprobíhá.');
+    }
 
-  const trainerName = sanitizeString(payload.trainerName, 40);
-  if (trainerName.length < 2) {
-    throw new Error('Zadej prosím své trenérské jméno o délce alespoň 2 znaky.');
-  }
+    const now = Date.now();
+    const phase1DeadlineStr = contest.startDate || contest.statsDeltaConfig.baselineDeadline;
+    if (phase1DeadlineStr) {
+      const deadlineMs = Date.parse(phase1DeadlineStr);
+      if (!isNaN(deadlineMs) && now > deadlineMs) {
+        throw new Error('Čas pro zadání 1. fáze (počátečních statistik) již vypršel.');
+      }
+    }
+    if (contest.endDate) {
+      const endMs = Date.parse(contest.endDate);
+      if (!isNaN(endMs) && now > endMs) {
+        throw new Error('Čas pro zadání počátečních statistik již vypršel.');
+      }
+    }
 
-  const contact = sanitizeString(payload.contact, 120);
-  if (contest.requireContact && !contact) {
-    throw new Error('Vyplň prosím kontakt pro předání výhry.');
-  }
+    const trainerName = sanitizeString(payload.trainerName, 40);
+    if (trainerName.length < 2) {
+      throw new Error('Zadej prosím své trenérské jméno o délce alespoň 2 znaky.');
+    }
 
-  const normalizedName = trainerName.toLowerCase();
-  const existing = state.entries.find(
-    (e) => e.contestId === contestId && e.trainerName.trim().toLowerCase() === normalizedName
-  );
-  if (existing) {
-    throw new Error(
-      `Trenér „${trainerName}“ už má počáteční statistiky zapsané. Pokračuj ve 2. fázi pro zadání finálního stavu.`
+    const contact = sanitizeString(payload.contact, 120);
+    if (contest.requireContact && !contact) {
+      throw new Error('Vyplň prosím kontakt pro předání výhry.');
+    }
+
+    const normalizedName = trainerName.toLowerCase();
+    const existing = state.entries.find(
+      (e) => e.contestId === contestId && e.trainerName.trim().toLowerCase() === normalizedName
     );
-  }
-
-  const enabledMetrics = contest.statsDeltaConfig.metrics.filter((m) => m.enabled);
-  if (enabledMetrics.length === 0) {
-    throw new Error('Soutěž nemá nastavenou žádnou sledovanou statistiku.');
-  }
-
-  const baselineValues: Record<string, number> = {};
-  for (const metric of enabledMetrics) {
-    const rawVal = payload.values?.[metric.id];
-    const parsed = typeof rawVal === 'string' ? Number(rawVal.replace(/\s+/g, '').replace(',', '.')) : Number(rawVal);
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      throw new Error(`Zadej platnou nezápornou hodnotu pro „${metric.label}“.`);
+    if (existing) {
+      throw new Error(
+        `Trenér „${trainerName}“ už má počáteční statistiky zapsané. Pokračuj ve 2. fázi pro zadání finálního stavu.`
+      );
     }
-    baselineValues[metric.id] = metric.allowDecimal ? Math.round(parsed * 100) / 100 : Math.round(parsed);
-  }
 
-  const rawCode = sanitizeString(payload.trainerCode, 24).replace(/\D/g, '');
-  const formattedCode =
-    rawCode.length === 12 ? rawCode.replace(/(\d{4})(?=\d)/g, '$1 ').trim() : undefined;
+    const enabledMetrics = contest.statsDeltaConfig.metrics.filter((m) => m.enabled);
+    if (enabledMetrics.length === 0) {
+      throw new Error('Soutěž nemá nastavenou žádnou sledovanou statistiku.');
+    }
 
-  const nowIso = new Date().toISOString();
-  const entry: ContestEntry = {
-    id: `entry-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
-    contestId,
-    trainerName,
-    trainerCode: formattedCode,
-    contact: contact || undefined,
-    createdAt: nowIso,
-    status: 'pending_review',
-    statusReason: 'Start zapsán – čeká se na zadání finálních statistik.',
-    statsPhase: 'baseline_only',
-    baselineValues,
-    baselineSubmittedAt: nowIso,
-  };
+    const baselineValues: Record<string, number> = {};
+    for (const metric of enabledMetrics) {
+      const rawVal = payload.values?.[metric.id];
+      const parsed = typeof rawVal === 'string' ? Number(rawVal.replace(/\s+/g, '').replace(',', '.')) : Number(rawVal);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        throw new Error(`Zadej platnou nezápornou hodnotu pro „${metric.label}“.`);
+      }
+      baselineValues[metric.id] = metric.allowDecimal ? Math.round(parsed * 100) / 100 : Math.round(parsed);
+    }
 
-  state.entries.unshift(entry);
-  await saveContestStore(state);
-  return entry;
+    const rawCode = sanitizeString(payload.trainerCode, 24).replace(/\D/g, '');
+    const formattedCode =
+      rawCode.length === 12 ? rawCode.replace(/(\d{4})(?=\d)/g, '$1 ').trim() : undefined;
+
+    const nowIso = new Date().toISOString();
+    const submissionToken = crypto.randomBytes(16).toString('hex');
+    const entry: ContestEntry = {
+      id: `entry-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      contestId,
+      trainerName,
+      trainerCode: formattedCode,
+      contact: contact || undefined,
+      createdAt: nowIso,
+      status: 'pending_review',
+      statusReason: 'Start zapsán – čeká se na zadání finálních statistik.',
+      statsPhase: 'baseline_only',
+      submissionToken,
+      baselineValues,
+      baselineSubmittedAt: nowIso,
+    };
+
+    state.entries.unshift(entry);
+    await saveContestStore(state);
+    return entry;
+  });
 }
 
 /**
- * Template 2 (Phase 2): Stats Delta Final — paired case-insensitively by trainerName, NO screenshot.
+ * Template 2 (Phase 2): Stats Delta Final — paired case-insensitively by trainerName + ownership verification, NO screenshot.
  */
 export async function submitStatsDeltaFinal(
   contestId: string,
   payload: {
     trainerName?: string;
+    submissionToken?: string;
+    trainerCode?: string;
+    contact?: string;
     values?: Record<string, number | string>;
   }
 ): Promise<ContestEntry> {
-  const state = await loadContestStore({ forceCloud: true });
-  const contest = state.contests.find((c) => c.id === contestId);
-  if (!contest) {
-    throw new Error('Soutěž nebyla nalezena.');
-  }
-  if (contest.contestType !== 'stats_delta' || !contest.statsDeltaConfig) {
-    throw new Error('Tato soutěž není typu Statistiky trenéra.');
-  }
-  if (contest.status !== 'active') {
-    throw new Error('Tato soutěž momentálně neprobíhá.');
-  }
-
-  const now = Date.now();
-  if (contest.endDate) {
-    const endMs = Date.parse(contest.endDate);
-    if (!isNaN(endMs) && now > endMs) {
-      throw new Error('Čas pro odevzdání finálních statistik již vypršel.');
+  return withResourceLock(CONTESTS_STORE_KEY, async () => {
+    const state = await loadContestStore({ forceCloud: true });
+    const contest = state.contests.find((c) => c.id === contestId);
+    if (!contest) {
+      throw new Error('Soutěž nebyla nalezena.');
     }
-  }
+    if (contest.contestType !== 'stats_delta' || !contest.statsDeltaConfig) {
+      throw new Error('Tato soutěž není typu Statistiky trenéra.');
+    }
+    if (contest.status !== 'active') {
+      throw new Error('Tato soutěž momentálně neprobíhá.');
+    }
 
-  const trainerName = sanitizeString(payload.trainerName, 40);
-  if (trainerName.length < 2) {
-    throw new Error('Zadej prosím své trenérské jméno.');
-  }
+    const now = Date.now();
+    if (contest.endDate) {
+      const endMs = Date.parse(contest.endDate);
+      if (!isNaN(endMs) && now > endMs) {
+        throw new Error('Čas pro odevzdání finálních statistik již vypršel.');
+      }
+    }
 
-  const normalizedName = trainerName.toLowerCase();
-  const entryIdx = state.entries.findIndex(
-    (e) => e.contestId === contestId && e.trainerName.trim().toLowerCase() === normalizedName
-  );
-  if (entryIdx < 0) {
-    throw new Error(
-      `Pro trenéra „${trainerName}“ nebyl nalezen počáteční záznam z 1. fáze. Zkontroluj překlepy ve jméně.`
+    const trainerName = sanitizeString(payload.trainerName, 40);
+    if (trainerName.length < 2) {
+      throw new Error('Zadej prosím své trenérské jméno.');
+    }
+
+    const normalizedName = trainerName.toLowerCase();
+    const entryIdx = state.entries.findIndex(
+      (e) => e.contestId === contestId && e.trainerName.trim().toLowerCase() === normalizedName
     );
-  }
-
-  const entry = state.entries[entryIdx];
-  if (entry.statsPhase === 'completed') {
-    throw new Error(
-      `Finální statistiky pro trenéra „${entry.trainerName}“ už byly odevzdány a jsou uzamčeny.`
-    );
-  }
-
-  const enabledMetrics = contest.statsDeltaConfig.metrics.filter((m) => m.enabled);
-  const finalValues: Record<string, number> = {};
-  const deltas: Record<string, number> = {};
-  const metMetrics: string[] = [];
-  const failedMetrics: string[] = [];
-
-  for (const metric of enabledMetrics) {
-    const startVal = entry.baselineValues?.[metric.id];
-    if (typeof startVal !== 'number') {
-      throw new Error(`Chybí počáteční hodnota pro „${metric.label}“.`);
-    }
-    const rawVal = payload.values?.[metric.id];
-    const parsed = typeof rawVal === 'string' ? Number(rawVal.replace(/\s+/g, '').replace(',', '.')) : Number(rawVal);
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      throw new Error(`Zadej platnou nezápornou hodnotu pro „${metric.label}“.`);
-    }
-    const finalVal = metric.allowDecimal ? Math.round(parsed * 100) / 100 : Math.round(parsed);
-    const delta = Math.round((finalVal - startVal) * 100) / 100;
-
-    if (delta < 0) {
+    if (entryIdx < 0) {
       throw new Error(
-        `Chyba zadání: finální hodnota u „${metric.label}“ je nižší než startovní.`
+        `Pro trenéra „${trainerName}“ nebyl nalezen počáteční záznam z 1. fáze. Zkontroluj překlepy ve jméně.`
       );
     }
 
-    finalValues[metric.id] = finalVal;
-    deltas[metric.id] = delta;
-
-    if (delta >= metric.threshold) {
-      metMetrics.push(metric.id);
-    } else {
-      failedMetrics.push(metric.id);
+    const entry = state.entries[entryIdx];
+    if (entry.statsPhase === 'completed') {
+      throw new Error(
+        `Finální statistiky pro trenéra „${entry.trainerName}“ už byly odevzdány a jsou uzamčeny.`
+      );
     }
-  }
 
-  const requiredCount =
-    contest.statsDeltaConfig.matchMode === 'min_count'
-      ? Math.max(1, Math.min(enabledMetrics.length, contest.statsDeltaConfig.minMetricsRequired || 1))
-      : enabledMetrics.length;
+    // Ownership verification: require matching submissionToken whenever issued on Phase 1
+    // (or matching private trainerCode/contact fallback when provided for cross-device recovery)
+    if (entry.submissionToken) {
+      const providedToken = typeof payload.submissionToken === 'string' ? payload.submissionToken.trim() : '';
+      const tokenMatches = Boolean(providedToken && timingSafeHexEqual(providedToken, entry.submissionToken));
 
-  const qualified = metMetrics.length >= requiredCount;
-  const nowIso = new Date().toISOString();
+      const rawProvidedCode = sanitizeString(payload.trainerCode, 24).replace(/\D/g, '');
+      const storedDigits = (entry.trainerCode || '').replace(/\D/g, '');
+      const codeMatches = Boolean(
+        rawProvidedCode.length === 12 &&
+          storedDigits.length === 12 &&
+          timingSafeHexEqual(rawProvidedCode, storedDigits)
+      );
 
-  const updatedEntry: ContestEntry = {
-    ...entry,
-    statsPhase: 'completed',
-    finalValues,
-    finalSubmittedAt: nowIso,
-    deltas,
-    metMetrics,
-    failedMetrics,
-    status: qualified ? 'approved' : 'rejected',
-    statusReason: qualified
-      ? `Splněno ${metMetrics.length} z ${enabledMetrics.length} statistik – automaticky zařazeno do slosování!`
-      : `Nesplněno: splněno ${metMetrics.length} z požadovaných ${requiredCount} statistik.`,
-  };
+      const providedContact = sanitizeString(payload.contact, 120).toLowerCase();
+      const storedContact = (entry.contact || '').trim().toLowerCase();
+      const contactMatches = Boolean(
+        providedContact.length >= 3 &&
+          storedContact.length >= 3 &&
+          timingSafeHexEqual(providedContact, storedContact)
+      );
 
-  state.entries[entryIdx] = updatedEntry;
-  await saveContestStore(state);
-  return updatedEntry;
+      if (!tokenMatches && !codeMatches && !contactMatches) {
+        throw new StatsDeltaOwnershipError();
+      }
+    }
+
+    const enabledMetrics = contest.statsDeltaConfig.metrics.filter((m) => m.enabled);
+    const finalValues: Record<string, number> = {};
+    const deltas: Record<string, number> = {};
+    const metMetrics: string[] = [];
+    const failedMetrics: string[] = [];
+
+    for (const metric of enabledMetrics) {
+      const startVal = entry.baselineValues?.[metric.id];
+      if (typeof startVal !== 'number') {
+        throw new Error(`Chybí počáteční hodnota pro „${metric.label}“.`);
+      }
+      const rawVal = payload.values?.[metric.id];
+      const parsed = typeof rawVal === 'string' ? Number(rawVal.replace(/\s+/g, '').replace(',', '.')) : Number(rawVal);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        throw new Error(`Zadej platnou nezápornou hodnotu pro „${metric.label}“.`);
+      }
+      const finalVal = metric.allowDecimal ? Math.round(parsed * 100) / 100 : Math.round(parsed);
+      const delta = Math.round((finalVal - startVal) * 100) / 100;
+
+      if (delta < 0) {
+        throw new Error(
+          `Chyba zadání: finální hodnota u „${metric.label}“ je nižší než startovní.`
+        );
+      }
+
+      finalValues[metric.id] = finalVal;
+      deltas[metric.id] = delta;
+
+      if (delta >= metric.threshold) {
+        metMetrics.push(metric.id);
+      } else {
+        failedMetrics.push(metric.id);
+      }
+    }
+
+    const requiredCount =
+      contest.statsDeltaConfig.matchMode === 'min_count'
+        ? Math.max(1, Math.min(enabledMetrics.length, contest.statsDeltaConfig.minMetricsRequired || 1))
+        : enabledMetrics.length;
+
+    const qualified = metMetrics.length >= requiredCount;
+    const nowIso = new Date().toISOString();
+
+    const updatedEntry: ContestEntry = {
+      ...entry,
+      statsPhase: 'completed',
+      finalValues,
+      finalSubmittedAt: nowIso,
+      deltas,
+      metMetrics,
+      failedMetrics,
+      status: qualified ? 'approved' : 'rejected',
+      statusReason: qualified
+        ? `Splněno ${metMetrics.length} z ${enabledMetrics.length} statistik – automaticky zařazeno do slosování!`
+        : `Nesplněno: splněno ${metMetrics.length} z požadovaných ${requiredCount} statistik.`,
+    };
+
+    state.entries[entryIdx] = updatedEntry;
+    await saveContestStore(state);
+    return updatedEntry;
+  });
 }
 
 /**

@@ -1,4 +1,4 @@
-import { dataStore } from './dataStore';
+import { dataStore, withResourceLock } from './dataStore';
 import { GUIDES_DATA, GuideArticle, GuideSection } from './data/defaultGuidesData';
 import type { CustomCostumeEntry } from './assets/assetResolver';
 import type { RaidTier } from './types';
@@ -201,6 +201,20 @@ export interface FriendListing {
 import crypto from 'crypto';
 import { SEED_COMMUNITY_FRIENDS } from './data/seedFriends';
 
+export class FriendListingOwnershipError extends Error {
+  public readonly statusCode = 403;
+  constructor(message = 'This trainer code is already registered. A valid owner token is required to update it.') {
+    super(message);
+    this.name = 'FriendListingOwnershipError';
+  }
+}
+
+function timingSafeTokenEqual(a: string, b: string): boolean {
+  const aHash = crypto.createHash('sha256').update(a, 'utf8').digest();
+  const bHash = crypto.createHash('sha256').update(b, 'utf8').digest();
+  return crypto.timingSafeEqual(aHash, bHash);
+}
+
 export function mergeFriendListings(...lists: (FriendListing[] | null | undefined)[]): FriendListing[] {
   const map = new Map<string, FriendListing>();
 
@@ -272,38 +286,48 @@ export async function addFriendListing(data: {
   note?: string;
   ownerToken?: string;
 }): Promise<FriendListing | null> {
-  const now = Date.now();
   const cleanDigits = data.trainerCode.replace(/\D/g, '');
   if (cleanDigits.length !== 12) {
     return null;
   }
   const cleanCode = cleanDigits.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
 
-  // Always read & merge with cloud before writing so cold-started instances never overwrite existing listings
-  const currentList = await loadFriendListings({ forceCloud: true, includeOwnerTokens: true });
-  const existing = currentList.find(item => item.trainerCode.replace(/\D/g, '') === cleanDigits);
+  return withResourceLock('friends_listings', async () => {
+    const now = Date.now();
+    // Always read & merge with cloud before writing so cold-started instances never overwrite existing listings
+    const currentList = await loadFriendListings({ forceCloud: true, includeOwnerTokens: true });
+    const existing = currentList.find(item => item.trainerCode.replace(/\D/g, '') === cleanDigits);
+    const providedToken = typeof data.ownerToken === 'string' ? data.ownerToken.trim() : '';
 
-  const effectiveOwnerToken =
-    existing?.ownerToken ||
-    (data.ownerToken && data.ownerToken.trim().length >= 8 ? data.ownerToken.trim() : crypto.randomBytes(16).toString('hex'));
+    if (existing) {
+      // Never allow overwriting an existing listing without proving ownership via matching ownerToken
+      if (!existing.ownerToken || !providedToken || !timingSafeTokenEqual(providedToken, existing.ownerToken)) {
+        throw new FriendListingOwnershipError();
+      }
+    }
 
-  const newListing: FriendListing = {
-    id: existing?.id || `trainer-${now}-${crypto.randomBytes(4).toString('hex')}`,
-    trainerCode: cleanCode,
-    trainerName: (data.trainerName || 'Trainer').trim().substring(0, 30),
-    vivillonPattern: (data.vivillonPattern || 'continental').toLowerCase().trim(),
-    team: data.team || 'any',
-    purpose: data.purpose || 'all',
-    country: (data.country || '').trim().substring(0, 50),
-    note: (data.note || '').trim().substring(0, 150),
-    createdAt: now,
-    expiresAt: 0, // Permanent — no automatic expiration
-    ownerToken: effectiveOwnerToken
-  };
+    const effectiveOwnerToken =
+      existing?.ownerToken ||
+      (providedToken.length >= 8 ? providedToken : crypto.randomBytes(16).toString('hex'));
 
-  const merged = mergeFriendListings([newListing], currentList);
-  await saveFriendListings(merged);
-  return newListing;
+    const newListing: FriendListing = {
+      id: existing?.id || `trainer-${now}-${crypto.randomBytes(4).toString('hex')}`,
+      trainerCode: cleanCode,
+      trainerName: (data.trainerName || 'Trainer').trim().substring(0, 30),
+      vivillonPattern: (data.vivillonPattern || 'continental').toLowerCase().trim(),
+      team: data.team || 'any',
+      purpose: data.purpose || 'all',
+      country: (data.country || '').trim().substring(0, 50),
+      note: (data.note || '').trim().substring(0, 150),
+      createdAt: now,
+      expiresAt: 0, // Permanent — no automatic expiration
+      ownerToken: effectiveOwnerToken
+    };
+
+    const merged = mergeFriendListings([newListing], currentList);
+    await saveFriendListings(merged);
+    return newListing;
+  });
 }
 
 export async function deleteFriendListing(
@@ -315,25 +339,28 @@ export async function deleteFriendListing(
     return false;
   }
 
-  const currentList = await loadFriendListings({ forceCloud: true, includeOwnerTokens: true });
-  const target = currentList.find(item => item.trainerCode.replace(/\D/g, '') === cleanDigits);
-  if (!target) {
-    return false;
-  }
-
-  // Enforce ownership check when options is passed and caller is not admin
-  if (options && !options.isAdmin) {
-    if (target.ownerToken && target.ownerToken !== options.ownerToken) {
+  return withResourceLock('friends_listings', async () => {
+    const currentList = await loadFriendListings({ forceCloud: true, includeOwnerTokens: true });
+    const target = currentList.find(item => item.trainerCode.replace(/\D/g, '') === cleanDigits);
+    if (!target) {
       return false;
     }
-  }
 
-  const filtered = currentList.filter(
-    item => item.trainerCode.replace(/\D/g, '') !== cleanDigits
-  );
+    // Enforce ownership check whenever caller is not admin (fail closed if target has no ownerToken)
+    if (!options?.isAdmin) {
+      const providedToken = typeof options?.ownerToken === 'string' ? options.ownerToken.trim() : '';
+      if (!target.ownerToken || !providedToken || !timingSafeTokenEqual(providedToken, target.ownerToken)) {
+        return false;
+      }
+    }
 
-  await saveFriendListings(filtered);
-  return true;
+    const filtered = currentList.filter(
+      item => item.trainerCode.replace(/\D/g, '') !== cleanDigits
+    );
+
+    await saveFriendListings(filtered);
+    return true;
+  });
 }
 
 export async function importFriendListings(

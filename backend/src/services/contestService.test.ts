@@ -227,16 +227,34 @@ describe('Contest Service', () => {
       });
       expect(ashBase.statsPhase).toBe('baseline_only');
       expect(ashBase.status).toBe('pending_review');
+      expect(ashBase.submissionToken).toBeTruthy();
 
-      await submitStatsDeltaBaseline(contest.id, {
+      const mistyBase = await submitStatsDeltaBaseline(contest.id, {
         trainerName: 'Misty',
         values: { distance_walked: 50, pokemon_caught: 500, custom_raids: 5 },
       });
+
+      // Missing or wrong submissionToken must be rejected (BE-009 takeover prevention)
+      await expect(
+        submitStatsDeltaFinal(contest.id, {
+          trainerName: 'ashketchum',
+          values: { distance_walked: 120, pokemon_caught: 1200, custom_raids: 20 },
+        })
+      ).rejects.toThrow('submissionToken');
+
+      await expect(
+        submitStatsDeltaFinal(contest.id, {
+          trainerName: 'ashketchum',
+          submissionToken: 'wrong-token-value',
+          values: { distance_walked: 120, pokemon_caught: 1200, custom_raids: 20 },
+        })
+      ).rejects.toThrow('submissionToken');
 
       // Negative delta is rejected without locking
       await expect(
         submitStatsDeltaFinal(contest.id, {
           trainerName: 'ashketchum', // case-insensitive!
+          submissionToken: ashBase.submissionToken,
           values: { distance_walked: 99, pokemon_caught: 1060, custom_raids: 14 },
         })
       ).rejects.toThrow('nižší než startovní');
@@ -244,6 +262,7 @@ describe('Contest Service', () => {
       // Ash qualifies (meets 2 of 3: pokemon_caught +60, custom_raids +4)
       const ashFinal = await submitStatsDeltaFinal(contest.id, {
         trainerName: 'ASHKETCHUM',
+        submissionToken: ashBase.submissionToken,
         values: { distance_walked: 102.0, pokemon_caught: 1060, custom_raids: 14 },
       });
       expect(ashFinal.status).toBe('approved');
@@ -254,6 +273,7 @@ describe('Contest Service', () => {
       await expect(
         submitStatsDeltaFinal(contest.id, {
           trainerName: 'AshKetchum',
+          submissionToken: ashBase.submissionToken,
           values: { distance_walked: 200, pokemon_caught: 2000, custom_raids: 50 },
         })
       ).rejects.toThrow('uzamčeny');
@@ -261,6 +281,7 @@ describe('Contest Service', () => {
       // Misty fails (meets only 1 of 3)
       const mistyFinal = await submitStatsDeltaFinal(contest.id, {
         trainerName: 'misty',
+        submissionToken: mistyBase.submissionToken,
         values: { distance_walked: 56, pokemon_caught: 510, custom_raids: 5 },
       });
       expect(mistyFinal.status).toBe('rejected');
@@ -306,7 +327,7 @@ describe('Contest Service', () => {
       });
 
       // Phase 1 succeeds before startDate
-      await submitStatsDeltaBaseline(statsContest.id, {
+      const brockBase = await submitStatsDeltaBaseline(statsContest.id, {
         trainerName: 'Brock',
         values: { pokemon_caught: 100 },
       });
@@ -331,6 +352,7 @@ describe('Contest Service', () => {
       // Phase 2 submission for Brock still succeeds before endDate
       const brockFinal = await submitStatsDeltaFinal(statsContest.id, {
         trainerName: 'Brock',
+        submissionToken: brockBase.submissionToken,
         values: { pokemon_caught: 120 },
       });
       expect(brockFinal.status).toBe('approved');

@@ -39,6 +39,63 @@ const ALLOWED_MIME_TO_EXT: Record<string, { contentType: ParsedImageDataUri['con
 
 export const SAFE_COSTUME_ASSET_FILENAME_RE = /^[0-9]+-[a-z0-9-]+(?:-shiny)?\.(?:png|webp|svg|jpg)$/;
 
+function decodeXmlEntitiesForInspection(input: string): string {
+  return input
+    .replace(/&#x([0-9a-f]+);?/gi, (_m, hex) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&#([0-9]+);?/g, (_m, dec) => {
+      const code = parseInt(dec, 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&colon;/gi, ':')
+    .replace(/&tab;|&newline;/gi, '');
+}
+
+function hasValidRasterMagicBytes(buffer: Buffer, ext: 'png' | 'webp' | 'jpg'): boolean {
+  if (ext === 'png') {
+    return (
+      buffer.length >= 8 &&
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47 &&
+      buffer[4] === 0x0d &&
+      buffer[5] === 0x0a &&
+      buffer[6] === 0x1a &&
+      buffer[7] === 0x0a
+    );
+  }
+  if (ext === 'jpg') {
+    return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (ext === 'webp') {
+    return (
+      buffer.length >= 12 &&
+      buffer.toString('ascii', 0, 4) === 'RIFF' &&
+      buffer.toString('ascii', 8, 12) === 'WEBP'
+    );
+  }
+  return false;
+}
+
+const UNSAFE_SVG_PATTERN =
+  /<\s*(?:script|foreignObject|iframe|object|embed|applet|animate|animateTransform|animateMotion|set|handler|use)\b|<!\s*(?:ENTITY|DOCTYPE)\b|(?:javascript|vbscript)\s*:|\b(?:xlink:)?href\s*=\s*["']?\s*(?:javascript|vbscript|data)\s*:|\bon[a-z]+\s*=/i;
+
+export function isSafeSvgMarkup(svgText: string): boolean {
+  if (!svgText || !/<\s*svg\b/i.test(svgText)) return false;
+  const decoded = decodeXmlEntitiesForInspection(svgText);
+  if (UNSAFE_SVG_PATTERN.test(svgText) || UNSAFE_SVG_PATTERN.test(decoded)) {
+    return false;
+  }
+  // Also reject any raw `data:` URI inside attribute values or CSS url(...)
+  if (/\b(?:src|href|xlink:href)\s*=\s*["']?\s*data\s*:/i.test(decoded) || /url\s*\(\s*["']?\s*(?:javascript|data)\s*:/i.test(decoded)) {
+    return false;
+  }
+  return true;
+}
+
 export function parseImageDataUri(dataUri: string): { valid: true; data: ParsedImageDataUri } | { valid: false; error: string } {
   if (!dataUri || typeof dataUri !== 'string') {
     return { valid: false, error: 'Invalid imageBase64 payload' };
@@ -62,9 +119,11 @@ export function parseImageDataUri(dataUri: string): { valid: true; data: ParsedI
   }
   if (mapping.ext === 'svg') {
     const svgText = buffer.toString('utf8');
-    if (/<script\b|javascript:|on\w+\s*=/i.test(svgText)) {
-      return { valid: false, error: 'SVG upload must not contain scripts or inline event handlers' };
+    if (!isSafeSvgMarkup(svgText)) {
+      return { valid: false, error: 'SVG upload must be safe markup without scripts, foreignObject, animations, use tags, external/data URIs, or inline event handlers' };
     }
+  } else if (!hasValidRasterMagicBytes(buffer, mapping.ext)) {
+    return { valid: false, error: `Uploaded ${mapping.ext.toUpperCase()} image failed magic-byte validation` };
   }
   return {
     valid: true,
@@ -249,9 +308,14 @@ export async function deleteCustomCostumeEntry(
   deps: Pick<CostumeRegistryDeps, 'loadCostumes' | 'saveCostumes'>
 ): Promise<
   | { ok: true; status: 200; deletedKey: string; costumes: Record<string, CustomCostumeEntry> }
-  | { ok: false; status: 404 | 500; error: string }
+  | { ok: false; status: 400 | 404 | 500; error: string }
 > {
-  const key = decodeURIComponent(rawKey || '').trim().toLowerCase();
+  let key = '';
+  try {
+    key = decodeURIComponent(rawKey || '').trim().toLowerCase();
+  } catch {
+    return { ok: false, status: 400, error: 'Invalid URL-encoded costume key' };
+  }
   const current = await deps.loadCostumes();
   if (!key || !current[key]) {
     return { ok: false, status: 404, error: `Costume override "${key}" not found` };

@@ -1,4 +1,10 @@
-import { getCustomCostumeOverride, isSafeCustomAssetUrl, resolvePokeApiId } from '../assets/assetResolver';
+import {
+  getCustomCostumeOverride,
+  getSpritesCdnBase,
+  isProhibitedAssetUrl,
+  isSafeCustomAssetUrl,
+  resolvePokeApiId,
+} from '../assets/assetResolver';
 import { getPvPokeGamemasterCache } from '../data/staticDatasetLoader';
 import type { SpecialEventDetails } from '../types';
 
@@ -116,13 +122,6 @@ export function resolveLocalItemIcon(rawName: string): string | null {
 
   return null;
 }
-
-const PROHIBITED_IMAGE_HOSTS = [
-  'leekduck.com',
-  'cdn.leekduck.com',
-  'pokemongohub.net',
-  'img.pokemondb.net'
-];
 
 interface SpeciesIndex {
   bySpeciesId: Map<string, GamemasterSpeciesEntry>;
@@ -418,10 +417,14 @@ export function deriveWeatherBoostsFromTypes(types: string[]): string[] {
   return Array.from(boosts);
 }
 
+function getArtworkBase(): string {
+  const base = getSpritesCdnBase();
+  return `${base}/pokemon/other/official-artwork`;
+}
+
 export function isProhibitedImageUrl(url?: string): boolean {
   if (!url) return true;
-  const lower = url.toLowerCase();
-  return PROHIBITED_IMAGE_HOSTS.some(host => lower.includes(host));
+  return isProhibitedAssetUrl(url);
 }
 
 interface CompiledSpeciesMatcher {
@@ -506,20 +509,22 @@ export function resolveCleanPokemonSprite(
     }
   }
 
+  const artworkBase = getArtworkBase();
+
   // 1. Form-aware PokeAPI ID resolution (Alolan/Galarian/Hisuian/Paldean/Mega/Primal/Origin/Therian/G-Max/Cosplay/Cap/Trim)
   const pokeApiId = resolvePokeApiId(pokemonName);
   if (pokeApiId) {
     return isShiny
-      ? `${POKEAPI_ARTWORK_BASE}/shiny/${pokeApiId}.png`
-      : `${POKEAPI_ARTWORK_BASE}/${pokeApiId}.png`;
+      ? `${artworkBase}/shiny/${pokeApiId}.png`
+      : `${artworkBase}/${pokeApiId}.png`;
   }
 
   // 2. PvPoke Gamemaster species lookup fallback (covers newer species not yet in pokedexMetaIndex)
   const species = lookupPokemonSpecies(pokemonName, { forCatchStats: true });
   if (species?.dex) {
     return isShiny
-      ? `${POKEAPI_ARTWORK_BASE}/shiny/${species.dex}.png`
-      : `${POKEAPI_ARTWORK_BASE}/${species.dex}.png`;
+      ? `${artworkBase}/shiny/${species.dex}.png`
+      : `${artworkBase}/${species.dex}.png`;
   }
 
   // 3. Descriptive encounter reward extraction (e.g. "Premium Battle Pass, Metagross encounter")
@@ -530,8 +535,8 @@ export function resolveCleanPokemonSprite(
       const mentionedId = resolvePokeApiId(mentioned[0]) || lookupPokemonSpecies(mentioned[0], { forCatchStats: true })?.dex;
       if (mentionedId) {
         return isShiny
-          ? `${POKEAPI_ARTWORK_BASE}/shiny/${mentionedId}.png`
-          : `${POKEAPI_ARTWORK_BASE}/${mentionedId}.png`;
+          ? `${artworkBase}/shiny/${mentionedId}.png`
+          : `${artworkBase}/${mentionedId}.png`;
       }
     }
   }

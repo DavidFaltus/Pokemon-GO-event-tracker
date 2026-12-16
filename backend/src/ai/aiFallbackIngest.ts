@@ -176,14 +176,50 @@ async function callGeminiJson<T>(
     }
   }
 
-  const response = await fetch(`${GEMINI_API_BASE}/${model}:generateContent?key=${apiKey}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts }],
-      generationConfig
-    })
-  });
+  const GEMINI_FETCH_TIMEOUT_MS = 45_000;
+  const MAX_RETRY_ATTEMPTS = 3; // 1 initial + 2 retries on 429/503
+  let response: Response | null = null;
+
+  for (let attempt = 0; attempt < MAX_RETRY_ATTEMPTS; attempt++) {
+    try {
+      response = await fetch(`${GEMINI_API_BASE}/${model}:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(GEMINI_FETCH_TIMEOUT_MS),
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig
+        })
+      });
+    } catch (err: any) {
+      const isLast = attempt >= MAX_RETRY_ATTEMPTS - 1;
+      console.warn(
+        `[Gemini:${model}] Fetch error (attempt ${attempt + 1}/${MAX_RETRY_ATTEMPTS}): ${err?.message || err}`
+      );
+      if (isLast) return null;
+      const delayMs = 1000 * Math.pow(2, attempt) + Math.floor(Math.random() * 250);
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+      continue;
+    }
+
+    if ((response.status === 429 || response.status === 503) && attempt < MAX_RETRY_ATTEMPTS - 1) {
+      const retryAfterSec = Number(response.headers?.get?.('retry-after'));
+      const baseDelayMs =
+        Number.isFinite(retryAfterSec) && retryAfterSec > 0 && retryAfterSec <= 10
+          ? retryAfterSec * 1000
+          : 1000 * Math.pow(2, attempt);
+      const delayMs = baseDelayMs + Math.floor(Math.random() * 250);
+      console.warn(
+        `[Gemini:${model}] HTTP ${response.status} — retrying in ${delayMs}ms (attempt ${attempt + 1}/${MAX_RETRY_ATTEMPTS})`
+      );
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+      continue;
+    }
+
+    break;
+  }
+
+  if (!response) return null;
 
   if (!response.ok) {
     let shortMsg = '';

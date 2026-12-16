@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { dataStore } from '../dataStore';
+import { dataStore, withResourceLock } from '../dataStore';
 import {
   EnrichedEgg,
   EnrichedEggGroup,
@@ -968,21 +968,24 @@ export async function submitRotationReport(payload: {
   details?: string;
   trainerName?: string;
 }): Promise<RotationReport> {
-  const reports = (await dataStore.get<RotationReport[]>(getStoreKey(KEY_REPORTS), { defaultValue: [] })) || [];
+  const key = getStoreKey(KEY_REPORTS);
+  return withResourceLock(key, async () => {
+    const reports = (await dataStore.get<RotationReport[]>(key, { defaultValue: [], forceCloud: true })) || [];
 
-  const report: RotationReport = {
-    id: `rep-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`,
-    category: payload.category,
-    summary: payload.summary,
-    details: payload.details,
-    trainerName: payload.trainerName,
-    status: 'pending',
-    createdAt: new Date().toISOString()
-  };
+    const report: RotationReport = {
+      id: `rep-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`,
+      category: payload.category,
+      summary: payload.summary,
+      details: payload.details,
+      trainerName: payload.trainerName,
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    };
 
-  const updated = [report, ...reports].slice(0, 500);
-  await dataStore.set(getStoreKey(KEY_REPORTS), updated);
-  return report;
+    const updated = [report, ...reports].slice(0, 500);
+    await dataStore.set(key, updated);
+    return report;
+  });
 }
 
 export async function listRotationReports(
@@ -1000,20 +1003,23 @@ export async function reviewRotationReport(
   decision: 'approved' | 'rejected',
   reviewNote?: string
 ): Promise<RotationReport | null> {
-  const reports = (await dataStore.get<RotationReport[]>(getStoreKey(KEY_REPORTS), { defaultValue: [] })) || [];
-  const idx = reports.findIndex(r => r.id === id);
-  if (idx === -1) return null;
+  const key = getStoreKey(KEY_REPORTS);
+  return withResourceLock(key, async () => {
+    const reports = (await dataStore.get<RotationReport[]>(key, { defaultValue: [], forceCloud: true })) || [];
+    const idx = reports.findIndex(r => r.id === id);
+    if (idx === -1) return null;
 
-  const updatedReport: RotationReport = {
-    ...reports[idx],
-    status: decision,
-    reviewedAt: new Date().toISOString(),
-    reviewNote: reviewNote ? String(reviewNote).trim().slice(0, 300) : reports[idx].reviewNote
-  };
+    const updatedReport: RotationReport = {
+      ...reports[idx],
+      status: decision,
+      reviewedAt: new Date().toISOString(),
+      reviewNote: reviewNote ? String(reviewNote).trim().slice(0, 300) : reports[idx].reviewNote
+    };
 
-  reports[idx] = updatedReport;
-  await dataStore.set(getStoreKey(KEY_REPORTS), reports);
-  return updatedReport;
+    reports[idx] = updatedReport;
+    await dataStore.set(key, reports);
+    return updatedReport;
+  });
 }
 
 // ============================================================================
@@ -1059,7 +1065,12 @@ export async function buildEventDetailsSnapshotMap(
       chosen = buildSynthesizedEventDetails(ev);
     } else {
       // Dedicated official news article -> prefer per-file cache, aggregate cache, or HTTP cache
-      const perFile = readJsonIfExists<any>(path.join(cacheDir, `details_${id}.json`));
+      const safeId = /^[a-z0-9][a-z0-9._-]{0,160}$/i.test(id) && !id.includes('..') ? id : null;
+      const candidatePath = safeId ? path.resolve(cacheDir, `details_${safeId}.json`) : null;
+      const perFile =
+        candidatePath && candidatePath.startsWith(cacheDir + path.sep)
+          ? readJsonIfExists<any>(candidatePath)
+          : null;
       const perFileDetails = perFile?.details || (perFile?.eventID ? perFile : null);
       const aggDetails = aggregateCache?.[id]?.details || null;
       const normalizedLink = ev.link ? normalizeOfficialUrl(ev.link) : '';
@@ -1099,6 +1110,19 @@ export async function writeFallbackSnapshots(options?: {
   research?: EnrichedResearchTask[];
 }): Promise<{ written: string[]; outputDir: string }> {
   const outputDir = options?.outputDir || getDefaultFallbackDir();
+
+  // On Cloud Run (K_SERVICE set) or backend-only containers without an explicit outputDir,
+  // skip writing monorepo frontend/public/fallback snapshots cleanly (avoids EACCES/ENOENT).
+  if (!options?.outputDir && process.env.K_SERVICE) {
+    return { written: [], outputDir };
+  }
+  if (!options?.outputDir) {
+    const frontendPublicDir = path.dirname(outputDir);
+    if (!fs.existsSync(frontendPublicDir)) {
+      return { written: [], outputDir };
+    }
+  }
+
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
@@ -1107,10 +1131,19 @@ export async function writeFallbackSnapshots(options?: {
 
   const writeAtomic = (fileName: string, payload: unknown) => {
     const filePath = path.join(outputDir, fileName);
-    const tmpPath = `${filePath}.tmp`;
-    fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf-8');
-    fs.renameSync(tmpPath, filePath);
-    written.push(filePath);
+    const tmpPath = `${filePath}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+    try {
+      fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf-8');
+      fs.renameSync(tmpPath, filePath);
+      written.push(filePath);
+    } catch (err) {
+      try {
+        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+      } catch {
+        // Ignore cleanup failure
+      }
+      throw err;
+    }
   };
 
   const shouldWriteAll =
