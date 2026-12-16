@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { SpecialEventDetails } from '../data/specialEvents';
 import { apiFetch } from '../config';
+import { safeStorage } from '../utils/safeStorage';
 
 const DETAILS_CACHE_VERSION = 3;
 const buildCacheKey = (eventID: string) => `pogo_scraped_details_v${DETAILS_CACHE_VERSION}_${eventID}`;
@@ -12,8 +13,17 @@ async function loadStaticFallbackEventDetails(eventID: string): Promise<SpecialE
   try {
     if (!staticFallbackDetailsPromise) {
       staticFallbackDetailsPromise = fetch(`/fallback/event-details.json?t=${Math.floor(Date.now() / 60000)}`)
-        .then((res) => (res.ok ? res.json() : null))
-        .catch(() => null);
+        .then((res) => {
+          if (!res.ok) {
+            staticFallbackDetailsPromise = null;
+            return null;
+          }
+          return res.json();
+        })
+        .catch(() => {
+          staticFallbackDetailsPromise = null;
+          return null;
+        });
     }
     const map = await staticFallbackDetailsPromise;
     if (map && map[eventID]) {
@@ -21,7 +31,7 @@ async function loadStaticFallbackEventDetails(eventID: string): Promise<SpecialE
       return (entry?.details || entry) as SpecialEventDetails;
     }
   } catch {
-    // ignore fallback fetch error
+    staticFallbackDetailsPromise = null;
   }
   return null;
 }
@@ -37,10 +47,8 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
       const customEvent = e as CustomEvent;
       const targetId = customEvent.detail?.eventID;
       if (!targetId || targetId === eventID) {
-        if (typeof window !== 'undefined') {
-          localStorage.removeItem(buildCacheKey(eventID));
-          localStorage.removeItem(`pogo_scraped_details_${eventID}`);
-        }
+        safeStorage.removeItem(buildCacheKey(eventID));
+        safeStorage.removeItem(`pogo_scraped_details_${eventID}`);
         staticFallbackDetailsPromise = null;
         setUpdateTick((prev) => prev + 1);
       }
@@ -63,20 +71,18 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
     const cacheKey = buildCacheKey(eventID);
 
     // 1. Check versioned local storage cache (reject entries below current enrichmentVersion)
-    if (typeof window !== 'undefined') {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        try {
-          const parsed = JSON.parse(cached) as SpecialEventDetails;
-          if ((parsed?.enrichmentVersion || 0) >= DETAILS_CACHE_VERSION) {
-            setDetails(parsed);
-            return;
-          }
-          localStorage.removeItem(cacheKey);
-        } catch (e) {
-          console.error('Failed to parse cached details', e);
-          localStorage.removeItem(cacheKey);
+    const cached = safeStorage.getItem(cacheKey);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached) as SpecialEventDetails;
+        if ((parsed?.enrichmentVersion || 0) >= DETAILS_CACHE_VERSION) {
+          setDetails(parsed);
+          return;
         }
+        safeStorage.removeItem(cacheKey);
+      } catch (e) {
+        console.error('Failed to parse cached details', e);
+        safeStorage.removeItem(cacheKey);
       }
     }
 
@@ -95,9 +101,7 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
           const data = await res.json();
           const resolved = data?.details || data;
           if (!cancelled && resolved) {
-            if (typeof window !== 'undefined') {
-              localStorage.setItem(cacheKey, JSON.stringify(resolved));
-            }
+            safeStorage.setItem(cacheKey, JSON.stringify(resolved));
             setDetails(resolved);
             return;
           }
@@ -109,9 +113,7 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
       const fallbackEntry = await loadStaticFallbackEventDetails(eventID);
       if (!cancelled) {
         if (fallbackEntry) {
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(cacheKey, JSON.stringify(fallbackEntry));
-          }
+          safeStorage.setItem(cacheKey, JSON.stringify(fallbackEntry));
           setDetails(fallbackEntry);
         } else {
           setError('Failed to fetch event details');

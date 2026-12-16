@@ -8,7 +8,7 @@ import {
 } from '@/data/pokedexCatalog';
 import { getPokedexDescription } from '@/data/pokedexDescriptions';
 import { getPokemonName } from '@/utils/pokemonTranslator';
-import { buildAlternates } from '@/utils/seoHelper';
+import { buildAlternates, safeJsonLd } from '@/utils/seoHelper';
 import { generatePokedexEditorialAnalysis } from '@/utils/pokedexSeoHelper';
 import type { Language } from '@/data/translations';
 
@@ -165,7 +165,7 @@ export default async function PokedexDetailPage({ params }: PokedexDetailPagePro
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <PokedexDetailView entry={entry} lang={validLang} description={description} />
     </>

@@ -13,7 +13,8 @@ import { Sparkles, Trophy, ChevronRight, Swords, Clock, Zap } from 'lucide-react
 import { CounterItem, WeatherIcon } from './CounterItem';
 import { getPokemonHubRating, getEvolutionInfo } from '../data/hubRatings';
 import { findRaidCounters, raidCountersDb } from '../data/raidCounters';
-import { resolveImage, handlePokemonImageError, SHADOW_ICON_URL, MEGA_ICON_URL, PRIMAL_ICON_URL, handleShadowIconError, handleMegaIconError, handlePrimalIconError } from '../utils/imageResolver';
+import { resolveImage, handlePokemonImageError, MEGA_ICON_URL, PRIMAL_ICON_URL, handleMegaIconError, handlePrimalIconError } from '../utils/imageResolver';
+import { ShadowIcon } from './icons/StatusIcons';
 import { DirectRaidFilterBox } from './DirectRaidFilterBox';
 import { RaidDifficultyBox } from './RaidDifficultyBox';
 import { detectUserRegion, isPokemonInUserRegion } from '../utils/regionalHelper';
@@ -32,23 +33,6 @@ import {
 
 export { normalizeRaidTier };
 export type { RaidTier, MaxBattleBoss };
-
-const ShadowIcon: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
-  <img
-    src={SHADOW_ICON_URL}
-    alt="Shadow"
-    className={className}
-    style={{
-      width: '18px',
-      height: '18px',
-      objectFit: 'contain',
-      display: 'inline-block',
-      verticalAlign: 'middle',
-      ...style
-    }}
-    onError={(e) => handleShadowIconError(e.target as HTMLImageElement)}
-  />
-);
 
 const MegaIcon: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
   <img

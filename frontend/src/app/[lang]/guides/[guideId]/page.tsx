@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { GuidesView } from '@/components/GuidesView';
 import type { Language } from '@/data/translations';
 import { GUIDES_DATA, type GuideArticle } from '@/data/guidesData';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
 import { API_BASE_URL } from '@/config';
 
 export const revalidate = 3600;
@@ -272,7 +272,7 @@ export default async function IndividualGuidePage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdGraph) }}
       />
       <GuidesView lang={lang} initialArticleSlug={guideId} />
     </>

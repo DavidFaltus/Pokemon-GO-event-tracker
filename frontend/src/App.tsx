@@ -1,8 +1,7 @@
 'use client';
 
 import './index.css';
-import './App.css';
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useNotifications } from './hooks/useNotifications';
 import { EventCard } from './components/EventCard';
@@ -219,7 +218,12 @@ const getEventIdFromUrlPath = (pathname: string): string | null => {
 
 const getPokemonSearchFromUrlPath = (pathname: string): string | null => {
   const match = pathname.toLowerCase().match(/\/pokemon\/([^/]+)/);
-  return match && match[1] ? decodeURIComponent(match[1]) : null;
+  if (!match || !match[1]) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
 };
 
 const getUrlPathForTab = (tab: TabType, l: Language, eventID?: string | null, pokemonSearch?: string | null, guideSlug?: string | null): string => {
@@ -622,7 +626,7 @@ function App({
   });
 
   useEffect(() => {
-    localStorage.setItem('pogo_tracker_visible_events', JSON.stringify(visibleEvents));
+    safeLocalStorage.setItem('pogo_tracker_visible_events', JSON.stringify(visibleEvents));
   }, [visibleEvents]);
 
   // Reactively track calendar filters and settings in Google Analytics
@@ -658,7 +662,7 @@ function App({
     setVisibleEvents(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const isEventVisible = (eventType: string): boolean => {
+  const isEventVisible = useCallback((eventType: string): boolean => {
     const cleanType = eventType.toLowerCase();
     if (cleanType.includes('community-day') && !visibleEvents.communityDays) return false;
     if (cleanType.includes('spotlight-hour') && !visibleEvents.spotlightHours) return false;
@@ -679,7 +683,7 @@ function App({
     const isSpecific = specificTypes.some(t => cleanType.includes(t));
     if (!isSpecific && !visibleEvents.majorEvents) return false;
     return true;
-  };
+  }, [visibleEvents]);
   
   const notificationsHook = useNotifications();
   const { triggerNotification, notifyNewEvents, addInAppNotification } = notificationsHook;
@@ -725,7 +729,7 @@ function App({
     }
   };
 
-  const getAdjustedEvents = (): EventData[] => {
+  const adjustedEvents = useMemo<EventData[]>(() => {
     if (!timezone) return events;
     const offsetMs = getTargetTimezoneOffsetMs(timezone);
     if (offsetMs === 0) return events;
@@ -749,16 +753,18 @@ function App({
       const adjEnd = toLocalIsoString(new Date(endObj.getTime() - offsetMs));
       return { ...e, start: adjStart, end: adjEnd };
     });
-  };
+  }, [events, timezone]);
 
   // Load cached events on startup (Offline-First) and fetch updates from PoGo Events API
   useEffect(() => {
+    let cancelled = false;
+
     const loadCachedDataAndFetch = async () => {
       let cachedEvents: EventData[] = [];
       let isCacheValid = false;
 
       const detectNewlyAddedEvents = (freshEvents: any[]) => {
-        const seenEventsStr = localStorage.getItem('pogo_tracker_seen_event_ids');
+        const seenEventsStr = safeLocalStorage.getItem('pogo_tracker_seen_event_ids');
         let seenEventIds: string[] = [];
         if (seenEventsStr) {
           try {
@@ -771,7 +777,7 @@ function App({
         // First launch: store all current IDs as seen to avoid spamming
         if (seenEventIds.length === 0) {
           const initialIds = freshEvents.map(e => e.eventID);
-          localStorage.setItem('pogo_tracker_seen_event_ids', JSON.stringify(initialIds));
+          safeLocalStorage.setItem('pogo_tracker_seen_event_ids', JSON.stringify(initialIds));
           return;
         }
 
@@ -789,13 +795,13 @@ function App({
 
         // Update seen list to full fresh list
         const updatedIds = freshEvents.map(e => e.eventID);
-        localStorage.setItem('pogo_tracker_seen_event_ids', JSON.stringify(updatedIds));
+        safeLocalStorage.setItem('pogo_tracker_seen_event_ids', JSON.stringify(updatedIds));
       };
 
       apiFetch('/api/pokemon-icons')
         .then(res => (res.ok ? res.json() : null))
         .then(data => {
-          if (data && data.overrides) setPokemonIconOverrides(data.overrides);
+          if (!cancelled && data && data.overrides) setPokemonIconOverrides(data.overrides);
         })
         .catch(() => {});
 
@@ -803,32 +809,32 @@ function App({
       const EVENTS_CACHE_KEY = 'pogo_events_cache_v2';
       const EVENTS_CACHE_TIME_KEY = 'pogo_events_cache_time_v2';
       // Purge legacy v1 cache that could contain pre-fix synthetic events (Swinub/Necrozma)
-      try {
-        localStorage.removeItem('pogo_events_cache');
-        localStorage.removeItem('pogo_events_cache_time');
-      } catch {
-        // Ignore storage errors
-      }
+      safeLocalStorage.removeItem('pogo_events_cache');
+      safeLocalStorage.removeItem('pogo_events_cache_time');
 
-      const cached = localStorage.getItem(EVENTS_CACHE_KEY);
-      const cacheTime = localStorage.getItem(EVENTS_CACHE_TIME_KEY);
+      const cached = safeLocalStorage.getItem(EVENTS_CACHE_KEY);
+      const cacheTime = safeLocalStorage.getItem(EVENTS_CACHE_TIME_KEY);
       const cacheTimeMs = cacheTime ? parseInt(cacheTime, 10) : 0;
 
       if (cached) {
         try {
           cachedEvents = JSON.parse(cached);
           if (Array.isArray(cachedEvents) && cachedEvents.length > 0) {
-            setEvents(sanitizeEvents(cachedEvents));
-            setApiStatus('success');
-            setLoading(false); // Render cache immediately
+            if (!cancelled) {
+              setEvents(sanitizeEvents(cachedEvents));
+              setApiStatus('success');
+              setLoading(false); // Render cache immediately
+            }
 
             // Check if cache is fresh (< 15 min) AND backend hasn't run a newer scrape
             const ageMinutes = (Date.now() - cacheTimeMs) / (1000 * 60);
             if (cacheTimeMs > 0 && ageMinutes < 15) {
               try {
                 const statusRes = await apiFetch('/api/scraper/status');
+                if (cancelled) return;
                 if (statusRes.ok) {
                   const statusData = await statusRes.json();
+                  if (cancelled) return;
                   const lastScrapedMs = statusData?.lastScrapedAt ? Date.parse(statusData.lastScrapedAt) : 0;
                   if (!lastScrapedMs || lastScrapedMs <= cacheTimeMs) {
                     isCacheValid = true;
@@ -844,12 +850,16 @@ function App({
         }
       }
 
+      if (cancelled) return;
+
       // 2. Fetch from backend if cache is missing, stale, or backend scraped newer data
       if (!isCacheValid) {
         try {
           const response = await apiFetch('/api/events');
+          if (cancelled) return;
           if (!response.ok) throw new Error('API request failed');
           const data = await response.json();
+          if (cancelled) return;
 
           if (Array.isArray(data) && data.length > 0) {
             // Check for newly added events before updating state and cache
@@ -857,13 +867,14 @@ function App({
 
             setEvents(sanitizeEvents(data));
             setApiStatus('success');
-            localStorage.setItem(EVENTS_CACHE_KEY, JSON.stringify(data));
-            localStorage.setItem(EVENTS_CACHE_TIME_KEY, Date.now().toString());
+            safeLocalStorage.setItem(EVENTS_CACHE_KEY, JSON.stringify(data));
+            safeLocalStorage.setItem(EVENTS_CACHE_TIME_KEY, Date.now().toString());
           } else if (cachedEvents.length === 0) {
             setEvents(sanitizeEvents(MOCK_EVENTS));
             setApiStatus('fallback');
           }
         } catch (e) {
+          if (cancelled) return;
           console.error("API Fetch failed, using fallback:", e);
           if (cachedEvents.length > 0) {
             // Keep using cached data, but toggle status to fallback (offline)
@@ -873,22 +884,25 @@ function App({
             setApiStatus('fallback');
           }
         } finally {
-          setLoading(false);
+          if (!cancelled) setLoading(false);
         }
       }
     };
 
     loadCachedDataAndFetch();
+    return () => {
+      cancelled = true;
+    };
   }, [lang]);
 
   // Listen for admin events update signal to re-fetch fresh events list
   useEffect(() => {
     const handleEventsUpdated = async () => {
       console.log("Re-fetching events after admin update...");
-      localStorage.removeItem('pogo_events_cache');
-      localStorage.removeItem('pogo_events_cache_time');
-      localStorage.removeItem('pogo_events_cache_v2');
-      localStorage.removeItem('pogo_events_cache_time_v2');
+      safeLocalStorage.removeItem('pogo_events_cache');
+      safeLocalStorage.removeItem('pogo_events_cache_time');
+      safeLocalStorage.removeItem('pogo_events_cache_v2');
+      safeLocalStorage.removeItem('pogo_events_cache_time_v2');
       try {
         const response = await apiFetch('/api/events?nocache=true');
         if (response.ok) {
@@ -896,8 +910,8 @@ function App({
           if (Array.isArray(data) && data.length > 0) {
             setEvents(sanitizeEvents(data));
             setApiStatus('success');
-            localStorage.setItem('pogo_events_cache_v2', JSON.stringify(data));
-            localStorage.setItem('pogo_events_cache_time_v2', Date.now().toString());
+            safeLocalStorage.setItem('pogo_events_cache_v2', JSON.stringify(data));
+            safeLocalStorage.setItem('pogo_events_cache_time_v2', Date.now().toString());
           }
         }
       } catch (err) {
@@ -915,7 +929,7 @@ function App({
 
     const checkEventsForNotifications = () => {
       const now = new Date();
-      const notificationLog = localStorage.getItem('pogo_tracker_notified_event_ids') || '[]';
+      const notificationLog = safeLocalStorage.getItem('pogo_tracker_notified_event_ids') || '[]';
       let notifiedIds: string[] = [];
       try { notifiedIds = JSON.parse(notificationLog); } catch(e) {}
 
@@ -960,7 +974,7 @@ function App({
         }
       });
 
-      localStorage.setItem('pogo_tracker_notified_event_ids', JSON.stringify(notifiedIds));
+      safeLocalStorage.setItem('pogo_tracker_notified_event_ids', JSON.stringify(notifiedIds));
     };
 
     // Delay checking slightly to allow state to settle
@@ -975,17 +989,19 @@ function App({
     }
   }, [events, notificationsHook.permission, notificationsHook.preferences, lang]);
 
+  const visibleAdjustedEvents = useMemo(
+    () => adjustedEvents.filter(e => isEventVisible(e.eventType)),
+    [adjustedEvents, isEventVisible]
+  );
+
   // Category availability helper for current status tab events
-  const getCurrentStatusEvents = () => {
-    let list = getAdjustedEvents().filter(e => isEventVisible(e.eventType));
+  const currentStatusEvents = useMemo(() => {
     const now = new Date();
     if (statusFilter === 'active') {
-      return list.filter(e => now >= new Date(e.start) && now <= new Date(e.end));
+      return visibleAdjustedEvents.filter(e => now >= new Date(e.start) && now <= new Date(e.end));
     }
-    return list.filter(e => now < new Date(e.start));
-  };
-
-  const currentStatusEvents = getCurrentStatusEvents();
+    return visibleAdjustedEvents.filter(e => now < new Date(e.start));
+  }, [visibleAdjustedEvents, statusFilter]);
   const specificCategoryTypes = ['community-day', 'pokemon-spotlight-hour', 'raid-hour'];
 
   const hasCommunityDay = visibleEvents.communityDays && currentStatusEvents.some(e => e.eventType === 'community-day');
@@ -1013,12 +1029,8 @@ function App({
   }, [filterType, hasCommunityDay, hasSpotlightHour, hasRaidHour, hasOtherCategory, showFilterPills]);
 
   // Filter events by tab
-  const getFilteredEvents = () => {
-    const allAdjusted = getAdjustedEvents();
-    let list = [...allAdjusted];
-    
-    // Filter by user visibility settings first
-    list = list.filter(e => isEventVisible(e.eventType));
+  const filteredEvents = useMemo(() => {
+    let list = [...visibleAdjustedEvents];
 
     // Filter and sort by status (active vs upcoming)
     const now = new Date();
@@ -1042,14 +1054,14 @@ function App({
 
     // Always pin the target expandedEventId at the top so /[lang]/events/[slug] renders its expanded card in SSR even if upcoming or ended
     if (expandedEventId) {
-      const target = allAdjusted.find(e => e.eventID === expandedEventId);
+      const target = adjustedEvents.find(e => e.eventID === expandedEventId);
       if (target) {
         list = [target, ...list.filter(e => e.eventID !== expandedEventId)];
       }
     }
 
     return list;
-  };
+  }, [adjustedEvents, visibleAdjustedEvents, statusFilter, filterType, expandedEventId]);
 
   return (
     <div className="content-layout-wrapper">
@@ -1137,18 +1149,18 @@ function App({
                   {/* Event Feed List or Timeline */}
                   {viewMode === 'timeline' ? (
                     <TimelineView 
-                      events={getAdjustedEvents().filter(e => isEventVisible(e.eventType))} 
+                      events={visibleAdjustedEvents} 
                       lang={lang} 
                       timezone={timezone} 
                     />
                   ) : (
                     <div className="events-feed-list">
-                      {getFilteredEvents().length === 0 ? (
+                      {filteredEvents.length === 0 ? (
                         <div className="empty-feed">
                           <p>{t.details_empty_category}</p>
                         </div>
                       ) : (
-                        getFilteredEvents().map((event, index) => (
+                        filteredEvents.map((event, index) => (
                           <EventCard 
                             key={event.eventID} 
                             event={event} 
@@ -1188,7 +1200,7 @@ function App({
               {activeTab === 'raid' && (
                 <div className="tab-content raid-tab">
                   <RaidView
-                    events={getAdjustedEvents()}
+                    events={adjustedEvents}
                     lang={lang}
                     initialBosses={initialBosses}
                     initialExpandedBoss={initialExpandedBoss || initialPokemonSearch}

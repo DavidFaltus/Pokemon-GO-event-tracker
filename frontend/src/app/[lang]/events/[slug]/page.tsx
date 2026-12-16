@@ -17,7 +17,7 @@ import { getPokemonName } from '@/utils/pokemonTranslator';
 import { POKEDEX_MAP } from '@/data/pokedexCatalog';
 import type { Language } from '@/data/translations';
 import { resolveSpecialEventDetails } from '@/data/specialEvents';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
 import {
   buildEventIntelligence,
   getLocalizedEventHeading,
@@ -595,7 +595,7 @@ export default async function EventPage({ params }: EventPageProps) {
     <div className={`standalone-event-hub archetype-${intel.archetype}`}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       {/* Top Breadcrumb & Quick Links */}

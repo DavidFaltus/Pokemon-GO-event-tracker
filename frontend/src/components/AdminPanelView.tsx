@@ -21,6 +21,20 @@ import { resolveSpecialEventDetails } from '../data/specialEvents';
 import { markBrowserAsAdminExcluded } from '../utils/analytics';
 import { getPokemonIconUrl, resolveImage, setPokemonIconOverrides, setCustomCostumeOverrides, type CustomCostumeEntry } from '../utils/imageResolver';
 import { normalizeCostumeSlug } from '../utils/costumeVisualResolver';
+import { safeStorage } from '../utils/safeStorage';
+import { copyTextToClipboard } from '../utils/clipboard';
+
+function isPokemonGoLiveUrl(rawUrl?: string | null): boolean {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    const hostname = parsed.hostname.toLowerCase();
+    return hostname === 'pokemongolive.com' || hostname.endsWith('.pokemongolive.com');
+  } catch {
+    return false;
+  }
+}
 
 interface AdminPanelViewProps {
   lang: Language;
@@ -1039,10 +1053,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   const [socialFilterType, setSocialFilterType] = useState<string>('all');
   const [socialFilterStatus, setSocialFilterStatus] = useState<'all' | 'upcoming' | 'active' | 'past'>('all');
   const [socialWebhookUrl, setSocialWebhookUrl] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('pogo_admin_social_webhook_url') || '';
-    }
-    return '';
+    return safeStorage.getItem('pogo_admin_social_webhook_url') || '';
   });
   const [socialCopied, setSocialCopied] = useState<boolean>(false);
   const [socialSending, setSocialSending] = useState<boolean>(false);
@@ -1128,7 +1139,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   const [rescrapeMsg, setRescrapeMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('pogo_admin_token');
+    const savedToken = safeStorage.getItem('pogo_admin_token');
     if (savedToken) {
       markBrowserAsAdminExcluded();
       setToken(savedToken);
@@ -1148,7 +1159,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        localStorage.setItem('pogo_admin_token', data.token);
+        safeStorage.setItem('pogo_admin_token', data.token);
         markBrowserAsAdminExcluded();
         setToken(data.token);
         setIsLoggedIn(true);
@@ -1162,7 +1173,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('pogo_admin_token');
+    safeStorage.removeItem('pogo_admin_token');
     setToken('');
     setIsLoggedIn(false);
     setSelectedEvent(null);
@@ -1183,7 +1194,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         const overrides = await resAdmin.json();
         setCustomOverrides(overrides);
       } else if (resAdmin.status === 401 || resAdmin.status === 403) {
-        localStorage.removeItem('pogo_admin_token');
+        safeStorage.removeItem('pogo_admin_token');
         setToken('');
         setIsLoggedIn(false);
       }
@@ -1942,7 +1953,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
             } else {
               currentList.push({ ...guideToSave, isCustom: true });
             }
-            localStorage.setItem('pogo_admin_guides_cache', JSON.stringify(currentList));
+            safeStorage.setItem('pogo_admin_guides_cache', JSON.stringify(currentList));
             setAdminGuides(currentList);
             setSelectedGuide(guideToSave);
             populateGuideForm(guideToSave);
@@ -2014,7 +2025,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
               }
             }
           }
-          localStorage.setItem('pogo_admin_guides_cache', JSON.stringify(currentList));
+          safeStorage.setItem('pogo_admin_guides_cache', JSON.stringify(currentList));
           setAdminGuides(currentList);
           window.dispatchEvent(new CustomEvent('pogo_guides_updated'));
           setGuidesMsg({
@@ -2082,9 +2093,11 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   const handleCopyGuideUrl = (slug: string) => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://pogoevents.app';
     const fullUrl = `${origin}/${lang}/guides/${slug}`;
-    navigator.clipboard.writeText(fullUrl).then(() => {
-      setGuideCopiedSlug(slug);
-      setTimeout(() => setGuideCopiedSlug(null), 2500);
+    copyTextToClipboard(fullUrl).then((copied) => {
+      if (copied) {
+        setGuideCopiedSlug(slug);
+        setTimeout(() => setGuideCopiedSlug(null), 2500);
+      }
     });
   };
 
@@ -2131,7 +2144,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         } else {
           // Fallback: save imported to localStorage
           if (typeof window !== 'undefined') {
-            localStorage.setItem('pogo_admin_guides_cache', JSON.stringify(listToImport));
+            safeStorage.setItem('pogo_admin_guides_cache', JSON.stringify(listToImport));
             setAdminGuides(listToImport);
             window.dispatchEvent(new CustomEvent('pogo_guides_updated'));
             setGuidesMsg({
@@ -2716,7 +2729,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
     setFormEventType(activeEvent.eventType);
     setFormHeading(activeEvent.heading);
     setFormLink(activeEvent.link);
-    setFormOfficialLink((activeEvent as any).officialLink || (activeEvent.link && activeEvent.link.includes('pokemongolive.com') ? activeEvent.link : ''));
+    setFormOfficialLink((activeEvent as any).officialLink || (isPokemonGoLiveUrl(activeEvent.link) ? activeEvent.link : ''));
     setFormSecondaryLink((activeEvent as any).secondaryLink || '');
     const rawTxt = activeEvent.extraData?.rawDescription || activeEvent.extraData?.scrapedText || activeEvent.extraData?.description || activeEvent.heading || '';
     setFormScrapedText(typeof rawTxt === 'object' ? formatLocalizedString(rawTxt, 'cs') : String(rawTxt));
@@ -2857,11 +2870,11 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       const data = await res.json().catch(() => ({ success: res.ok }));
       if (res.ok && data.success) {
         setSuccessMsg(lang === 'cs' ? 'Událost uložena!' : 'Event saved!');
-        localStorage.removeItem('pogo_events_cache');
-        localStorage.removeItem('pogo_events_cache_time');
-        localStorage.removeItem('pogo_events_cache_v2');
-        localStorage.removeItem('pogo_events_cache_time_v2');
-        localStorage.removeItem(`pogo_scraped_details_${formEventID}`);
+        safeStorage.removeItem('pogo_events_cache');
+        safeStorage.removeItem('pogo_events_cache_time');
+        safeStorage.removeItem('pogo_events_cache_v2');
+        safeStorage.removeItem('pogo_events_cache_time_v2');
+        safeStorage.removeItem(`pogo_scraped_details_${formEventID}`);
         window.dispatchEvent(new CustomEvent('pogo_events_updated', { detail: { eventID: formEventID } }));
         fetchAdminData(token);
         setSelectedEvent(eventPayload);
@@ -2888,11 +2901,11 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       const data = await res.json().catch(() => ({ success: res.ok }));
       if (res.ok && data.success) {
         setSuccessMsg(lang === 'cs' ? 'Odstraněno!' : 'Deleted!');
-        localStorage.removeItem('pogo_events_cache');
-        localStorage.removeItem('pogo_events_cache_time');
-        localStorage.removeItem('pogo_events_cache_v2');
-        localStorage.removeItem('pogo_events_cache_time_v2');
-        localStorage.removeItem(`pogo_scraped_details_${selectedEvent.eventID}`);
+        safeStorage.removeItem('pogo_events_cache');
+        safeStorage.removeItem('pogo_events_cache_time');
+        safeStorage.removeItem('pogo_events_cache_v2');
+        safeStorage.removeItem('pogo_events_cache_time_v2');
+        safeStorage.removeItem(`pogo_scraped_details_${selectedEvent.eventID}`);
         window.dispatchEvent(new CustomEvent('pogo_events_updated', { detail: { eventID: selectedEvent.eventID } }));
         setSelectedEvent(null);
         fetchAdminData(token);
@@ -2990,7 +3003,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
             : `✅ Re-scrape complete! Data loaded from: ${url}`
         });
         // Invalidate local cache
-        localStorage.removeItem(`pogo_scraped_details_${selectedEvent.eventID}`);
+        safeStorage.removeItem(`pogo_scraped_details_${selectedEvent.eventID}`);
       } else {
         setRescrapeMsg({
           type: 'error',
@@ -3021,10 +3034,10 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       const result = await res.json().catch(() => ({ success: res.ok }));
       if (res.ok && result.success) {
         setImportResult(result);
-        localStorage.removeItem('pogo_events_cache');
-        localStorage.removeItem('pogo_events_cache_time');
-        localStorage.removeItem('pogo_events_cache_v2');
-        localStorage.removeItem('pogo_events_cache_time_v2');
+        safeStorage.removeItem('pogo_events_cache');
+        safeStorage.removeItem('pogo_events_cache_time');
+        safeStorage.removeItem('pogo_events_cache_v2');
+        safeStorage.removeItem('pogo_events_cache_time_v2');
         window.dispatchEvent(new CustomEvent('pogo_events_updated'));
         fetchAdminData(token);
       } else {
@@ -5376,7 +5389,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                           <button
                             type="button"
                             onClick={() => {
-                              navigator.clipboard.writeText(generatedSocialCaption);
+                              void copyTextToClipboard(generatedSocialCaption);
                               setSocialCopied(true);
                               setTimeout(() => setSocialCopied(false), 2000);
                             }}
@@ -5416,7 +5429,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                           value={socialWebhookUrl}
                           onChange={(e) => {
                             setSocialWebhookUrl(e.target.value);
-                            localStorage.setItem('pogo_admin_social_webhook_url', e.target.value);
+                            safeStorage.setItem('pogo_admin_social_webhook_url', e.target.value);
                           }}
                           style={{ width: '100%', padding: '8px 12px', fontSize: '0.8rem', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', marginBottom: '10px' }}
                         />

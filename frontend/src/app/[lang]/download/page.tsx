@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import App from '@/App';
 import type { Language } from '@/data/translations';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
 
 export const revalidate = 300;
 
@@ -85,7 +85,7 @@ export default async function DownloadPage({ params }: DownloadPageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <App initialLang={lang} initialTab="download" />
     </>

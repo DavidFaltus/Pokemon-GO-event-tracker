@@ -523,10 +523,6 @@ a.poke-name:hover {
   color: var(--cyan-accent);
 }
 
-.counter-poke-item {
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-
 a.counter-poke-item:hover {
   border-color: rgba(56, 189, 248, 0.45);
   transform: translateY(-1px);
@@ -1024,6 +1020,7 @@ body.light-mode .base-stat-icon {
   max-width: 100%;
   box-sizing: border-box;
   overflow: hidden;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .counter-poke-rank {

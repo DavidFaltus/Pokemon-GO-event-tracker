@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import { translations, type Language } from '../data/translations';
 import { apiFetch } from '../config';
 import { trackCopyCode, trackFriendCodePublish } from '../utils/analytics';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { 
   Users, 
   Copy, 
@@ -177,17 +178,35 @@ export const FriendFinderView: React.FC<FriendFinderViewProps> = ({ lang }) => {
     };
   }, [showQrModal]);
 
+  // Generate a CSPRNG client owner token with safe fallback when Web Crypto is unavailable
+  const generateOwnerToken = (): string => {
+    try {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return `owner-${crypto.randomUUID()}`;
+      }
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+        return `owner-${hex}`;
+      }
+    } catch {
+      // Fallback below when Web Crypto is unavailable
+    }
+    return `owner-${Date.now()}-${Math.random().toString(36).substring(2, 12)}`;
+  };
+
   // Helper to get or generate a persistent client owner token for managing own listing
   const getOrCreateOwnerToken = (): string => {
     try {
       let token = localStorage.getItem('pogo_my_owner_token');
       if (!token || token.length < 8) {
-        token = `owner-${Date.now()}-${Math.random().toString(36).substring(2, 12)}`;
+        token = generateOwnerToken();
         localStorage.setItem('pogo_my_owner_token', token);
       }
       return token;
     } catch {
-      return `owner-${Date.now()}`;
+      return generateOwnerToken();
     }
   };
 
@@ -327,7 +346,9 @@ export const FriendFinderView: React.FC<FriendFinderViewProps> = ({ lang }) => {
       } catch (err) {
         console.debug('Could not load friends from API, using fallback:', err);
         const fallbackList = mergeClientListings(localCachedList, SEED_COMMUNITY_FRIENDS);
-        setListings(fallbackList);
+        if (isMounted) {
+          setListings(fallbackList);
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -345,7 +366,7 @@ export const FriendFinderView: React.FC<FriendFinderViewProps> = ({ lang }) => {
 
   const copyToClipboard = (listing: FriendListing) => {
     const plainCode = listing.trainerCode.replace(/\s/g, '');
-    navigator.clipboard.writeText(plainCode);
+    void copyTextToClipboard(plainCode);
     trackCopyCode({
       codeType: 'friend',
       source: 'friend_finder',

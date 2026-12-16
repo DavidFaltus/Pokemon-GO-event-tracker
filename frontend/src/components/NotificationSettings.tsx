@@ -9,6 +9,7 @@ import { Capacitor } from '@capacitor/core';
 import OverlayPlugin from '../utils/overlayPlugin';
 import { syncRaidDataToNativeOverlay } from '../utils/overlaySyncHelper';
 import { apiFetch } from '../config';
+import { safeStorage } from '../utils/safeStorage';
 
 export interface VisibleEventsPreference {
   communityDays: boolean;
@@ -63,7 +64,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
           if (runRes?.running) {
             setOverlayActive(true);
           } else {
-            const saved = localStorage.getItem('pogo_tracker_overlay_enabled');
+            const saved = safeStorage.getItem('pogo_tracker_overlay_enabled');
             if (saved === 'true' && res.granted) {
               setOverlayActive(true);
             }
@@ -84,7 +85,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
       if (overlayActive) {
         await OverlayPlugin.stopOverlay();
         setOverlayActive(false);
-        localStorage.setItem('pogo_tracker_overlay_enabled', 'false');
+        safeStorage.setItem('pogo_tracker_overlay_enabled', 'false');
       } else {
         const perm = await OverlayPlugin.isPermissionGranted();
         if (!perm.granted) {
@@ -99,7 +100,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
         } catch {}
         await OverlayPlugin.startOverlay({ lang });
         setOverlayActive(true);
-        localStorage.setItem('pogo_tracker_overlay_enabled', 'true');
+        safeStorage.setItem('pogo_tracker_overlay_enabled', 'true');
       }
     } catch (err: any) {
       console.warn('Overlay toggle failed:', err);

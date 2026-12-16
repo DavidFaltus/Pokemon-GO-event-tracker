@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { safeStorage } from '../utils/safeStorage';
 
 interface InfographicOverrides {
   textOverrides: Record<string, string>;
@@ -23,7 +24,7 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
 
   useEffect(() => {
     const key = getStorageKey();
-    const stored = localStorage.getItem(key);
+    const stored = safeStorage.getItem(key);
     if (stored) {
       try {
         setOverrides(JSON.parse(stored));
@@ -48,7 +49,7 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
 
   const saveOverrides = useCallback((newOverrides: InfographicOverrides) => {
     setOverrides(newOverrides);
-    localStorage.setItem(getStorageKey(), JSON.stringify(newOverrides));
+    safeStorage.setItem(getStorageKey(), JSON.stringify(newOverrides));
   }, [getStorageKey]);
 
   const getTextOverride = useCallback((fieldKey: string, defaultValue: string): string => {
@@ -64,7 +65,7 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
           [fieldKey]: value
         }
       };
-      localStorage.setItem(getStorageKey(), JSON.stringify(updated));
+      safeStorage.setItem(getStorageKey(), JSON.stringify(updated));
       return updated;
     });
   }, [getStorageKey]);
@@ -82,7 +83,7 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
           [fieldKey]: url
         }
       };
-      localStorage.setItem(getStorageKey(), JSON.stringify(updated));
+      safeStorage.setItem(getStorageKey(), JSON.stringify(updated));
       return updated;
     });
   }, [getStorageKey]);
@@ -100,7 +101,7 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
           [fieldKey]: list
         }
       };
-      localStorage.setItem(getStorageKey(), JSON.stringify(updated));
+      safeStorage.setItem(getStorageKey(), JSON.stringify(updated));
       return updated;
     });
   }, [getStorageKey]);
@@ -115,7 +116,7 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
           [fieldKey]: [...currentList, newItem]
         }
       };
-      localStorage.setItem(getStorageKey(), JSON.stringify(updated));
+      safeStorage.setItem(getStorageKey(), JSON.stringify(updated));
       return updated;
     });
   }, [getStorageKey]);
@@ -132,7 +133,7 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
           [fieldKey]: newList
         }
       };
-      localStorage.setItem(getStorageKey(), JSON.stringify(updated));
+      safeStorage.setItem(getStorageKey(), JSON.stringify(updated));
       return updated;
     });
   }, [getStorageKey]);
@@ -147,7 +148,7 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
         ...prev,
         backgroundOverride: bgUrlOrKey
       };
-      localStorage.setItem(getStorageKey(), JSON.stringify(updated));
+      safeStorage.setItem(getStorageKey(), JSON.stringify(updated));
       return updated;
     });
   }, [getStorageKey]);
@@ -160,7 +161,7 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
       backgroundOverride: undefined
     };
     setOverrides(emptyOverrides);
-    localStorage.removeItem(getStorageKey());
+    safeStorage.removeItem(getStorageKey());
   }, [getStorageKey]);
 
   const resetField = useCallback((fieldKey: string) => {
@@ -180,7 +181,7 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
         newOverrides.backgroundOverride = undefined;
       }
       
-      localStorage.setItem(getStorageKey(), JSON.stringify(newOverrides));
+      safeStorage.setItem(getStorageKey(), JSON.stringify(newOverrides));
       return newOverrides;
     });
   }, [getStorageKey]);

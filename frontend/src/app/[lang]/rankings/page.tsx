@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { PokemonRankingsView } from '@/components/PokemonRankingsView';
 import { SectionEditorialGuide } from '@/components/SectionEditorialGuide';
 import type { Language } from '@/data/translations';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
 
 export const revalidate = 300;
 
@@ -87,7 +87,7 @@ export default async function RankingsPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <PokemonRankingsView lang={lang} />
       <SectionEditorialGuide section="rankings" lang={lang} />

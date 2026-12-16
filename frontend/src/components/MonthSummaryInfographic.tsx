@@ -23,6 +23,7 @@ import {
   getWeekMondayToSundayRange
 } from '../utils/infographics';
 import { SeasonSummaryInfographic } from './SeasonSummaryInfographic';
+import { copyTextToClipboard } from '../utils/clipboard';
 import './MonthSummaryInfographic.css';
 
 interface MonthSummaryInfographicProps {
@@ -526,7 +527,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                   type="button" 
                   className="copy-caption-btn"
                   onClick={() => {
-                    navigator.clipboard.writeText(generatedCaption);
+                    void copyTextToClipboard(generatedCaption);
                     setCaptionCopied(true);
                     setTimeout(() => setCaptionCopied(false), 2000);
                   }}
@@ -703,7 +704,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                   type="button"
                   className={`caption-btn copy-btn ${captionCopied ? 'copied' : ''}`}
                   onClick={() => {
-                    navigator.clipboard.writeText(generatedCaption);
+                    void copyTextToClipboard(generatedCaption);
                     setCaptionCopied(true);
                     setTimeout(() => setCaptionCopied(false), 2000);
                   }}

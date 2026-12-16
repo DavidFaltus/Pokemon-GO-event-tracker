@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -16,16 +16,29 @@ const ThemeContext = createContext<ThemeContextType>({
   toggleTheme: () => {},
 });
 
+const applyThemeToDom = (newTheme: ThemeMode) => {
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('data-theme', newTheme);
+    document.documentElement.classList.toggle('light-mode', newTheme === 'light');
+    if (document.body) {
+      document.body.classList.toggle('light-mode', newTheme === 'light');
+    }
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', newTheme === 'light' ? '#f8fafc' : '#0f1015');
+    }
+  }
+};
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>('dark');
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem('pogo_tracker_theme') as ThemeMode | null;
       if (saved === 'light' || saved === 'dark') {
         setThemeState(saved);
-        applyTheme(saved);
+        applyThemeToDom(saved);
       } else {
         // Fallback to checking document attribute set by inline script
         const currentAttr = document.documentElement.getAttribute('data-theme') as ThemeMode | null;
@@ -34,38 +47,27 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
       }
     } catch {}
-    setMounted(true);
   }, []);
 
-  const applyTheme = (newTheme: ThemeMode) => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('data-theme', newTheme);
-      document.documentElement.classList.toggle('light-mode', newTheme === 'light');
-      if (document.body) {
-        document.body.classList.toggle('light-mode', newTheme === 'light');
-      }
-      const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-      if (metaThemeColor) {
-        metaThemeColor.setAttribute('content', newTheme === 'light' ? '#f8fafc' : '#0f1015');
-      }
-    }
-  };
-
-  const setTheme = (newTheme: ThemeMode) => {
+  const setTheme = useCallback((newTheme: ThemeMode) => {
     setThemeState(newTheme);
-    applyTheme(newTheme);
+    applyThemeToDom(newTheme);
     try {
       localStorage.setItem('pogo_tracker_theme', newTheme);
     } catch {}
-  };
+  }, []);
 
-  const toggleTheme = () => {
-    const nextTheme: ThemeMode = theme === 'light' ? 'dark' : 'light';
-    setTheme(nextTheme);
-  };
+  const toggleTheme = useCallback(() => {
+    setTheme(theme === 'light' ? 'dark' : 'light');
+  }, [theme, setTheme]);
+
+  const contextValue = useMemo(
+    () => ({ theme, setTheme, toggleTheme }),
+    [theme, setTheme, toggleTheme]
+  );
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={contextValue}>
       {children}
     </ThemeContext.Provider>
   );

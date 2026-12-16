@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { FriendFinderView } from '@/components/FriendFinderView';
 import { SectionEditorialGuide } from '@/components/SectionEditorialGuide';
 import type { Language } from '@/data/translations';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
 
 export const revalidate = 300;
 
@@ -93,7 +93,7 @@ export default async function FriendsPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <FriendFinderView lang={lang} />
       <SectionEditorialGuide section="friends" lang={lang} />

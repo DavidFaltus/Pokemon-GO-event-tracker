@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { LegalPageView } from '@/components/LegalPageView';
 import type { Language } from '@/data/translations';
 import { LEGAL_PAGES_DATA } from '@/data/legalData';
-import { buildAlternates } from '@/utils/seoHelper';
+import { buildAlternates, safeJsonLd } from '@/utils/seoHelper';
 
 export const revalidate = 86400;
 
@@ -56,7 +56,7 @@ export default async function ContactPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <LegalPageView pageType="contact" lang={lang} />
     </>

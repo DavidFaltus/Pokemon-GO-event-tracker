@@ -21,6 +21,7 @@ import {
 import { translations, type Language } from '../data/translations';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import { UnifiedTypeBadge } from '../utils/typeBadgeHelper';
+import { safeStorage } from '../utils/safeStorage';
 import {
   getHomeSpriteUrl,
   getDefaultSpriteUrl,
@@ -68,20 +69,16 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
   const [isShinyMaster, setIsShinyMaster] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('pogo_pokedex_shiny');
-      if (stored === 'true') {
-        setIsShinyMaster(true);
-      }
+    const stored = safeStorage.getItem('pogo_pokedex_shiny');
+    if (stored === 'true') {
+      setIsShinyMaster(true);
     }
   }, []);
 
   const handleToggleShinyMaster = () => {
     setIsShinyMaster((prev) => {
       const next = !prev;
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('pogo_pokedex_shiny', next ? 'true' : 'false');
-      }
+      safeStorage.setItem('pogo_pokedex_shiny', next ? 'true' : 'false');
       return next;
     });
   };
@@ -98,24 +95,6 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
   useEffect(() => {
     setVisibleCount(48);
   }, [searchQuery, selectedGen, selectedType, selectedVariant, selectedStatus, sortBy]);
-
-  // Infinite Scroll Observer
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setVisibleCount((prev) => prev + 48);
-        }
-      },
-      { rootMargin: '300px' }
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
 
   // Filter and Sort Pipeline
   const filteredPokemon = useMemo(() => {
@@ -227,6 +206,26 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
   const displayedPokemon = useMemo(() => {
     return filteredPokemon.slice(0, visibleCount);
   }, [filteredPokemon, visibleCount]);
+
+  // Infinite Scroll Observer (capped safely at filteredPokemon.length)
+  const hasMorePokemon = visibleCount < filteredPokemon.length;
+  useEffect(() => {
+    if (!hasMorePokemon) return;
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setVisibleCount((prev) => Math.min(prev + 48, filteredPokemon.length));
+        }
+      },
+      { rootMargin: '300px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMorePokemon, filteredPokemon.length]);
 
   // Localized name helper
   const getPokeTitle = useCallback(

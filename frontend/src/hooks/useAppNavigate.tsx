@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useCallback, ReactElement, type ReactNode } from 'react';
+import { createContext, useContext, useCallback, useMemo, ReactElement, type ReactNode } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import React from 'react';
 
@@ -31,8 +31,13 @@ export function NavigatorProvider({ children }: { children: ReactNode }): ReactE
     router.replace(path, { scroll: false });
   }, [router]);
 
+  const contextValue = useMemo(
+    () => ({ push, replace, pathname }),
+    [push, replace, pathname]
+  );
+
   return (
-    <NavigatorContext.Provider value={{ push, replace, pathname }}>
+    <NavigatorContext.Provider value={contextValue}>
       {children}
     </NavigatorContext.Provider>
   );

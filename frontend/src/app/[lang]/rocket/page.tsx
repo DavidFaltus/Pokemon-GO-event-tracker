@@ -1,11 +1,9 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Metadata } from 'next';
 import { RocketGuide } from '@/components/RocketGuide';
 import { SectionEditorialGuide } from '@/components/SectionEditorialGuide';
 import type { Language } from '@/data/translations';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
-import { API_BASE_URL } from '@/config';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
+import { getInitialRocketData } from '@/utils/serverRocketLoader';
 
 export const revalidate = 300;
 
@@ -55,36 +53,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function readLocalRocketFallback() {
-  const candidates = [
-    path.resolve(process.cwd(), 'public', 'fallback', 'rocket.json'),
-    path.resolve(process.cwd(), '..', 'backend', 'data', 'rocket.json'),
-    path.resolve(process.cwd(), '..', 'backend', 'rocket_cache.json'),
-    path.resolve(process.cwd(), 'backend', 'data', 'rocket.json'),
-  ];
-  for (const filePath of candidates) {
-    try {
-      if (!fs.existsSync(filePath)) continue;
-      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-      if (parsed && parsed.giovanni) return parsed;
-    } catch {
-      // ignore invalid cache file
-    }
-  }
-  return undefined;
-}
-
-async function getInitialRocketData() {
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/rocket`, { next: { revalidate: 300 } });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.giovanni) return data;
-    }
-  } catch {}
-  return readLocalRocketFallback();
-}
-
 export default async function RocketPage({ params }: PageProps) {
   const unwrappedParams = await params;
   const validLanguages: Language[] = ['cs', 'en', 'ja', 'ru'];
@@ -121,7 +89,7 @@ export default async function RocketPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <RocketGuide lang={lang} initialRocketData={initialRocketData} />
       <SectionEditorialGuide section="rocket" lang={lang} />

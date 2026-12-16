@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import type { Language } from '../data/translations';
+import { safeStorage } from '../utils/safeStorage';
 
 export interface NotificationPreference {
   all: boolean;
@@ -62,7 +63,7 @@ export function useNotifications() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const savedPrefs = localStorage.getItem('pogo_tracker_notif_prefs');
+      const savedPrefs = safeStorage.getItem('pogo_tracker_notif_prefs');
       if (savedPrefs) {
         try {
           const parsed = JSON.parse(savedPrefs);
@@ -70,7 +71,7 @@ export function useNotifications() {
         } catch (e) {}
       }
 
-      const savedNotifs = localStorage.getItem('pogo_tracker_in_app_notifs');
+      const savedNotifs = safeStorage.getItem('pogo_tracker_in_app_notifs');
       if (savedNotifs) {
         try {
           const parsed = JSON.parse(savedNotifs);
@@ -129,25 +130,48 @@ export function useNotifications() {
 
   // Listen for notification tap → open event link
   useEffect(() => {
-    if (isNative) {      try {
+    if (!isNative) return;
+    let active = true;
+    let listenerHandle: { remove: () => Promise<void> } | null = null;
+
+    try {
+      Promise.resolve(
         LocalNotifications.addListener('localNotificationActionPerformed', (action: any) => {
           const eventLink = action.notification.extra?.eventLink;
           if (eventLink) {
             window.open(eventLink, '_blank');
           }
+        })
+      )
+        .then((handle) => {
+          if (!active) {
+            handle?.remove?.().catch(() => {});
+          } else {
+            listenerHandle = handle;
+          }
+        })
+        .catch((e) => {
+          console.error("Failed to register notification action listener:", e);
         });
-      } catch (e) {
-        console.error("Failed to register notification action listener:", e);
-      }
+    } catch (e) {
+      console.error("Failed to register notification action listener:", e);
     }
+
+    return () => {
+      active = false;
+      if (listenerHandle) {
+        listenerHandle.remove().catch(() => {});
+        listenerHandle = null;
+      }
+    };
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('pogo_tracker_notif_prefs', JSON.stringify(preferences));
+    safeStorage.setItem('pogo_tracker_notif_prefs', JSON.stringify(preferences));
   }, [preferences]);
 
   useEffect(() => {
-    localStorage.setItem('pogo_tracker_in_app_notifs', JSON.stringify(inAppNotifications));
+    safeStorage.setItem('pogo_tracker_in_app_notifs', JSON.stringify(inAppNotifications));
   }, [inAppNotifications]);
 
   const requestPermission = async () => {
@@ -438,7 +462,7 @@ export function useNotifications() {
       }
 
       // Step 4: Persist new schedule map for future cancellation
-      localStorage.setItem(STORAGE_SCHEDULED_IDS, JSON.stringify(newScheduledMap));
+      safeStorage.setItem(STORAGE_SCHEDULED_IDS, JSON.stringify(newScheduledMap));
 
     } catch (e) {
       console.error("scheduleEventNotifications failed:", e);

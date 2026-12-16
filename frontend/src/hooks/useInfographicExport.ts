@@ -1,4 +1,4 @@
-import { useRef, useState, RefObject } from 'react';
+import { useEffect, useRef, useState, RefObject } from 'react';
 import { toPng } from 'html-to-image';
 import {
   getFontEmbedCSS,
@@ -30,8 +30,18 @@ export interface UseInfographicExportResult {
 export function useInfographicExport(): UseInfographicExportResult {
   const posterRef = useRef<HTMLDivElement>(null);
   const isExportingRef = useRef(false);
+  const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [exportSuccess, setExportSuccess] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (successTimeoutRef.current !== null) {
+        clearTimeout(successTimeoutRef.current);
+        successTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   const exportAsPng = async (filename: string, options?: ExportAsPngOptions) => {
     if (!posterRef.current || isExportingRef.current) return;
@@ -137,7 +147,13 @@ export function useInfographicExport(): UseInfographicExportResult {
 
       if (!options?.skipSuccessToast) {
         setExportSuccess(true);
-        setTimeout(() => setExportSuccess(false), 3000);
+        if (successTimeoutRef.current !== null) {
+          clearTimeout(successTimeoutRef.current);
+        }
+        successTimeoutRef.current = setTimeout(() => {
+          successTimeoutRef.current = null;
+          setExportSuccess(false);
+        }, 3000);
       }
     } catch (err) {
       console.error('Export failed', err);

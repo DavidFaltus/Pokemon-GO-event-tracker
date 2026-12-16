@@ -1,4 +1,5 @@
 import type { Language } from '@/data/translations';
+export { safeJsonLd } from './safeJsonLd';
 
 export const SITE_BASE_URL = 'https://pogoevents.app';
 export const PUBLISHER_LOGO_URL = 'https://pogoevents.app/logo-icon-1080.png';

@@ -8,7 +8,7 @@ import { raidCountersDb } from '@/data/raidCounters';
 import { getPokemonName } from '@/utils/pokemonTranslator';
 import { getCounterTypes, getTopCountersForPokemon } from '@/utils/pokemonCountersHelper';
 import { localizeTypeName } from '@/utils/eventIntelligenceHelper';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
 import { POPULAR_RAID_BOSSES, FEATURED_SITEMAP_RAID_BOSSES } from '@/data/sitemapConstants';
 import { EditorialByline } from '@/components/SectionEditorialGuide';
 
@@ -343,7 +343,7 @@ export default async function RaidBossCounterPage({ params }: PageProps) {
     <div className="standalone-raid-boss-hub" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       {/* Breadcrumb & Quick Actions */}

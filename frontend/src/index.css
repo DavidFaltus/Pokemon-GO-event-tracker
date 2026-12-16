@@ -94,6 +94,7 @@ html {
   padding: 0;
   scrollbar-width: thin;
   scrollbar-color: rgba(168, 85, 247, 0.4) rgba(15, 16, 21, 0.6);
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Custom Sleek Dark Glassmorphic Scrollbar */
@@ -116,10 +117,6 @@ html {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(168, 85, 247, 0.65);
-}
-
-* {
-  -webkit-tap-highlight-color: transparent;
 }
 
 a, a:hover, a:focus, a:active {

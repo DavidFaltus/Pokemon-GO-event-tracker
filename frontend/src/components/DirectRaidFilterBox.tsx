@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Copy, Check, Zap, Sliders } from 'lucide-react';
 import { getTopCountersFilterString } from '../utils/pokemonCountersHelper';
 import { getPokemonIconUrl, handlePokemonImageError } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import { trackCopyFilterString } from '../utils/analytics';
+import { copyTextToClipboard } from '../utils/clipboard';
 import type { Language } from '../data/translations';
 import './DirectRaidFilterBox.css';
 
@@ -21,13 +22,13 @@ export const DirectRaidFilterBox: React.FC<DirectRaidFilterBoxProps> = ({
   compact = false
 }) => {
   const [copied, setCopied] = useState(false);
-  const filterString = getTopCountersFilterString(bossName);
+  const filterString = useMemo(() => getTopCountersFilterString(bossName), [bossName]);
 
   if (!filterString) return null;
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(filterString);
+    void copyTextToClipboard(filterString);
     trackCopyFilterString({
       source: 'raid_card',
       filterType: 'raid_counters',

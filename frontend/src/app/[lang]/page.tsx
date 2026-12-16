@@ -3,7 +3,7 @@ import Link from 'next/link';
 import App from '@/App';
 import type { Language } from '@/data/translations';
 import { GUIDES_DATA } from '@/data/guidesData';
-import { buildAlternates } from '@/utils/seoHelper';
+import { buildAlternates, safeJsonLd } from '@/utils/seoHelper';
 import { resolveImage } from '@/utils/imageResolver';
 import { apiFetch } from '@/config';
 import { getLocalCachedEvents, mergeEventRecords } from '@/utils/serverEventLoader';
@@ -193,7 +193,7 @@ export default async function HomePage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <App initialLang={lang} initialEvents={initialEvents} />
       <section

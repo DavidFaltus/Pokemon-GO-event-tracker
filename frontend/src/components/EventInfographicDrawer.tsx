@@ -21,6 +21,7 @@ import {
 import { EventInfographicRouter } from './EventInfographicRouter';
 import type { Language } from '../data/translations';
 import { trackAddToCalendar, trackCopyFilterString } from '../utils/analytics';
+import { copyTextToClipboard } from '../utils/clipboard';
 import './EventInfographicDrawer.css';
 
 interface EventInfographicDrawerProps {
@@ -128,16 +129,7 @@ export const EventInfographicDrawer: React.FC<EventInfographicDrawerProps> = ({
 
   const copyToClipboard = async (value: string, kind: 'filter' | 'link') => {
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(value);
-      } else {
-        const el = document.createElement('input');
-        el.value = value;
-        document.body.appendChild(el);
-        el.select();
-        document.execCommand('copy');
-        document.body.removeChild(el);
-      }
+      await copyTextToClipboard(value);
       if (kind === 'filter') {
         trackCopyFilterString({
           source: 'event_drawer',

@@ -23,6 +23,7 @@ import { TypeIcon } from './icons/TypeIcons';
 import { BonusIconPill } from './BonusIconPill';
 import { PokemonCostumeArtwork } from './PokemonCostumeArtwork';
 import { SCOPE_LABELS } from '../utils/infographicLabels';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { trackOpenEventDetail } from '../utils/analytics';
 import type { EventScope, EventSummaryPreview, SummaryArchetype } from '../types';
 
@@ -345,25 +346,9 @@ export const EventCard: React.FC<EventCardProps> = ({
       setTimeout(() => setCopied(false), 2000);
     };
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(copySuccess).catch(() => {
-        const input = document.createElement('input');
-        input.value = url;
-        document.body.appendChild(input);
-        input.select();
-        document.execCommand('copy');
-        document.body.removeChild(input);
-        copySuccess();
-      });
-    } else {
-      const input = document.createElement('input');
-      input.value = url;
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand('copy');
-      document.body.removeChild(input);
+    void copyTextToClipboard(url).then(() => {
       copySuccess();
-    }
+    });
   };
 
   const t = translations[lang] || translations.cs;
@@ -501,7 +486,7 @@ export const EventCard: React.FC<EventCardProps> = ({
     updateCountdown();
     const interval = setInterval(updateCountdown, 60000); // Update every minute
     return () => clearInterval(interval);
-  }, [event, t]);
+  }, [event.start, event.end, t]);
 
   const formatTimeDiff = (diffMs: number, prefix: string): string => {
     const diffSecs = Math.floor(diffMs / 1000);

@@ -7,17 +7,15 @@ import { createPortal } from 'react-dom';
 import './GuidesView.css';
 import { GUIDES_DATA, type GuideArticle } from '../data/guidesData';
 import { apiFetch } from '../config';
-import { ADVENTURE_EFFECT_ITEMS } from '../data/adventureEffectsData';
 import type { Language } from '../data/translations';
 import { 
   getPokemonIconUrl, 
   handlePokemonImageError, 
   SHADOW_ICON_URL, 
-  handleShadowIconError,
-  MEGA_ICON_URL,
-  handleMegaIconError
+  handleShadowIconError
 } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
+import { copyTextToClipboard } from '../utils/clipboard';
 const DittoEggsView = dynamic(() => import('./DittoEggsView').then(m => ({ default: m.DittoEggsView })));
 const FieldResearchView = dynamic(() => import('./FieldResearchView').then(m => ({ default: m.FieldResearchView })));
 const GalarianBirdsInteractiveWidget = dynamic(() => import('./GalarianBirdsInteractiveWidget').then(m => ({ default: m.GalarianBirdsInteractiveWidget })));
@@ -58,28 +56,13 @@ import {
   ChevronRight,
   ChevronLeft,
   User,
-  Zap,
   Target,
-  Flame,
   Award,
   Globe,
-  Star,
-  CheckCircle2,
-  Footprints,
   Compass,
-  Moon,
-  CloudRain,
-  RotateCw,
   MapPin,
   X,
   ZoomIn,
-  CheckSquare,
-  Square,
-  ListChecks,
-  ChevronDown,
-  ChevronUp,
-  RefreshCw,
-  Gift,
   Share2,
   Check,
   Copy,
@@ -355,13 +338,8 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
     };
   }, []);
   const [selectedArticleSlug, setSelectedArticleSlug] = useState<string | null>(initialArticleSlug || null);
-  const [evolutionCategoryFilter, setEvolutionCategoryFilter] = useState<'all' | 'buddy' | 'combat' | 'walk' | 'special' | 'trade'>('all');
-            const [selectedPrefectureId, setSelectedPrefectureId] = useState<string>('all');
-  const [pokelidSearch, setPokelidSearch] = useState('');
-  const [pokelidLidSearch, setPokelidLidSearch] = useState('');
-        
-  // Trainer Levels Widget State
-          useEffect(() => {
+
+  useEffect(() => {
     if (initialArticleSlug) {
       setSelectedArticleSlug(initialArticleSlug);
     }
@@ -416,25 +394,33 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
     });
   }, []);
 
+  const isLightboxOpen = lightboxGallery !== null;
+
   // Keyboard navigation & body scroll lock support for gallery
   useEffect(() => {
-    if (!lightboxGallery) return;
+    if (!isLightboxOpen) return;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightboxGallery(null);
-      } else if (e.key === 'ArrowRight' && lightboxGallery.items.length > 1) {
-        setLightboxGallery(prev => prev ? {
-          ...prev,
-          currentIndex: (prev.currentIndex + 1) % prev.items.length
-        } : null);
-      } else if (e.key === 'ArrowLeft' && lightboxGallery.items.length > 1) {
-        setLightboxGallery(prev => prev ? {
-          ...prev,
-          currentIndex: (prev.currentIndex - 1 + prev.items.length) % prev.items.length
-        } : null);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxGallery(prev => {
+          if (!prev || prev.items.length <= 1) return prev;
+          return {
+            ...prev,
+            currentIndex: (prev.currentIndex + 1) % prev.items.length
+          };
+        });
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxGallery(prev => {
+          if (!prev || prev.items.length <= 1) return prev;
+          return {
+            ...prev,
+            currentIndex: (prev.currentIndex - 1 + prev.items.length) % prev.items.length
+          };
+        });
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -442,11 +428,13 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = originalOverflow;
     };
-  }, [lightboxGallery]);
+  }, [isLightboxOpen]);
 
   // Proactively preload current and adjacent images (±1, ±2) for instant switching
   useEffect(() => {
     if (!lightboxGallery || lightboxGallery.items.length === 0) return;
+    let cancelled = false;
+    const preloadedImages: HTMLImageElement[] = [];
     const items = lightboxGallery.items;
     const cur = lightboxGallery.currentIndex;
     const indicesToPreload = items.length === 1 ? [0] : [
@@ -461,33 +449,54 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
       const url = items[idx]?.url;
       if (url) {
         const img = new Image();
+        preloadedImages.push(img);
         img.src = url;
         if (img.complete && img.naturalWidth > 0) {
-          markLightboxUrlLoaded(url);
+          if (!cancelled) markLightboxUrlLoaded(url);
         } else {
-          img.onload = () => markLightboxUrlLoaded(url);
+          img.onload = () => {
+            if (!cancelled) markLightboxUrlLoaded(url);
+          };
         }
       }
     });
+
+    return () => {
+      cancelled = true;
+      preloadedImages.forEach(img => {
+        img.onload = null;
+      });
+    };
   }, [lightboxGallery?.currentIndex, lightboxGallery?.items, markLightboxUrlLoaded]);
 
   // Background gallery warmup: progressively prefetch all lids in the active prefecture during idle time
   useEffect(() => {
     if (!lightboxGallery || lightboxGallery.items.length <= 1) return;
+    let cancelled = false;
+    const preloadedImages: HTMLImageElement[] = [];
     const timer = setTimeout(() => {
       lightboxGallery.items.forEach(item => {
         if (item.url) {
           const img = new Image();
+          preloadedImages.push(img);
           img.src = item.url;
           if (img.complete && img.naturalWidth > 0) {
-            markLightboxUrlLoaded(item.url);
+            if (!cancelled) markLightboxUrlLoaded(item.url);
           } else {
-            img.onload = () => markLightboxUrlLoaded(item.url);
+            img.onload = () => {
+              if (!cancelled) markLightboxUrlLoaded(item.url);
+            };
           }
         }
       });
     }, 250);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      preloadedImages.forEach(img => {
+        img.onload = null;
+      });
+    };
   }, [lightboxGallery?.items, markLightboxUrlLoaded]);
 
   // Synchronize active thumbnail in bottom strip to center smoothly
@@ -847,12 +856,12 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
   const handleCopyArticleLink = () => {
     if (typeof window === 'undefined' || !selectedArticle) return;
     const url = `${window.location.origin}/${lang}/guides/${selectedArticle.slug}`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(() => {
+    copyTextToClipboard(url).then((copied) => {
+      if (copied) {
         setCopiedLink(true);
         setTimeout(() => setCopiedLink(false), 2500);
-      });
-    }
+      }
+    });
   };
 
   if (selectedArticle) {

@@ -7,7 +7,7 @@ import type { Language } from '@/data/translations';
 import { pokemonRankings, type PokemonRankData } from '@/data/pokemonRankings';
 import { getPokemonName } from '@/utils/pokemonTranslator';
 import { isPokemonReleasedInGo } from '@/utils/pokemonReleaseHelper';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
 import { getPokedexEntryById, POKEDEX_MAP } from '@/data/pokedexCatalog';
 import metaIndexData from '@/data/pokedexMetaIndex.json';
 
@@ -440,7 +440,7 @@ export default async function CategoryRankingsPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <article
         className="seo-entity-summary card"

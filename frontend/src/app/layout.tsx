@@ -5,7 +5,6 @@ import { NavigatorProvider } from '@/hooks/useAppNavigate';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AdSenseScript } from '@/components/AdSenseScript';
 import '../index.css';
-import '../App.css';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 

@@ -11,22 +11,10 @@ import { Calendar, Swords, Shield, Clock, Egg, Sparkles, Trophy, Filter, Setting
 import { apiFetch } from '../config';
 import { useTheme } from '../context/ThemeContext';
 import { hydrateArtworkOverrides } from '../utils/costumeOverridesLoader';
+import { safeStorage } from '../utils/safeStorage';
+import { InstagramLogo, TikTokLogo } from './icons/SocialIcons';
 
 export type TabType = 'events' | 'guides' | 'friends' | 'raid' | 'rocket' | 'research' | 'ditto' | 'eggs' | 'ranking' | 'pokedex' | 'pokedle' | 'filter' | 'settings' | 'admin' | 'download' | 'types' | 'soutez' | '404';
-
-const InstagramLogo = ({ size = 15, color = '#ffffff' }: { size?: number; color?: string }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'inline-block', verticalAlign: 'middle' }}>
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-    <circle cx="17.5" cy="6.5" r="1" fill={color}/>
-  </svg>
-);
-
-const TikTokLogo = ({ size = 15, color = '#ffffff' }: { size?: number; color?: string }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill={color} style={{ flexShrink: 0, display: 'inline-block', verticalAlign: 'middle' }}>
-    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .56.04.82.11V9.32a6.33 6.33 0 0 0-1-.08 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.05a8.27 8.27 0 0 0 4.96 1.63V7.23a4.85 4.85 0 0 1-1-.54z"/>
-  </svg>
-);
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -48,7 +36,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, lang }) => {
   // Save active language preference
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('pogo_tracker_lang', lang);
+      safeStorage.setItem('pogo_tracker_lang', lang);
       document.documentElement.lang = lang;
     }
   }, [lang]);

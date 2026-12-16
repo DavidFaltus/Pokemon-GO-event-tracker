@@ -304,7 +304,7 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
   const [onlyReleased, setOnlyReleased] = useState<boolean>(true);
   const [visibleCount, setVisibleCount] = useState(40);
   const [isHubExpanded, setIsHubExpanded] = useState(true);
-  const [rankingsData] = useState<PokemonRankData[]>(pokemonRankings);
+  const rankingsData = pokemonRankings;
   const hubCopy = RANKING_HUB_COPY[lang] || RANKING_HUB_COPY.en;
 
   const handleOpenPokemonDetail = useCallback((e: React.MouseEvent, url: string) => {
@@ -393,14 +393,28 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
   const getPokeKey = useCallback((poke: PokemonRankData) =>
     `${poke.name}-${poke.pokedexId}-${poke.bestChargedMove?.type || 'none'}-${poke.bestChargedMove?.name || 'none'}-${poke.bestFastMove?.name || 'none'}-${poke.isShadow ? '1' : '0'}-${poke.isMega ? '1' : '0'}-${poke.isPrimal ? '1' : '0'}`, []);
 
+  const sortScoreMap = useMemo(() => {
+    const map = new Map<PokemonRankData, number>();
+    for (const poke of rankingsData) {
+      const score =
+        rankingMode === 'er'
+          ? calculateDialgaDexMetrics(poke).rawEr
+          : (poke.pveScore * 10) + (poke.dps * 0.5);
+      map.set(poke, score);
+    }
+    return map;
+  }, [rankingsData, rankingMode]);
+
   const getSortScore = useCallback((poke: PokemonRankData) => {
+    const cached = sortScoreMap.get(poke);
+    if (cached !== undefined) return cached;
     if (rankingMode === 'er') {
       const dd = calculateDialgaDexMetrics(poke);
       return dd.rawEr;
     }
     // Basic GamePress PVE Score + DPS precision
     return (poke.pveScore * 10) + (poke.dps * 0.5);
-  }, [rankingMode]);
+  }, [sortScoreMap, rankingMode]);
 
   // Comprehensive multi-factor decision tree to completely eliminate ties
   const dynamicSortFn = useCallback((a: PokemonRankData, b: PokemonRankData) => {

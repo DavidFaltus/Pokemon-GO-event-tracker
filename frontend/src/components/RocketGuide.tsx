@@ -11,25 +11,9 @@ import { getPokemonName } from '../utils/pokemonTranslator';
 import { apiFetch } from '../config';
 import { Zap, Users, Gift, Flame, Swords, Shield, MessageSquare, Gem, Moon, Glasses, Trophy, BookOpen, ChevronRight } from 'lucide-react';
 import { getPokemonHubRating, getEvolutionInfo } from '../data/hubRatings';
-import { resolveImage, getPokemonIconUrl, handlePokemonImageError, SHADOW_ICON_URL, handleShadowIconError } from '../utils/imageResolver';
+import { resolveImage, getPokemonIconUrl, handlePokemonImageError } from '../utils/imageResolver';
+import { ShadowIcon } from './icons/StatusIcons';
 import { RotationReportModal } from './RotationReportModal';
-
-const ShadowIcon: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
-  <img
-    src={SHADOW_ICON_URL}
-    alt="Shadow"
-    className={className}
-    style={{
-      width: '18px',
-      height: '18px',
-      objectFit: 'contain',
-      display: 'inline-block',
-      verticalAlign: 'middle',
-      ...style
-    }}
-    onError={(e) => handleShadowIconError(e.target as HTMLImageElement)}
-  />
-);
 
 const getLeaderIcon = (name: string, size = 16) => {
   const cleanName = name.toLowerCase();
@@ -509,23 +493,27 @@ export const RocketGuide: React.FC<RocketGuideProps> = ({ lang, initialRocketDat
   }, [rocketData]);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchRocket = async () => {
       setError(null);
       try {
         const response = await apiFetch('/api/rocket?nocache=true');
         if (!response.ok) throw new Error('Failed to fetch rocket lineups');
         const data = await response.json();
-        if (data && data.giovanni) {
+        if (!cancelled && data && data.giovanni) {
           setRocketData(data);
         }
       } catch (err) {
         console.debug('Could not load live rocket lineups from API, using default data:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchRocket();
+    return () => {
+      cancelled = true;
+    };
   }, [lang]);
 
   if (loading) {

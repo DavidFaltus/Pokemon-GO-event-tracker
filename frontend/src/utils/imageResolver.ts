@@ -1169,7 +1169,13 @@ function getBannerForEventType(eventType?: string, hintUrl?: string): string {
 }
 
 function resolveLegacyItemUrl(url: string): string {
-  const lower = decodeURIComponent(url).toLowerCase();
+  let decoded = url;
+  try {
+    decoded = decodeURIComponent(url);
+  } catch {
+    // Keep raw URL on malformed percent-encoding
+  }
+  const lower = decoded.toLowerCase();
   for (const [key, localPath] of Object.entries(LOCAL_ITEM_ICON_MAP)) {
     if (lower.includes(key) || lower.includes(key.replace(/-/g, ' '))) {
       return localPath;

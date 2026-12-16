@@ -21,6 +21,7 @@ import { apiFetch } from '../config';
 import { syncRaidDataToNativeOverlay } from '../utils/overlaySyncHelper';
 import { getRaidFilterBucket, normalizeRaidTier, sortRaidBossesDescending } from '../utils/raidTierUtils';
 import { trackCopyFilterString } from '../utils/analytics';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { Copy, Check, Search, Filter, Zap, Sparkles, Dna, ShieldCheck, ShieldAlert, Sliders, Globe, Sprout, CloudSun } from 'lucide-react';
 
 interface FilterGeneratorViewProps {
@@ -277,7 +278,7 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
 
   const handleCopyRaid = () => {
     if (!searchFilterString) return;
-    navigator.clipboard.writeText(searchFilterString);
+    void copyTextToClipboard(searchFilterString);
     trackCopyFilterString({
       source: 'filter_generator',
       filterType: 'raid_counters',
@@ -290,7 +291,7 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
 
   const handleCopyMega = () => {
     if (!recommendedMega.filterString) return;
-    navigator.clipboard.writeText(recommendedMega.filterString);
+    void copyTextToClipboard(recommendedMega.filterString);
     trackCopyFilterString({
       source: 'filter_generator',
       filterType: 'mega',

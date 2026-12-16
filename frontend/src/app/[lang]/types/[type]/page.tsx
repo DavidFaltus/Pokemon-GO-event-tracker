@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Language } from '@/data/translations';
 import { TYPE_CHART, getCounterTypes } from '@/utils/pokemonCountersHelper';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
 import { localizeTypeName } from '@/utils/eventIntelligenceHelper';
 import { pokemonRankings } from '@/data/pokemonRankings';
 import { isPokemonReleasedInGo } from '@/utils/pokemonReleaseHelper';
@@ -287,7 +287,7 @@ export default async function PokemonTypePage({ params }: PageProps) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       {/* Type Mastery Guide Article */}

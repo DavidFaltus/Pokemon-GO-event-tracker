@@ -91,7 +91,7 @@ export default async function LegacyPokemonRedirectPage({ params }: PokemonLegac
     <>
       <script
         dangerouslySetInnerHTML={{
-          __html: `if (typeof window !== 'undefined') { window.location.replace('${targetPath}'); }`,
+          __html: `if (typeof window !== 'undefined') { window.location.replace(${JSON.stringify(targetPath)}); }`,
         }}
       />
       <div

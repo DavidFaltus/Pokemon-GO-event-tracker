@@ -39,6 +39,7 @@ import {
   LOCAL_POKEBALL_FALLBACK
 } from '../utils/imageResolver';
 import { getLocalizedCostumeBadge, resolveCostumeVisual } from '../utils/costumeVisualResolver';
+import { safeStorage } from '../utils/safeStorage';
 import { PokemonCostumeArtwork } from './PokemonCostumeArtwork';
 import { UnifiedTypeBadge, TYPE_COLORS } from '../utils/typeBadgeHelper';
 import { TYPE_CHART, getTopCountersForPokemon } from '../utils/pokemonCountersHelper';
@@ -82,7 +83,7 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
     if (typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
       const isParamShiny = urlParams.get('shiny') === '1' || urlParams.get('shiny') === 'true';
-      const isStoredShiny = localStorage.getItem('pogo_pokedex_shiny') === 'true';
+      const isStoredShiny = safeStorage.getItem('pogo_pokedex_shiny') === 'true';
       if (isParamShiny || isStoredShiny) {
         setIsShiny(true);
       }
@@ -112,9 +113,7 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
   const handleToggleShiny = () => {
     setIsShiny((prev) => {
       const next = !prev;
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('pogo_pokedex_shiny', next ? 'true' : 'false');
-      }
+      safeStorage.setItem('pogo_pokedex_shiny', next ? 'true' : 'false');
       return next;
     });
   };

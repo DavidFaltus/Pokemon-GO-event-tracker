@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { RaidView } from '@/components/RaidView';
 import { SectionEditorialGuide } from '@/components/SectionEditorialGuide';
 import type { Language } from '@/data/translations';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
 import { sanitizeExternalMediaForSsr } from '@/utils/imageResolver';
 import { API_BASE_URL } from '@/config';
 import { sortRaidBossesDescending, type MaxBattleBoss } from '@/utils/raidTierUtils';
@@ -166,7 +166,7 @@ export default async function RaidsPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <RaidView lang={lang} initialBosses={initialBosses} initialMaxBosses={initialMaxBosses} />
       <SectionEditorialGuide section="raids" lang={lang} />

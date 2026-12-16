@@ -2,7 +2,8 @@
 
 import React, { useState, useMemo } from 'react';
 import type { Language } from '../data/translations';
-import { Sparkles, Target, Zap, Swords, AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Info, HelpCircle } from 'lucide-react';
+import { Sparkles, Target, Swords, AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Info, HelpCircle } from 'lucide-react';
+import './GalarianBirdsInteractiveWidget.css';
 
 interface GalarianBirdsInteractiveWidgetProps {
   lang: Language;
@@ -257,57 +258,23 @@ export const GalarianBirdsInteractiveWidget: React.FC<GalarianBirdsInteractiveWi
   }, [inputCp, currentBird, weatherBoosted]);
 
   return (
-    <div className="galarian-interactive-showroom card" style={{
-      background: 'linear-gradient(135deg, rgba(23, 25, 33, 0.95) 0%, rgba(15, 16, 22, 0.98) 100%)',
-      border: '1px solid rgba(170, 59, 255, 0.3)',
-      borderRadius: '20px',
-      padding: '24px 22px',
-      marginBottom: '28px',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35)',
-      position: 'relative',
-      overflow: 'hidden',
-    }}>
+    <div className="galarian-interactive-showroom card">
       {/* Background ambient glow */}
-      <div style={{
-        position: 'absolute',
-        top: '-40%',
-        right: '-20%',
-        width: '450px',
-        height: '450px',
-        background: isShiny
-          ? 'radial-gradient(circle, rgba(250, 204, 21, 0.15) 0%, transparent 70%)'
-          : selectedBirdId === 'articuno'
-            ? 'radial-gradient(circle, rgba(168, 85, 247, 0.18) 0%, transparent 70%)'
-            : selectedBirdId === 'zapdos'
-              ? 'radial-gradient(circle, rgba(249, 115, 22, 0.18) 0%, transparent 70%)'
-              : 'radial-gradient(circle, rgba(239, 68, 68, 0.18) 0%, transparent 70%)',
-        pointerEvents: 'none',
-        transition: 'all 0.5s ease',
-      }} />
+      <div
+        className={`galarian-ambient-glow ${
+          isShiny ? 'is-shiny' : `is-${selectedBirdId}`
+        }`}
+      />
 
       {/* Header Deck: Bird Selector Tabs */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
-        <div style={{ display: 'inline-flex', gap: '8px', flexWrap: 'wrap' }}>
+      <div className="galarian-header-deck">
+        <div className="galarian-bird-tabs">
           {BIRDS.map(b => (
             <button
               key={b.id}
               type="button"
               onClick={() => setSelectedBirdId(b.id)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 16px',
-                borderRadius: '12px',
-                fontSize: '0.86rem',
-                fontWeight: 750,
-                cursor: 'pointer',
-                border: selectedBirdId === b.id ? '1px solid var(--accent-color)' : '1px solid var(--border-color)',
-                backgroundColor: selectedBirdId === b.id ? 'rgba(170, 59, 255, 0.25)' : 'var(--bg-card)',
-                color: selectedBirdId === b.id ? '#ffffff' : 'var(--text-secondary)',
-                boxShadow: selectedBirdId === b.id ? '0 0 14px rgba(170, 59, 255, 0.3)' : 'none',
-                transition: 'all 0.2s ease',
-              }}
+              className={`galarian-bird-tab-btn${selectedBirdId === b.id ? ' is-active' : ''}`}
             >
               {b.id === 'articuno' ? '❄️' : b.id === 'zapdos' ? '⚡' : '🔥'}
               {b.name[lang] || b.name.en}
@@ -319,23 +286,7 @@ export const GalarianBirdsInteractiveWidget: React.FC<GalarianBirdsInteractiveWi
         <button
           type="button"
           onClick={() => setIsShiny(!isShiny)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '7px 16px',
-            borderRadius: '100px',
-            fontSize: '0.84rem',
-            fontWeight: 800,
-            cursor: 'pointer',
-            border: isShiny ? '1px solid #facc15' : '1px solid var(--border-color)',
-            background: isShiny
-              ? 'linear-gradient(135deg, rgba(250, 204, 21, 0.25) 0%, rgba(217, 119, 6, 0.35) 100%)'
-              : 'var(--bg-card)',
-            color: isShiny ? '#fef08a' : 'var(--text-muted)',
-            boxShadow: isShiny ? '0 0 16px rgba(250, 204, 21, 0.35)' : 'none',
-            transition: 'all 0.25s ease',
-          }}
+          className={`galarian-shiny-toggle-btn${isShiny ? ' is-shiny' : ''}`}
         >
           <Sparkles size={16} color={isShiny ? '#facc15' : '#94a3b8'} />
           {isShiny ? (lang === 'cs' ? '⭐ SHINY AKTIVNÍ (0% FLEE)' : '⭐ SHINY ACTIVE (0% FLEE)') : (lang === 'cs' ? 'Přepnout na Shiny' : 'Toggle Shiny')}
@@ -343,82 +294,36 @@ export const GalarianBirdsInteractiveWidget: React.FC<GalarianBirdsInteractiveWi
       </div>
 
       {/* Main Grid: Bird Showcase Left, CP/IV Analyzer Right */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
-        gap: '24px',
-        alignItems: 'start',
-      }}>
+      <div className="galarian-main-grid">
         {/* Left Card: High-Res Artwork & Species Field Intel */}
-        <div style={{
-          backgroundColor: 'rgba(23, 27, 44, 0.7)',
-          border: isShiny ? '1px solid rgba(250, 204, 21, 0.35)' : '1px solid var(--border-color)',
-          borderRadius: '16px',
-          padding: '20px',
-          textAlign: 'center',
-          backdropFilter: 'blur(8px)',
-        }}>
+        <div className={`galarian-artwork-card${isShiny ? ' is-shiny' : ''}`}>
           {/* Official Artwork Display with Glow */}
-          <div style={{ position: 'relative', width: '220px', height: '220px', margin: '0 auto 14px auto' }}>
+          <div className="galarian-artwork-stage">
             <img
               src={isShiny ? currentBird.shinyImage : currentBird.regularImage}
               alt={currentBird.name[lang] || currentBird.name.en}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'contain',
-                filter: isShiny
-                  ? 'drop-shadow(0 0 20px rgba(250, 204, 21, 0.5))'
-                  : 'drop-shadow(0 0 16px rgba(170, 59, 255, 0.35))',
-                transition: 'all 0.35s ease',
-              }}
+              className={`galarian-artwork-img${isShiny ? ' is-shiny' : ''}`}
             />
             {isShiny && (
-              <span style={{
-                position: 'absolute',
-                top: '4px',
-                right: '4px',
-                backgroundColor: 'rgba(245, 158, 11, 0.95)',
-                color: '#000000',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                fontSize: '0.72rem',
-                fontWeight: 900,
-                letterSpacing: '0.5px',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-              }}>
+              <span className="galarian-shiny-badge">
                 SHINY 0% FLEE
               </span>
             )}
           </div>
 
-          <h3 style={{ fontSize: '1.28rem', fontWeight: 850, margin: '0 0 6px 0', color: isShiny ? '#fef08a' : 'var(--text-primary)' }}>
+          <h3 className={`galarian-bird-title${isShiny ? ' is-shiny' : ''}`}>
             {currentBird.name[lang] || currentBird.name.en}
           </h3>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginBottom: '12px' }}>
+          <div className="galarian-types-row">
             {currentBird.types.map(t => (
-              <span key={t} style={{
-                fontSize: '0.74rem',
-                fontWeight: 750,
-                padding: '3px 10px',
-                borderRadius: '6px',
-                backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-secondary)',
-              }}>
+              <span key={t} className="galarian-type-pill">
                 {t}
               </span>
             ))}
           </div>
 
-          <p style={{
-            fontSize: '0.84rem',
-            color: isShiny ? '#fef08a' : 'var(--text-secondary)',
-            lineHeight: 1.5,
-            margin: '0 0 14px 0',
-            fontStyle: 'italic',
-          }}>
+          <p className={`galarian-bird-lore${isShiny ? ' is-shiny' : ''}`}>
             {isShiny
               ? (currentBird.shinyLore[lang] || currentBird.shinyLore.en)
               : (lang === 'cs'
@@ -427,60 +332,44 @@ export const GalarianBirdsInteractiveWidget: React.FC<GalarianBirdsInteractiveWi
           </p>
 
           {/* Quick Specs Pill Row */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: '8px',
-            textAlign: 'left',
-            fontSize: '0.78rem',
-            backgroundColor: 'rgba(0, 0, 0, 0.25)',
-            padding: '10px 12px',
-            borderRadius: '10px',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-          }}>
+          <div className="galarian-specs-grid">
             <div>
-              <span style={{ color: 'var(--text-muted)', display: 'block' }}>Max CP (L50):</span>
-              <strong style={{ color: 'var(--gold-hundo)' }}>{currentBird.maxCpL50} CP</strong>
+              <span className="galarian-spec-label">Max CP (L50):</span>
+              <strong className="galarian-spec-value-hundo">{currentBird.maxCpL50} CP</strong>
             </div>
             <div>
-              <span style={{ color: 'var(--text-muted)', display: 'block' }}>Vzdálenost hodu:</span>
-              <strong style={{ color: '#38bdf8' }}>{currentBird.distance}</strong>
+              <span className="galarian-spec-label">Vzdálenost hodu:</span>
+              <strong className="galarian-spec-value-distance">{currentBird.distance}</strong>
             </div>
             <div>
-              <span style={{ color: 'var(--text-muted)', display: 'block' }}>L30 Hundo CP:</span>
-              <strong style={{ color: '#4ade80' }}>{currentBird.hundoCpL30} CP</strong>
+              <span className="galarian-spec-label">L30 Hundo CP:</span>
+              <strong className="galarian-spec-value-l30">{currentBird.hundoCpL30} CP</strong>
             </div>
             <div>
-              <span style={{ color: 'var(--text-muted)', display: 'block' }}>L35 WB Hundo:</span>
-              <strong style={{ color: '#f59e0b' }}>{currentBird.hundoCpL35} CP</strong>
+              <span className="galarian-spec-label">L35 WB Hundo:</span>
+              <strong className="galarian-spec-value-l35">{currentBird.hundoCpL35} CP</strong>
             </div>
           </div>
         </div>
 
         {/* Right Card: Instant CP & IV Analyzer Tool */}
-        <div style={{
-          backgroundColor: 'rgba(23, 27, 44, 0.7)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '16px',
-          padding: '20px',
-          backdropFilter: 'blur(8px)',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+        <div className="galarian-analyzer-card">
+          <div className="galarian-analyzer-header">
             <Target size={20} color="#aa3bff" />
-            <h4 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h4 className="galarian-analyzer-title">
               {lang === 'cs' ? 'Kalkulačka odchytu: Zadej CP z obrazovky' : 'Catch Calculator: Enter Wild CP'}
             </h4>
           </div>
 
-          <p style={{ margin: '0 0 14px 0', fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          <p className="galarian-analyzer-desc">
             {lang === 'cs'
               ? 'Narazil jsi na Galarian ptáka při chůzi? Zadej jeho CP a zjisti jeho možný IV rozsah a doporučení, zda hodit Master Ball.'
               : 'Encountered a wild Galarian Bird? Enter its CP to evaluate its IV percentage range and Master Ball recommendation.'}
           </p>
 
           {/* CP Input Field & Weather Boost Toggle */}
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '12px' }}>
-            <div style={{ flex: '1 1 140px', position: 'relative' }}>
+          <div className="galarian-cp-row">
+            <div className="galarian-cp-input-wrap">
               <input
                 type="number"
                 min="10"
@@ -488,70 +377,51 @@ export const GalarianBirdsInteractiveWidget: React.FC<GalarianBirdsInteractiveWi
                 value={inputCp}
                 onChange={(e) => setInputCp(e.target.value)}
                 placeholder="Např. 2450"
-                style={{
-                  width: '100%',
-                  boxSizing: 'border-box',
-                  padding: '10px 14px',
-                  backgroundColor: 'var(--bg-body)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '10px',
-                  color: 'var(--text-primary)',
-                  fontSize: '1.05rem',
-                  fontWeight: 800,
-                  outline: 'none',
-                }}
+                className="galarian-cp-input"
               />
-              <span style={{ position: 'absolute', right: '12px', top: '12px', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+              <span className="galarian-cp-unit">
                 CP
               </span>
             </div>
 
-            <label style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.8rem',
-              color: 'var(--text-secondary)',
-              cursor: 'pointer',
-              userSelect: 'none',
-            }}>
+            <label className="galarian-wb-label">
               <input
                 type="checkbox"
                 checked={weatherBoosted}
                 onChange={(e) => setWeatherBoosted(e.target.checked)}
-                style={{ cursor: 'pointer', accentColor: 'var(--accent-color)' }}
+                className="galarian-wb-checkbox"
               />
               <span>{lang === 'cs' ? 'Weather Boost' : 'Weather Boost'}</span>
             </label>
           </div>
 
           {/* Quick Preset Buttons */}
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '16px' }}>
+          <div className="galarian-preset-row">
             <button
               type="button"
               onClick={() => setInputCp('45')}
-              style={{ padding: '4px 8px', fontSize: '0.74rem', borderRadius: '6px', backgroundColor: 'rgba(255,255,255,0.06)', border: '1px solid var(--border-color)', color: 'var(--text-muted)', cursor: 'pointer' }}
+              className="galarian-preset-btn"
             >
               Level 1 (45 CP)
             </button>
             <button
               type="button"
               onClick={() => setInputCp('1480')}
-              style={{ padding: '4px 8px', fontSize: '0.74rem', borderRadius: '6px', backgroundColor: 'rgba(255,255,255,0.06)', border: '1px solid var(--border-color)', color: 'var(--text-muted)', cursor: 'pointer' }}
+              className="galarian-preset-btn"
             >
               Great League (1480 CP)
             </button>
             <button
               type="button"
               onClick={() => setInputCp(currentBird.hundoCpL30.toString())}
-              style={{ padding: '4px 8px', fontSize: '0.74rem', borderRadius: '6px', backgroundColor: 'rgba(34, 197, 94, 0.15)', border: '1px solid rgba(34, 197, 94, 0.4)', color: '#4ade80', cursor: 'pointer' }}
+              className="galarian-preset-btn is-l30"
             >
               L30 Hundo ({currentBird.hundoCpL30} CP)
             </button>
             <button
               type="button"
               onClick={() => { setInputCp(currentBird.hundoCpL35.toString()); setWeatherBoosted(true); }}
-              style={{ padding: '4px 8px', fontSize: '0.74rem', borderRadius: '6px', backgroundColor: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.4)', color: '#fbbf24', cursor: 'pointer' }}
+              className="galarian-preset-btn is-l35"
             >
               L35 WB ({currentBird.hundoCpL35} CP)
             </button>
@@ -559,61 +429,54 @@ export const GalarianBirdsInteractiveWidget: React.FC<GalarianBirdsInteractiveWi
 
           {/* Result Output Card */}
           {analysisResult && analysisResult.valid ? (
-            <div style={{
-              backgroundColor: 'rgba(10, 12, 18, 0.65)',
-              border: analysisResult.isHundoPossible
-                ? '1px solid #facc15'
-                : '1px solid var(--border-color)',
-              borderRadius: '12px',
-              padding: '14px',
-            }}>
+            <div className={`galarian-result-box${analysisResult.isHundoPossible ? ' is-hundo' : ''}`}>
               {/* Strategic Catch Recommendation Alert */}
               {isShiny ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#fef08a', fontSize: '0.84rem', fontWeight: 800, marginBottom: '10px' }}>
+                <div className="galarian-alert-banner is-shiny">
                   <CheckCircle2 size={18} color="#facc15" />
                   <span>{lang === 'cs' ? '⭐ SHINY: 0% FLEE RATE! NEHÁZEJ MASTER BALL — chytej v klidu Ultra Ballem!' : '⭐ SHINY: 0% FLEE RATE! DO NOT THROW MASTER BALL — use Ultra Balls safely!'}</span>
                 </div>
               ) : analysisResult.isHundoPossible ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#facc15', fontSize: '0.84rem', fontWeight: 850, marginBottom: '10px' }}>
+                <div className="galarian-alert-banner is-hundo">
                   <AlertCircle size={18} color="#facc15" />
                   <span>{lang === 'cs' ? '🔥 MASTER BALL ALERT: Může to být 100% IV Hundo! Doporučeno hodit Master Ball!' : '🔥 MASTER BALL ALERT: Potential 100% IV Hundo! High recommendation for Master Ball!'}</span>
                 </div>
               ) : parseInt(inputCp, 10) <= 50 ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#4ade80', fontSize: '0.84rem', fontWeight: 800, marginBottom: '10px' }}>
+                <div className="galarian-alert-banner is-level1">
                   <CheckCircle2 size={18} color="#4ade80" />
                   <span>{lang === 'cs' ? '🎯 Level 1 pták: Šance na chycení Ultra Ballem je přes 30 % — Master Ball není potřeba.' : '🎯 Level 1 spawn: Ultra Ball catch rate exceeds 30% — save your Master Ball.'}</span>
                 </div>
               ) : parseInt(inputCp, 10) <= 1500 ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#38bdf8', fontSize: '0.84rem', fontWeight: 800, marginBottom: '10px' }}>
+                <div className="galarian-alert-banner is-gl">
                   <Swords size={18} color="#38bdf8" />
                   <span>{lang === 'cs' ? '⚔️ Great League způsobilý (<1500 CP)! Zvaž Ultra Ball s Golden Razz.' : '⚔️ Great League eligible (<1500 CP)! Great candidate for PvP.'}</span>
                 </div>
               ) : (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', fontSize: '0.84rem', fontWeight: 700, marginBottom: '10px' }}>
+                <div className="galarian-alert-banner is-standard">
                   <Info size={18} color="#38bdf8" />
                   <span>{lang === 'cs' ? '👍 Běžné setkání: Zastav se, použij Golden Razz Berry + Ultra Ball.' : '👍 Standard encounter: Halt movement, feed Golden Razz Berry and throw curved Ultra Ball.'}</span>
                 </div>
               )}
 
               {/* Data Metric Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', textAlign: 'center', marginBottom: '12px' }}>
-                <div style={{ backgroundColor: 'rgba(255,255,255,0.04)', padding: '8px 4px', borderRadius: '8px' }}>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>Možné IV</span>
-                  <strong style={{ fontSize: '0.95rem', color: analysisResult.maxPct >= 90 ? '#facc15' : 'var(--text-primary)' }}>
+              <div className="galarian-metrics-grid">
+                <div className="galarian-metric-tile">
+                  <span className="galarian-metric-label">Možné IV</span>
+                  <strong className={`galarian-metric-value${analysisResult.maxPct >= 90 ? ' is-high-iv' : ''}`}>
                     {analysisResult.minPct}% – {analysisResult.maxPct}%
                   </strong>
                 </div>
 
-                <div style={{ backgroundColor: 'rgba(255,255,255,0.04)', padding: '8px 4px', borderRadius: '8px' }}>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>Možný Level</span>
-                  <strong style={{ fontSize: '0.95rem', color: '#38bdf8' }}>
+                <div className="galarian-metric-tile">
+                  <span className="galarian-metric-label">Možný Level</span>
+                  <strong className="galarian-metric-value is-level">
                     L{analysisResult.minLvl} – L{analysisResult.maxLvl}
                   </strong>
                 </div>
 
-                <div style={{ backgroundColor: 'rgba(255,255,255,0.04)', padding: '8px 4px', borderRadius: '8px' }}>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>Šance 1 hodu</span>
-                  <strong style={{ fontSize: '0.95rem', color: '#4ade80' }}>
+                <div className="galarian-metric-tile">
+                  <span className="galarian-metric-label">Šance 1 hodu</span>
+                  <strong className="galarian-metric-value is-odds">
                     ~{analysisResult.singleCatchOdds}%
                   </strong>
                 </div>
@@ -623,21 +486,7 @@ export const GalarianBirdsInteractiveWidget: React.FC<GalarianBirdsInteractiveWi
               <button
                 type="button"
                 onClick={() => setShowAllCombinations(!showAllCombinations)}
-                style={{
-                  width: '100%',
-                  padding: '6px 10px',
-                  borderRadius: '6px',
-                  backgroundColor: 'transparent',
-                  border: '1px solid var(--border-color)',
-                  color: 'var(--text-secondary)',
-                  fontSize: '0.76rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '4px',
-                }}
+                className="galarian-combos-toggle-btn"
               >
                 <span>{showAllCombinations ? (lang === 'cs' ? 'Skrýt detailní kombinace' : 'Hide Combinations') : (lang === 'cs' ? `Zobrazit všech ${analysisResult.count} kombinací IV` : `Show all ${analysisResult.count} IV combinations`)}</span>
                 {showAllCombinations ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -645,31 +494,17 @@ export const GalarianBirdsInteractiveWidget: React.FC<GalarianBirdsInteractiveWi
 
               {/* Dropdown list of matching IV combos */}
               {showAllCombinations && (
-                <div style={{
-                  maxHeight: '180px',
-                  overflowY: 'auto',
-                  marginTop: '8px',
-                  padding: '6px',
-                  backgroundColor: 'var(--bg-body)',
-                  borderRadius: '6px',
-                  fontSize: '0.74rem',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
-                  gap: '4px',
-                }}>
+                <div className="galarian-combos-list">
                   {analysisResult.matches.slice(0, 40).map((m, idx) => (
-                    <div key={idx} style={{
-                      padding: '3px 6px',
-                      borderRadius: '4px',
-                      backgroundColor: m.pct === 100 ? 'rgba(250, 204, 21, 0.2)' : 'rgba(255,255,255,0.04)',
-                      border: m.pct === 100 ? '1px solid #facc15' : 'none',
-                      color: m.pct === 100 ? '#facc15' : 'var(--text-secondary)',
-                    }}>
+                    <div
+                      key={idx}
+                      className={`galarian-combo-item${m.pct === 100 ? ' is-hundo' : ''}`}
+                    >
                       L{m.lvl} • {m.ivA}/{m.ivD}/{m.ivS} (<strong>{m.pct}%</strong>)
                     </div>
                   ))}
                   {analysisResult.matches.length > 40 && (
-                    <div style={{ color: 'var(--text-muted)', padding: '3px 6px', gridColumn: '1 / -1' }}>
+                    <div className="galarian-combos-more">
                       + dalších {analysisResult.matches.length - 40} kombinací...
                     </div>
                   )}
@@ -677,17 +512,7 @@ export const GalarianBirdsInteractiveWidget: React.FC<GalarianBirdsInteractiveWi
               )}
             </div>
           ) : (
-            <div style={{
-              backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              border: '1px solid rgba(239, 68, 68, 0.3)',
-              borderRadius: '10px',
-              padding: '12px',
-              fontSize: '0.8rem',
-              color: '#fca5a5',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}>
+            <div className="galarian-invalid-box">
               <HelpCircle size={16} />
               <span>{lang === 'cs' ? 'Pro zadané CP neexistuje žádná platná kombinace pro divokého ptáka (Level 1–35).' : 'No valid wild level 1–35 combination exists for this CP value.'}</span>
             </div>

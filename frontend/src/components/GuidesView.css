@@ -1208,10 +1208,6 @@
     font-size: 1.4rem;
   }
 
-  .guide-card.featured {
-    grid-template-columns: 1fr;
-  }
-
   .guide-card.featured h2 {
     font-size: 1.2rem;
   }

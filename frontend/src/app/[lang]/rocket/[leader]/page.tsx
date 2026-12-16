@@ -1,13 +1,11 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { RocketGuide } from '@/components/RocketGuide';
 import { EditorialByline } from '@/components/SectionEditorialGuide';
 import type { Language } from '@/data/translations';
-import { buildAlternates, getBreadcrumbLabel } from '@/utils/seoHelper';
-import { API_BASE_URL } from '@/config';
+import { buildAlternates, getBreadcrumbLabel, safeJsonLd } from '@/utils/seoHelper';
+import { getInitialRocketData } from '@/utils/serverRocketLoader';
 
 export const revalidate = 3600;
 
@@ -706,34 +704,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function readLocalRocketFallback() {
-  const candidates = [
-    path.resolve(process.cwd(), 'public', 'fallback', 'rocket.json'),
-    path.resolve(process.cwd(), '..', 'backend', 'data', 'rocket.json'),
-    path.resolve(process.cwd(), '..', 'backend', 'rocket_cache.json'),
-    path.resolve(process.cwd(), 'backend', 'data', 'rocket.json'),
-  ];
-  for (const filePath of candidates) {
-    try {
-      if (!fs.existsSync(filePath)) continue;
-      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-      if (parsed && parsed.giovanni) return parsed;
-    } catch {}
-  }
-  return undefined;
-}
-
-async function getInitialRocketData() {
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/rocket`, { next: { revalidate: 300 } });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.giovanni) return data;
-    }
-  } catch {}
-  return readLocalRocketFallback();
-}
-
 export default async function RocketLeaderPage({ params }: PageProps) {
   const unwrapped = await params;
   const validLanguages: Language[] = ['cs', 'en', 'ja', 'ru'];
@@ -796,7 +766,7 @@ export default async function RocketLeaderPage({ params }: PageProps) {
     <div className="standalone-rocket-leader-hub" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       {/* Breadcrumb & Quick Switcher Bar */}

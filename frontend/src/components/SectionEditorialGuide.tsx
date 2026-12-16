@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Language } from '@/data/translations';
+import { safeJsonLd } from '../utils/safeJsonLd';
 
 export type EditorialSectionId = 'raids' | 'rocket' | 'pokedex' | 'rankings' | 'filter' | 'friends';
 
@@ -1030,7 +1031,7 @@ export const SectionEditorialGuide: React.FC<{
       {includeFaqSchema && content.faqs.length > 0 && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }}
         />
       )}
 
