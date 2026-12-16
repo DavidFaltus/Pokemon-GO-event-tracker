@@ -39,6 +39,22 @@ export default function robots(): MetadataRoute.Robots {
         allow: ['/', '/api/agent/', '/llms.txt', '/llms-full.txt'],
         disallow: disallowed,
       },
+      {
+        userAgent: [
+          'Bytespider',
+          'CCBot',
+          'Meta-ExternalAgent',
+          'PetalBot',
+          'AhrefsBot',
+          'SemrushBot',
+          'MJ12bot',
+          'DotBot',
+          'BLEXBot',
+          'DataForSeoBot',
+          'Diffbot',
+        ],
+        disallow: '/',
+      },
     ],
     sitemap: [
       'https://pogoevents.app/sitemap.xml',

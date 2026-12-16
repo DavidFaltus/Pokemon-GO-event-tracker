@@ -33,6 +33,19 @@ Disallow: /*/soutez/
 Disallow: /cs/soutez
 Disallow: /cs/soutez/
 
+User-Agent: Bytespider
+User-Agent: CCBot
+User-Agent: Meta-ExternalAgent
+User-Agent: PetalBot
+User-Agent: AhrefsBot
+User-Agent: SemrushBot
+User-Agent: MJ12bot
+User-Agent: DotBot
+User-Agent: BLEXBot
+User-Agent: DataForSeoBot
+User-Agent: Diffbot
+Disallow: /
+
 Sitemap: https://pogoevents.app/sitemap.xml
 Sitemap: https://pogoevents.app/sitemap-core.xml
 Sitemap: https://pogoevents.app/sitemap-guides.xml
