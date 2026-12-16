@@ -35,6 +35,21 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
   const [hourlyCatches, setHourlyCatches] = useState<number>(300); // 100 to 500
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  const numberLocale = lang === 'cs' ? 'cs-CZ' : lang === 'ja' ? 'ja-JP' : lang === 'ru' ? 'ru-RU' : 'en-US';
+  const fmtNum = (n: number) => n.toLocaleString(numberLocale);
+  const pick = (m: Record<Language, string>) => m[lang];
+
+  const onOff = {
+    active: pick({ cs: 'AKTIVNÍ', en: 'ACTIVE', ja: '有効', ru: 'АКТИВНО' }),
+    off: pick({ cs: 'VYPNUTO', en: 'OFF', ja: '無効', ru: 'ВЫКЛ' }),
+    copied: pick({ cs: 'Zkopírováno!', en: 'Copied!', ja: 'コピー完了！', ru: 'Скопировано!' }),
+    copy: pick({ cs: 'Kopírovat', en: 'Copy', ja: 'コピー', ru: 'Копировать' }),
+    dustUnit: pick({ cs: 'Dust', en: 'Dust', ja: '砂', ru: 'пыли' }),
+    stardustUnit: pick({ cs: 'Stardust', en: 'Stardust', ja: 'ほしのすな', ru: 'звёздной пыли' }),
+    candyUnit: pick({ cs: 'Candy', en: 'Candy', ja: 'アメ', ru: 'конфет' }),
+    hourlyTotal: pick({ cs: 'Celkem za hodinu:', en: '1-Hour Total:', ja: '1時間合計：', ru: 'Итого за 1 час:' })
+  };
+
   // Pre-event checklist state
   const [checklist, setChecklist] = useState<Record<string, boolean>>({
     storage: true,
@@ -98,7 +113,7 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
         <div className="event-hero-title-group">
           <div className="event-badge-pill">
             <Calendar size={16} />
-            <span>COMMUNITY DAY & SPOTLIGHT SIMULATOR</span>
+            <span>{pick({ cs: 'SIMULÁTOR COMMUNITY DAY & SPOTLIGHT', en: 'COMMUNITY DAY & SPOTLIGHT SIMULATOR', ja: 'コミュデイ＆スポットライト計算機', ru: 'СИМУЛЯТОР COMMUNITY DAY И SPOTLIGHT' })}</span>
           </div>
           <h2>
             {lang === 'cs' ? 'Spotlight Hour & Community Day: Bonus Multiplier & Fast Catch' :
@@ -122,7 +137,7 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
             onClick={() => setActiveBonus('stardust')}
           >
             <Sparkles size={16} />
-            <span>2× Catch Stardust</span>
+            <span>{pick({ cs: '2× Catch Stardust', en: '2× Catch Stardust', ja: '捕獲ほしのすな2倍', ru: '2× пыли за поимку' })}</span>
           </button>
           <button
             type="button"
@@ -130,7 +145,7 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
             onClick={() => setActiveBonus('xp')}
           >
             <Zap size={16} />
-            <span>2× Catch XP</span>
+            <span>{pick({ cs: '2× Catch XP', en: '2× Catch XP', ja: '捕獲XP 2倍', ru: '2× XP за поимку' })}</span>
           </button>
           <button
             type="button"
@@ -138,7 +153,7 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
             onClick={() => setActiveBonus('candy')}
           >
             <Target size={16} />
-            <span>2× Catch Candy</span>
+            <span>{pick({ cs: '2× Catch Candy', en: '2× Catch Candy', ja: '捕獲アメ2倍', ru: '2× конфет за поимку' })}</span>
           </button>
           <button
             type="button"
@@ -146,7 +161,7 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
             onClick={() => setActiveBonus('transfer')}
           >
             <Trash2 size={16} />
-            <span>2× Transfer Candy</span>
+            <span>{pick({ cs: '2× Transfer Candy', en: '2× Transfer Candy', ja: '博士送りアメ2倍', ru: '2× конфет за отправку' })}</span>
           </button>
           <button
             type="button"
@@ -154,7 +169,7 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
             onClick={() => setActiveBonus('evolve')}
           >
             <Repeat size={16} />
-            <span>2× Evolve XP</span>
+            <span>{pick({ cs: '2× Evolve XP', en: '2× Evolve XP', ja: '進化XP 2倍', ru: '2× XP за эволюцию' })}</span>
           </button>
         </div>
       </div>
@@ -179,8 +194,8 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
             onClick={() => setStarPieceActive(!starPieceActive)}
           >
             <Sparkles size={16} />
-            <span>Star Piece (+50% Stardust)</span>
-            <strong>{starPieceActive ? 'AKTIVNÍ' : 'VYPNUTO'}</strong>
+            <span>{pick({ cs: 'Star Piece (+50 % Stardust)', en: 'Star Piece (+50% Stardust)', ja: 'ほしのかけら（すな+50%）', ru: 'Star Piece (+50% пыли)' })}</span>
+            <strong>{starPieceActive ? onOff.active : onOff.off}</strong>
           </button>
 
           <button
@@ -189,8 +204,8 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
             onClick={() => setLuckyEggActive(!luckyEggActive)}
           >
             <Zap size={16} />
-            <span>Lucky Egg (2× XP)</span>
-            <strong>{luckyEggActive ? 'AKTIVNÍ' : 'VYPNUTO'}</strong>
+            <span>{pick({ cs: 'Lucky Egg (2× XP)', en: 'Lucky Egg (2× XP)', ja: 'しあわせタマゴ（XP 2倍）', ru: 'Lucky Egg (2× XP)' })}</span>
+            <strong>{luckyEggActive ? onOff.active : onOff.off}</strong>
           </button>
 
           <button
@@ -199,16 +214,25 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
             onClick={() => setIsExtraDustSpecies(!isExtraDustSpecies)}
           >
             <Award size={16} />
-            <span>Extra Dust druh (Paras/Shellder/Foongus)</span>
-            <strong>{isExtraDustSpecies ? '1 000 Base' : '100 Base'}</strong>
+            <span>{pick({ cs: 'Extra Dust druh (Paras/Shellder/Foongus)', en: 'Bonus Dust Species (Paras/Shellder/Foongus)', ja: 'すな増量ポケモン（パラス/シェルダー等）', ru: 'Виды с доп. пылью (Paras/Shellder/Foongus)' })}</span>
+            <strong>
+              {isExtraDustSpecies
+                ? pick({ cs: `${fmtNum(1000)} Základ`, en: `${fmtNum(1000)} Base`, ja: `基本 ${fmtNum(1000)}`, ru: `База ${fmtNum(1000)}` })
+                : pick({ cs: '100 Základ', en: '100 Base', ja: '基本 100', ru: 'База 100' })}
+            </strong>
           </button>
         </div>
 
         {/* Projected Catches Slider */}
         <div className="hourly-catches-slider-box">
           <div className="slider-header-row">
-            <span>{lang === 'cs' ? 'Odhadovaný počet odchytů za 1 hodinu (s Fast Catch):' : 'Estimated Catches per Hour (using Fast Catch):'}</span>
-            <strong className="catches-count">{hourlyCatches} Pokémonů</strong>
+            <span>{pick({
+              cs: 'Odhadovaný počet odchytů za 1 hodinu (s Fast Catch):',
+              en: 'Estimated Catches per Hour (using Fast Catch):',
+              ja: '1時間あたりの予想捕獲数（ファストキャッチ使用）：',
+              ru: 'Ожидаемое число поимок за 1 час (с Fast Catch):'
+            })}</span>
+            <strong className="catches-count">{hourlyCatches} {pick({ cs: 'Pokémonů', en: 'Pokémon', ja: '匹', ru: 'покемонов' })}</strong>
           </div>
           <input
             type="range"
@@ -220,39 +244,39 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
             className="event-range-input"
           />
           <div className="slider-ticks-row">
-            <span>50 (Pomalé)</span>
-            <span>200 (Běžné)</span>
-            <span>350 (Fast Catch)</span>
-            <span>500 (Pro Master)</span>
+            <span>{pick({ cs: '50 (Pomalé)', en: '50 (Casual)', ja: '50（ゆっくり）', ru: '50 (Медленно)' })}</span>
+            <span>{pick({ cs: '200 (Běžné)', en: '200 (Average)', ja: '200（通常）', ru: '200 (Обычно)' })}</span>
+            <span>{pick({ cs: '350 (Fast Catch)', en: '350 (Fast Catch)', ja: '350（高速捕獲）', ru: '350 (Fast Catch)' })}</span>
+            <span>{pick({ cs: '500 (Pro Master)', en: '500 (Pro Master)', ja: '500（上級者）', ru: '500 (Профи)' })}</span>
           </div>
         </div>
 
         {/* Live Projected Results Display */}
         <div className="projected-results-grid">
           <div className="result-metric-box stardust">
-            <span className="metric-title">{lang === 'cs' ? 'Zisk Stardustu / Odchyt:' : 'Stardust / Catch:'}</span>
-            <span className="metric-val">+{calculatedYield.dustPerCatch.toLocaleString()} Dust</span>
+            <span className="metric-title">{pick({ cs: 'Zisk Stardustu / Odchyt:', en: 'Stardust / Catch:', ja: '捕獲1回あたりのすな：', ru: 'Пыль / поимка:' })}</span>
+            <span className="metric-val">+{fmtNum(calculatedYield.dustPerCatch)} {onOff.dustUnit}</span>
             <div className="metric-total-pill">
-              <span>{lang === 'cs' ? 'Celkem za hodinu:' : '1-Hour Total:'}</span>
-              <strong>{calculatedYield.totalDust.toLocaleString()} Stardust</strong>
+              <span>{onOff.hourlyTotal}</span>
+              <strong>{fmtNum(calculatedYield.totalDust)} {onOff.stardustUnit}</strong>
             </div>
           </div>
 
           <div className="result-metric-box xp">
-            <span className="metric-title">{lang === 'cs' ? 'Zisk XP / Excellent odchyt:' : 'XP / Excellent Catch:'}</span>
-            <span className="metric-val">+{calculatedYield.xpPerCatch.toLocaleString()} XP</span>
+            <span className="metric-title">{pick({ cs: 'Zisk XP / Excellent odchyt:', en: 'XP / Excellent Catch:', ja: 'エクセレント捕獲XP：', ru: 'XP / бросок Excellent:' })}</span>
+            <span className="metric-val">+{fmtNum(calculatedYield.xpPerCatch)} XP</span>
             <div className="metric-total-pill">
-              <span>{lang === 'cs' ? 'Celkem za hodinu:' : '1-Hour Total:'}</span>
-              <strong>{calculatedYield.totalXp.toLocaleString()} XP</strong>
+              <span>{onOff.hourlyTotal}</span>
+              <strong>{fmtNum(calculatedYield.totalXp)} XP</strong>
             </div>
           </div>
 
           <div className="result-metric-box candy">
-            <span className="metric-title">{lang === 'cs' ? 'Candy / Odchyt (Mega Lv 3):' : 'Candy / Catch (Mega Lv 3):'}</span>
-            <span className="metric-val">+{calculatedYield.totalCandyPerCatch} Candy</span>
+            <span className="metric-title">{pick({ cs: 'Candy / Odchyt (Mega Lv 3):', en: 'Candy / Catch (Mega Lv 3):', ja: '捕獲アメ（メガLv3）：', ru: 'Конфеты / поимка (Мега ур. 3):' })}</span>
+            <span className="metric-val">+{calculatedYield.totalCandyPerCatch} {onOff.candyUnit}</span>
             <div className="metric-total-pill">
-              <span>{lang === 'cs' ? 'Celkem za hodinu:' : '1-Hour Total:'}</span>
-              <strong>{(calculatedYield.totalCandyPerCatch * hourlyCatches).toLocaleString()} Candy</strong>
+              <span>{onOff.hourlyTotal}</span>
+              <strong>{fmtNum(calculatedYield.totalCandyPerCatch * hourlyCatches)} {onOff.candyUnit}</strong>
             </div>
           </div>
         </div>
@@ -273,55 +297,67 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
         <div className="speed-comparison-strip">
           <div className="speed-metric standard">
             <Clock size={16} />
-            <span>{lang === 'cs' ? 'Běžné chytání s animací:' : 'Standard Catch Animation:'}</span>
-            <strong>~16,5 s / odchyt (max 120/h)</strong>
+            <span>{pick({ cs: 'Běžné chytání s animací:', en: 'Standard Catch Animation:', ja: '通常の捕獲アニメーション：', ru: 'Обычная поимка с анимацией:' })}</span>
+            <strong>{pick({ cs: '~16,5 s / odchyt (max 120/h)', en: '~16.5s / catch (max 120/h)', ja: '約16.5秒/匹（最大120匹/時）', ru: '~16,5 с / поимка (макс. 120/ч)' })}</strong>
           </div>
           <ArrowRight size={20} color="#aa3bff" />
           <div className="speed-metric fastcatch">
             <Zap size={16} />
-            <span>{lang === 'cs' ? 'Fast Catch technika:' : 'Fast Catch Technique:'}</span>
-            <strong>~3,2 s / odchyt (až 500+/h!)</strong>
+            <span>{pick({ cs: 'Fast Catch technika:', en: 'Fast Catch Technique:', ja: 'ファストキャッチ：', ru: 'Техника Fast Catch:' })}</span>
+            <strong>{pick({ cs: '~3,2 s / odchyt (až 500+/h!)', en: '~3.2s / catch (up to 500+/h!)', ja: '約3.2秒/匹（最大500匹以上/時！）', ru: '~3,2 с / поимка (до 500+/ч!)' })}</strong>
           </div>
         </div>
 
         <div className="fast-catch-steps-grid">
           <div className="fc-step-card">
             <div className="step-num-badge">1</div>
-            <h4>{lang === 'cs' ? 'Podržet lištu míčků' : 'Hold & Drag Ball Drawer'}</h4>
+            <h4>{pick({ cs: 'Podržet lištu míčků', en: 'Hold & Drag Ball Drawer', ja: 'ボールメニューを長押しスライド', ru: 'Удерживайте панель покеболов' })}</h4>
             <p>
-              {lang === 'cs' 
-                ? 'Levým palcem stiskněte ikonu Poké Ballu (vpravo dole) a táhněte ji mírně doleva. Prst NESMÍTE pustit!'
-                : 'Using your left thumb, tap and slide the Poké Ball tray icon slightly to the left. DO NOT RELEASE your thumb!'}
+              {pick({
+                cs: 'Levým palcem stiskněte ikonu Poké Ballu (vpravo dole) a táhněte ji mírně doleva. Prst NESMÍTE pustit!',
+                en: 'Using your left thumb, tap and slide the Poké Ball tray icon slightly to the left. DO NOT RELEASE your thumb!',
+                ja: '左親指で右下のボールアイコンを押したまま少し左へスライドし、指を離さずキープします。',
+                ru: 'Левым пальцем нажмите на иконку покеболов (справа внизу) и слегка сдвиньте её влево. НЕ отпускайте палец!'
+              })}
             </p>
           </div>
 
           <div className="fc-step-card">
             <div className="step-num-badge">2</div>
-            <h4>{lang === 'cs' ? 'Házet pravou rukou' : 'Throw with Right Hand'}</h4>
+            <h4>{pick({ cs: 'Házet pravou rukou', en: 'Throw with Right Hand', ja: '右手でボールを投げる', ru: 'Бросайте правой рукой' })}</h4>
             <p>
-              {lang === 'cs' 
-                ? 'Zatímco levý palec stále drží lištu, pravým ukazováčkem hoďte Curveball Excellent hod na Pokémona.'
-                : 'While your left thumb maintains its drag hold, throw your normal Curveball Excellent throw with your right finger.'}
+              {pick({
+                cs: 'Zatímco levý palec stále drží lištu, pravým ukazováčkem hoďte Curveball Excellent hod na Pokémona.',
+                en: 'While your left thumb maintains its drag hold, throw your normal Curveball Excellent throw with your right finger.',
+                ja: '左親指を離さないまま、右手の指で通常通りカーブボールをポケモンに向かって投げます。',
+                ru: 'Пока левый палец удерживает панель, правой рукой сделайте обычный кручёный бросок Excellent в покемона.'
+              })}
             </p>
           </div>
 
           <div className="fc-step-card">
             <div className="step-num-badge">3</div>
-            <h4>{lang === 'cs' ? 'Pustit levý palec' : 'Release Left Thumb'}</h4>
+            <h4>{pick({ cs: 'Pustit levý palec', en: 'Release Left Thumb', ja: '着弾後に左親指を離す', ru: 'Отпустите левый палец' })}</h4>
             <p>
-              {lang === 'cs' 
-                ? 'Jakmile míček zasáhne Pokémona, pusťte levý palec. V levém horním rohu okamžitě naskočí ikona Útěku (Run)!'
-                : 'The millisecond the ball impacts the Pokémon, release your left thumb. The Run/Escape door icon instantly appears in the top left!'}
+              {pick({
+                cs: 'Jakmile míček zasáhne Pokémona, pusťte levý palec. V levém horním rohu okamžitě naskočí ikona Útěku (Run)!',
+                en: 'The millisecond the ball impacts the Pokémon, release your left thumb. The Run/Escape door icon instantly appears in the top left!',
+                ja: 'ボールがポケモンに当たった瞬間に左親指を離すと、左上に逃げるアイコンが即座に表示されます！',
+                ru: 'Как только покебол коснётся покемона, отпустите левый палец. В левом верхнем углу мгновенно появится кнопка побега!'
+              })}
             </p>
           </div>
 
           <div className="fc-step-card">
             <div className="step-num-badge">4</div>
-            <h4>{lang === 'cs' ? 'Okamžitý Útěk' : 'Tap Escape & Continue'}</h4>
+            <h4>{pick({ cs: 'Okamžitý Útěk', en: 'Tap Escape & Continue', ja: '逃げるをタップして次へ', ru: 'Нажмите «Сбежать»' })}</h4>
             <p>
-              {lang === 'cs' 
-                ? 'Klepněte na ikonu Útěku vlevo nahoře. Animace se přeskočí a Pokémon je již v batohu (nebo na mapě, pokud vyskočil)!'
-                : 'Tap the Run door icon immediately to exit. The 15s animation is bypassed entirely, catching 500+ Pokémon an hour!'}
+              {pick({
+                cs: 'Klepněte na ikonu Útěku vlevo nahoře. Animace se přeskočí a Pokémon je již v batohu (nebo na mapě, pokud vyskočil)!',
+                en: 'Tap the Run door icon immediately to exit. The 15s animation is bypassed entirely, catching 500+ Pokémon an hour!',
+                ja: '左上の逃げるアイコンをタップして画面を閉じます。15秒の演出を丸ごとスキップし、1時間500匹以上の捕獲が可能です！',
+                ru: 'Сразу нажмите кнопку выхода слева вверху. 15-секундная анимация пропускается, а покемон уже в сумке (или снова на карте, если вырвался)!'
+              })}
             </p>
           </div>
         </div>
@@ -346,8 +382,8 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
           >
             {checklist.storage ? <CheckSquare size={20} color="#22c55e" /> : <Square size={20} />}
             <div className="item-text">
-              <strong>{lang === 'cs' ? 'Vyčištěný Pokémon Storage' : 'Cleaned Pokémon Storage'}</strong>
-              <span>{lang === 'cs' ? 'Alespoň 300–500 volných míst v batohu před startem.' : 'At least 300–500 free inventory slots prior to event start.'}</span>
+              <strong>{pick({ cs: 'Vyčištěný Pokémon Storage', en: 'Cleaned Pokémon Storage', ja: 'ポケモンボックスの空き確保', ru: 'Очищенное хранилище покемонов' })}</strong>
+              <span>{pick({ cs: 'Alespoň 300–500 volných míst v batohu před startem.', en: 'At least 300–500 free inventory slots prior to event start.', ja: '開始前に最低300〜500枠の空き容量を確保しておきましょう。', ru: 'Минимум 300–500 свободных слотов в хранилище до старта события.' })}</span>
             </div>
           </div>
 
@@ -357,8 +393,8 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
           >
             {checklist.balls ? <CheckSquare size={20} color="#22c55e" /> : <Square size={20} />}
             <div className="item-text">
-              <strong>{lang === 'cs' ? 'Zásoba 200+ Ultra Ballů' : '200+ Ultra Balls Stockpiled'}</strong>
-              <span>{lang === 'cs' ? 'Zaručuje 1-hodový odchyt bez zdlouhavého vyskakování.' : 'Guarantees 1-throw catches with Fast Catch without runaways.'}</span>
+              <strong>{pick({ cs: 'Zásoba 200+ Ultra Ballů', en: '200+ Ultra Balls Stockpiled', ja: 'ハイパーボール200個以上を確保', ru: 'Запас 200+ Ultra Ball' })}</strong>
+              <span>{pick({ cs: 'Zaručuje 1-hodový odchyt bez zdlouhavého vyskakování.', en: 'Guarantees 1-throw catches with Fast Catch without runaways.', ja: 'ファストキャッチ時の1投捕獲率を高め、逃げられるロスを防ぎます。', ru: 'Гарантирует поимку с первого броска при Fast Catch без лишних побегов.' })}</span>
             </div>
           </div>
 
@@ -368,8 +404,8 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
           >
             {checklist.mega ? <CheckSquare size={20} color="#22c55e" /> : <Square size={20} />}
             <div className="item-text">
-              <strong>{lang === 'cs' ? 'Aktivní Mega Level 3 Pokémon' : 'Matching Mega Level 3 Active'}</strong>
-              <span>{lang === 'cs' ? 'Stejný typ jako eventový Pokémon pro +25 % Candy XL šanci.' : 'Matching elemental typing for the +25% Candy XL boost.'}</span>
+              <strong>{pick({ cs: 'Aktivní Mega Level 3 Pokémon', en: 'Matching Mega Level 3 Active', ja: '同タイプ・メガレベル3を発動', ru: 'Активный Мега-покемон 3-го уровня' })}</strong>
+              <span>{pick({ cs: 'Stejný typ jako eventový Pokémon pro +25 % Candy XL šanci.', en: 'Matching elemental typing for the +25% Candy XL boost.', ja: '対象と同じタイプをメガシンカさせ、アメXLドロップ率+25%を確保。', ru: 'Совпадающий тип даёт бонус +25% к шансу выпадения Candy XL.' })}</span>
             </div>
           </div>
 
@@ -379,8 +415,8 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
           >
             {checklist.items ? <CheckSquare size={20} color="#22c55e" /> : <Square size={20} />}
             <div className="item-text">
-              <strong>{lang === 'cs' ? 'Připravené Star Pieces & Lucky Eggs' : 'Star Pieces & Lucky Eggs Ready'}</strong>
-              <span>{lang === 'cs' ? 'Alespoň 6 kusů na celou dobu 3hodinového eventu.' : 'At least 6 items to cover the entire 3-hour duration.'}</span>
+              <strong>{pick({ cs: 'Připravené Star Pieces & Lucky Eggs', en: 'Star Pieces & Lucky Eggs Ready', ja: 'ほしのかけら＆しあわせタマゴ準備', ru: 'Готовые Star Piece и Lucky Egg' })}</strong>
+              <span>{pick({ cs: 'Alespoň 6 kusů na celou dobu 3hodinového eventu.', en: 'At least 6 items to cover the entire 3-hour duration.', ja: '3時間の開催時間すべてをカバーするために各6個以上用意。', ru: 'Минимум по 6 штук, чтобы покрыть все 3 часа события.' })}</span>
             </div>
           </div>
 
@@ -390,8 +426,8 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
           >
             {checklist.tags ? <CheckSquare size={20} color="#22c55e" /> : <Square size={20} />}
             <div className="item-text">
-              <strong>{lang === 'cs' ? 'Označené Pokémony pro 2× Transfer' : 'Pre-Tagged Species for 2× Transfer'}</strong>
-              <span>{lang === 'cs' ? 'Předpřipravený tag na promazání legend a vzácných druhů.' : 'Pre-tagged junk legendaries and rare species for transfer hour.'}</span>
+              <strong>{pick({ cs: 'Označené Pokémony pro 2× Transfer', en: 'Pre-Tagged Species for 2× Transfer', ja: '博士送り2倍用の事前タグ付け', ru: 'Помеченные покемоны для 2× Transfer' })}</strong>
+              <span>{pick({ cs: 'Předpřipravený tag na promazání legend a vzácných druhů.', en: 'Pre-tagged junk legendaries and rare species for transfer hour.', ja: '伝説・レアポケモンの整理用タグを事前に作成しておきましょう。', ru: 'Заранее создайте тег для массовой отправки лишних легенд и редких видов.' })}</span>
             </div>
           </div>
         </div>
@@ -413,7 +449,7 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
           <div className="search-code-card">
             <div className="search-meta">
               <strong>age0 & !shiny & !4*</strong>
-              <span>{lang === 'cs' ? 'Chyceno dnes, vyloučí Shiny a 100% IV Hundo' : 'Caught today, excludes shinies and 100% IV Hundos'}</span>
+              <span>{pick({ cs: 'Chyceno dnes, vyloučí Shiny a 100% IV Hundo', en: 'Caught today, excludes shinies and 100% IV Hundos', ja: '今日捕獲した個体（色違い・100%個体を除外）', ru: 'Поймано сегодня, исключая шайни и 100% IV Hundo' })}</span>
             </div>
             <button 
               type="button" 
@@ -421,14 +457,14 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
               onClick={() => handleCopySearch('age0 & !shiny & !4*', 'age0')}
             >
               {copiedKey === 'age0' ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
-              <span>{copiedKey === 'age0' ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Kopírovat' : 'Copy')}</span>
+              <span>{copiedKey === 'age0' ? onOff.copied : onOff.copy}</span>
             </button>
           </div>
 
           <div className="search-code-card">
             <div className="search-meta">
               <strong>0*,1*,2* & !shiny & !favorite</strong>
-              <span>{lang === 'cs' ? 'Bezpečný filtr pro hromadný přesun smetí k profesorovi' : 'Safe bulk trash transfer to Professor Willow'}</span>
+              <span>{pick({ cs: 'Bezpečný filtr pro hromadný přesun smetí k profesorovi', en: 'Safe bulk trash transfer to Professor Willow', ja: '博士送り用の安全な一括整理フィルタ（色違い・お気に入り除外）', ru: 'Безопасный фильтр для массовой отправки профессору' })}</span>
             </div>
             <button 
               type="button" 
@@ -436,14 +472,14 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
               onClick={() => handleCopySearch('0*,1*,2* & !shiny & !favorite', 'trash')}
             >
               {copiedKey === 'trash' ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
-              <span>{copiedKey === 'trash' ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Kopírovat' : 'Copy')}</span>
+              <span>{copiedKey === 'trash' ? onOff.copied : onOff.copy}</span>
             </button>
           </div>
 
           <div className="search-code-card">
             <div className="search-meta">
               <strong>0-1attack & 3-4defense & 3-4hp</strong>
-              <span>{lang === 'cs' ? 'Kandidáti s ideálními PvP staty do Great a Ultra League' : 'Prime Great & Ultra League PvP candidates'}</span>
+              <span>{pick({ cs: 'Kandidáti s ideálními PvP staty do Great a Ultra League', en: 'Prime Great & Ultra League PvP candidates', ja: 'スーパー・ハイパーリーグ向けの優良PvP個体候補', ru: 'Кандидаты с отличными PvP статами для Great и Ultra League' })}</span>
             </div>
             <button 
               type="button" 
@@ -451,14 +487,14 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
               onClick={() => handleCopySearch('0-1attack & 3-4defense & 3-4hp', 'pvp')}
             >
               {copiedKey === 'pvp' ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
-              <span>{copiedKey === 'pvp' ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Kopírovat' : 'Copy')}</span>
+              <span>{copiedKey === 'pvp' ? onOff.copied : onOff.copy}</span>
             </button>
           </div>
 
           <div className="search-code-card">
             <div className="search-meta">
               <strong>evolvenew & 2*</strong>
-              <span>{lang === 'cs' ? 'Nové položky do Pokédexu pro 2× Evolve XP bonus' : 'New Pokédex entries for 2× Evolve XP bonus'}</span>
+              <span>{pick({ cs: 'Nové položky do Pokédexu pro 2× Evolve XP bonus', en: 'New Pokédex entries for 2× Evolve XP bonus', ja: '進化XP 2倍イベント向けの図鑑未登録ポケモン', ru: 'Новые записи Покедекса для бонуса 2× XP за эволюцию' })}</span>
             </div>
             <button 
               type="button" 
@@ -466,7 +502,7 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
               onClick={() => handleCopySearch('evolvenew & 2*', 'evolve')}
             >
               {copiedKey === 'evolve' ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
-              <span>{copiedKey === 'evolve' ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Kopírovat' : 'Copy')}</span>
+              <span>{copiedKey === 'evolve' ? onOff.copied : onOff.copy}</span>
             </button>
           </div>
         </div>

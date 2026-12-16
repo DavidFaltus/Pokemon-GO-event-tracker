@@ -66,6 +66,46 @@ export const ExtraStardustInteractiveWidget: React.FC<ExtraStardustInteractiveWi
   const [targetCatches, setTargetCatches] = useState<number>(50);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  const numberLocale = lang === 'cs' ? 'cs-CZ' : lang === 'ja' ? 'ja-JP' : lang === 'ru' ? 'ru-RU' : 'en-US';
+  const fmtNum = (n: number) => n.toLocaleString(numberLocale);
+  const dustUnit = lang === 'ja' ? '砂' : lang === 'ru' ? 'пыли' : 'Dust';
+  const stardustUnit = lang === 'ja' ? 'ほしのすな' : lang === 'ru' ? 'звёздной пыли' : 'Stardust';
+
+  const uiText = {
+    badge: {
+      cs: 'KOMPENDIUM EXTRA STARDUSTU',
+      en: 'STARDUST FARMING COMPENDIUM',
+      ja: 'ほしのすな稼ぎ完全図鑑',
+      ru: 'СПРАВОЧНИК ФАРМА ПЫЛИ'
+    },
+    catchesLabel: {
+      cs: 'Počet chycených Extra Dust Pokémonů:',
+      en: 'Number of Extra Dust Catches:',
+      ja: '増量ポケモンの捕獲数：',
+      ru: 'Количество пойманных покемонов с бонусной пылью:'
+    },
+    catchesUnit: {
+      cs: 'Pokémonů',
+      en: 'Pokémon',
+      ja: '匹',
+      ru: 'покемонов'
+    },
+    hourlyTick: {
+      cs: '100 (Hodinový grind)',
+      en: '100 (1-hour grind)',
+      ja: '100（1時間周回）',
+      ru: '100 (1 час фарма)'
+    },
+    searchDesc: {
+      cs: 'Filtruje všech 23 druhů se zvýšeným Stardustem',
+      en: 'Filters all 23 bonus Stardust species in storage',
+      ja: 'ボックス内のすな増量ポケモン全23種を一括抽出',
+      ru: 'Фильтрует все 23 вида с повышенной звёздной пылью в хранилище'
+    },
+    copied: { cs: 'Zkopírováno!', en: 'Copied!', ja: 'コピー完了！', ru: 'Скопировано!' },
+    copy: { cs: 'Kopírovat', en: 'Copy', ja: 'コピー', ru: 'Копировать' }
+  };
+
   const colLabels = {
     base: { cs: 'Základ', en: 'Base', ja: '基本', ru: 'База' },
     weather: { cs: 'Počasí (+25 %)', en: 'Weather (+25%)', ja: '天候 (+25%)', ru: 'Погода (+25%)' },
@@ -102,7 +142,7 @@ export const ExtraStardustInteractiveWidget: React.FC<ExtraStardustInteractiveWi
         <div className="dust-hero-title-group">
           <div className="dust-badge-pill">
             <Sparkles size={16} />
-            <span>STARDUST FARMING COMPENDIUM</span>
+            <span>{uiText.badge[lang]}</span>
           </div>
           <h2>
             {lang === 'cs' ? 'Extra Stardust Pokémoni: Kompletní Tabulka & Počasí' :
@@ -152,8 +192,8 @@ export const ExtraStardustInteractiveWidget: React.FC<ExtraStardustInteractiveWi
         <div className="calculator-controls-grid">
           <div className="calc-slider-box">
             <div className="slider-header-row">
-              <span>{lang === 'cs' ? 'Počet chycených Extra Dust pokémonů:' : 'Number of Extra Dust Catches:'}</span>
-              <strong className="dust-count-hl">{targetCatches} Pokémonů</strong>
+              <span>{uiText.catchesLabel[lang]}</span>
+              <strong className="dust-count-hl">{targetCatches} {uiText.catchesUnit[lang]}</strong>
             </div>
             <input 
               type="range"
@@ -167,23 +207,23 @@ export const ExtraStardustInteractiveWidget: React.FC<ExtraStardustInteractiveWi
             <div className="slider-ticks-row">
               <span>10</span>
               <span>50</span>
-              <span>100 (Hodinový grind)</span>
+              <span>{uiText.hourlyTick[lang]}</span>
               <span>200</span>
             </div>
           </div>
 
           <div className="calc-yield-results">
             <div className="calc-result-box shellder">
-              <span className="res-title">500 Dust (Paras/Meowth)</span>
-              <strong className="res-val">{(targetCatches * (starPieceActive ? 750 : 500)).toLocaleString()} Dust</strong>
+              <span className="res-title">{fmtNum(500)} {dustUnit} ({getPokemonName('Paras', lang)}/{getPokemonName('Meowth', lang)})</span>
+              <strong className="res-val">{fmtNum(targetCatches * (starPieceActive ? 750 : 500))} {dustUnit}</strong>
             </div>
             <div className="calc-result-box cloyster">
-              <span className="res-title">1 000 Dust (Shellder)</span>
-              <strong className="res-val">{(targetCatches * (starPieceActive ? 1500 : 1000)).toLocaleString()} Dust</strong>
+              <span className="res-title">{fmtNum(1000)} {dustUnit} ({getPokemonName('Shellder', lang)})</span>
+              <strong className="res-val">{fmtNum(targetCatches * (starPieceActive ? 1500 : 1000))} {dustUnit}</strong>
             </div>
             <div className="calc-result-box audino">
-              <span className="res-title">2 100 Dust (Audino) 💎</span>
-              <strong className="res-val gold">{(targetCatches * (starPieceActive ? 3150 : 2100)).toLocaleString()} Dust!</strong>
+              <span className="res-title">{fmtNum(2100)} {dustUnit} ({getPokemonName('Audino', lang)}) 💎</span>
+              <strong className="res-val gold">{fmtNum(targetCatches * (starPieceActive ? 3150 : 2100))} {dustUnit}!</strong>
             </div>
           </div>
         </div>
@@ -196,24 +236,24 @@ export const ExtraStardustInteractiveWidget: React.FC<ExtraStardustInteractiveWi
             <div className="stardust-tier-header">
               <div className="stardust-tier-title-badge">
                 <Sparkles size={18} />
-                <span>{tier.base.toLocaleString()} Stardust</span>
+                <span>{fmtNum(tier.base)} {stardustUnit}</span>
               </div>
               <div className="stardust-tier-summary-pills">
                 <div className="stardust-stat-pill">
                   <span className="pill-label">{colLabels.base[lang]}</span>
-                  <strong className="pill-value">{tier.base.toLocaleString()}</strong>
+                  <strong className="pill-value">{fmtNum(tier.base)}</strong>
                 </div>
                 <div className="stardust-stat-pill">
                   <span className="pill-label">{colLabels.weather[lang]}</span>
-                  <strong className="pill-value cyan-val">{tier.weatherBoost.toLocaleString()}</strong>
+                  <strong className="pill-value cyan-val">{fmtNum(tier.weatherBoost)}</strong>
                 </div>
                 <div className="stardust-stat-pill">
                   <span className="pill-label">{colLabels.starPiece[lang]}</span>
-                  <strong className="pill-value purple-val">{tier.starPiece.toLocaleString()}</strong>
+                  <strong className="pill-value purple-val">{fmtNum(tier.starPiece)}</strong>
                 </div>
                 <div className="stardust-stat-pill highlight-both">
                   <span className="pill-label">{colLabels.both[lang]}</span>
-                  <strong className="pill-value gold-hundo-text">{tier.both.toLocaleString()}</strong>
+                  <strong className="pill-value gold-hundo-text">{fmtNum(tier.both)}</strong>
                 </div>
               </div>
             </div>
@@ -247,19 +287,19 @@ export const ExtraStardustInteractiveWidget: React.FC<ExtraStardustInteractiveWi
                   <div className="stardust-pkm-payout-row">
                     <div className="payout-cell">
                       <span className="payout-label">{colLabels.base[lang]}</span>
-                      <span className="payout-val">{tier.base.toLocaleString()}</span>
+                      <span className="payout-val">{fmtNum(tier.base)}</span>
                     </div>
                     <div className="payout-cell">
                       <span className="payout-label">{colLabels.weather[lang]}</span>
-                      <span className="payout-val cyan-val">{tier.weatherBoost.toLocaleString()}</span>
+                      <span className="payout-val cyan-val">{fmtNum(tier.weatherBoost)}</span>
                     </div>
                     <div className="payout-cell">
                       <span className="payout-label">{colLabels.starPiece[lang]}</span>
-                      <span className="payout-val purple-val">{tier.starPiece.toLocaleString()}</span>
+                      <span className="payout-val purple-val">{fmtNum(tier.starPiece)}</span>
                     </div>
                     <div className="payout-cell best-cell">
                       <span className="payout-label">{colLabels.both[lang]}</span>
-                      <span className="payout-val gold-hundo-text">{tier.both.toLocaleString()}</span>
+                      <span className="payout-val gold-hundo-text">{fmtNum(tier.both)}</span>
                     </div>
                   </div>
                 </div>
@@ -285,7 +325,7 @@ export const ExtraStardustInteractiveWidget: React.FC<ExtraStardustInteractiveWi
           <div className="search-code-card">
             <div className="search-meta">
               <strong>{allDustSearchQuery}</strong>
-              <span>{lang === 'cs' ? 'Filtruje všech 23 druhů se zvýšeným Stardustem' : 'Filters all 23 bonus Stardust species in storage'}</span>
+              <span>{uiText.searchDesc[lang]}</span>
             </div>
             <button 
               type="button" 
@@ -293,7 +333,7 @@ export const ExtraStardustInteractiveWidget: React.FC<ExtraStardustInteractiveWi
               onClick={() => handleCopy(allDustSearchQuery, 'alldust')}
             >
               {copiedKey === 'alldust' ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
-              <span>{copiedKey === 'alldust' ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Kopírovat' : 'Copy')}</span>
+              <span>{copiedKey === 'alldust' ? uiText.copied[lang] : uiText.copy[lang]}</span>
             </button>
           </div>
         </div>

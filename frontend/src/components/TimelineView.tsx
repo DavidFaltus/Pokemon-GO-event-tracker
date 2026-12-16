@@ -45,6 +45,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
   const [activeModalState, setActiveModalState] = useState<{ event: EventData; dayIndex: number | null } | null>(null);
   
   const t = translations[lang];
+  const dateLocale = lang === 'cs' ? 'cs-CZ' : lang === 'ja' ? 'ja-JP' : lang === 'ru' ? 'ru-RU' : 'en-US';
 
   // Focus the timeline view on the current active month by default
   const initialDate = useMemo(() => {
@@ -280,9 +281,17 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
       {/* Calendar Header with Month/Year Navigation */}
       <div className="calendar-header">
         <div className="calendar-title-nav" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <button className="calendar-nav-btn" onClick={handlePrevMonth} aria-label="Previous Month">‹</button>
+          <button
+            className="calendar-nav-btn"
+            onClick={handlePrevMonth}
+            aria-label={lang === 'cs' ? 'Předchozí měsíc' : lang === 'ja' ? '前の月' : lang === 'ru' ? 'Предыдущий месяц' : 'Previous Month'}
+          >‹</button>
           <h2>{MONTH_NAMES[lang][month]} {year}</h2>
-          <button className="calendar-nav-btn" onClick={handleNextMonth} aria-label="Next Month">›</button>
+          <button
+            className="calendar-nav-btn"
+            onClick={handleNextMonth}
+            aria-label={lang === 'cs' ? 'Další měsíc' : lang === 'ja' ? '次の月' : lang === 'ru' ? 'Следующий месяц' : 'Next Month'}
+          >›</button>
           <button 
             className="calendar-today-btn" 
             onClick={handleToday} 
@@ -298,17 +307,27 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
               marginLeft: '2px'
             }}
           >
-            {lang === 'ja' ? '今月' : lang === 'cs' ? 'Dnes' : 'Today'}
+            {lang === 'ja' ? '今日' : lang === 'cs' ? 'Dnes' : lang === 'ru' ? 'Сегодня' : 'Today'}
           </button>
         </div>
         
         {/* Simple Legend for Event Categories */}
         <div className="calendar-legend" style={{ display: 'flex', gap: '12px', fontSize: '0.65rem' }}>
-          <span style={{ color: 'var(--community-green)', fontWeight: 'bold' }}>● CD</span>
-          <span style={{ color: 'var(--spotlight-blue)', fontWeight: 'bold' }}>● Spotlight</span>
-          <span style={{ color: 'var(--raid-orange)', fontWeight: 'bold' }}>● Raids</span>
-          <span style={{ color: 'var(--rocket-purple)', fontWeight: 'bold' }}>● Rocket</span>
-          <span style={{ color: '#ef4444', fontWeight: 'bold' }}>● Max Monday</span>
+          <span style={{ color: 'var(--community-green)', fontWeight: 'bold' }}>
+            ● {lang === 'ja' ? 'コミュデイ' : lang === 'ru' ? 'День сообщ.' : 'CD'}
+          </span>
+          <span style={{ color: 'var(--spotlight-blue)', fontWeight: 'bold' }}>
+            ● {lang === 'ja' ? 'スポットライト' : lang === 'ru' ? 'Прожектор' : 'Spotlight'}
+          </span>
+          <span style={{ color: 'var(--raid-orange)', fontWeight: 'bold' }}>
+            ● {lang === 'cs' ? 'Raidy' : lang === 'ja' ? 'レイド' : lang === 'ru' ? 'Рейды' : 'Raids'}
+          </span>
+          <span style={{ color: 'var(--rocket-purple)', fontWeight: 'bold' }}>
+            ● {lang === 'cs' ? 'Rakeťáci' : lang === 'ja' ? 'ロケット団' : lang === 'ru' ? 'Команда R' : 'Rocket'}
+          </span>
+          <span style={{ color: '#ef4444', fontWeight: 'bold' }}>
+            ● {lang === 'ja' ? 'マックスマンデー' : lang === 'ru' ? 'Макс-пн' : 'Max Monday'}
+          </span>
         </div>
       </div>
 
@@ -381,7 +400,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                           gridRowEnd: trackIdx + 2
                         }}
                         onClick={() => setActiveModalState({ event, dayIndex: null })}
-                        title={`${event.name} (${new Date(event.start).toLocaleString()} - ${new Date(event.end).toLocaleString()})`}
+                        title={`${event.localizedName?.[lang]?.trim() || event.name} (${new Date(event.start).toLocaleString(dateLocale)} - ${new Date(event.end).toLocaleString(dateLocale)})`}
                       >
                         {getEventIcon(event) && (
                           <img
@@ -495,7 +514,11 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
       {activeModalState && (
         <div className="calendar-modal-overlay" onClick={() => setActiveModalState(null)}>
           <div className="calendar-modal-content" onClick={e => e.stopPropagation()}>
-            <button className="calendar-modal-close" onClick={() => setActiveModalState(null)} aria-label="Close">✕</button>
+            <button
+              className="calendar-modal-close"
+              onClick={() => setActiveModalState(null)}
+              aria-label={lang === 'cs' ? 'Zavřít' : lang === 'ja' ? '閉じる' : lang === 'ru' ? 'Закрыть' : 'Close'}
+            >✕</button>
             <EventCard 
               event={activeModalState.event} 
               lang={lang} 
@@ -510,7 +533,13 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
       )}
 
       <div className="timeline-tip" style={{ padding: '8px 12px', fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-        💡 {lang === 'ja' ? 'カレンダーのバーやイベントをクリックすると、レイド対策やボーナスなどの詳細なガイドが表示されます。' : lang === 'cs' ? 'Kliknutím na pruh nebo krátkou událost v kalendáři otevřete podrobného průvodce, bossy a bonusy.' : 'Click on any calendar banner or short event to view detailed guide, counters, and bonuses.'}
+        💡 {lang === 'ja'
+          ? 'カレンダーのバーやイベントをクリックすると、レイド対策やボーナスなどの詳細なガイドが表示されます。'
+          : lang === 'cs'
+            ? 'Kliknutím na pruh nebo krátkou událost v kalendáři otevřete podrobného průvodce, bossy a bonusy.'
+            : lang === 'ru'
+              ? 'Нажмите на любой баннер или короткое событие в календаре, чтобы открыть подробный гайд, боссов и бонусы.'
+              : 'Click on any calendar banner or short event to view detailed guide, counters, and bonuses.'}
       </div>
     </div>
   );

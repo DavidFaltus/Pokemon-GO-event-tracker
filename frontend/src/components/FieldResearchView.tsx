@@ -21,12 +21,45 @@ interface ResearchReward {
 
 interface ResearchTask {
   task: {
-    cs: string;
+    cs?: string;
     en: string;
+    ja?: string;
+    ru?: string;
   };
   category: 'catch' | 'throw' | 'raid' | 'buddy' | 'power_up' | 'spin' | 'misc';
   rewards: ResearchReward[];
 }
+
+const getLocalizedResearchTaskText = (taskObj: ResearchTask['task'], lang: Language): string => {
+  return taskObj[lang]?.trim() || taskObj.en || taskObj.cs || '';
+};
+
+const RESEARCH_UI_TEXT: Record<'loading' | 'empty' | 'shinyAvailable' | 'miscCategory', Record<Language, string>> = {
+  loading: {
+    cs: 'Načítám aktuální polní výzkumy...',
+    en: 'Loading current Field Research tasks...',
+    ja: '最新のフィールドリサーチを読み込み中...',
+    ru: 'Загрузка текущих полевых исследований...'
+  },
+  empty: {
+    cs: 'Žádné úkoly neodpovídají zvolenému filtru.',
+    en: 'No Field Research tasks match the selected filter.',
+    ja: '選択した条件に一致するタスクはありません。',
+    ru: 'Нет заданий, соответствующих выбранному фильтру.'
+  },
+  shinyAvailable: {
+    cs: 'Může být Shiny',
+    en: 'Shiny available',
+    ja: '色違い出現あり',
+    ru: 'Доступен шайни'
+  },
+  miscCategory: {
+    cs: 'Ostatní',
+    en: 'Misc',
+    ja: 'その他',
+    ru: 'Прочее'
+  }
+};
 
 interface FieldResearchViewProps {
   lang: Language;
@@ -68,6 +101,14 @@ export const FieldResearchView: React.FC<FieldResearchViewProps> = ({ lang }) =>
     { key: 'spin', label: t.research_cat_spin || 'PokéStops' },
   ];
 
+  const categoryLabelMap = useMemo(() => {
+    const map: Record<string, string> = { misc: RESEARCH_UI_TEXT.miscCategory[lang] };
+    categories.forEach((c) => {
+      map[c.key] = c.label;
+    });
+    return map;
+  }, [categories, lang]);
+
   const filteredTasks = useMemo(() => {
     return tasks.filter(task => {
       // Category filter
@@ -78,7 +119,7 @@ export const FieldResearchView: React.FC<FieldResearchViewProps> = ({ lang }) =>
       // Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
-        const taskText = (lang === 'cs' ? (task.task.cs || task.task.en) : task.task.en).toLowerCase();
+        const taskText = getLocalizedResearchTaskText(task.task, lang).toLowerCase();
         const rewardsMatch = (task.rewards || []).some(r =>
           r.name.toLowerCase().includes(q) ||
           getPokemonName(r.name, lang).toLowerCase().includes(q)
@@ -127,18 +168,18 @@ export const FieldResearchView: React.FC<FieldResearchViewProps> = ({ lang }) =>
       </header>
 
       {loading ? (
-        <div className="research-loading">Načítám aktuální polní výzkumy...</div>
+        <div className="research-loading">{RESEARCH_UI_TEXT.loading[lang]}</div>
       ) : filteredTasks.length === 0 ? (
-        <div className="research-empty">Žádné úkoly neodpovídají zvolenému filtru.</div>
+        <div className="research-empty">{RESEARCH_UI_TEXT.empty[lang]}</div>
       ) : (
         <div className="research-tasks-grid">
           {filteredTasks.map((taskItem, idx) => {
-            const displayTask = lang === 'cs' ? (taskItem.task.cs || taskItem.task.en) : taskItem.task.en;
+            const displayTask = getLocalizedResearchTaskText(taskItem.task, lang);
             return (
               <div key={`${displayTask}-${idx}`} className="research-task-card">
                 <div className="task-card-header">
                   <span className="task-text">{displayTask}</span>
-                  <span className="task-category-badge">{taskItem.category}</span>
+                  <span className="task-category-badge">{categoryLabelMap[taskItem.category] || taskItem.category}</span>
                 </div>
 
                 <div className="task-rewards-list">
@@ -152,7 +193,7 @@ export const FieldResearchView: React.FC<FieldResearchViewProps> = ({ lang }) =>
                           onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, reward.name)}
                         />
                         {reward.canBeShiny && (
-                          <span className="shiny-badge-absolute" title="Shiny available">
+                          <span className="shiny-badge-absolute" title={RESEARCH_UI_TEXT.shinyAvailable[lang]}>
                             <Sparkles size={12} fill="currentColor" stroke="none" style={{ color: '#fbbf24' }} />
                           </span>
                         )}

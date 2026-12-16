@@ -60,20 +60,42 @@ jobs:
       - name: Make Gradle executable
         run: chmod +x frontend/android/gradlew
 
-      - name: Build Installable APK with Gradle
+      - name: Restore Android Release Keystore (if configured)
+        if: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      - name: Build Signed Release APK with Gradle
+        if: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
+        working-directory: frontend/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Build Debug APK with Gradle (fallback when release keystore is not configured)
+        if: ${{ secrets.ANDROID_KEYSTORE_B64 == '' }}
         working-directory: frontend/android
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Rename APK for release
         run: |
           mkdir -p release-assets
-          cp frontend/android/app/build/outputs/apk/debug/app-debug.apk release-assets/PokeGO-Event-Tracker.apk
+          if [ -f frontend/android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp frontend/android/app/build/outputs/apk/release/app-release.apk release-assets/PokeGO-Event-Tracker.apk
+          else
+            cp frontend/android/app/build/outputs/apk/debug/app-debug.apk release-assets/PokeGO-Event-Tracker.apk
+          fi
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           files: release-assets/PokeGO-Event-Tracker.apk
-          name: ${{ github.ref_name != 'main' && github.ref_name || inputs.version_tag }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version_tag }}
+          name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version_tag }}
           generate_release_notes: true
           draft: false
           prerelease: false

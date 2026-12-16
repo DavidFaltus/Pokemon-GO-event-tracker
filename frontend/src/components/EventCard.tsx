@@ -224,7 +224,7 @@ export class CardErrorBoundary extends React.Component<ErrorBoundaryProps, Error
           color: '#fca5a5',
           fontSize: '0.85rem'
         }}>
-          ⚠️ {this.props.fallbackMessage || 'Chyba při zobrazení detailu události.'}
+          ⚠️ {this.props.fallbackMessage || 'Error rendering event details.'}
         </div>
       );
     }
@@ -232,25 +232,25 @@ export class CardErrorBoundary extends React.Component<ErrorBoundaryProps, Error
   }
 }
 
-const typeTranslations: Record<string, { cs: string; en: string; ja: string }> = {
-  normal: { cs: "Normální", en: "Normal", ja: "ノーマル" },
-  fire: { cs: "Ohnivý", en: "Fire", ja: "ほのお" },
-  water: { cs: "Vodní", en: "Water", ja: "みず" },
-  grass: { cs: "Travní", en: "Grass", ja: "くさ" },
-  electric: { cs: "Elektrický", en: "Electric", ja: "でんき" },
-  ice: { cs: "Ledový", en: "Ice", ja: "こおり" },
-  fighting: { cs: "Bojový", en: "Fighting", ja: "かくとう" },
-  poison: { cs: "Jedovatý", en: "Poison", ja: "どく" },
-  ground: { cs: "Zemní", en: "Ground", ja: "じめん" },
-  flying: { cs: "Létající", en: "Flying", ja: "ひこう" },
-  psychic: { cs: "Psychický", en: "Psychic", ja: "エスパー" },
-  bug: { cs: "Hmyzí", en: "Bug", ja: "むし" },
-  rock: { cs: "Kamenný", en: "Rock", ja: "いわ" },
-  ghost: { cs: "Duchovní", en: "Ghost", ja: "ゴースト" },
-  dragon: { cs: "Dračí", en: "Dragon", ja: "ドラゴン" },
-  steel: { cs: "Ocelový", en: "Steel", ja: "はがね" },
-  dark: { cs: "Temný", en: "Dark", ja: "あく" },
-  fairy: { cs: "Vílí", en: "Fairy", ja: "フェアリー" }
+const typeTranslations: Record<string, Record<Language, string>> = {
+  normal: { cs: "Normální", en: "Normal", ja: "ノーマル", ru: "Обычный" },
+  fire: { cs: "Ohnivý", en: "Fire", ja: "ほのお", ru: "Огненный" },
+  water: { cs: "Vodní", en: "Water", ja: "みず", ru: "Водный" },
+  grass: { cs: "Travní", en: "Grass", ja: "くさ", ru: "Травяной" },
+  electric: { cs: "Elektrický", en: "Electric", ja: "でんき", ru: "Электрический" },
+  ice: { cs: "Ledový", en: "Ice", ja: "こおり", ru: "Ледяной" },
+  fighting: { cs: "Bojový", en: "Fighting", ja: "かくとう", ru: "Боевой" },
+  poison: { cs: "Jedovatý", en: "Poison", ja: "どく", ru: "Ядовитый" },
+  ground: { cs: "Zemní", en: "Ground", ja: "じめん", ru: "Земляной" },
+  flying: { cs: "Létající", en: "Flying", ja: "ひこう", ru: "Летающий" },
+  psychic: { cs: "Psychický", en: "Psychic", ja: "エスパー", ru: "Психический" },
+  bug: { cs: "Hmyzí", en: "Bug", ja: "むし", ru: "Насекомый" },
+  rock: { cs: "Kamenný", en: "Rock", ja: "いわ", ru: "Каменный" },
+  ghost: { cs: "Duchovní", en: "Ghost", ja: "ゴースト", ru: "Призрачный" },
+  dragon: { cs: "Dračí", en: "Dragon", ja: "ドラゴン", ru: "Драконий" },
+  steel: { cs: "Ocelový", en: "Steel", ja: "はがね", ru: "Стальной" },
+  dark: { cs: "Temný", en: "Dark", ja: "あく", ru: "Тёмный" },
+  fairy: { cs: "Vílí", en: "Fairy", ja: "フェアリー", ru: "Волшебный" }
 };
 
 export const TypeBadge: React.FC<{ typeStr: string; lang?: Language }> = ({ typeStr, lang = 'en' }) => {
@@ -279,7 +279,7 @@ export const TypeBadge: React.FC<{ typeStr: string; lang?: Language }> = ({ type
 
   const trans = typeTranslations[typeClass];
   if (trans) {
-    label = lang === 'ja' ? trans.ja : (lang === 'cs' ? trans.cs : trans.en);
+    label = trans[lang] || trans.en;
   }
 
   // Support 2x indicator in label
@@ -431,21 +431,34 @@ export const EventCard: React.FC<EventCardProps> = ({
     // Build rich details text for Google Calendar
     const descriptionParts: string[] = [];
     
+    const calLabels = {
+      eventType: { cs: 'Typ události', en: 'Event Type', ja: 'イベント種別', ru: 'Тип события' },
+      raidBosses: { cs: 'Raid Bossi', en: 'Raid Bosses', ja: 'レイドボス', ru: 'Рейд-боссы' },
+      bossOverview: { cs: 'Přehled Bossů', en: 'Boss Overview', ja: 'ボス概要', ru: 'Обзор боссов' },
+      officialLink: { cs: 'Oficiální odkaz', en: 'Official Link', ja: '公式リンク', ru: 'Официальная ссылка' },
+      exportedFrom: {
+        cs: 'Exportováno z Pokemon GO Event Tracker',
+        en: 'Exported from Pokemon GO Event Tracker',
+        ja: 'Pokemon GO Event Tracker からエクスポート',
+        ru: 'Экспортировано из Pokemon GO Event Tracker'
+      }
+    };
+
     // Event Type
-    descriptionParts.push(`${lang === 'cs' ? 'Typ události' : 'Event Type'}: ${getEventTypeLabel(event.eventType)}`);
+    descriptionParts.push(`${calLabels.eventType[lang]}: ${getEventTypeLabel(event.eventType)}`);
     
     // Raid Bosses
     if (bosses.length > 0) {
-      const bossNames = bosses.map(b => b.name + (b.canBeShiny ? ' (✨ Shiny)' : '')).join(', ');
-      descriptionParts.push(`${lang === 'cs' ? 'Raid Bossi' : 'Raid Bosses'}: ${bossNames}`);
+      const bossNames = bosses.map(b => getPokemonName(b.name, lang) + (b.canBeShiny ? ' (✨ Shiny)' : '')).join(', ');
+      descriptionParts.push(`${calLabels.raidBosses[lang]}: ${bossNames}`);
     }
     
     // Counters Info
     if (matchedRaidCounters.length > 0) {
       const counterInfo = matchedRaidCounters.map(c => {
-        return `- ${c.bossName}: Max CP ${c.maxCp} (100% IV), Boosted Max CP ${c.maxBoostedCp} (${c.weatherBoosts.join('/')})`;
+        return `- ${getPokemonName(c.bossName, lang)}: Max CP ${c.maxCp} (100% IV), Boosted Max CP ${c.maxBoostedCp} (${c.weatherBoosts.join('/')})`;
       }).join('\n');
-      descriptionParts.push(`${lang === 'cs' ? 'Přehled Bossů' : 'Boss Overview'}:\n${counterInfo}`);
+      descriptionParts.push(`${calLabels.bossOverview[lang]}:\n${counterInfo}`);
     }
     
     // Link to details (trust backend verified pokemongo.com / pokemongolive.com or internal event guide)
@@ -455,8 +468,8 @@ export const EventCard: React.FC<EventCardProps> = ({
         : isOfficialPokemonGoLink(event.link) && event.link
           ? event.link
           : `https://pogoevents.app/${lang}/events/${event.eventID}`;
-    descriptionParts.push(`${lang === 'cs' ? 'Oficiální odkaz' : 'Official Link'}: ${calendarUrl}`);
-    descriptionParts.push(`--- \n${lang === 'cs' ? 'Exportováno z Pokemon GO Event Tracker' : 'Exported from Pokemon GO Event Tracker'}`);
+    descriptionParts.push(`${calLabels.officialLink[lang]}: ${calendarUrl}`);
+    descriptionParts.push(`--- \n${calLabels.exportedFrom[lang]}`);
 
     const details = descriptionParts.join('\n\n');
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(displayEventName)}&dates=${utcStart}/${utcEnd}&details=${encodeURIComponent(details)}&sf=true&output=xml`;
@@ -505,15 +518,24 @@ export const EventCard: React.FC<EventCardProps> = ({
 
   const getEventTypeLabel = (type: string) => {
     switch (type) {
-      case 'pokemon-spotlight-hour': return 'Spotlight Hour';
-      case 'raid-hour': return 'Raid Hour';
-      case 'community-day': return 'Community Day';
-      case 'raid-battles': return lang === 'cs' ? 'Raid Rotace' : 'Raid Rotation';
-      case 'rocket-takeover': return 'Rocket Takeover';
-      case 'go-battle-league': return 'GO Battle League';
-      case 'max-mondays': return 'Max Mondays';
-      case 'season': return lang === 'cs' ? 'Sezóna' : 'Season';
-      default: return event.heading || 'Event';
+      case 'pokemon-spotlight-hour':
+        return lang === 'ja' ? 'スポットライトアワー' : lang === 'ru' ? 'Час прожектора' : 'Spotlight Hour';
+      case 'raid-hour':
+        return lang === 'ja' ? 'レイドアワー' : lang === 'ru' ? 'Час рейдов' : 'Raid Hour';
+      case 'community-day':
+        return lang === 'ja' ? 'コミュニティ・デイ' : lang === 'ru' ? 'День сообщества' : 'Community Day';
+      case 'raid-battles':
+        return lang === 'cs' ? 'Raid Rotace' : lang === 'ja' ? 'レイドローテーション' : lang === 'ru' ? 'Ротация рейдов' : 'Raid Rotation';
+      case 'rocket-takeover':
+        return lang === 'ja' ? 'ロケット団占拠' : lang === 'ru' ? 'Захват Команды R' : 'Rocket Takeover';
+      case 'go-battle-league':
+        return lang === 'ja' ? 'GOバトルリーグ' : 'GO Battle League';
+      case 'max-mondays':
+        return lang === 'ja' ? 'マックスマンデー' : lang === 'ru' ? 'Макс-понедельник' : 'Max Mondays';
+      case 'season':
+        return lang === 'cs' ? 'Sezóna' : lang === 'ja' ? 'シーズン' : lang === 'ru' ? 'Сезон' : 'Season';
+      default:
+        return event.heading || (lang === 'cs' ? 'Událost' : lang === 'ja' ? 'イベント' : lang === 'ru' ? 'Событие' : 'Event');
     }
   };
 
@@ -541,13 +563,23 @@ export const EventCard: React.FC<EventCardProps> = ({
 
   // Translation helper for Spotlight Hour bonuses
   const translateSpotlightBonus = (bonus: string): string => {
-    if (lang !== 'cs') return bonus;
+    if (lang === 'en') return bonus;
     const lower = bonus.toLowerCase();
-    if (lower.includes('transfer candy')) return '2× Candy za posílání (Transfer)';
-    if (lower.includes('catch candy')) return '2× Candy za chycení';
-    if (lower.includes('evolve xp')) return '2× XP za evoluci';
-    if (lower.includes('catch stardust')) return '2× Stardust za chycení';
-    if (lower.includes('catch xp')) return '2× XP za chycení';
+    if (lower.includes('transfer candy')) {
+      return lang === 'cs' ? '2× Candy za posílání (Transfer)' : lang === 'ja' ? '博士送りアメ2倍' : '2× конфет за отправку';
+    }
+    if (lower.includes('catch candy')) {
+      return lang === 'cs' ? '2× Candy za chycení' : lang === 'ja' ? '捕獲アメ2倍' : '2× конфет за поимку';
+    }
+    if (lower.includes('evolve xp')) {
+      return lang === 'cs' ? '2× XP za evoluci' : lang === 'ja' ? '進化XP 2倍' : '2× XP за эволюцию';
+    }
+    if (lower.includes('catch stardust')) {
+      return lang === 'cs' ? '2× Stardust za chycení' : lang === 'ja' ? '捕獲ほしのすな2倍' : '2× звёздной пыли за поимку';
+    }
+    if (lower.includes('catch xp')) {
+      return lang === 'cs' ? '2× XP za chycení' : lang === 'ja' ? '捕獲XP 2倍' : '2× XP за поимку';
+    }
     return bonus;
   };
 
@@ -625,8 +657,15 @@ export const EventCard: React.FC<EventCardProps> = ({
     const secondaryTarget = !isLinkDisabled && candidateSecondary && candidateSecondary !== officialTarget ? candidateSecondary : '';
     const hasSecondary = Boolean(secondaryTarget);
 
+    const errorBoundaryMsg: Record<Language, string> = {
+      cs: 'Chyba při zobrazení detailu události.',
+      en: 'Error rendering event details.',
+      ja: 'イベント詳細の表示中にエラーが発生しました。',
+      ru: 'Ошибка отображения подробностей события.'
+    };
+
     return (
-      <CardErrorBoundary fallbackMessage={lang === 'cs' ? 'Chyba při zobrazení detailu události' : 'Error rendering event details'}>
+      <CardErrorBoundary fallbackMessage={errorBoundaryMsg[lang]}>
         <div className="card-expanded-content">
           <div className="divider"></div>
           
@@ -694,7 +733,15 @@ export const EventCard: React.FC<EventCardProps> = ({
                   onClick={handleCopyLink} 
                   className="share-event-link-btn"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                  title={lang === 'cs' ? 'Kopírovat přímý odkaz na událost' : 'Copy direct link to event'}
+                  title={
+                    lang === 'cs'
+                      ? 'Kopírovat přímý odkaz na událost'
+                      : lang === 'ja'
+                        ? 'イベントへの直リンクをコピー'
+                        : lang === 'ru'
+                          ? 'Копировать прямую ссылку на событие'
+                          : 'Copy direct link to event'
+                  }
                 >
                   {copied ? <Check size={14} style={{ color: '#10b981' }} /> : <Share2 size={14} />}
                   {copied 
@@ -753,7 +800,7 @@ export const EventCard: React.FC<EventCardProps> = ({
                 }}
               >
                 <span>▲</span>
-                {t.details_close_event || (lang === 'cs' ? 'Zavřít událost' : 'Close Event')}
+                {t.details_close_event || (lang === 'cs' ? 'Zavřít událost' : lang === 'ja' ? 'イベントを閉じる' : lang === 'ru' ? 'Закрыть событие' : 'Close Event')}
               </button>
             </div>
           </div>
@@ -933,7 +980,14 @@ export const EventCard: React.FC<EventCardProps> = ({
               )}
           </div>
 
-          <div className="expand-indicator" title={isExpanded ? (lang === 'cs' ? 'Zavřít událost' : 'Close Event') : (lang === 'cs' ? 'Zobrazit detail' : 'Expand Event')}>
+          <div
+            className="expand-indicator"
+            title={
+              isExpanded
+                ? (lang === 'cs' ? 'Zavřít událost' : lang === 'ja' ? 'イベントを閉じる' : lang === 'ru' ? 'Закрыть событие' : 'Close Event')
+                : (lang === 'cs' ? 'Zobrazit detail' : lang === 'ja' ? '詳細を表示' : lang === 'ru' ? 'Показать детали' : 'Expand Event')
+            }
+          >
             {isExpanded ? '▲' : '▼'}
           </div>
         </div>
@@ -946,7 +1000,11 @@ export const EventCard: React.FC<EventCardProps> = ({
       {isExpanded && !useInline && (
         <div className="event-modal-overlay" onClick={() => { setIsExpanded(false); onToggleExpand?.(event.eventID, false); }}>
           <div className="event-modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close-btn" onClick={() => { setIsExpanded(false); onToggleExpand?.(event.eventID, false); }} aria-label="Close">
+            <button
+              className="modal-close-btn"
+              onClick={() => { setIsExpanded(false); onToggleExpand?.(event.eventID, false); }}
+              aria-label={lang === 'cs' ? 'Zavřít' : lang === 'ja' ? '閉じる' : lang === 'ru' ? 'Закрыть' : 'Close'}
+            >
               ✕
             </button>
 

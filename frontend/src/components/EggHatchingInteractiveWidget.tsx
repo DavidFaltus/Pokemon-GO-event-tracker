@@ -16,6 +16,7 @@ import {
   Layers,
   Info
 } from 'lucide-react';
+import { getPokemonName } from '../utils/pokemonTranslator';
 import './EggHatchingInteractiveWidget.css';
 
 interface EggHatchingInteractiveWidgetProps {
@@ -69,8 +70,8 @@ const EGG_DATA: Record<EggTier, EggDetails> = {
     baseDustRange: [800, 1600],
     candyRange: [10, 21],
     keyChases: [
-      { name: 'Vulpix-Alola', dexId: 37, note: { cs: 'Alolan Ninetales (PvP Great)', en: 'Alolan Ninetales (Great League)', ja: 'アローラロコン（PvP用）', ru: 'Alolan Ninetales для PvP' } },
-      { name: 'Meowth-Galar', dexId: 52, note: { cs: 'Perrserker do raidů', en: 'Perrserker raid specialist', ja: 'ガラルニャース', ru: 'Perrserker для рейдов' } },
+      { name: 'Alolan Vulpix', dexId: 37, note: { cs: 'Alolan Ninetales (PvP Great)', en: 'Alolan Ninetales (Great League)', ja: 'アローラキュウコン（スーパーリーグ）', ru: 'Алольский Найнтейлс (Great League)' } },
+      { name: 'Galarian Meowth', dexId: 52, note: { cs: 'Perrserker do raidů', en: 'Perrserker raid specialist', ja: 'ニャイキング進化（PvP・レイド）', ru: 'Эволюция в Персеркера' } },
       { name: 'Riolu', dexId: 447, note: { cs: 'Lucario evoluce • 1/64 Shiny', en: 'Lucario evolution • 1/64 Shiny', ja: 'リオル • 色違い1/64', ru: 'Эволюция в Lucario • 1/64 Shiny' } }
     ]
   },
@@ -124,6 +125,14 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
   const [starPieceActive, setStarPieceActive] = useState<boolean>(true);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  const numberLocale = lang === 'cs' ? 'cs-CZ' : lang === 'ja' ? 'ja-JP' : lang === 'ru' ? 'ru-RU' : 'en-US';
+  const fmtNum = (n: number) => n.toLocaleString(numberLocale);
+  const pick = (m: Record<Language, string>) => m[lang];
+  const dustUnit = pick({ cs: 'Dust', en: 'Dust', ja: '砂', ru: 'пыли' });
+  const candyUnit = pick({ cs: 'Candy', en: 'Candy', ja: 'アメ', ru: 'конфет' });
+  const copiedLabel = pick({ cs: 'Zkopírováno!', en: 'Copied!', ja: 'コピー完了！', ru: 'Скопировано!' });
+  const copyLabel = pick({ cs: 'Kopírovat', en: 'Copy', ja: 'コピー', ru: 'Копировать' });
+
   const tierData = EGG_DATA[selectedTier];
 
   // Calculate required walking distance
@@ -161,7 +170,7 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
         <div className="egg-hero-title-group">
           <div className="egg-badge-pill">
             <Footprints size={16} />
-            <span>INCUBATOR & HATCH ENGINE</span>
+            <span>{pick({ cs: 'SIMULÁTOR INKUBÁTORŮ & LÍHNUTÍ', en: 'INCUBATOR & HATCH ENGINE', ja: 'ふかそうち＆タマゴ孵化計算機', ru: 'СИМУЛЯТОР ИНКУБАТОРОВ И ВЫСИЖИВАНИЯ' })}</span>
           </div>
           <h2>
             {lang === 'cs' ? 'Líhnutí Vajec: Kalkulačka Vzdálenosti & Šance na Salandit' :
@@ -212,61 +221,65 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
         {/* Incubator & Event Controls */}
         <div className="incubator-controls-grid">
           <div className="control-group">
-            <label>{lang === 'cs' ? 'Typ Inkubátoru:' : 'Incubator Type:'}</label>
+            <label>{pick({ cs: 'Typ Inkubátoru:', en: 'Incubator Type:', ja: 'ふかそうちの種類：', ru: 'Тип инкубатора:' })}</label>
             <div className="btn-toggle-row">
               <button
                 type="button"
                 className={`toggle-option ${incubatorType === 'standard' ? 'active' : ''}`}
                 onClick={() => setIncubatorType('standard')}
               >
-                <span>Standardní (1,0×)</span>
+                <span>{pick({ cs: 'Standardní (1,0×)', en: 'Standard (1.0×)', ja: '通常ふかそうち (1.0×)', ru: 'Обычный (1,0×)' })}</span>
               </button>
               <button
                 type="button"
                 className={`toggle-option super ${incubatorType === 'super' ? 'active' : ''}`}
                 onClick={() => setIncubatorType('super')}
               >
-                <span>Super Inkubátor (0,67×)</span>
+                <span>{pick({ cs: 'Super Inkubátor (0,67×)', en: 'Super Incubator (0.67×)', ja: 'スーパーふかそうち (0.67×)', ru: 'Супер-инкубатор (0,67×)' })}</span>
               </button>
             </div>
           </div>
 
           <div className="control-group">
-            <label>{lang === 'cs' ? 'Eventový Bonus na Vzdálenost:' : 'Event Hatch Distance Modifier:'}</label>
+            <label>{pick({ cs: 'Eventový Bonus na Vzdálenost:', en: 'Event Hatch Distance Modifier:', ja: 'イベント孵化距離ボーナス：', ru: 'Ивентовый бонус дистанции:' })}</label>
             <div className="btn-toggle-row">
               <button
                 type="button"
                 className={`toggle-option ${eventDiscount === 1 ? 'active' : ''}`}
                 onClick={() => setEventDiscount(1)}
               >
-                <span>Standard (1×)</span>
+                <span>{pick({ cs: 'Standard (1×)', en: 'Standard (1×)', ja: '通常 (1×)', ru: 'Стандарт (1×)' })}</span>
               </button>
               <button
                 type="button"
                 className={`toggle-option discount ${eventDiscount === 0.5 ? 'active' : ''}`}
                 onClick={() => setEventDiscount(0.5)}
               >
-                <span>1/2 Vzdálenost</span>
+                <span>{pick({ cs: '1/2 Vzdálenost', en: '1/2 Distance', ja: '距離 1/2', ru: '1/2 дистанции' })}</span>
               </button>
               <button
                 type="button"
                 className={`toggle-option discount ${eventDiscount === 0.25 ? 'active' : ''}`}
                 onClick={() => setEventDiscount(0.25)}
               >
-                <span>1/4 Vzdálenost 🔥</span>
+                <span>{pick({ cs: '1/4 Vzdálenost 🔥', en: '1/4 Distance 🔥', ja: '距離 1/4 🔥', ru: '1/4 дистанции 🔥' })}</span>
               </button>
             </div>
           </div>
 
           <div className="control-group">
-            <label>{lang === 'cs' ? 'Aktivní Star Piece (+50 % Stardust):' : 'Star Piece Active (+50% Stardust):'}</label>
+            <label>{pick({ cs: 'Aktivní Star Piece (+50 % Stardust):', en: 'Star Piece Active (+50% Stardust):', ja: 'ほしのかけら使用（すな+50%）：', ru: 'Активный Star Piece (+50% пыли):' })}</label>
             <button
               type="button"
               className={`toggle-option starpiece ${starPieceActive ? 'active' : ''}`}
               onClick={() => setStarPieceActive(!starPieceActive)}
             >
               <Sparkles size={16} />
-              <span>{starPieceActive ? (lang === 'cs' ? 'Star Piece ZAPNUT' : 'Star Piece ON') : (lang === 'cs' ? 'Star Piece VYPNUT' : 'Star Piece OFF')}</span>
+              <span>
+                {starPieceActive
+                  ? pick({ cs: 'Star Piece ZAPNUT', en: 'Star Piece ON', ja: 'ほしのかけら ON', ru: 'Star Piece ВКЛ' })
+                  : pick({ cs: 'Star Piece VYPNUT', en: 'Star Piece OFF', ja: 'ほしのかけら OFF', ru: 'Star Piece ВЫКЛ' })}
+              </span>
             </button>
           </div>
         </div>
@@ -274,33 +287,40 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
         {/* Live Calculation Display Box */}
         <div className="hatch-results-box" style={{ borderColor: tierData.color }}>
           <div className="hatch-distance-metric">
-            <span className="dist-label">{lang === 'cs' ? 'Potřebná Vzdálenost k Vylíhnutí:' : 'Required Walking Distance:'}</span>
+            <span className="dist-label">{pick({ cs: 'Potřebná Vzdálenost k Vylíhnutí:', en: 'Required Walking Distance:', ja: '孵化に必要な歩行距離：', ru: 'Необходимая дистанция ходьбы:' })}</span>
             <div className="dist-val-row">
               <strong className="dist-val" style={{ color: tierData.color }}>{calculatedDistance} km</strong>
               {calculatedDistance !== tierData.distanceKm.toFixed(2) && (
-                <span className="dist-original">z původních {tierData.distanceKm} km</span>
+                <span className="dist-original">
+                  {pick({
+                    cs: `z původních ${tierData.distanceKm} km`,
+                    en: `down from ${tierData.distanceKm} km`,
+                    ja: `通常 ${tierData.distanceKm} km から短縮`,
+                    ru: `вместо ${tierData.distanceKm} км`
+                  })}
+                </span>
               )}
             </div>
           </div>
 
           <div className="hatch-rewards-grid">
             <div className="reward-item">
-              <span className="reward-title">{lang === 'cs' ? 'Stardust z vylíhnutí:' : 'Stardust on Hatch:'}</span>
+              <span className="reward-title">{pick({ cs: 'Stardust z vylíhnutí:', en: 'Stardust on Hatch:', ja: '孵化時のほしのすな：', ru: 'Пыль за высиживание:' })}</span>
               <strong className="reward-val dust">
-                +{dustYield.min.toLocaleString()} – {dustYield.max.toLocaleString()} Dust
+                +{fmtNum(dustYield.min)} – {fmtNum(dustYield.max)} {dustUnit}
               </strong>
             </div>
 
             <div className="reward-item">
-              <span className="reward-title">{lang === 'cs' ? 'Garantované Candy:' : 'Guaranteed Candy:'}</span>
+              <span className="reward-title">{pick({ cs: 'Garantované Candy:', en: 'Guaranteed Candy:', ja: '確定獲得アメ：', ru: 'Гарантированные конфеты:' })}</span>
               <strong className="reward-val candy">
-                +{tierData.candyRange[0]} – {tierData.candyRange[1]} Candy
+                +{tierData.candyRange[0]} – {tierData.candyRange[1]} {candyUnit}
               </strong>
             </div>
 
             <div className="reward-item">
-              <span className="reward-title">{lang === 'cs' ? 'Garantovaná IV Podlaha:' : 'Guaranteed IV Floor:'}</span>
-              <strong className="reward-val hundo">10 / 10 / 10 (Min 67 %)</strong>
+              <span className="reward-title">{pick({ cs: 'Garantovaná IV Podlaha:', en: 'Guaranteed IV Floor:', ja: '最低個体値保証：', ru: 'Минимальный порог IV:' })}</span>
+              <strong className="reward-val hundo">{pick({ cs: '10 / 10 / 10 (Min 67 %)', en: '10 / 10 / 10 (Min 67%)', ja: '10 / 10 / 10（最低67%）', ru: '10 / 10 / 10 (мин. 67%)' })}</strong>
             </div>
           </div>
         </div>
@@ -323,12 +343,12 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
             <div key={chase.name} className="chase-card">
               <img 
                 src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${chase.dexId}.png`}
-                alt={chase.name}
+                alt={getPokemonName(chase.name, lang)}
                 className="chase-artwork"
                 loading="lazy"
               />
               <div className="chase-info">
-                <strong>{chase.name}</strong>
+                <strong>{getPokemonName(chase.name, lang)}</strong>
                 <span className="chase-note">{chase.note[lang]}</span>
               </div>
             </div>
@@ -339,11 +359,19 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
           <div className="salandit-callout-strip">
             <Flame size={18} color="#ef4444" />
             <div className="callout-content">
-              <strong>{lang === 'cs' ? 'POZOR NA POHLAVÍ SALANDITA (12,5 % Samice):' : 'SALANDIT GENDER RATIO WARNING (12.5% Female):'}</strong>
+              <strong>{pick({
+                cs: 'POZOR NA POHLAVÍ SALANDITA (12,5 % Samice):',
+                en: 'SALANDIT GENDER RATIO WARNING (12.5% Female):',
+                ja: 'ヤトウモリの性別比率に注意（メスは12.5%のみ）：',
+                ru: 'ВНИМАНИЕ К ПОЛУ SALANDIT (самка лишь 12,5%):'
+              })}</strong>
               <span>
-                {lang === 'cs' 
-                  ? 'Pouze SAMICE Salandita se může vyvinout v mocného Salazzle! Samec (87,5 % šance na vylíhnutí) se vyvinout NEMŮŽE a slouží pouze k transferu za Candy.'
-                  : 'Only FEMALE Salandit can evolve into the venomous Salazzle! Male Salandit (87.5% hatch rate) cannot evolve under any circumstances.'}
+                {pick({
+                  cs: 'Pouze SAMICE Salandita se může vyvinout v mocného Salazzle! Samec (87,5 % šance na vylíhnutí) se vyvinout NEMŮŽE a slouží pouze k transferu za Candy.',
+                  en: 'Only FEMALE Salandit can evolve into the venomous Salazzle! Male Salandit (87.5% hatch rate) cannot evolve under any circumstances.',
+                  ja: 'エンニュートへ進化できるのはメス（12.5%）のヤトウモリだけです！オス（87.5%）はいかなる場合も進化できません。',
+                  ru: 'Только САМКА Salandit может эволюционировать в Salazzle! Самец (шанс 87,5%) не эволюционирует ни при каких условиях.'
+                })}
               </span>
             </div>
           </div>
@@ -366,24 +394,24 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
           <div className="sync-milestone-pill">
             <span className="km-badge">25 km</span>
             <div className="milestone-details">
-              <strong>{lang === 'cs' ? '5km Vejce + 1 000 Dust' : '5km Egg + 1,000 Dust'}</strong>
-              <span>+3 Rare Candies / Silver Pinap</span>
+              <strong>{pick({ cs: `5km Vejce + ${fmtNum(1000)} Dust`, en: `5km Egg + ${fmtNum(1000)} Dust`, ja: `5kmタマゴ＋砂${fmtNum(1000)}`, ru: `5км яйцо + ${fmtNum(1000)} пыли` })}</strong>
+              <span>{pick({ cs: '+3 Rare Candy / Silver Pinap', en: '+3 Rare Candies / Silver Pinap', ja: 'ふしぎなアメ×3 / ぎんのパイルのみ', ru: '+3 редких конфеты / Silver Pinap' })}</span>
             </div>
           </div>
 
           <div className="sync-milestone-pill highlighted">
             <span className="km-badge gold">50 km 🏆</span>
             <div className="milestone-details">
-              <strong>{lang === 'cs' ? 'Exkluzivní 10km Vejce + 16 000 Dust!' : 'Exclusive 10km Egg + 16,000 Dust!'}</strong>
-              <span>+5 Rare Candies + 1/64 Riolu pool</span>
+              <strong>{pick({ cs: `Exkluzivní 10km Vejce + ${fmtNum(16000)} Dust!`, en: `Exclusive 10km Egg + ${fmtNum(16000)} Dust!`, ja: `限定10kmタマゴ＋砂${fmtNum(16000)}！`, ru: `Особое 10км яйцо + ${fmtNum(16000)} пыли!` })}</strong>
+              <span>{pick({ cs: '+5 Rare Candy + 1/64 Riolu pool', en: '+5 Rare Candies + 1/64 Riolu pool', ja: 'ふしぎなアメ×5＋リオル色違い1/64枠', ru: '+5 редких конфет + пул Riolu (1/64)' })}</span>
             </div>
           </div>
 
           <div className="sync-milestone-pill">
             <span className="km-badge purple">100 km</span>
             <div className="milestone-details">
-              <strong>{lang === 'cs' ? '24 000 Stardustu!' : '24,000 Stardust!'}</strong>
-              <span>Pro grinding maraton</span>
+              <strong>{pick({ cs: `${fmtNum(24000)} Stardustu!`, en: `${fmtNum(24000)} Stardust!`, ja: `ほしのすな ${fmtNum(24000)}！`, ru: `${fmtNum(24000)} звёздной пыли!` })}</strong>
+              <span>{pick({ cs: 'Pro grinding maraton', en: 'For hardcore walking weeks', ja: 'ガチ周回トレーナー向け', ru: 'Для марафона ходьбы' })}</span>
             </div>
           </div>
         </div>
@@ -391,9 +419,12 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
         <div className="pro-tip-strip">
           <Sparkles size={16} />
           <span>
-            {lang === 'cs' 
-              ? 'PONDĚLNÍ STAR PIECE TRIK: Nezapínejte hru před 9:00 v pondělí ráno. Zapněte aplikaci v 8:58, okamžitě aktivujte Star Piece! V 9:00 naskočí popup Adventure Sync a získáte 24 000 Stardustu namísto 16 000 za 50 km!'
-              : 'MONDAY STAR PIECE TRICK: Do not launch Pokémon GO before 9:00 AM on Monday. Boot the app at 8:58 AM, activate a Star Piece immediately! At 9:00 AM the Adventure Sync banner pops up, paying 24,000 Stardust instead of 16,000 for 50km!'}
+            {pick({
+              cs: 'PONDĚLNÍ STAR PIECE TRIK: Nezapínejte hru před 9:00 v pondělí ráno. Zapněte aplikaci v 8:58, okamžitě aktivujte Star Piece! V 9:00 naskočí popup Adventure Sync a získáte 24 000 Stardustu namísto 16 000 za 50 km!',
+              en: 'MONDAY STAR PIECE TRICK: Do not launch Pokémon GO before 9:00 AM on Monday. Boot the app at 8:58 AM, activate a Star Piece immediately! At 9:00 AM the Adventure Sync banner pops up, paying 24,000 Stardust instead of 16,000 for 50km!',
+              ja: '月曜ほしのかけら裏技：月曜朝9時前にアプリを開かず、8:58に起動して即座に「ほしのかけら」を使用！9:00に週間リワードが表示され、50km報酬のほしのすなが16,000→24,000に増量します！',
+              ru: 'ТРИК СО STAR PIECE В ПОНЕДЕЛЬНИК: Не открывайте игру до 9:00 утра в понедельник. Запустите её в 8:58 и сразу активируйте Star Piece! В 9:00 появится окно Adventure Sync, и за 50 км вы получите 24 000 пыли вместо 16 000!'
+            })}
           </span>
         </div>
       </div>
@@ -414,7 +445,7 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
           <div className="search-code-card">
             <div className="search-meta">
               <strong>hatched</strong>
-              <span>{lang === 'cs' ? 'Všichni Pokémoni vylíhnutí z vajec' : 'All Pokémon hatched from eggs'}</span>
+              <span>{pick({ cs: 'Všichni Pokémoni vylíhnutí z vajec', en: 'All Pokémon hatched from eggs', ja: 'タマゴから孵化したすべてのポケモン', ru: 'Все покемоны, вылупившиеся из яиц' })}</span>
             </div>
             <button 
               type="button" 
@@ -422,14 +453,14 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
               onClick={() => handleCopy('hatched', 'hatched')}
             >
               {copiedKey === 'hatched' ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
-              <span>{copiedKey === 'hatched' ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Kopírovat' : 'Copy')}</span>
+              <span>{copiedKey === 'hatched' ? copiedLabel : copyLabel}</span>
             </button>
           </div>
 
           <div className="search-code-card">
             <div className="search-meta">
               <strong>hatched & shiny</strong>
-              <span>{lang === 'cs' ? 'Vzácné Shiny úlovky z vajec (1/64 baby odds)' : 'Rare Shiny egg hatches (1/64 baby odds)'}</span>
+              <span>{pick({ cs: 'Vzácné Shiny úlovky z vajec (1/64 baby odds)', en: 'Rare Shiny egg hatches (1/64 baby odds)', ja: 'タマゴ孵化の色違い個体（ベイビィ確率1/64）', ru: 'Редкие шайни из яиц (шанс 1/64 для бэби)' })}</span>
             </div>
             <button 
               type="button" 
@@ -437,14 +468,14 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
               onClick={() => handleCopy('hatched & shiny', 'hatchedshiny')}
             >
               {copiedKey === 'hatchedshiny' ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
-              <span>{copiedKey === 'hatchedshiny' ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Kopírovat' : 'Copy')}</span>
+              <span>{copiedKey === 'hatchedshiny' ? copiedLabel : copyLabel}</span>
             </button>
           </div>
 
           <div className="search-code-card">
             <div className="search-meta">
               <strong>hatched & 4*</strong>
-              <span>{lang === 'cs' ? '100% IV Hundo z vajec (1 z 216 šance)' : '100% IV Hundos hatched from eggs (1 in 216 chance)'}</span>
+              <span>{pick({ cs: '100% IV Hundo z vajec (1 z 216 šance)', en: '100% IV Hundos hatched from eggs (1 in 216 chance)', ja: 'タマゴ産の個体値100%（1/216の確率）', ru: '100% IV Hundo из яиц (шанс 1 из 216)' })}</span>
             </div>
             <button 
               type="button" 
@@ -452,14 +483,14 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
               onClick={() => handleCopy('hatched & 4*', 'hatchedhundo')}
             >
               {copiedKey === 'hatchedhundo' ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
-              <span>{copiedKey === 'hatchedhundo' ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Kopírovat' : 'Copy')}</span>
+              <span>{copiedKey === 'hatchedhundo' ? copiedLabel : copyLabel}</span>
             </button>
           </div>
 
           <div className="search-code-card">
             <div className="search-meta">
               <strong>eggsonly</strong>
-              <span>{lang === 'cs' ? 'Baby Pokémoni dostupní výhradně z vajec' : 'Baby Pokémon obtainable strictly through egg hatching'}</span>
+              <span>{pick({ cs: 'Baby Pokémoni dostupní výhradně z vajec', en: 'Baby Pokémon obtainable strictly through egg hatching', ja: 'タマゴ孵化限定で入手できるベイビィポケモン', ru: 'Бэби-покемоны, доступные только из яиц' })}</span>
             </div>
             <button 
               type="button" 
@@ -467,7 +498,7 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
               onClick={() => handleCopy('eggsonly', 'eggsonly')}
             >
               {copiedKey === 'eggsonly' ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
-              <span>{copiedKey === 'eggsonly' ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Kopírovat' : 'Copy')}</span>
+              <span>{copiedKey === 'eggsonly' ? copiedLabel : copyLabel}</span>
             </button>
           </div>
         </div>

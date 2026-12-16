@@ -9,7 +9,7 @@ export const EDITORIAL_GUIDES_PART_2: GuideArticle[] = [
     featured: true,
     author: 'David Faltus',
     readTime: '9 min',
-    updatedAt: '2026-11-20',
+    updatedAt: '2026-12-08',
     category: {
       cs: 'Průzkum, Routes & Legendární formy',
       en: 'Exploration, Routes & Legendary Forms',
@@ -17,16 +17,16 @@ export const EDITORIAL_GUIDES_PART_2: GuideArticle[] = [
       ru: 'Маршруты (Routes) и Zygarde Cells',
     },
     title: {
-      cs: 'Routes (Trasy), Mateo & Farma Zygarde Cells: Jak složit 100% Complete Forme Zygarde',
-      en: 'Pokémon GO Routes & Zygarde Cells Guide: Daily Cap, Spawn Tricks & Mateo Gift Exchange',
-      ja: 'Pokémon GO ルート＆ジガルデ・セル完全ガイド：1日上限・出現コツ・マテオ交換',
-      ru: 'Маршруты (Routes), Mateo и фарм Zygarde Cells: как собрать 100% Complete Forme Zygarde',
+      cs: 'Zygarde Cells denní limit & Routes farma (Návod 2026)',
+      en: 'Zygarde Cells Daily Cap & Routes Farming Guide (2026)',
+      ja: 'ジガルデ・セル1日上限＆ルート周回・出現コツ【2026最新】',
+      ru: 'Zygarde Cells: Дневной лимит и гайд по Routes (2026)',
     },
     subtitle: {
-      cs: 'Všech 250 Zygarde Cells bez frustrace: pravidlo prvního projití trasy, 50m trik před cílem, výměny s Mateem pro vzácné Vivillony a White-Stripe Basculin.',
-      en: 'Collect all 250 Zygarde Cells without wasted walks: first-walk-per-route rule, the 50m endpoint pause trick, Mateo Gift Exchanges, and Route-exclusive spawns.',
-      ja: '250個のジガルデ・セルを最短で集める方法：1ルート初回判定ルール、ゴール手前50m停止テク、マテオのギフト交換を解説。',
-      ru: 'Как собрать 250 Zygarde Cells без лишних кругов: правило первого прохождения, пауза за 50 м до финиша и обмены подарками с Mateo.',
+      cs: 'Jak rychle nasbírat všech 250 Zygarde Cells: denní limit 3 buněk, pravidlo 1. projití trasy, 50m trik před cílem a Mateo výměny dárků.',
+      en: 'Farm all 250 Zygarde Cells fast: 3-per-day cap, first-walk-per-route rule, 50m endpoint pause trick, Mateo Gift Exchanges & Complete Forme stats.',
+      ja: '合計250個のジガルデ・セル最速集め方：1日上限3個ルール、初回ルート判定、ゴール手前50m停止テク、マテオのギフト交換を網羅。',
+      ru: 'Как быстро собрать 250 Zygarde Cells: лимит 3 ячейки в день, правило первого прохождения, пауза за 50 м до финиша и обмены с Mateo.',
     },
     sections: [
       {
@@ -228,7 +228,7 @@ export const EDITORIAL_GUIDES_PART_2: GuideArticle[] = [
     featured: false,
     author: 'David Faltus',
     readTime: '9 min',
-    updatedAt: '2026-11-20',
+    updatedAt: '2026-12-08',
     category: {
       cs: 'Zdroje, Candy XL & Endgame vylepšování',
       en: 'Resources, Candy XL & Level 50 Endgame',
@@ -236,16 +236,16 @@ export const EDITORIAL_GUIDES_PART_2: GuideArticle[] = [
       ru: 'Фарм Candy XL и прокачка до 50 уровня',
     },
     title: {
-      cs: 'Farma Candy XL & Rare Candy XL v Pokémon GO: Kompletní strategie pro Level 50',
-      en: 'Candy XL & Rare Candy XL Farming Guide: Fastest Ways to Max Pokémon to Level 50',
-      ja: 'アメXL＆ふしぎなアメXL完全効率ガイド：PL50育成の最速ルート',
-      ru: 'Фарм Candy XL и Rare Candy XL в Pokémon GO: полное руководство до 50-го уровня',
+      cs: 'Nejrychlejší farma Candy XL & Rare Candy XL (2026 Návod)',
+      en: 'Fast Candy XL & Rare Candy XL Farming Guide (2026)',
+      ja: 'アメXL＆ふしぎなアメXL最速稼ぎ方ガイド【2026最新】',
+      ru: 'Быстрый фарм Candy XL и Rare Candy XL до 50 уровня (2026)',
     },
     subtitle: {
-      cs: 'Všechny zdroje 296 Candy XL (360 pro Shadow): Mega Level 3 (+25 % šance), 100km Distance Trading, in-person raidy, Max Battles a proč nekonvertovat 100 běžných Candy.',
-      en: 'Every high-yield source for 296 Candy XL (360 for Shadow): Mega Level 3 (+25% chance), 100km Distance Trades, in-person Raid bonuses, and walking Level 31+ buddies.',
-      ja: '296個（シャドウ360個）のアメXLを最速で集める全手法：メガレベル3、100km交換、現地レイド確定ドロップ、PL31相棒歩行。',
-      ru: 'Все источники 296 Candy XL (360 для Shadow): Мега 3-го уровня, обмены на 100+ км, бонусы очных рейдов и ходьба с Buddy 31+ уровня.',
+      cs: 'Nejrychlejší cesty k 296 Candy XL (360 pro Shadow) na Level 50: Mega Level 3 (+25 %), 100km Distance Trading, in-person raidy a Max Battles.',
+      en: 'Fastest ways to farm 296 Candy XL (360 Shadow) for Level 50: Mega Level 3 (+25% bonus), 100km Distance Trades, in-person Raids & Level 31+ Buddies.',
+      ja: 'PL50に必要な296個（シャドウ360個）のアメXL最速回収法：メガレベル3（+25%）、100km距離交換、現地レイド確定ドロップ＆相棒PL31歩行。',
+      ru: 'Лучшие способы собрать 296 Candy XL (360 для Shadow): Мега 3-го уровня (+25%), обмены 100+ км, бонусы очных рейдов и Buddy 31+ уровня.',
     },
     sections: [
       {
@@ -413,7 +413,7 @@ export const EDITORIAL_GUIDES_PART_2: GuideArticle[] = [
     featured: false,
     author: 'David Faltus',
     readTime: '8 min',
-    updatedAt: '2026-11-20',
+    updatedAt: '2026-12-08',
     category: {
       cs: 'PokéStop Showcases & Odměny zdarma',
       en: 'PokéStop Showcases & Free Premium Rewards',
@@ -421,16 +421,16 @@ export const EDITORIAL_GUIDES_PART_2: GuideArticle[] = [
       ru: 'PokéStop Showcases и механика XXL',
     },
     title: {
-      cs: 'PokéStop Showcases & XXL/XXS mechanika: Přesný vzorec bodů a cesta k Pikachu Ph.D.',
-      en: 'PokéStop Showcases & XXL Scoring Guide: Exact Point Formula & Winning Pikachu Ph.D.',
-      ja: 'ポケストップおひろめ完全攻略：XXLスコア計算式（高さ80%・重さ15%・IV5%）と博士ピカチュウ獲得術',
-      ru: 'PokéStop Showcases и система XXL: точная формула очков и как выиграть 100 раз ради Pikachu Ph.D.',
+      cs: 'PokéStop Showcases XXL vzorec bodů & Pikachu Ph.D. (2026)',
+      en: 'XXL Showcase Scoring Formula & Calculator Guide (2026)',
+      ja: 'ポケストップおひろめXXLスコア計算式＆博士ピカチュウ攻略【2026】',
+      ru: 'PokéStop Showcases: Формула очков XXL и Pikachu Ph.D. (2026)',
     },
     subtitle: {
-      cs: 'Proč výška (Height) tvoří celých 80 % skóre, jak fungují typové Showcases (baseline species), vzdálená výměna Pokémonů a bezplatné inkubátory se Star Piecy.',
-      en: 'Why Height drives 80% of Showcase points, how All-Type Showcase baseline scaling works, remote swapping, and farming free Incubators & Star Pieces.',
-      ja: 'スコアの80%を占める「高さ」の法則、タイプ別おひろめの基準種族スケール、遠隔入れ替え戦略で無料ふかそうち＆博士ピカチュウを狙おう。',
-      ru: 'Почему рост (Height) даёт 80% всех очков, как работают типовые Showcases, удалённая замена и фарм бесплатных инкубаторов со Star Piece.',
+      cs: 'Přesný vzorec bodů PokéStop Showcases (80 % Výška, 15 % Váha, 5 % IV + 178 XXL bonus), typové baseline druhy, vzdálená výměna a 100 výher pro Pikachu Ph.D.',
+      en: 'Exact PokéStop Showcase point formula (80% Height, 15% Weight, 5% IV + 178 XXL bonus), All-Type baseline scaling, remote swapping & Pikachu Ph.D. wins.',
+      ja: 'おひろめ点数の正確な計算式（高さ80%・重さ15%・IV5%＋XXLボーナス178点）、タイプ別基準種族、遠隔交換で無料ふかそうち＆博士ピカチュウ獲得。',
+      ru: 'Точная формула очков Showcases (80% рост, 15% вес, 5% IV + 178 за XXL), расчёт типовых конкурсов, удалённая замена и 100 побед ради Pikachu Ph.D.',
     },
     sections: [
       {
@@ -614,7 +614,7 @@ export const EDITORIAL_GUIDES_PART_2: GuideArticle[] = [
     featured: true,
     author: 'David Faltus',
     readTime: '10 min',
-    updatedAt: '2026-11-20',
+    updatedAt: '2026-12-08',
     category: {
       cs: 'Max Battles & Dynamax / Gigantamax',
       en: 'Max Battles & Dynamax / Gigantamax',
@@ -622,16 +622,16 @@ export const EDITORIAL_GUIDES_PART_2: GuideArticle[] = [
       ru: 'Макс-битвы (Dynamax и Gigantamax)',
     },
     title: {
-      cs: 'Max Battles (Dynamax & Gigantamax) Strategie: Tankování, Max Guard/Spirit a 0,5s nabíjení',
-      en: 'Max Battles Strategy Guide: 0.5s Meter Charging, Tank/Healer Roles & Gigantamax Tactics',
-      ja: 'マックスバトル完全攻略：0.5秒ゲージ蓄積・タンク＆ヒーラー役割分担・キョダイマックス討伐術',
-      ru: 'Стратегия Max Battles (Dynamax и Gigantamax): роли танка и хилера, зарядка за 0,5с и тактика',
+      cs: 'Dynamax & Gigantamax Max Battles: Strategie & Tanky (2026)',
+      en: 'Dynamax & Gigantamax Max Battles Guide (2026 Strategy)',
+      ja: 'ダイマックス＆キョダイマックス攻略ガイド【2026最新】最強タンク＆戦術',
+      ru: 'Гайд по Max Battles (Dynamax и Gigantamax): Стратегия 2026',
     },
     subtitle: {
-      cs: 'Proč v Max Battles NIKDY nepoužívat Charged Moves během nabíjení, nejlepší tanky (Blissey, Zamazenta, Metagross) a kdy přepnout na Gigantamax útočníka.',
-      en: 'Why you should stop throwing Charged Moves during the meter phase, the best Max Battle tanks (Blissey, Excadrill, Metagross), and swapping cleanly into G-Max attackers.',
-      ja: 'マックスメーター蓄積中にゲージ技を撃ってはいけない理由、最強タンク（ハピナス・ドリュウズ・メタグロス）とキョダイマックス交代戦術を解説。',
-      ru: 'Почему нельзя тратить время на заряженные атаки во время набора Max Meter, лучшие танки и правильная ротация Max Guard, Max Spirit и G-Max атак.',
+      cs: 'Kompletní 2026 strategie pro 5★ Dynamax & 6★ Gigantamax Max Battles: 0,5s nabíjení bez Charged Moves, nejlepší tanky (Blissey, Metagross) a Max Guard/Spirit.',
+      en: 'Master 5★ Dynamax & 6★ Gigantamax Max Battles in 2026: 0.5s Fast Move meter charging, best Tank/Healer teams (Blissey, Metagross) & G-Max swap rotations.',
+      ja: '【2026最新】星5ダイマックス＆星6キョダイマックス討伐戦術：0.5秒通常技ゲージ蓄積、最強タンク（ハピナス・メタグロス）とダイウォール／ダイリカバリー運用。',
+      ru: 'Тактика 5★ Dynamax и 6★ Gigantamax Max Battles 2026: зарядка Max Meter за 0,5с без чарджей, лучшие танки (Blissey, Metagross) и Max Guard/Spirit.',
     },
     sections: [
       {
