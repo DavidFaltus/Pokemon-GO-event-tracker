@@ -4,7 +4,7 @@ import App from '@/App';
 import type { Language } from '@/data/translations';
 import { GUIDES_DATA } from '@/data/guidesData';
 import { buildAlternates, safeJsonLd } from '@/utils/seoHelper';
-import { resolveImage } from '@/utils/imageResolver';
+import { resolveImage, sanitizeExternalMediaForSsr } from '@/utils/imageResolver';
 import { apiFetch } from '@/config';
 import { getLocalCachedEvents, mergeEventRecords } from '@/utils/serverEventLoader';
 
@@ -58,35 +58,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 function sanitizeEventMediaForSsr(events: any[]): any[] {
-  const sanitizeNested = (val: any): any => {
-    if (typeof val === 'string') {
-      if (val.includes('cdn.leekduck.com')) {
-        return resolveImage(val);
-      }
-      if (val.includes('leekduck.com')) {
-        return '';
-      }
-      return val;
-    }
-    if (Array.isArray(val)) return val.map(sanitizeNested);
-    if (val && typeof val === 'object') {
-      const out: Record<string, any> = {};
-      for (const [k, v] of Object.entries(val)) {
-        if (k === 'image' && typeof v === 'string' && v.includes('leekduck.com')) {
-          out[k] = resolveImage(v, val.eventType, val.name);
-        } else {
-          out[k] = sanitizeNested(v);
-        }
-      }
-      return out;
-    }
-    return val;
-  };
-
   return events.map((ev) => {
-    const clean = sanitizeNested(ev);
-    clean.image = resolveImage(ev.image, ev.eventType, ev.name);
-    if (typeof clean.link === 'string' && clean.link.includes('leekduck.com')) {
+    const clean = sanitizeExternalMediaForSsr(ev);
+    clean.image = resolveImage(clean.image, clean.eventType, clean.name);
+    if (typeof clean.link === 'string' && /leekduck\.com/i.test(clean.link)) {
       clean.link = '';
     }
     return clean;

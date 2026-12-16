@@ -155,16 +155,31 @@ export const LegalModals: React.FC<LegalModalsProps> = ({ modalType, lang, onClo
     }
   };
 
+  const closeLabel =
+    lang === 'cs' ? 'Zavřít' : lang === 'ja' ? '閉じる' : lang === 'ru' ? 'Закрыть' : 'Close';
+
   return (
     <div className="legal-modal-overlay" onClick={onClose}>
-      <div className="legal-modal-card" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="legal-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label={getTitle()}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="legal-modal-header">
           <h2>
             {getIcon()}
             {getTitle()}
           </h2>
-          <button className="legal-modal-close" onClick={onClose}>
-            <X size={18} />
+          <button
+            type="button"
+            className="legal-modal-close"
+            onClick={onClose}
+            aria-label={closeLabel}
+            title={closeLabel}
+          >
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 

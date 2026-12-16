@@ -23,6 +23,7 @@ import { getPokemonIconUrl, resolveImage, setPokemonIconOverrides, setCustomCost
 import { normalizeCostumeSlug } from '../utils/costumeVisualResolver';
 import { safeStorage } from '../utils/safeStorage';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { sanitizeHref } from '../utils/safeUrl';
 
 function isPokemonGoLiveUrl(rawUrl?: string | null): boolean {
   if (!rawUrl) return false;
@@ -5651,9 +5652,18 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                         />
                         <div style={{ flex: 1, overflow: 'hidden' }}>
                           <div style={{ fontWeight: 800, fontSize: '0.85rem', textTransform: 'capitalize', color: '#fff' }}>{name}</div>
-                          <a href={url} target="_blank" rel="noreferrer" style={{ fontSize: '0.7rem', color: 'var(--accent-color)', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>
-                            {url}
-                          </a>
+                          {(() => {
+                            const safeIconUrl = sanitizeHref(url);
+                            return safeIconUrl ? (
+                              <a href={safeIconUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.7rem', color: 'var(--accent-color)', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>
+                                {url}
+                              </a>
+                            ) : (
+                              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>
+                                {url}
+                              </span>
+                            );
+                          })()}
                         </div>
                         <button
                           type="button"

@@ -1184,7 +1184,11 @@ function resolveLegacyItemUrl(url: string): string {
   return LOCAL_POKEBALL_FALLBACK;
 }
 
-const PROHIBITED_MEDIA_HOST_RE = /leekduck\.com|unsplash\.com|pokemondb\.net|zechrales|pogoassets|pokeminers|pokemon-go-api\/assets|local\.pokemon\.jp\/img|wikia\.nocookie\.net/i;
+export const PROHIBITED_MEDIA_HOST_RE = /leekduck\.com|unsplash\.com|pokemondb\.net|pokemongohub\.net|duiker101|zechrales|pogoassets|pokeminers|pokemon-go-api\/assets|local\.pokemon\.jp\/img|wikia\.nocookie\.net/i;
+
+export function isProhibitedMediaUrl(url: string | null | undefined): boolean {
+  return typeof url === 'string' && PROHIBITED_MEDIA_HOST_RE.test(url);
+}
 
 /**
  * Resolves any image URL cleanly to PokeAPI sprites (with NEXT_PUBLIC_SPRITES_CDN_BASE override)

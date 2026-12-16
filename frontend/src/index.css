@@ -123,6 +123,33 @@ a, a:hover, a:focus, a:active {
   text-decoration: none;
 }
 
+/* Global Keyboard Accessibility Focus Ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid #c084fc;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(170, 59, 255, 0.28);
+}
+
+body.light-mode a:focus-visible,
+body.light-mode button:focus-visible,
+body.light-mode input:focus-visible,
+body.light-mode select:focus-visible,
+body.light-mode textarea:focus-visible,
+body.light-mode summary:focus-visible,
+body.light-mode [role="button"]:focus-visible,
+body.light-mode [tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid #7e22ce !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(126, 34, 206, 0.22);
+}
+
 .sidebar-nav-item,
 .nav-item,
 .event-title a,

@@ -1,13 +1,15 @@
 import { ImageResponse } from 'next/og';
 import { NextRequest } from 'next/server';
+import { sanitizeOgImageUrl } from '@/utils/safeUrl';
 
 export const dynamic = 'force-static';
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const title = searchParams.get('title') || 'Pokémon GO Event Tracker';
-    const image = searchParams.get('image');
+    const rawTitle = searchParams.get('title') || 'Pokémon GO Event Tracker';
+    const title = rawTitle.trim().slice(0, 120) || 'Pokémon GO Event Tracker';
+    const image = sanitizeOgImageUrl(searchParams.get('image'));
 
     return new ImageResponse(
       (
@@ -64,7 +66,7 @@ export async function GET(req: NextRequest) {
         height: 630,
       }
     );
-  } catch (e: any) {
+  } catch {
     return new Response(`Failed to generate OG image`, { status: 500 });
   }
 }

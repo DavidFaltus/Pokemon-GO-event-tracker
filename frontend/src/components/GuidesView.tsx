@@ -16,6 +16,7 @@ import {
 } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { sanitizeHref } from '../utils/safeUrl';
 const DittoEggsView = dynamic(() => import('./DittoEggsView').then(m => ({ default: m.DittoEggsView })));
 const FieldResearchView = dynamic(() => import('./FieldResearchView').then(m => ({ default: m.FieldResearchView })));
 const GalarianBirdsInteractiveWidget = dynamic(() => import('./GalarianBirdsInteractiveWidget').then(m => ({ default: m.GalarianBirdsInteractiveWidget })));
@@ -615,17 +616,22 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
           </button>
         );
       } else {
-        parts.push(
-          <a
-            key={match.index}
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="guide-inline-link"
-          >
-            {label}
-          </a>
-        );
+        const safeUrl = sanitizeHref(url);
+        if (safeUrl) {
+          parts.push(
+            <a
+              key={match.index}
+              href={safeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="guide-inline-link"
+            >
+              {label}
+            </a>
+          );
+        } else {
+          parts.push(<span key={match.index}>{label}</span>);
+        }
       }
       lastIndex = match.index + match[0].length;
     }

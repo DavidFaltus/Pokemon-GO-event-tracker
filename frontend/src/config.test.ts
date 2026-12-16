@@ -292,4 +292,58 @@ describe('apiFetch localhost fallback safety', () => {
     expect(String(fetchMock.mock.calls[0][0])).toBe('http://localhost:4000/api/contests');
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes(CLOUD_RUN_BACKEND_URL))).toBe(false);
   });
+
+  it('aborts a stalled primary request after timeoutMs and falls back to Cloud Run', async () => {
+    const { apiFetch: localApiFetch } = await loadLocalhostConfig();
+    const fetchMock = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      if (url.startsWith('http://localhost:4000')) {
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(init.signal?.reason || new Error('Aborted'));
+          });
+        });
+      }
+      if (url.startsWith(CLOUD_RUN_BACKEND_URL)) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ ok: true }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        );
+      }
+      return Promise.reject(new Error(`Unexpected URL: ${url}`));
+    });
+    global.fetch = fetchMock;
+
+    const res = await localApiFetch('/api/contests', { timeoutMs: 25 });
+    expect(res.ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[1][0])).toBe(`${CLOUD_RUN_BACKEND_URL}/api/contests`);
+  });
+
+  it('respects caller AbortController signal and does NOT fall back when caller aborts', async () => {
+    const { apiFetch: localApiFetch } = await loadLocalhostConfig();
+    const callerController = new AbortController();
+    const fetchMock = vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
+      return new Promise((_resolve, reject) => {
+        if (init?.signal?.aborted) {
+          reject(new Error('Caller aborted'));
+          return;
+        }
+        init?.signal?.addEventListener('abort', () => {
+          reject(new Error('Caller aborted'));
+        });
+      });
+    });
+    global.fetch = fetchMock;
+
+    const promise = localApiFetch('/api/contests', {
+      signal: callerController.signal,
+      timeoutMs: 5000,
+    });
+    callerController.abort();
+
+    await expect(promise).rejects.toThrow('Caller aborted');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });

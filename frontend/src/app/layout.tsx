@@ -16,8 +16,8 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: 'Pokémon GO Event Tracker - Live Události, Raid Bossi & Rakeťáci',
-  description: 'Sledujte aktivní a nadcházející Pokémon GO události, raid bossy, sestavy Team GO Rocket, líhnutí z vajec a bonusy v reálném čase.',
+  title: 'Pokémon GO Event Tracker - Live Events, Raid Bosses & Team GO Rocket',
+  description: 'Track live and upcoming Pokémon GO events, raid bosses, Team GO Rocket lineups, egg hatches, and active bonuses in real time.',
   keywords: ['Pokémon GO', 'events', 'raid boss', 'Team GO Rocket', 'pogo guides', 'pogo tracker', 'pokemongo'],
   authors: [{ name: 'David Faltus', url: 'https://pogoevents.app/cs/about' }],
   icons: {
@@ -49,7 +49,6 @@ export default function RootLayout({
         <link rel="shortcut icon" href="/favicon.ico" />
         <meta name="google-adsense-account" content="ca-pub-8800056915088711" />
         <link rel="describedby" href="/llms.txt" type="text/plain" title="LLM Context & Agent API" />
-        <link rel="alternate" type="text/markdown" href="https://pogoevents.app/api/agent/events.md" title="Pokémon GO Live Events (Markdown)" />
         {/* Google Consent Mode v2 defaults for EEA/UK/CH prior to Google tags and IAB TCF v2.2 CMP */}
         <Script
           id="google-consent-mode-v2"
@@ -86,6 +85,22 @@ export default function RootLayout({
                   if (saved === 'light') {
                     document.documentElement.setAttribute('data-theme', 'light');
                     document.documentElement.classList.add('light-mode');
+                    var applyBodyLight = function() {
+                      if (document.body) {
+                        document.body.classList.add('light-mode');
+                        return true;
+                      }
+                      return false;
+                    };
+                    if (!applyBodyLight()) {
+                      if (typeof MutationObserver !== 'undefined') {
+                        var obs = new MutationObserver(function() {
+                          if (applyBodyLight()) obs.disconnect();
+                        });
+                        obs.observe(document.documentElement, { childList: true });
+                      }
+                      document.addEventListener('DOMContentLoaded', applyBodyLight, { once: true });
+                    }
                   }
                 } catch (e) {}
               })();

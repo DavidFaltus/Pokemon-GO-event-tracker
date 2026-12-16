@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import type { Language } from '../data/translations';
 import { safeStorage } from '../utils/safeStorage';
+import { sanitizeHref } from '../utils/safeUrl';
 
 export interface NotificationPreference {
   all: boolean;
@@ -137,9 +138,9 @@ export function useNotifications() {
     try {
       Promise.resolve(
         LocalNotifications.addListener('localNotificationActionPerformed', (action: any) => {
-          const eventLink = action.notification.extra?.eventLink;
-          if (eventLink) {
-            window.open(eventLink, '_blank');
+          const safeEventLink = sanitizeHref(action.notification.extra?.eventLink);
+          if (safeEventLink) {
+            window.open(safeEventLink, '_blank', 'noopener,noreferrer');
           }
         })
       )

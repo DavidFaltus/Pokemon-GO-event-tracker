@@ -31,6 +31,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { apiFetch } from '../config';
+import { sanitizeExternalUrl } from '../utils/safeUrl';
 import {
   type ContestItem,
   type ContestHubSettings,
@@ -80,6 +81,7 @@ interface SavedSubmissionRecord {
   failedMetrics?: string[];
   matchedSequence?: string[];
   bingoSubmission?: BingoSubmissionMeta;
+  submissionToken?: string;
 }
 
 function getBingoCenterIndex(config: BingoConfig): number | null {
@@ -743,14 +745,21 @@ export const ContestHubView: React.FC = () => {
         ? `/api/contests/${encodeURIComponent(contest.id)}/stats-final`
         : `/api/contests/${encodeURIComponent(contest.id)}/stats-baseline`;
 
+      const savedSubmissionToken = submittedMap[contest.id]?.submissionToken;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (isPhase2 && savedSubmissionToken) {
+        headers['x-submission-token'] = savedSubmissionToken;
+      }
+
       const res = await apiFetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           trainerName: form.trainerName,
           trainerCode: !isPhase2 ? form.trainerCode || undefined : undefined,
           contact: !isPhase2 ? form.contact || undefined : undefined,
           values: form.statsValues,
+          submissionToken: isPhase2 ? savedSubmissionToken || undefined : undefined,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -765,6 +774,8 @@ export const ContestHubView: React.FC = () => {
         deltas: data.entry?.deltas,
         metMetrics: data.entry?.metMetrics,
         failedMetrics: data.entry?.failedMetrics,
+        submissionToken:
+          data.submissionToken || data.entry?.submissionToken || savedSubmissionToken,
       });
       setSubmittedMap(readSubmittedRecords());
       if (isPhase2) {
@@ -968,17 +979,21 @@ export const ContestHubView: React.FC = () => {
             </button>
           </div>
 
-          {settings.communityUrl && (
-            <a
-              href={settings.communityUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contest-community-link"
-            >
-              <span>{settings.communityLabel || 'Otevřít skupinu'}</span>
-              <ExternalLink size={14} />
-            </a>
-          )}
+          {(() => {
+            const safeCommunityUrl = sanitizeExternalUrl(settings.communityUrl);
+            if (!safeCommunityUrl) return null;
+            return (
+              <a
+                href={safeCommunityUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contest-community-link"
+              >
+                <span>{settings.communityLabel || 'Otevřít skupinu'}</span>
+                <ExternalLink size={14} />
+              </a>
+            );
+          })()}
         </div>
       </section>
 
@@ -2203,17 +2218,21 @@ export const ContestHubView: React.FC = () => {
                     </div>
                   )}
 
-                  {contest.externalUrl && (
-                    <a
-                      href={contest.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="contest-external-btn"
-                    >
-                      <span>{contest.externalUrlLabel || 'Více informací / Odkaz'}</span>
-                      <ExternalLink size={15} />
-                    </a>
-                  )}
+                  {(() => {
+                    const safeExternalUrl = sanitizeExternalUrl(contest.externalUrl);
+                    if (!safeExternalUrl) return null;
+                    return (
+                      <a
+                        href={safeExternalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="contest-external-btn"
+                      >
+                        <span>{contest.externalUrlLabel || 'Více informací / Odkaz'}</span>
+                        <ExternalLink size={15} />
+                      </a>
+                    );
+                  })()}
                 </div>
               </article>
             );
