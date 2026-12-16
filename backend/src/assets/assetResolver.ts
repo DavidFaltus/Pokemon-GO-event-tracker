@@ -1,6 +1,5 @@
 import axios from 'axios';
-import fs from 'fs';
-import path from 'path';
+import { getPokedexMetaIndex } from '../data/staticDatasetLoader';
 import { loadVerifiedImagesCache, saveVerifiedImagesCache } from '../storage';
 
 let verifiedImagesMemoryCache: Record<string, string> | null = null;
@@ -342,28 +341,16 @@ function loadSpeciesDexIdMap(): Record<string, number> {
     kyurem: 646, necrozma: 800, zacian: 888, zamazenta: 889, eternatus: 890,
   };
 
-  try {
-    const candidates = [
-      path.resolve(__dirname, '../../data/pokedexMetaIndex.json'),
-      path.resolve(process.cwd(), 'data/pokedexMetaIndex.json'),
-      path.resolve(process.cwd(), 'backend/data/pokedexMetaIndex.json'),
-    ];
-    for (const filePath of candidates) {
-      if (fs.existsSync(filePath)) {
-        const raw = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Record<string, { dexId?: number }>;
-        for (const [slug, entry] of Object.entries(raw)) {
-          if (entry && typeof entry.dexId === 'number' && entry.dexId > 0) {
-            const normSlug = slug.toLowerCase().trim();
-            map[normSlug] = entry.dexId;
-            map[normSlug.replace(/-/g, ' ')] = entry.dexId;
-            map[normSlug.replace(/[^a-z0-9]/g, '')] = entry.dexId;
-          }
-        }
-        break;
+  const raw = getPokedexMetaIndex();
+  if (raw && typeof raw === 'object') {
+    for (const [slug, entry] of Object.entries(raw)) {
+      if (entry && typeof entry.dexId === 'number' && entry.dexId > 0) {
+        const normSlug = slug.toLowerCase().trim();
+        map[normSlug] = entry.dexId;
+        map[normSlug.replace(/-/g, ' ')] = entry.dexId;
+        map[normSlug.replace(/[^a-z0-9]/g, '')] = entry.dexId;
       }
     }
-  } catch {
-    // Fallback to built-in minimal map
   }
 
   speciesDexIdMapCache = map;

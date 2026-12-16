@@ -1,3 +1,4 @@
+import * as cheerio from 'cheerio';
 import { EventData, SpecialEventDetails, ScrapedRaidBoss, RocketMember } from './types';
 import { CANONICAL_RAID_TIER_ORDER, sortRaidBossesDescending } from './ingest/enrichmentPipelines';
 
@@ -200,6 +201,20 @@ const botTranslations: Record<Language, BotTranslations> = {
   }
 };
 
+export function extractSpaScriptTags(spaShell: string): string[] {
+  if (!spaShell) return [];
+  const $ = cheerio.load(spaShell);
+  const tags: string[] = [];
+  $('script[src]').each((_, el) => {
+    const src = $(el).attr('src');
+    if (src === undefined) return;
+    if ($(el).text().length > 0) return;
+    const outerHtml = $.html(el);
+    if (outerHtml) tags.push(outerHtml);
+  });
+  return tags;
+}
+
 export function generate404Html(lang: Language): string {
   const isCs = lang === 'cs';
   return `<!DOCTYPE html>
@@ -338,236 +353,6 @@ export async function generateBotHtml(
     }
   }
 
-  // Process Events
-  const now = Date.now();
-  let sortedEvents = [...events].sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
-  
-  if (targetEvent) {
-    sortedEvents = [targetEvent, ...sortedEvents.filter(e => e.eventID !== param)];
-  }
-
-  let eventsHtml = '';
-  if (sortedEvents.length === 0) {
-    eventsHtml = `<p class="empty-state">${t.noEvents}</p>`;
-  } else {
-    sortedEvents.forEach(event => {
-      const startMs = new Date(event.start).getTime();
-      const endMs = new Date(event.end).getTime();
-      const isActive = now >= startMs && now <= endMs;
-      const isUpcoming = now < startMs;
-      
-      if (now > endMs && event.eventID !== param) return;
-
-      const statusLabel = isActive ? t.active : isUpcoming ? t.upcoming : (lang === 'cs' ? 'Ukončeno' : 'Ended');
-      const timeLabel = isActive 
-        ? `${t.ends}: ${new Date(event.end).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}`
-        : `${t.starts}: ${new Date(event.start).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}`;
-
-      const eventUrl = `/${lang}/events/${event.eventID}`;
-
-      eventsHtml += `
-        <article class="event-card ${isActive ? 'active-card' : 'upcoming-card'}" id="event-${event.eventID}">
-          <div class="event-header">
-            <span class="event-status-badge">${statusLabel}</span>
-            <span class="event-type">${event.eventType}</span>
-          </div>
-          <h3 class="event-title">
-            <a href="${eventUrl}" title="${event.name}">${event.name}</a>
-          </h3>
-          <p class="event-time">${timeLabel}</p>
-          ${event.heading ? `<p class="event-summary">${event.heading}</p>` : ''}
-      `;
-
-      const details = getDetails(event.eventID);
-      if (details) {
-        eventsHtml += `<div class="event-details-section">`;
-
-        if (details.debuts && details.debuts.length > 0) {
-          eventsHtml += `
-            <div class="detail-block">
-              <h4>${t.debuts}</h4>
-              <ul>
-                ${details.debuts.map(d => `
-                  <li><strong>${d.name}</strong>: ${lang === 'cs' ? d.description.cs : d.description.en}</li>
-                `).join('')}
-              </ul>
-            </div>
-          `;
-        }
-
-        if (details.bonuses && details.bonuses.length > 0) {
-          eventsHtml += `
-            <div class="detail-block">
-              <h4>${t.bonuses}</h4>
-              <ul>
-                ${details.bonuses.map(b => `
-                  <li><span class="bonus-icon">${b.icon || '🎁'}</span> ${lang === 'cs' ? b.text.cs : b.text.en}</li>
-                `).join('')}
-              </ul>
-            </div>
-          `;
-        }
-
-        if (details.spawns && details.spawns.length > 0) {
-          eventsHtml += `
-            <div class="detail-block">
-              <h4>${t.spawns}</h4>
-              <p>${details.spawns.map(s => `${s.name}${s.isShinyAvailable ? ' ✨' : ''}`).join(', ')}</p>
-            </div>
-          `;
-        }
-
-        if (details.eggs && details.eggs.length > 0) {
-          eventsHtml += `
-            <div class="detail-block">
-              <h4>${t.eggTitle}</h4>
-              <ul>
-                ${details.eggs.map(e => `
-                  <li><strong>${e.distance}:</strong> ${e.contents.map(c => `${c.name}${c.isShinyAvailable ? ' ✨' : ''}`).join(', ')}</li>
-                `).join('')}
-              </ul>
-            </div>
-          `;
-        }
-
-        if (details.research && details.research.length > 0) {
-          eventsHtml += `
-            <div class="detail-block">
-              <h4>${t.research}</h4>
-              <ul>
-                ${details.research.map(r => `
-                  <li><strong>${lang === 'cs' ? r.task.cs : r.task.en}</strong> &rarr; ${t.reward}: ${r.reward}${r.isShinyAvailable ? ' ✨' : ''}</li>
-                `).join('')}
-              </ul>
-            </div>
-          `;
-        }
-        eventsHtml += `</div>`;
-      }
-
-      eventsHtml += `
-        <div class="event-card-actions">
-          <a href="${eventUrl}" class="btn-event-detail">${t.viewDetails} &rarr;</a>
-        </div>
-      </article>`;
-    });
-  }
-
-  // Process Raids
-  let raidsHtml = '';
-  if (!raids || raids.length === 0) {
-    raidsHtml = `<p class="empty-state">${t.noRaids}</p>`;
-  } else {
-    const sortedRaids = sortRaidBossesDescending(raids);
-    const bossesByTier: Record<string, ScrapedRaidBoss[]> = {};
-    sortedRaids.forEach((boss: ScrapedRaidBoss) => {
-      const tier = boss.tier || 'Other';
-      if (!bossesByTier[tier]) bossesByTier[tier] = [];
-      bossesByTier[tier].push(boss);
-    });
-
-    const tierNames: Record<string, string> = {
-      '6': lang === 'cs' ? '6-Star / Mega Legendární Raidy' : '6-Star / Mega Legendary Raids',
-      'super-mega': lang === 'cs' ? 'Super Mega Raidy (6★)' : 'Super Mega Raids (6★)',
-      'primal': lang === 'cs' ? 'Primal Raidy (6★)' : 'Primal Raids (6★)',
-      '5': lang === 'cs' ? '5-Star Raidy' : '5-Star Raids',
-      'shadow-5': lang === 'cs' ? 'Shadow 5-Star Raidy' : 'Shadow 5-Star Raids',
-      '4': lang === 'cs' ? '4-Star Raidy' : '4-Star Raids',
-      'mega': lang === 'cs' ? 'Mega Raidy (4★)' : 'Mega Raids (4★)',
-      '3': lang === 'cs' ? '3-Star Raidy' : '3-Star Raids',
-      'shadow-3': lang === 'cs' ? 'Shadow 3-Star Raidy' : 'Shadow 3-Star Raids',
-      '1': lang === 'cs' ? '1-Star Raidy' : '1-Star Raids',
-      'shadow-1': lang === 'cs' ? 'Shadow 1-Star Raidy' : 'Shadow 1-Star Raids'
-    };
-
-    const orderedTiers = [...CANONICAL_RAID_TIER_ORDER];
-    
-    orderedTiers.forEach(tier => {
-      const bosses = bossesByTier[tier];
-      if (!bosses || bosses.length === 0) return;
-
-      raidsHtml += `<section class="raid-tier-section"><h3>${tierNames[tier] || `${tier}-Star Raids`}</h3><div class="raid-grid">`;
-      
-      bosses.forEach(boss => {
-        raidsHtml += `
-          <div class="raid-card">
-            <h4 class="boss-name">${boss.name} ${boss.canBeShiny ? '✨' : ''}</h4>
-            ${boss.cpRange ? `<p class="cp-range">CP: <strong>${boss.cpRange}</strong> ${boss.boostedCpRange ? `(Weather: <strong>${boss.boostedCpRange}</strong>)` : ''}</p>` : ''}
-            ${boss.counters ? `
-              <div class="boss-counters">
-                <p><strong>${t.weaknesses}:</strong> ${boss.counters.weaknesses?.join(', ') || 'N/A'}</p>
-                ${boss.counters.megaCounters?.length ? `<p><strong>Mega ${t.counters}:</strong> ${boss.counters.megaCounters.join(', ')}</p>` : ''}
-                ${boss.counters.advancedCounters?.length ? `<p><strong>Best ${t.counters}:</strong> ${boss.counters.advancedCounters.join(', ')}</p>` : ''}
-              </div>
-            ` : ''}
-          </div>
-        `;
-      });
-      
-      raidsHtml += `</div></section>`;
-    });
-  }
-
-  // Process Rocket Sestavy
-  let rocketHtml = '';
-  if (!rocket || (!rocket.giovanni && (!rocket.leaders || rocket.leaders.length === 0) && (!rocket.grunts || rocket.grunts.length === 0))) {
-    rocketHtml = `<p class="empty-state">${t.noRocket}</p>`;
-  } else {
-    if (rocket.giovanni) {
-      const boss = rocket.giovanni;
-      rocketHtml += `
-        <div class="rocket-card shadow-boss">
-          <h3 class="rocket-name">${boss.name} <span class="badge-boss">Boss</span></h3>
-          ${boss.reward ? `
-            <div class="rocket-reward">
-              <p><strong>${t.reward}:</strong> ${boss.reward.name} ${boss.reward.worthGrinding ? `🎉 (${t.worthGrinding})` : ''}</p>
-            </div>
-          ` : ''}
-          <div class="rocket-lineup">
-            <h4>${t.lineup}:</h4>
-            <ol>
-              <li>Slot 1: ${boss.lineup.slot1.map((p: any) => p.name).join(', ')}</li>
-              <li>Slot 2: ${boss.lineup.slot2.map((p: any) => p.name).join(', ')}</li>
-              <li>Slot 3: ${boss.lineup.slot3.map((p: any) => p.name).join(', ')}</li>
-            </ol>
-          </div>
-        </div>
-      `;
-    }
-
-    if (rocket.leaders && rocket.leaders.length > 0) {
-      rocket.leaders.forEach((leader: any) => {
-        rocketHtml += `
-          <div class="rocket-card">
-            <h3 class="rocket-name">${leader.name} <span class="badge-leader">Leader</span></h3>
-            ${leader.reward ? `<p class="rocket-reward"><strong>${t.reward}:</strong> ${leader.reward.name}</p>` : ''}
-            <div class="rocket-lineup">
-              <h4>${t.lineup}:</h4>
-              <ol>
-                <li>Slot 1: ${leader.lineup.slot1.map((p: any) => p.name).join(', ')}</li>
-                <li>Slot 2: ${leader.lineup.slot2.map((p: any) => p.name).join(', ')}</li>
-                <li>Slot 3: ${leader.lineup.slot3.map((p: any) => p.name).join(', ')}</li>
-              </ol>
-            </div>
-          </div>
-        `;
-      });
-    }
-
-    if (rocket.grunts && rocket.grunts.length > 0) {
-      rocketHtml += `<h3>Team GO Rocket Grunts</h3><div class="grunt-grid">`;
-      rocket.grunts.forEach((grunt: any) => {
-        rocketHtml += `
-          <div class="grunt-card">
-            <h4 class="grunt-phrase">"${lang === 'cs' ? grunt.phraseCs : grunt.phraseEn}"</h4>
-            <p class="grunt-info"><strong>Type:</strong> ${grunt.type} | <strong>Shadow:</strong> ${grunt.shadowPokemon?.join(', ') || 'N/A'}</p>
-          </div>
-        `;
-      });
-      rocketHtml += `</div>`;
-    }
-  }
-
   let mainContentHtml = '';
 
   if (type === 'guide-detail' && param) {
@@ -661,6 +446,236 @@ export async function generateBotHtml(
       </section>
     `;
   } else {
+    // Process Events
+    const now = Date.now();
+    let sortedEvents = [...events].sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+    
+    if (targetEvent) {
+      sortedEvents = [targetEvent, ...sortedEvents.filter(e => e.eventID !== param)];
+    }
+
+    let eventsHtml = '';
+    if (sortedEvents.length === 0) {
+      eventsHtml = `<p class="empty-state">${t.noEvents}</p>`;
+    } else {
+      sortedEvents.forEach(event => {
+        const startMs = new Date(event.start).getTime();
+        const endMs = new Date(event.end).getTime();
+        const isActive = now >= startMs && now <= endMs;
+        const isUpcoming = now < startMs;
+        
+        if (now > endMs && event.eventID !== param) return;
+
+        const statusLabel = isActive ? t.active : isUpcoming ? t.upcoming : (lang === 'cs' ? 'Ukončeno' : 'Ended');
+        const timeLabel = isActive 
+          ? `${t.ends}: ${new Date(event.end).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}`
+          : `${t.starts}: ${new Date(event.start).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}`;
+
+        const eventUrl = `/${lang}/events/${event.eventID}`;
+
+        eventsHtml += `
+        <article class="event-card ${isActive ? 'active-card' : 'upcoming-card'}" id="event-${event.eventID}">
+          <div class="event-header">
+            <span class="event-status-badge">${statusLabel}</span>
+            <span class="event-type">${event.eventType}</span>
+          </div>
+          <h3 class="event-title">
+            <a href="${eventUrl}" title="${event.name}">${event.name}</a>
+          </h3>
+          <p class="event-time">${timeLabel}</p>
+          ${event.heading ? `<p class="event-summary">${event.heading}</p>` : ''}
+      `;
+
+        const details = getDetails(event.eventID);
+        if (details) {
+          eventsHtml += `<div class="event-details-section">`;
+
+          if (details.debuts && details.debuts.length > 0) {
+            eventsHtml += `
+            <div class="detail-block">
+              <h4>${t.debuts}</h4>
+              <ul>
+                ${details.debuts.map(d => `
+                  <li><strong>${d.name}</strong>: ${lang === 'cs' ? d.description.cs : d.description.en}</li>
+                `).join('')}
+              </ul>
+            </div>
+          `;
+          }
+
+          if (details.bonuses && details.bonuses.length > 0) {
+            eventsHtml += `
+            <div class="detail-block">
+              <h4>${t.bonuses}</h4>
+              <ul>
+                ${details.bonuses.map(b => `
+                  <li><span class="bonus-icon">${b.icon || '🎁'}</span> ${lang === 'cs' ? b.text.cs : b.text.en}</li>
+                `).join('')}
+              </ul>
+            </div>
+          `;
+          }
+
+          if (details.spawns && details.spawns.length > 0) {
+            eventsHtml += `
+            <div class="detail-block">
+              <h4>${t.spawns}</h4>
+              <p>${details.spawns.map(s => `${s.name}${s.isShinyAvailable ? ' ✨' : ''}`).join(', ')}</p>
+            </div>
+          `;
+          }
+
+          if (details.eggs && details.eggs.length > 0) {
+            eventsHtml += `
+            <div class="detail-block">
+              <h4>${t.eggTitle}</h4>
+              <ul>
+                ${details.eggs.map(e => `
+                  <li><strong>${e.distance}:</strong> ${e.contents.map(c => `${c.name}${c.isShinyAvailable ? ' ✨' : ''}`).join(', ')}</li>
+                `).join('')}
+              </ul>
+            </div>
+          `;
+          }
+
+          if (details.research && details.research.length > 0) {
+            eventsHtml += `
+            <div class="detail-block">
+              <h4>${t.research}</h4>
+              <ul>
+                ${details.research.map(r => `
+                  <li><strong>${lang === 'cs' ? r.task.cs : r.task.en}</strong> &rarr; ${t.reward}: ${r.reward}${r.isShinyAvailable ? ' ✨' : ''}</li>
+                `).join('')}
+              </ul>
+            </div>
+          `;
+          }
+          eventsHtml += `</div>`;
+        }
+
+        eventsHtml += `
+        <div class="event-card-actions">
+          <a href="${eventUrl}" class="btn-event-detail">${t.viewDetails} &rarr;</a>
+        </div>
+      </article>`;
+      });
+    }
+
+    // Process Raids
+    let raidsHtml = '';
+    if (!raids || raids.length === 0) {
+      raidsHtml = `<p class="empty-state">${t.noRaids}</p>`;
+    } else {
+      const sortedRaids = sortRaidBossesDescending(raids);
+      const bossesByTier: Record<string, ScrapedRaidBoss[]> = {};
+      sortedRaids.forEach((boss: ScrapedRaidBoss) => {
+        const tier = boss.tier || 'Other';
+        if (!bossesByTier[tier]) bossesByTier[tier] = [];
+        bossesByTier[tier].push(boss);
+      });
+
+      const tierNames: Record<string, string> = {
+        '6': lang === 'cs' ? '6-Star / Mega Legendární Raidy' : '6-Star / Mega Legendary Raids',
+        'super-mega': lang === 'cs' ? 'Super Mega Raidy (6★)' : 'Super Mega Raids (6★)',
+        'primal': lang === 'cs' ? 'Primal Raidy (6★)' : 'Primal Raids (6★)',
+        '5': lang === 'cs' ? '5-Star Raidy' : '5-Star Raids',
+        'shadow-5': lang === 'cs' ? 'Shadow 5-Star Raidy' : 'Shadow 5-Star Raids',
+        '4': lang === 'cs' ? '4-Star Raidy' : '4-Star Raids',
+        'mega': lang === 'cs' ? 'Mega Raidy (4★)' : 'Mega Raids (4★)',
+        '3': lang === 'cs' ? '3-Star Raidy' : '3-Star Raids',
+        'shadow-3': lang === 'cs' ? 'Shadow 3-Star Raidy' : 'Shadow 3-Star Raids',
+        '1': lang === 'cs' ? '1-Star Raidy' : '1-Star Raids',
+        'shadow-1': lang === 'cs' ? 'Shadow 1-Star Raidy' : 'Shadow 1-Star Raids'
+      };
+
+      const orderedTiers = [...CANONICAL_RAID_TIER_ORDER];
+      
+      orderedTiers.forEach(tier => {
+        const bosses = bossesByTier[tier];
+        if (!bosses || bosses.length === 0) return;
+
+        raidsHtml += `<section class="raid-tier-section"><h3>${tierNames[tier] || `${tier}-Star Raids`}</h3><div class="raid-grid">`;
+        
+        bosses.forEach(boss => {
+          raidsHtml += `
+          <div class="raid-card">
+            <h4 class="boss-name">${boss.name} ${boss.canBeShiny ? '✨' : ''}</h4>
+            ${boss.cpRange ? `<p class="cp-range">CP: <strong>${boss.cpRange}</strong> ${boss.boostedCpRange ? `(Weather: <strong>${boss.boostedCpRange}</strong>)` : ''}</p>` : ''}
+            ${boss.counters ? `
+              <div class="boss-counters">
+                <p><strong>${t.weaknesses}:</strong> ${boss.counters.weaknesses?.join(', ') || 'N/A'}</p>
+                ${boss.counters.megaCounters?.length ? `<p><strong>Mega ${t.counters}:</strong> ${boss.counters.megaCounters.join(', ')}</p>` : ''}
+                ${boss.counters.advancedCounters?.length ? `<p><strong>Best ${t.counters}:</strong> ${boss.counters.advancedCounters.join(', ')}</p>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+        });
+        
+        raidsHtml += `</div></section>`;
+      });
+    }
+
+    // Process Rocket Sestavy
+    let rocketHtml = '';
+    if (!rocket || (!rocket.giovanni && (!rocket.leaders || rocket.leaders.length === 0) && (!rocket.grunts || rocket.grunts.length === 0))) {
+      rocketHtml = `<p class="empty-state">${t.noRocket}</p>`;
+    } else {
+      if (rocket.giovanni) {
+        const boss = rocket.giovanni;
+        rocketHtml += `
+        <div class="rocket-card shadow-boss">
+          <h3 class="rocket-name">${boss.name} <span class="badge-boss">Boss</span></h3>
+          ${boss.reward ? `
+            <div class="rocket-reward">
+              <p><strong>${t.reward}:</strong> ${boss.reward.name} ${boss.reward.worthGrinding ? `🎉 (${t.worthGrinding})` : ''}</p>
+            </div>
+          ` : ''}
+          <div class="rocket-lineup">
+            <h4>${t.lineup}:</h4>
+            <ol>
+              <li>Slot 1: ${boss.lineup.slot1.map((p: any) => p.name).join(', ')}</li>
+              <li>Slot 2: ${boss.lineup.slot2.map((p: any) => p.name).join(', ')}</li>
+              <li>Slot 3: ${boss.lineup.slot3.map((p: any) => p.name).join(', ')}</li>
+            </ol>
+          </div>
+        </div>
+      `;
+      }
+
+      if (rocket.leaders && rocket.leaders.length > 0) {
+        rocket.leaders.forEach((leader: any) => {
+          rocketHtml += `
+          <div class="rocket-card">
+            <h3 class="rocket-name">${leader.name} <span class="badge-leader">Leader</span></h3>
+            ${leader.reward ? `<p class="rocket-reward"><strong>${t.reward}:</strong> ${leader.reward.name}</p>` : ''}
+            <div class="rocket-lineup">
+              <h4>${t.lineup}:</h4>
+              <ol>
+                <li>Slot 1: ${leader.lineup.slot1.map((p: any) => p.name).join(', ')}</li>
+                <li>Slot 2: ${leader.lineup.slot2.map((p: any) => p.name).join(', ')}</li>
+                <li>Slot 3: ${leader.lineup.slot3.map((p: any) => p.name).join(', ')}</li>
+              </ol>
+            </div>
+          </div>
+        `;
+        });
+      }
+
+      if (rocket.grunts && rocket.grunts.length > 0) {
+        rocketHtml += `<h3>Team GO Rocket Grunts</h3><div class="grunt-grid">`;
+        rocket.grunts.forEach((grunt: any) => {
+          rocketHtml += `
+          <div class="grunt-card">
+            <h4 class="grunt-phrase">"${lang === 'cs' ? grunt.phraseCs : grunt.phraseEn}"</h4>
+            <p class="grunt-info"><strong>Type:</strong> ${grunt.type} | <strong>Shadow:</strong> ${grunt.shadowPokemon?.join(', ') || 'N/A'}</p>
+          </div>
+        `;
+        });
+        rocketHtml += `</div>`;
+      }
+    }
+
     mainContentHtml = `
       <h2>${t.events}</h2>
       ${eventsHtml}

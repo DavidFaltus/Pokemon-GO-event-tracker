@@ -3,6 +3,7 @@ import {
   extractScheduledRaidWindows,
   hasRaidRotationCrossedBoundary,
   isLocalInPersonOnlyEvent,
+  parseRaidEventHeadline,
   reconcileRaidRotation
 } from './raidReconciliationService';
 import type { EventData, ScrapedRaidBoss, SpecialEventDetails } from '../types';
@@ -444,5 +445,86 @@ describe('raidReconciliationService', () => {
     expect(windows[0].name).toBe('Ho-Oh');
     expect(windows[0].startTime).toBe('2026-12-16T06:00:00.000');
     expect(windows[0].endTime).toBe('2026-12-22T22:00:00.000');
+  });
+
+  describe('parseRaidEventHeadline (linear non-backtracking suffix matching)', () => {
+    it('parses all 10 raid headline patterns and multi-boss separators accurately', () => {
+      expect(parseRaidEventHeadline('Mega Rayquaza in Super Mega Raids')).toEqual({
+        bossNames: ['Mega Rayquaza'],
+        tier: 'super-mega',
+        isUnannounced: false,
+      });
+      expect(parseRaidEventHeadline('Primal Groudon & Primal Kyogre in Primal Raids')).toEqual({
+        bossNames: ['Primal Groudon', 'Primal Kyogre'],
+        tier: 'primal',
+        isUnannounced: false,
+      });
+      expect(parseRaidEventHeadline('Mega Latias, Mega Latios in 6-Star Raid Battles')).toEqual({
+        bossNames: ['Mega Latias', 'Mega Latios'],
+        tier: '6',
+        isUnannounced: false,
+      });
+      expect(parseRaidEventHeadline('Ho-Oh and Lugia in 5-Star Raid Battles!')).toEqual({
+        bossNames: ['Ho-Oh', 'Lugia'],
+        tier: '5',
+        isUnannounced: false,
+      });
+      expect(parseRaidEventHeadline('Enamorus in Elite Raid Battles')).toEqual({
+        bossNames: ['Enamorus'],
+        tier: '5',
+        isUnannounced: false,
+      });
+      expect(parseRaidEventHeadline('Shadow Dialga in Shadow Raids')).toEqual({
+        bossNames: ['Shadow Dialga'],
+        tier: 'shadow-5',
+        isUnannounced: false,
+      });
+      expect(parseRaidEventHeadline('Zweilous in 4-Star Raid Battles')).toEqual({
+        bossNames: ['Zweilous'],
+        tier: '4',
+        isUnannounced: false,
+      });
+      expect(parseRaidEventHeadline('Mega Gengar in Mega Raids')).toEqual({
+        bossNames: ['Mega Gengar'],
+        tier: 'mega',
+        isUnannounced: false,
+      });
+      expect(parseRaidEventHeadline('Raichu in 3-Star Raid Battles')).toEqual({
+        bossNames: ['Raichu'],
+        tier: '3',
+        isUnannounced: false,
+      });
+      expect(parseRaidEventHeadline('Frigibax in 1-Star Raid Battles')).toEqual({
+        bossNames: ['Frigibax'],
+        tier: '1',
+        isUnannounced: false,
+      });
+    });
+
+    it('handles unannounced placeholders, missing boss prefix, and adversarial long whitespace in linear time', () => {
+      expect(parseRaidEventHeadline('??? in 5-Star Raid Battles')).toEqual({
+        bossNames: [],
+        tier: '5',
+        isUnannounced: true,
+      });
+      expect(parseRaidEventHeadline('in 5-Star Raid Battles')).toEqual({
+        bossNames: [],
+        tier: null,
+        isUnannounced: false,
+      });
+      expect(parseRaidEventHeadline('Community Day Classic: Beldum')).toEqual({
+        bossNames: [],
+        tier: null,
+        isUnannounced: false,
+      });
+
+      const adversarial = 'A' + ' in '.repeat(12000) + 'Raid';
+      const start = Date.now();
+      const res = parseRaidEventHeadline(adversarial);
+      const elapsedMs = Date.now() - start;
+
+      expect(res).toEqual({ bossNames: [], tier: null, isUnannounced: false });
+      expect(elapsedMs).toBeLessThan(250);
+    });
   });
 });

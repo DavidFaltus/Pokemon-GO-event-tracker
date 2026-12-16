@@ -75,7 +75,6 @@ import {
   OfficialNewsHttpCacheState
 } from '../ingest/officialNewsIngest';
 import {
-  getDefaultMonthlySchedule,
   mergeAndDeduplicateOfficialEvents,
   synthesizeRecurringScheduleEvents
 } from '../ingest/scheduleExpander';

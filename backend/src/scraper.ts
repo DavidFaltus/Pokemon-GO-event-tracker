@@ -1202,101 +1202,6 @@ export function generateDynamicCounters(
   };
 }
 
-const BOSS_COUNTERS_DB: Record<string, { bestCounters: string[]; details: string }> = {
-  "persian": {
-    bestCounters: ["Lucario (Counter/Aura Sphere)", "Terrakion (Double Kick/Sacred Sword)", "Machamp (Counter/Cross Chop)"],
-    details: "Persian dává velké rychlé poškození. Bojový typ s rychlým nabíjením charged útoků je nutností pro zničení Giovanniho štítů."
-  },
-  "rhyperior": {
-    bestCounters: ["Kyogre (Waterfall/Surf)", "Kartana (Razor Leaf/Leaf Blade)", "Zarude (Vine Whip/Power Whip)"],
-    details: "Rhyperior má dvojitou slabost na travní a vodní útoky. Kartana nebo Kyogre ho zničí během pár sekund."
-  },
-  "kangaskhan": {
-    bestCounters: ["Lucario (Counter/Aura Sphere)", "Terrakion (Double Kick/Sacred Sword)", "Machamp (Counter/Dynamic Punch)"],
-    details: "Kangaskhan je čistě normální typ a má slabost pouze na bojové (Fighting) útoky. Lucario s Power-Up Punch ho zničí snadno."
-  },
-  "nidoking": {
-    bestCounters: ["Kyogre (Waterfall/Surf)", "Mamoswine (Powder Snow/Avalanche)", "Mewtwo (Confusion/Psystrike)"],
-    details: "Nidoking má slabost vůči vodě, ledu, zemi a psychickým útokům. Mamoswine nebo Kyogre ho vyřadí bez potíží."
-  },
-  "reshiram": {
-    bestCounters: ["Primal Groudon (Mud-Shot/Precipice Blades)", "Mega Garchomp (Dragon Tail/Outrage)", "Rayquaza (Dragon Tail/Outrage)"],
-    details: "Reshiram má slabost vůči drakům, zemi a kamenným útokům. Pozor na jeho silné ohnivé útoky."
-  },
-  "landorus": {
-    bestCounters: ["Mamoswine (Powder Snow/Avalanche)", "Glaceon (Frost Breath/Avalanche)", "Kyogre (Waterfall/Surf)"],
-    details: "Shadow Landorus je Ground/Flying typ, což znamená dvojitou slabost na led (Ice). Ledový Mamoswine ho zničí extrémně rychle."
-  },
-  "axew": {
-    bestCounters: ["Mamoswine (Powder Snow/Avalanche)", "Togekiss (Charm/Ancient Power)", "Gardevoir (Charm/Dazzling Gleam)"],
-    details: "Dračí slabost vůči ledu a vílím pokémonům. Mamoswine nebo vílí Charm ho vyřadí rychle."
-  },
-  "snorlax": {
-    bestCounters: ["Machamp (Counter/Dynamic Punch)", "Lucario (Counter/Aura Sphere)", "Terrakion (Double Kick/Sacred Sword)"],
-    details: "Snorlax je velmi tanky. Bojové typy jsou nutností. Pozor na útok Zen Headbutt, který ubližuje bojovým pokémonům."
-  },
-  "camerupt": {
-    bestCounters: ["Kyogre (Waterfall/Surf)", "Swampert (Mud-Shot/Hydro Cannon)", "Gyarados (Waterfall/Hydro Pump)"],
-    details: "Camerupt má dvojitou slabost na vodu. Jakýkoliv vodní útok ho vyřadí bleskově."
-  },
-  "gallade": {
-    bestCounters: ["Mewtwo (Confusion/Psystrike)", "Togekiss (Charm/Dazzling Gleam)", "Gengar (Shadow Claw/Shadow Ball)"],
-    details: "Psychic/Fighting typ. Má slabost vůči Flying, Ghost a Fairy. Togekiss nebo Gardevoir jsou ideální volbou."
-  },
-  "tyranitar": {
-    bestCounters: ["Machamp (Counter/Dynamic Punch)", "Lucario (Counter/Aura Sphere)", "Terrakion (Double Kick/Sacred Sword)"],
-    details: "Má dvojitou slabost na bojové útoky (Fighting). Libovolný bojový pokémon ho zničí extrémně rychle."
-  },
-  "tyrunt": {
-    bestCounters: ["Mamoswine (Powder Snow/Avalanche)", "Metagross (Bullet Punch/Meteor Mash)", "Lucario (Counter/Aura Sphere)"],
-    details: "Rock/Dragon typ. Má slabost na bojové, zemní, ledové, ocelové, dračí a vílí útoky. Velmi zranitelný."
-  },
-  "steelix": {
-    bestCounters: ["Reshiram (Fire Fang/Overheat)", "Chandelure (Fire Spin/Overheat)", "Kyogre (Waterfall/Surf)", "Groudon (Precipice Blades)"],
-    details: "Velmi vysoká obrana. Má slabost na oheň, vodu, boj a zemi. Ohniví nebo vodní útočníci jsou nejlepší."
-  },
-  "golurk": {
-    bestCounters: ["Kyogre (Waterfall/Surf)", "Mamoswine (Powder Snow/Avalanche)", "Hydreigon (Bite/Brutal Swing)"],
-    details: "Ground/Ghost typ. Slabosti: voda, tráva, led, duch, tma. Kyogre ho spláchne velmi rychle."
-  },
-  "slowbro": {
-    bestCounters: ["Xurkitree (Thunder Shock/Discharge)", "Kartana (Razor Leaf/Leaf Blade)", "Hydreigon (Bite/Brutal Swing)"],
-    details: "Water/Psychic typ. Slabý vůči elektrice, trávě, hmyzu, duchům a tmě. Kartana nebo Xurkitree ho vyřadí snadno."
-  },
-  "alakazam": {
-    bestCounters: ["Tyranitar (Bite/Brutal Swing)", "Hydreigon (Bite/Brutal Swing)", "Chandelure (Fire Spin/Shadow Ball)"],
-    details: "Čistě psychický typ s vysokým útokem, ale slabou obranou. Temní pokémoni (Tyranitar) ho zničí dřív, než nabije útok."
-  },
-  "charizard": {
-    bestCounters: ["Rhyperior (Smack Down/Rock Wrecker)", "Rampardos (Smack Down/Rock Slide)", "Terrakion (Double Kick/Rock Slide)"],
-    details: "Dvojitá slabost na kamenné (Rock) útoky. Smack Down od Rhyperiora ho sestřelí během okamžiku."
-  },
-  "scizor": {
-    bestCounters: ["Reshiram (Fire Fang/Overheat)", "Charizard (Fire Spin/Blast Burn)", "Chandelure (Fire Spin/Overheat)"],
-    details: "Má dvojitou slabost na oheň. Jakýkoliv ohnivý útok ho roztaví okamžitě."
-  },
-  "amaura": {
-    bestCounters: ["Lucario (Counter/Aura Sphere)", "Machamp (Counter/Dynamic Punch)", "Metagross (Bullet Punch/Meteor Mash)"],
-    details: "Rock/Ice typ. Má dvojitou slabost na ocel (Steel) a boj (Fighting). Metagross nebo Lucario ho zničí bleskově."
-  },
-  "blastoise": {
-    bestCounters: ["Kartana (Razor Leaf/Leaf Blade)", "Xurkitree (Thunder Shock/Discharge)", "Zekrom (Charge Beam/Fusion Bolt)"],
-    details: "Čistě vodní typ s dobrou obranou. Travní Kartana ho porazí bez potíží."
-  },
-  "flygon": {
-    bestCounters: ["Mamoswine (Powder Snow/Avalanche)", "Glaceon (Frost Breath/Avalanche)", "Weavile (Snarl/Avalanche)"],
-    details: "Ground/Dragon typ. Má dvojitou slabost na led (Ice). Ledový Mamoswine ho zničí na dvě rány."
-  },
-  "ferrothorn": {
-    bestCounters: ["Reshiram (Fire Fang/Overheat)", "Charizard (Fire Spin/Blast Burn)", "Chandelure (Fire Spin/Overheat)"],
-    details: "Grass/Steel typ. Má dvojitou slabost na oheň (Fire). Ohnivé útoky ho vyřadí extrémně rychle."
-  },
-  houndoom: {
-    bestCounters: ["Kyogre (Waterfall/Surf)", "Terrakion (Double Kick/Sacred Sword)", "Machamp (Counter/Dynamic Punch)"],
-    details: "Dark/Fire typ. Má slabost vůči vodě, boji, zemi a kameni. Terrakion nebo Kyogre ho zničí bez problémů."
-  }
-};
-
 export const HUB_RATING_DB: Record<string, string> = {
   "bagon": "S",
   "dratini": "S",
@@ -1532,6 +1437,60 @@ export const GRUNT_MAP: Record<string, {
 // 2. Translation & Helper Functions
 // ==========================================
 
+const HABITAT_CS_DICT: Record<string, string> = {
+  'meadow': 'Louka (Meadow)',
+  'mountain': 'Hory (Mountain)',
+  'forest': 'Les (Forest)',
+  'city': 'Město (City)',
+  'beach': 'Pláž (Beach)',
+  'ocean': 'Oceán (Ocean)',
+  'volcanic': 'Sopka (Volcanic)',
+  'sky': 'Obloha (Sky)',
+  'dark forest': 'Temný les (Dark Forest)'
+};
+
+const TRANSLATE_CS_STATIC_PATTERNS: ReadonlyArray<[RegExp, string]> = Object.entries({
+  "1/2 Hatch Distance with Incubators": "1/2 vzdálenost na líhnutí vajec v inkubátorech",
+  "1/2 Hatch Distance": "1/2 vzdálenost na líhnutí vajec",
+  "1/4 Hatch Distance": "1/4 vzdálenost na líhnutí vajec",
+  "2x Catch Candy": "2× bonbóny (Candy) za chytání",
+  "3x Catch Candy": "3× bonbóny (Candy) za chytání",
+  "2x Catch XP": "2× zkušenosti (XP) za chytání",
+  "3x Catch XP": "3× zkušenosti (XP) za chytání",
+  "2x Catch Stardust": "2× Stardust za chycení",
+  "3x Catch Stardust": "3× Stardust za chycení",
+  "2x Transfer Candy": "2× Candy za posílání (Transfer)",
+  "2x Evolution XP": "2× XP za evoluci",
+  "Increased Spawns": "Zvýšený výskyt pokémonů",
+  "Increased Shiny rate": "Zvýšená šance na Shiny Pokémony",
+  "Increased chance of encountering Shiny": "Zvýšená šance na setkání se Shiny",
+  "Up to 9 free Raid Passes": "Až 9 bezplatných Raid Passů",
+  "Up to 6 free Raid Passes": "Až 6 bezplatných Raid Passů",
+  "Up to 2 free Raid Passes daily": "Až 2 bezplatné Raid Passy denně",
+  "Remote Raid Pass limit increased to 20": "Limit na Remote Raidy navýšen na 20",
+  "Remove Frustration with a Charged TM": "Lze odebrat útok Frustration pomocí Charged TM",
+  "Team GO Rocket will appear more frequently at PokéStops and in balloons": "Team GO Rocket se objevuje častěji u Pokéstopů a v balónech",
+  "Team GO Rocket Balloons are expected to appear every 2 hours": "Baloony Team GO Rocket se objevují každé 2 hodiny",
+  "Trades made will require 50% less Stardust": "O 50 % méně Stardustu za tradování",
+  "One additional Special Trade": "1 dodatečný Special Trade",
+  "3-hour Incense": "Incense trvá 3 hodiny",
+  "3-hour Lure": "Lure moduly trvají 3 hodiny",
+  "1-hour Lures": "Lure moduly trvají 1 hodinu",
+  "5x surprise encounters from snapshots": "5× překvapení z Snapshotu",
+  "Wild Encounters": "Výskyt v divočině",
+  "Wild Spawns": "Výskyt v divočině",
+  "Field Research Tasks": "Úkoly v terénním výzkumu",
+  "Event Bonuses": "Eventové bonusy",
+  "Shiny Family": "Shiny rodina",
+  "Exclusive Move": "Exkluzivní útok",
+  "Featured Attacks": "Speciální útoky při evoluci",
+  "PokéStop Showcases": "PokéStop Showcase soutěže",
+  "Special Research": "Speciální výzkum",
+  "Raid Battles": "Raidové souboje",
+  "Raid Rotation": "Raidová rotace",
+  "Active Bonus": "Aktivní bonus"
+}).map(([key, value]) => [new RegExp(key, 'gi'), value]);
+
 export function translateTextToCs(text: string): string {
   if (!text) return '';
   let translated = text.trim();
@@ -1554,67 +1513,13 @@ export function translateTextToCs(text: string): string {
   translated = translated.replace(/explore\s+(\d+)\s+km/gi, 'Ujdi $1 km');
 
   // 2. Specific Habitats
-  const habitatDict: Record<string, string> = {
-    'meadow': 'Louka (Meadow)',
-    'mountain': 'Hory (Mountain)',
-    'forest': 'Les (Forest)',
-    'city': 'Město (City)',
-    'beach': 'Pláž (Beach)',
-    'ocean': 'Oceán (Ocean)',
-    'volcanic': 'Sopka (Volcanic)',
-    'sky': 'Obloha (Sky)',
-    'dark forest': 'Temný les (Dark Forest)'
-  };
   const lowerTrimmed = translated.toLowerCase();
-  if (habitatDict[lowerTrimmed]) {
-    return habitatDict[lowerTrimmed];
+  if (HABITAT_CS_DICT[lowerTrimmed]) {
+    return HABITAT_CS_DICT[lowerTrimmed];
   }
 
-  // 3. Static Dictionary mappings
-  const dict: Record<string, string> = {
-    "1/2 Hatch Distance with Incubators": "1/2 vzdálenost na líhnutí vajec v inkubátorech",
-    "1/2 Hatch Distance": "1/2 vzdálenost na líhnutí vajec",
-    "1/4 Hatch Distance": "1/4 vzdálenost na líhnutí vajec",
-    "2x Catch Candy": "2× bonbóny (Candy) za chytání",
-    "3x Catch Candy": "3× bonbóny (Candy) za chytání",
-    "2x Catch XP": "2× zkušenosti (XP) za chytání",
-    "3x Catch XP": "3× zkušenosti (XP) za chytání",
-    "2x Catch Stardust": "2× Stardust za chycení",
-    "3x Catch Stardust": "3× Stardust za chycení",
-    "2x Transfer Candy": "2× Candy za posílání (Transfer)",
-    "2x Evolution XP": "2× XP za evoluci",
-    "Increased Spawns": "Zvýšený výskyt pokémonů",
-    "Increased Shiny rate": "Zvýšená šance na Shiny Pokémony",
-    "Increased chance of encountering Shiny": "Zvýšená šance na setkání se Shiny",
-    "Up to 9 free Raid Passes": "Až 9 bezplatných Raid Passů",
-    "Up to 6 free Raid Passes": "Až 6 bezplatných Raid Passů",
-    "Up to 2 free Raid Passes daily": "Až 2 bezplatné Raid Passy denně",
-    "Remote Raid Pass limit increased to 20": "Limit na Remote Raidy navýšen na 20",
-    "Remove Frustration with a Charged TM": "Lze odebrat útok Frustration pomocí Charged TM",
-    "Team GO Rocket will appear more frequently at PokéStops and in balloons": "Team GO Rocket se objevuje častěji u Pokéstopů a v balónech",
-    "Team GO Rocket Balloons are expected to appear every 2 hours": "Baloony Team GO Rocket se objevují každé 2 hodiny",
-    "Trades made will require 50% less Stardust": "O 50 % méně Stardustu za tradování",
-    "One additional Special Trade": "1 dodatečný Special Trade",
-    "3-hour Incense": "Incense trvá 3 hodiny",
-    "3-hour Lure": "Lure moduly trvají 3 hodiny",
-    "1-hour Lures": "Lure moduly trvají 1 hodinu",
-    "5x surprise encounters from snapshots": "5× překvapení z Snapshotu",
-    "Wild Encounters": "Výskyt v divočině",
-    "Wild Spawns": "Výskyt v divočině",
-    "Field Research Tasks": "Úkoly v terénním výzkumu",
-    "Event Bonuses": "Eventové bonusy",
-    "Shiny Family": "Shiny rodina",
-    "Exclusive Move": "Exkluzivní útok",
-    "Featured Attacks": "Speciální útoky při evoluci",
-    "PokéStop Showcases": "PokéStop Showcase soutěže",
-    "Special Research": "Speciální výzkum",
-    "Raid Battles": "Raidové souboje",
-    "Raid Rotation": "Raidová rotace",
-    "Active Bonus": "Aktivní bonus"
-  };
-
-  for (const [key, value] of Object.entries(dict)) {
-    const regex = new RegExp(key, 'gi');
+  // 3. Precompiled Static Dictionary mappings
+  for (const [regex, value] of TRANSLATE_CS_STATIC_PATTERNS) {
     translated = translated.replace(regex, value);
   }
   return translated;
@@ -1703,15 +1608,11 @@ async function runScrapeEventsInternal(): Promise<EventData[]> {
   let newsEvents: EventData[] = [];
   let seasonEvents: EventData[] = [];
   let recurringEvents: EventData[] = [];
-  let hasVisionMonthlySchedule = false;
 
   try {
     const ingested = await ingestOfficialPokemonGoNews({ maxArticles: 30 });
     if (ingested.events && ingested.events.length > 0) {
       newsEvents = ingested.events;
-    }
-    if (ingested.monthlySchedules && ingested.monthlySchedules.length > 0) {
-      hasVisionMonthlySchedule = true;
     }
     console.log(
       `[scrapeEvents] Official News stats: fetched=${ingested.stats.fetched}, cacheSkips=${ingested.stats.cacheSkips}, notModified=${ingested.stats.notModified}, hashHits=${ingested.stats.hashHits}, geminiCalls=${ingested.stats.geminiCalls}`
@@ -1742,9 +1643,7 @@ async function runScrapeEventsInternal(): Promise<EventData[]> {
       (monthlySchedule.raidHours?.length || 0) > 0 ||
       (monthlySchedule.maxMondays?.length || 0) > 0 ||
       (monthlySchedule.raidRotations?.length || 0) > 0;
-    if (hasAdminSchedule && !hasVisionMonthlySchedule) {
-      recurringEvents = synthesizeRecurringScheduleEvents(monthlySchedule, activeRaids);
-    } else if (hasAdminSchedule && hasVisionMonthlySchedule) {
+    if (hasAdminSchedule) {
       // Admin-saved schedule overrides/supplements Vision schedule via merge deduplication
       recurringEvents = synthesizeRecurringScheduleEvents(monthlySchedule, activeRaids);
     }

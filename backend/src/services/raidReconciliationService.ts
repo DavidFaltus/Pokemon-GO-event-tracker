@@ -73,6 +73,74 @@ export function isLocalInPersonOnlyEvent(event: Pick<EventData, 'eventID' | 'nam
   return localPatterns.some(re => re.test(haystack));
 }
 
+interface HeadlineToken {
+  lower: string;
+  start: number;
+}
+
+const RAID_HEADLINE_SUFFIX_RULES: ReadonlyArray<{
+  suffixWords: readonly string[];
+  resolveTier: (rawBossPart: string) => RaidTier;
+}> = [
+  { suffixWords: ['in', 'super', 'mega', 'raids'], resolveTier: () => 'super-mega' },
+  { suffixWords: ['in', 'primal', 'raids'], resolveTier: () => 'primal' },
+  { suffixWords: ['in', '6-star', 'raid', 'battles'], resolveTier: () => '6' },
+  { suffixWords: ['in', '5-star', 'raid', 'battles'], resolveTier: () => '5' },
+  { suffixWords: ['in', 'elite', 'raid', 'battles'], resolveTier: () => '5' },
+  { suffixWords: ['in', 'shadow', 'raids'], resolveTier: () => 'shadow-5' },
+  { suffixWords: ['in', '4-star', 'raid', 'battles'], resolveTier: () => '4' },
+  { suffixWords: ['in', 'mega', 'raids'], resolveTier: rawBossPart => mapRaidTier('mega', rawBossPart) },
+  { suffixWords: ['in', '3-star', 'raid', 'battles'], resolveTier: () => '3' },
+  { suffixWords: ['in', '1-star', 'raid', 'battles'], resolveTier: () => '1' }
+];
+
+function tokenizeHeadline(input: string): HeadlineToken[] {
+  const tokens: HeadlineToken[] = [];
+  const len = input.length;
+  let i = 0;
+  while (i < len) {
+    while (i < len && input[i].trim().length === 0) i++;
+    if (i >= len) break;
+    const start = i;
+    while (i < len && input[i].trim().length > 0) i++;
+    tokens.push({ lower: input.slice(start, i).toLowerCase(), start });
+  }
+  return tokens;
+}
+
+function findBossBeforeRaidSuffix(
+  name: string,
+  tokens: HeadlineToken[],
+  suffixWords: readonly string[]
+): string | null {
+  const suffixLen = suffixWords.length;
+  const lastIdx = suffixLen - 1;
+  for (let i = 1; i <= tokens.length - suffixLen; i++) {
+    let matched = true;
+    for (let j = 0; j < lastIdx; j++) {
+      if (tokens[i + j].lower !== suffixWords[j]) {
+        matched = false;
+        break;
+      }
+    }
+    if (!matched) continue;
+    if (!tokens[i + lastIdx].lower.startsWith(suffixWords[lastIdx])) continue;
+
+    const trimmedPrefix = name.slice(0, tokens[i].start).trim();
+    if (!trimmedPrefix) continue;
+    if (
+      trimmedPrefix.includes('\n') ||
+      trimmedPrefix.includes('\r') ||
+      trimmedPrefix.includes('\u2028') ||
+      trimmedPrefix.includes('\u2029')
+    ) {
+      continue;
+    }
+    return trimmedPrefix;
+  }
+  return null;
+}
+
 export function parseRaidEventHeadline(eventName: string): {
   bossNames: string[];
   tier: RaidTier | null;
@@ -82,47 +150,14 @@ export function parseRaidEventHeadline(eventName: string): {
   let rawBossPart = '';
   let tier: RaidTier | null = null;
 
-  const mSuperMega = name.match(/^(.+?)\s+in\s+Super\s+Mega\s+Raids/i);
-  const mPrimal = name.match(/^(.+?)\s+in\s+Primal\s+Raids/i);
-  const m6 = name.match(/^(.+?)\s+in\s+6-star\s+Raid\s+Battles/i);
-  const m5 = name.match(/^(.+?)\s+in\s+5-star\s+Raid\s+Battles/i);
-  const mMega = name.match(/^(.+?)\s+in\s+Mega\s+Raids/i);
-  const mShadow = name.match(/^(.+?)\s+in\s+Shadow\s+Raids/i);
-  const m4 = name.match(/^(.+?)\s+in\s+4-star\s+Raid\s+Battles/i);
-  const m3 = name.match(/^(.+?)\s+in\s+3-star\s+Raid\s+Battles/i);
-  const m1 = name.match(/^(.+?)\s+in\s+1-star\s+Raid\s+Battles/i);
-  const mElite = name.match(/^(.+?)\s+in\s+Elite\s+Raid\s+Battles/i);
-
-  if (mSuperMega) {
-    rawBossPart = mSuperMega[1].trim();
-    tier = 'super-mega';
-  } else if (mPrimal) {
-    rawBossPart = mPrimal[1].trim();
-    tier = 'primal';
-  } else if (m6) {
-    rawBossPart = m6[1].trim();
-    tier = '6';
-  } else if (m5) {
-    rawBossPart = m5[1].trim();
-    tier = '5';
-  } else if (mElite) {
-    rawBossPart = mElite[1].trim();
-    tier = '5';
-  } else if (mShadow) {
-    rawBossPart = mShadow[1].trim();
-    tier = 'shadow-5';
-  } else if (m4) {
-    rawBossPart = m4[1].trim();
-    tier = '4';
-  } else if (mMega) {
-    rawBossPart = mMega[1].trim();
-    tier = mapRaidTier('mega', rawBossPart);
-  } else if (m3) {
-    rawBossPart = m3[1].trim();
-    tier = '3';
-  } else if (m1) {
-    rawBossPart = m1[1].trim();
-    tier = '1';
+  const tokens = tokenizeHeadline(name);
+  for (const rule of RAID_HEADLINE_SUFFIX_RULES) {
+    const matchedBoss = findBossBeforeRaidSuffix(name, tokens, rule.suffixWords);
+    if (matchedBoss) {
+      rawBossPart = matchedBoss;
+      tier = rule.resolveTier(rawBossPart);
+      break;
+    }
   }
 
   if (!rawBossPart || !tier) {

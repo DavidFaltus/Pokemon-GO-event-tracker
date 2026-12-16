@@ -625,43 +625,6 @@ ${cleanText.slice(0, 14000)}`;
 }
 
 /**
- * Lightweight 4-language short text translator powered by Gemini 2.5 Flash-Lite
- * (optimal cost per #6: $0.10/1M input, $0.40/1M output).
- */
-export async function translateShortTextWithGeminiLite(
-  text: string,
-  apiKey?: string
-): Promise<Record<Language, string> | null> {
-  const key = getApiKey(apiKey);
-  if (!key || !text.trim()) {
-    return null;
-  }
-
-  try {
-    const prompt = `Translate this short Pokémon GO game term or bonus concisely into Czech (cs), English (en), Japanese (ja), and Russian (ru). Keep official Pokémon names accurate. Return strictly JSON: {"cs":"...","en":"...","ja":"...","ru":"..."}.
-Text: ${text.trim().slice(0, 400)}`;
-
-    const parsed = await callGeminiJson<Partial<Record<Language, string>>>(
-      GEMINI_LITE_MODEL,
-      prompt,
-      key,
-      { temperature: 0.1 }
-    );
-    if (!parsed) return null;
-
-    return {
-      cs: parsed.cs || text,
-      en: parsed.en || text,
-      ja: parsed.ja || text,
-      ru: parsed.ru || text
-    };
-  } catch (err: any) {
-    console.warn(`[translateShortTextWithGeminiLite] Failed: ${err.message}`);
-    return null;
-  }
-}
-
-/**
  * Optional Gemini 2.5 Flash parser for official monthly schedule text/infographic notes.
  * Gracefully returns null if GEMINI_API_KEY is not configured.
  */

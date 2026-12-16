@@ -50,7 +50,7 @@ import {
   getAdminPokedleStats,
   resetPokedleStats,
 } from './services/pokedleStatsService';
-import { generateBotHtml, generate404Html, RouteTarget, Language } from './ssr';
+import { generateBotHtml, generate404Html, extractSpaScriptTags, RouteTarget, Language } from './ssr';
 import {
   generateEventsMarkdown,
   generateSingleEventMarkdown,
@@ -114,7 +114,7 @@ setInterval(() => {
   for (const [key, entry] of rateLimitMap) {
     if (now > entry.resetAt) rateLimitMap.delete(key);
   }
-}, 5 * 60 * 1000);
+}, 5 * 60 * 1000).unref();
 
 const app = express();
 app.disable('x-powered-by');
@@ -298,7 +298,7 @@ function getFromCache<T>(key: string, ttlMs: number): T | null {
       }
     }
   } catch (err) {
-    console.error(`Failed to read persistent cache for ${key}:`, err);
+    console.error('Failed to read persistent cache for %s:', key, err);
   }
   return null;
 }
@@ -324,7 +324,7 @@ function getStaleCache<T>(key: string): T | null {
       }
     }
   } catch (err) {
-    console.error(`Failed to read stale cache for ${key}:`, err);
+    console.error('Failed to read stale cache for %s:', key, err);
   }
   return null;
 }
@@ -348,7 +348,7 @@ function setToCache<T>(key: string, data: T, ttlMs: number) {
     }
     fs.writeFileSync(cacheFilePath, JSON.stringify(data, null, 2), 'utf-8');
   } catch (err) {
-    console.error(`Failed to write persistent cache for ${key}:`, err);
+    console.error('Failed to write persistent cache for %s:', key, err);
   }
 }
 
@@ -358,7 +358,7 @@ function deleteFromCache(key: string) {
     const cacheFilePath = resolveSafeCachePath(key);
     if (cacheFilePath && fs.existsSync(cacheFilePath)) fs.unlinkSync(cacheFilePath);
   } catch (err) {
-    console.error(`Failed to delete cache file for ${key}:`, err);
+    console.error('Failed to delete cache file for %s:', key, err);
   }
 }
 
@@ -1115,7 +1115,7 @@ app.get('/api/events/:id/details', async (req, res) => {
       return res.json(populated);
     }
   } catch (error: any) {
-    console.warn(`[details] Error fetching details for ${eventId}:`, error.message);
+    console.warn('[details] Error fetching details for %s:', eventId, error.message);
   }
 
   // Resilient Fallback: Return stale cache if available
@@ -1410,7 +1410,7 @@ app.get('/api/friends', async (req, res) => {
 });
 
 // POST /api/friends - Submit or update a friend code
-app.post('/api/friends', rateLimit(10 * 60 * 1000, 20), express.json(), async (req, res) => {
+app.post('/api/friends', rateLimit(10 * 60 * 1000, 20), async (req, res) => {
   try {
     const { trainerCode, trainerName, vivillonPattern, team, purpose, country, note, ownerToken } = req.body;
 
@@ -1920,7 +1920,7 @@ app.get('/api/pokedle/stats', async (req, res) => {
   }
 });
 
-app.post('/api/pokedle/record', rateLimit(60 * 1000, 30), express.json(), async (req, res) => {
+app.post('/api/pokedle/record', rateLimit(60 * 1000, 30), async (req, res) => {
   try {
     const validated = validateRecordInput(req.body);
     if (!validated.valid) {
@@ -2133,7 +2133,7 @@ app.post('/api/admin/events/:id/rescrape', requireAuth, async (req, res) => {
 
     res.json({ success: true, details });
   } catch (err: any) {
-    console.error(`[Admin Rescrape] ❌ Failed for ${eventId}:`, err.message);
+    console.error('[Admin Rescrape] ❌ Failed for %s:', eventId, err.message);
     res.status(500).json({ error: `Scraping failed: ${err.message}` });
   }
 });
@@ -2389,43 +2389,6 @@ async function getSpaShell(): Promise<string> {
 </html>`;
 }
 
-function isBot(userAgent: string | undefined): boolean {
-  if (!userAgent) return false;
-  const botUserAgents = [
-    'googlebot',
-    'mediapartners-google',
-    'google-adwords',
-    'adsbot-google',
-    'google-extended',
-    'bingbot',
-    'slurp',
-    'duckduckbot',
-    'baiduspider',
-    'yandexbot',
-    'sogou',
-    'exabot',
-    'facebot',
-    'ia_archiver',
-    'lighthouse',
-    'twitterbot',
-    'facebookexternalhit',
-    'discordapp',
-    'gptbot',
-    'oai-searchbot',
-    'chatgpt-user',
-    'claudebot',
-    'claude-web',
-    'claude-searchbot',
-    'claude-user',
-    'perplexitybot',
-    'perplexity-user',
-    'applebot-extended',
-    'amazonbot'
-  ];
-  const ua = userAgent.toLowerCase();
-  return botUserAgents.some(bot => ua.includes(bot));
-}
-
 app.get('*', async (req, res, next) => {
   // Skip API routes and static files with extensions
   if (req.path.startsWith('/api/') || (req.path.includes('.') && !req.path.endsWith('.html'))) {
@@ -2525,12 +2488,13 @@ app.get('*', async (req, res, next) => {
   }
 
   try {
-    // Fetch dynamic content
+    // Fetch only the dynamic datasets required for this route type
+    const isGuideRoute = target.type === 'guides' || (target.type === 'guide-detail' && Boolean(target.param));
     const [events, raids, rocket, guides] = await Promise.all([
-      getEnrichedEventsList(false).catch(() => []),
-      getRaidBossesList(false).catch(() => []),
-      getRocketLineupsList(false).catch(() => []),
-      getEnrichedGuidesList(false).catch(() => [])
+      isGuideRoute ? Promise.resolve([]) : getEnrichedEventsList(false).catch(() => []),
+      isGuideRoute ? Promise.resolve([]) : getRaidBossesList(false).catch(() => []),
+      isGuideRoute ? Promise.resolve([]) : getRocketLineupsList(false).catch(() => []),
+      isGuideRoute ? getEnrichedGuidesList(false).catch(() => []) : Promise.resolve([])
     ]);
 
     // If event detail requested but event does not exist -> 404
@@ -2562,8 +2526,8 @@ app.get('*', async (req, res, next) => {
     // If client is a standard browser, attempt to inject the client JS bundle from SPA shell
     try {
       const spaShell = await getSpaShell();
-      const scriptMatches = spaShell.match(/<script[^>]*src="[^"]*"[^>]*><\/script>/gi);
-      if (scriptMatches && scriptMatches.length > 0) {
+      const scriptMatches = extractSpaScriptTags(spaShell);
+      if (scriptMatches.length > 0) {
         const scriptsHtml = scriptMatches.join('\n');
         html = html.replace('</body>', `<div id="root"></div>\n${scriptsHtml}\n</body>`);
       }

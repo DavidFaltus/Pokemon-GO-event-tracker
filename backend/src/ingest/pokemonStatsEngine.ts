@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
 import { getCustomCostumeOverride, isSafeCustomAssetUrl, resolvePokeApiId } from '../assets/assetResolver';
+import { getPvPokeGamemasterCache } from '../data/staticDatasetLoader';
 import type { SpecialEventDetails } from '../types';
 
 export interface PokemonBaseStats {
@@ -150,66 +149,53 @@ function loadGamemasterIndex(): SpeciesIndex {
   const byLowerName = new Map<string, GamemasterSpeciesEntry>();
   const byBaseSlug = new Map<string, GamemasterSpeciesEntry>();
 
-  const candidatePaths = [
-    path.resolve(__dirname, '../../data/pvpoke_gamemaster_cache.json'),
-    path.resolve(process.cwd(), 'data/pvpoke_gamemaster_cache.json'),
-    path.resolve(process.cwd(), 'backend/data/pvpoke_gamemaster_cache.json')
-  ];
+  const raw = getPvPokeGamemasterCache();
+  const list = Array.isArray(raw?.pokemon) ? raw.pokemon : [];
+  for (const item of list) {
+    if (!item || typeof item.dex !== 'number' || !item.baseStats) continue;
+    const cleanTypes = (Array.isArray(item.types) ? item.types : [])
+      .filter((t: string) => t && t !== 'none')
+      .map((t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
 
-  const gmPath = candidatePaths.find(p => fs.existsSync(p));
-  if (gmPath) {
-    try {
-      const raw = JSON.parse(fs.readFileSync(gmPath, 'utf-8'));
-      const list = Array.isArray(raw?.pokemon) ? raw.pokemon : [];
-      for (const item of list) {
-        if (!item || typeof item.dex !== 'number' || !item.baseStats) continue;
-        const cleanTypes = (Array.isArray(item.types) ? item.types : [])
-          .filter((t: string) => t && t !== 'none')
-          .map((t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
+    const entry: GamemasterSpeciesEntry = {
+      dex: item.dex,
+      speciesName: item.speciesName || item.speciesId,
+      speciesId: item.speciesId,
+      baseStats: {
+        atk: Number(item.baseStats.atk) || 100,
+        def: Number(item.baseStats.def) || 100,
+        hp: Number(item.baseStats.hp) || 100
+      },
+      types: cleanTypes,
+      tags: Array.isArray(item.tags) ? item.tags : []
+    };
 
-        const entry: GamemasterSpeciesEntry = {
-          dex: item.dex,
-          speciesName: item.speciesName || item.speciesId,
-          speciesId: item.speciesId,
-          baseStats: {
-            atk: Number(item.baseStats.atk) || 100,
-            def: Number(item.baseStats.def) || 100,
-            hp: Number(item.baseStats.hp) || 100
-          },
-          types: cleanTypes,
-          tags: Array.isArray(item.tags) ? item.tags : []
-        };
+    const idKey = String(item.speciesId || '').toLowerCase();
+    if (idKey) bySpeciesId.set(idKey, entry);
 
-        const idKey = String(item.speciesId || '').toLowerCase();
-        if (idKey) bySpeciesId.set(idKey, entry);
+    const nameKey = String(item.speciesName || '').toLowerCase().trim();
+    if (nameKey && !byLowerName.has(nameKey)) {
+      byLowerName.set(nameKey, entry);
+    }
 
-        const nameKey = String(item.speciesName || '').toLowerCase().trim();
-        if (nameKey && !byLowerName.has(nameKey)) {
-          byLowerName.set(nameKey, entry);
-        }
+    const normKey = normalizeKey(entry.speciesName);
+    if (normKey && !byLowerName.has(normKey)) {
+      byLowerName.set(normKey, entry);
+    }
 
-        const normKey = normalizeKey(entry.speciesName);
-        if (normKey && !byLowerName.has(normKey)) {
-          byLowerName.set(normKey, entry);
-        }
-
-        // Prefer non-shadow, non-mega base form for baseSlug fallback
-        const isVariant =
-          idKey.includes('_shadow') ||
-          idKey.includes('_mega') ||
-          idKey.includes('_primal');
-        const baseName = entry.speciesName.replace(/\s*\([^)]*\)\s*/g, '').trim();
-        const baseNorm = normalizeKey(baseName);
-        if (baseNorm && (!byBaseSlug.has(baseNorm) || !isVariant)) {
-          if (!isVariant) {
-            byBaseSlug.set(baseNorm, entry);
-          } else if (!byBaseSlug.has(baseNorm)) {
-            byBaseSlug.set(baseNorm, entry);
-          }
-        }
+    // Prefer non-shadow, non-mega base form for baseSlug fallback
+    const isVariant =
+      idKey.includes('_shadow') ||
+      idKey.includes('_mega') ||
+      idKey.includes('_primal');
+    const baseName = entry.speciesName.replace(/\s*\([^)]*\)\s*/g, '').trim();
+    const baseNorm = normalizeKey(baseName);
+    if (baseNorm && (!byBaseSlug.has(baseNorm) || !isVariant)) {
+      if (!isVariant) {
+        byBaseSlug.set(baseNorm, entry);
+      } else if (!byBaseSlug.has(baseNorm)) {
+        byBaseSlug.set(baseNorm, entry);
       }
-    } catch (err: any) {
-      console.warn(`[pokemonStatsEngine] Failed to load gamemaster cache: ${err.message}`);
     }
   }
 
@@ -438,10 +424,16 @@ export function isProhibitedImageUrl(url?: string): boolean {
   return PROHIBITED_IMAGE_HOSTS.some(host => lower.includes(host));
 }
 
-let sortedSpeciesNamesCache: string[] | null = null;
+interface CompiledSpeciesMatcher {
+  species: string;
+  spLower: string;
+  regex?: RegExp;
+}
 
-function getSortedSpeciesNames(): string[] {
-  if (sortedSpeciesNamesCache) return sortedSpeciesNamesCache;
+let sortedSpeciesMatchersCache: CompiledSpeciesMatcher[] | null = null;
+
+function getSortedSpeciesMatchers(): CompiledSpeciesMatcher[] {
+  if (sortedSpeciesMatchersCache) return sortedSpeciesMatchersCache;
   const index = loadGamemasterIndex();
   const names = new Set<string>();
   for (const entry of index.byBaseSlug.values()) {
@@ -450,8 +442,16 @@ function getSortedSpeciesNames(): string[] {
       names.add(clean);
     }
   }
-  sortedSpeciesNamesCache = Array.from(names).sort((a, b) => b.length - a.length);
-  return sortedSpeciesNamesCache;
+  sortedSpeciesMatchersCache = Array.from(names)
+    .sort((a, b) => b.length - a.length)
+    .reduce<CompiledSpeciesMatcher[]>((acc, species) => {
+      const spLower = species.toLowerCase();
+      // Skip very short ambiguous words unless explicitly matched
+      if (spLower.length < 4 && spLower !== 'mew' && spLower !== 'muk') return acc;
+      acc.push({ species, spLower });
+      return acc;
+    }, []);
+  return sortedSpeciesMatchersCache;
 }
 
 /**
@@ -464,17 +464,16 @@ export function extractPokemonNamesFromText(text: string, maxResults: number = 8
   const found: string[] = [];
   const seen = new Set<string>();
 
-  for (const species of getSortedSpeciesNames()) {
+  for (const matcher of getSortedSpeciesMatchers()) {
     if (found.length >= maxResults) break;
-    const spLower = species.toLowerCase();
-    // Skip very short ambiguous words unless explicitly matched
-    if (spLower.length < 4 && spLower !== 'mew' && spLower !== 'muk') continue;
-    if (!lowerText.includes(spLower)) continue;
-    const escaped = spLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:[^a-z0-9]|$)`, 'i');
-    if (re.test(text) && !seen.has(spLower)) {
-      seen.add(spLower);
-      found.push(species);
+    if (!lowerText.includes(matcher.spLower)) continue;
+    if (!matcher.regex) {
+      const escaped = matcher.spLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      matcher.regex = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:[^a-z0-9]|$)`, 'i');
+    }
+    if (matcher.regex.test(text) && !seen.has(matcher.spLower)) {
+      seen.add(matcher.spLower);
+      found.push(matcher.species);
     }
   }
 

@@ -1,5 +1,4 @@
 import fs from 'fs';
-import path from 'path';
 import type {
   BonusCategory,
   EventData,
@@ -28,6 +27,13 @@ import {
   resolveLocalItemIcon
 } from './pokemonStatsEngine';
 import { evaluateBonusImpact } from '../meta/bonusWeights';
+import {
+  getPokedexMetaIndex,
+  getPvPokeGamemasterCache,
+  resolveBackendDataFile,
+  type GmPokemonEntry,
+  type PokedexMetaEntry
+} from '../data/staticDatasetLoader';
 
 export const ENRICHMENT_VERSION = 3;
 
@@ -36,47 +42,6 @@ const CPM_LEVEL_50 = 0.84029999;
 // ============================================================================
 // 1. Lazy Singleton Dataset Loader (100% Local, Zero Network / Zero LLM Calls)
 // ============================================================================
-
-interface PokedexMetaPvpEntry {
-  rank: number;
-  score: number;
-  moveset?: string[];
-  isShadow?: boolean;
-}
-
-interface PokedexMetaEntry {
-  slug: string;
-  dexId: number;
-  pvp?: {
-    great?: PokedexMetaPvpEntry | null;
-    ultra?: PokedexMetaPvpEntry | null;
-    master?: PokedexMetaPvpEntry | null;
-    little?: PokedexMetaPvpEntry | null;
-  };
-  pve?: {
-    overallRank?: number;
-    typeRank?: { type: string; rank: number };
-    typeRanks?: Array<{ type: string; rank: number; dps: number }>;
-    score?: number;
-    dps?: number;
-    bestMoveset?: { fast?: string; charged?: string };
-  } | null;
-  maxBattle?: any;
-}
-
-interface GmPokemonEntry {
-  dex: number;
-  speciesName: string;
-  speciesId: string;
-  baseStats?: { atk: number; def: number; hp: number };
-  types?: string[];
-  tags?: string[];
-  family?: {
-    id?: string;
-    parent?: string;
-    evolutions?: string[];
-  };
-}
 
 interface RankingRow {
   name: string;
@@ -108,17 +73,8 @@ interface EnrichmentDatasets {
 
 let cachedDatasets: EnrichmentDatasets | null = null;
 
-function resolveDataFile(fileName: string): string | null {
-  const candidates = [
-    path.resolve(__dirname, `../../data/${fileName}`),
-    path.resolve(process.cwd(), `data/${fileName}`),
-    path.resolve(process.cwd(), `backend/data/${fileName}`)
-  ];
-  return candidates.find(p => fs.existsSync(p)) || null;
-}
-
 function readJsonSafe<T>(fileName: string): T | null {
-  const filePath = resolveDataFile(fileName);
+  const filePath = resolveBackendDataFile(fileName);
   if (!filePath) return null;
   try {
     return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as T;
@@ -144,8 +100,8 @@ function loadEnrichmentDatasets(): EnrichmentDatasets {
   const topAttackersByType = new Map<string, string[]>();
   const moveTypeByName = new Map<string, string>();
 
-  // 1. Unified Meta Index (1,024 species)
-  const rawMeta = readJsonSafe<Record<string, PokedexMetaEntry>>('pokedexMetaIndex.json');
+  // 1. Unified Meta Index (1,024 species) — shared cached loader
+  const rawMeta = getPokedexMetaIndex();
   if (rawMeta && typeof rawMeta === 'object') {
     for (const [slug, entry] of Object.entries(rawMeta)) {
       if (!entry || typeof entry.dexId !== 'number') continue;
@@ -158,10 +114,8 @@ function loadEnrichmentDatasets(): EnrichmentDatasets {
     }
   }
 
-  // 2. PvPoke Gamemaster (1,753 forms + family evolution graph + moves)
-  const rawGm = readJsonSafe<{ pokemon?: GmPokemonEntry[]; moves?: Array<{ moveId?: string; name?: string; type?: string }> }>(
-    'pvpoke_gamemaster_cache.json'
-  );
+  // 2. PvPoke Gamemaster (1,753 forms + family evolution graph + moves) — shared cached loader
+  const rawGm = getPvPokeGamemasterCache();
   if (rawGm?.pokemon && Array.isArray(rawGm.pokemon)) {
     for (const p of rawGm.pokemon) {
       if (!p || !p.speciesId || typeof p.dex !== 'number') continue;

@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import axios from 'axios';
 import { dataStore } from '../dataStore';
+import { getPokedexMetaIndex } from '../data/staticDatasetLoader';
 
 export type InventoryComboRuleMode = 'alphabetical' | 'word_cipher' | 'specific_pokemon';
 
@@ -95,35 +96,33 @@ export function loadPokedexDictionary(): {
   }
 
   const map = new Map<string, string>();
-  const candidates = [
-    path.resolve(__dirname, '../../data/pokedexMetaIndex.json'),
-    path.resolve(process.cwd(), 'data/pokedexMetaIndex.json'),
-    path.resolve(__dirname, '../../../frontend/src/data/pokedexCatalog.json'),
-  ];
+  const rawMeta = getPokedexMetaIndex();
+  if (rawMeta && typeof rawMeta === 'object') {
+    for (const key of Object.keys(rawMeta)) {
+      const display = formatSlugToDisplayName(key);
+      const norm = normalizeAlpha(key);
+      if (norm.length >= 3) {
+        map.set(norm, display);
+      }
+    }
+  }
 
-  for (const filePath of candidates) {
-    if (!fs.existsSync(filePath)) continue;
-    try {
-      const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      if (Array.isArray(raw)) {
-        for (const item of raw) {
-          const en = item?.names?.en || item?.slug;
-          const cs = item?.names?.cs;
-          if (en) map.set(normalizeAlpha(en), en);
-          if (cs) map.set(normalizeAlpha(cs), cs);
-        }
-      } else if (raw && typeof raw === 'object') {
-        for (const key of Object.keys(raw)) {
-          const display = formatSlugToDisplayName(key);
-          const norm = normalizeAlpha(key);
-          if (norm.length >= 3) {
-            map.set(norm, display);
+  if (map.size <= 100) {
+    const fallbackCatalogPath = path.resolve(__dirname, '../../../frontend/src/data/pokedexCatalog.json');
+    if (fs.existsSync(fallbackCatalogPath)) {
+      try {
+        const raw = JSON.parse(fs.readFileSync(fallbackCatalogPath, 'utf8'));
+        if (Array.isArray(raw)) {
+          for (const item of raw) {
+            const en = item?.names?.en || item?.slug;
+            const cs = item?.names?.cs;
+            if (en) map.set(normalizeAlpha(en), en);
+            if (cs) map.set(normalizeAlpha(cs), cs);
           }
         }
+      } catch {
+        // Fallback catalog unavailable
       }
-      if (map.size > 100) break;
-    } catch {
-      // Try next candidate
     }
   }
 
@@ -356,20 +355,21 @@ async function getLocalAdcAccessToken(): Promise<string | null> {
   }
 
   try {
-    const { execFileSync } = await import('child_process');
+    const { execFile } = await import('child_process');
+    const { promisify } = await import('util');
+    const execFileAsync = promisify(execFile);
     const args = ['auth', 'application-default', 'print-access-token'];
-    const out =
+    const { stdout } =
       process.platform === 'win32'
-        ? execFileSync('cmd.exe', ['/d', '/s', '/c', 'gcloud.cmd', ...args], {
+        ? await execFileAsync('cmd.exe', ['/d', '/s', '/c', 'gcloud.cmd', ...args], {
             encoding: 'utf8',
-            stdio: ['ignore', 'pipe', 'pipe'],
             timeout: 10000,
-          }).trim()
-        : execFileSync('gcloud', args, {
+          })
+        : await execFileAsync('gcloud', args, {
             encoding: 'utf8',
-            stdio: ['ignore', 'pipe', 'pipe'],
             timeout: 10000,
-          }).trim();
+          });
+    const out = stdout.trim();
     if (out) {
       cachedLocalAdcToken = { token: out, expiresAt: now + LOCAL_ADC_TOKEN_TTL_MS };
       return out;
