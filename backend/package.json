@@ -4,7 +4,7 @@
   "description": "Backend API for Pokemon GO Event Tracker",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "generate:rankings": "tsx src/scripts/generateRankings.ts",
     "generate:meta-index": "tsx src/scripts/generateUnifiedMeta.ts",
     "test": "vitest run src/",

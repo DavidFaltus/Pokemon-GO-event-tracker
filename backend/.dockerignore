@@ -1,9 +1,32 @@
 node_modules
 dist
-npm-debug.log
+.cache
+docs
+npm-debug.log*
+*.log
+*.md
+*.tsbuildinfo
 Dockerfile
+.dockerignore
 .git
 .github
 .env
 .env.*
 *.traineddata
+
+# Local cache/state & static SEO exports not copied into runtime image
+*_cache.json
+custom_events.json
+custom_raids.json
+sitemap*.xml
+robots.txt
+BingSiteAuth.xml
+
+# Test files, fixtures & offline non-TypeScript helper scripts
+**/*.test.ts
+**/*.spec.ts
+**/__fixtures__
+**/*.py
+
+# Retain runtime data directory (including data/pvpoke_gamemaster_cache.json)
+!data/**

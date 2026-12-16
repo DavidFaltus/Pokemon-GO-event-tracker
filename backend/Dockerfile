@@ -1,5 +1,5 @@
 # Build stage
-FROM node:22-alpine AS builder
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -7,13 +7,13 @@ COPY . .
 RUN npm run build
 
 # Production dependencies stage
-FROM node:22-alpine AS prod-deps
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS prod-deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # Production stage (strip npm/yarn/corepack so bundled package-manager CVEs are excluded)
-FROM node:22-alpine
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
 WORKDIR /app
 
 RUN apk upgrade --no-cache \

@@ -42,8 +42,19 @@ raid_bosses.json
 *.tsbuildinfo
 scratch/
 *.apk
+*.aab
 
-# Local secrets & temporary test copies
+# Local secrets, keystores, certificates & temporary test copies
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*service-account*.json
+*firebase-adminsdk*.json
+credentials.json
+**/credentials.json
 client_secret_*.json
 **/client_secret_*.json
 google-services.json

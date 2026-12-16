@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.spec.ts",
+    "src/**/__fixtures__/**",
+    "src/scripts/generatePokedexCatalog.ts",
+    "src/scripts/generatePokedexDescriptions.ts",
+    "src/scripts/generatePokedleData.ts",
+    "src/scripts/generateUnifiedMeta.ts",
+    "src/scripts/repairEventCaches.ts",
+    "src/scripts/runLiveVisionStressTest.ts",
+    "src/scripts/syncContestsFromProd.ts",
+    "src/scripts/testRealVisionOcr.ts"
+  ]
+}
