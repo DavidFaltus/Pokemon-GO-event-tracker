@@ -320,10 +320,10 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
       if (e.metaKey || e.ctrlKey) {
         window.open(url, '_blank', 'noopener,noreferrer');
       } else {
-        window.location.assign(url);
+        router.push(url);
       }
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     try {
@@ -1137,7 +1137,13 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
                   </div>
 
                   <div className="ranking-badges-col">
-                    <PokemonMetaRankingBadges slug={pokeSlug} lang={lang} size="sm" maxItems={8} />
+                    <PokemonMetaRankingBadges
+                      slug={pokeSlug}
+                      lang={lang}
+                      meta={META_INDEX[pokeSlug.toLowerCase().trim()] || null}
+                      size="sm"
+                      maxItems={8}
+                    />
                   </div>
 
                   <div className="ranking-moveset-col">

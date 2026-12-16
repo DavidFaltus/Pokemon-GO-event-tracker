@@ -4,25 +4,65 @@ import React, { useState, useEffect, useMemo } from 'react';
 import './FilterGeneratorView.css';
 import type { Language } from '../data/translations';
 import type { EventData } from './EventCard';
-import { 
-  getTopCountersForPokemonDetailed, 
-  getFilteredCountersForBoss,
-  getCounterTypesForName, 
-  getPokemonTypesByName, 
-  generateRaidSearchString,
-  getTieredCountersForBoss,
-  type RaidFilterOptions
+import type {
+  CounterPokemonInfo,
+  RaidFilterOptions,
 } from '../utils/pokemonCountersHelper';
 import { handlePokemonImageError, getPokemonIconUrl, getBasePokemonName } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
-import { pokemonRankings } from '../data/pokemonRankings';
 import { getRecommendedMegaForEvents } from '../utils/megaFilterHelper';
 import { apiFetch } from '../config';
-import { syncRaidDataToNativeOverlay } from '../utils/overlaySyncHelper';
 import { getRaidFilterBucket, normalizeRaidTier, sortRaidBossesDescending } from '../utils/raidTierUtils';
 import { trackCopyFilterString } from '../utils/analytics';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { Copy, Check, Search, Filter, Zap, Sparkles, Dna, ShieldCheck, ShieldAlert, Sliders, Globe, Sprout, CloudSun } from 'lucide-react';
+
+interface LazyCounterEngine {
+  getFilteredCountersForBoss: (
+    bossName: string,
+    options?: {
+      tierMode?: 'universal' | 'budget' | 'hardcore' | 'weather';
+      filterStrategy?: 'resistant' | 'max_dps';
+      dualMoves?: boolean;
+      excludeFrustration?: boolean;
+      ivFilter?: 'all' | '3*,4*' | '4*';
+      limit?: number;
+    }
+  ) => CounterPokemonInfo[];
+  generateRaidSearchString: (bossName: string, options?: RaidFilterOptions) => string;
+  knownRankingNames: string[];
+}
+
+let cachedCounterEngine: LazyCounterEngine | null = null;
+let counterEnginePromise: Promise<LazyCounterEngine> | null = null;
+
+function loadCounterEngine(): Promise<LazyCounterEngine> {
+  if (cachedCounterEngine) return Promise.resolve(cachedCounterEngine);
+  if (!counterEnginePromise) {
+    counterEnginePromise = Promise.all([
+      import('../utils/pokemonCountersHelper'),
+      import('../data/pokemonRankings'),
+    ])
+      .then(([countersMod, rankingsMod]) => {
+        const nameSet = new Set<string>();
+        rankingsMod.pokemonRankings.forEach((p) =>
+          nameSet.add(p.name.replace(/shadow|mega|primal/gi, '').trim())
+        );
+        const engine: LazyCounterEngine = {
+          getFilteredCountersForBoss: countersMod.getFilteredCountersForBoss,
+          generateRaidSearchString: countersMod.generateRaidSearchString,
+          knownRankingNames: Array.from(nameSet),
+        };
+        cachedCounterEngine = engine;
+        return engine;
+      })
+      .catch((err) => {
+        counterEnginePromise = null;
+        throw err;
+      });
+  }
+  return counterEnginePromise;
+}
 
 interface FilterGeneratorViewProps {
   lang: Language;
@@ -87,6 +127,23 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
   const [copiedMega, setCopiedMega] = useState<boolean>(false);
   const [filterStrategy, setFilterStrategy] = useState<'resistant' | 'max_dps'>('resistant');
   const [apiRaidBosses, setApiRaidBosses] = useState<string[]>([]);
+  const [counterEngine, setCounterEngine] = useState<LazyCounterEngine | null>(() => cachedCounterEngine);
+
+  // Lazy-load the heavy rankings/counter engine post-mount so /filter initial JS drops by ~7.26 MB
+  useEffect(() => {
+    if (counterEngine) return;
+    let isMounted = true;
+    loadCounterEngine()
+      .then((engine) => {
+        if (isMounted) setCounterEngine(engine);
+      })
+      .catch((err) => {
+        console.warn('FilterGeneratorView counter engine lazy-load failed:', err?.message || err);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [counterEngine]);
 
   // Fetch live active raid bosses directly via resilient apiFetch (with Cloud Run and CDN fallback)
   useEffect(() => {
@@ -99,7 +156,11 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
       .then(data => {
         if (isMounted && Array.isArray(data)) {
           const sortedData = sortRaidBossesDescending(data);
-          syncRaidDataToNativeOverlay(sortedData, lang).catch(() => {});
+          if (typeof window !== 'undefined' && Boolean((window as any).Capacitor)) {
+            import('../utils/overlaySyncHelper')
+              .then(({ syncRaidDataToNativeOverlay }) => syncRaidDataToNativeOverlay(sortedData, lang))
+              .catch(() => {});
+          }
           const fetchedNames: string[] = [];
           sortedData.forEach(item => {
             const nameStr = (item.name || '').toLowerCase();
@@ -235,13 +296,15 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
     const q = selectedBoss.toLowerCase().trim();
     
     const allKnownNames = new Set<string>();
-    pokemonRankings.forEach(p => allKnownNames.add(p.name.replace(/shadow|mega|primal/gi, '').trim()));
+    if (counterEngine) {
+      counterEngine.knownRankingNames.forEach(name => allKnownNames.add(name));
+    }
     currentRaidBosses.forEach(b => allKnownNames.add(b));
 
     return Array.from(allKnownNames)
       .filter(name => name.toLowerCase().includes(q))
       .slice(0, 10);
-  }, [selectedBoss, currentRaidBosses]);
+  }, [selectedBoss, currentRaidBosses, counterEngine]);
 
   const [tierMode, setTierMode] = useState<'universal' | 'budget' | 'weather'>('universal');
   const [excludeFrustration, setExcludeFrustration] = useState<boolean>(true);
@@ -250,7 +313,8 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
 
   // Detailed Top Counters algorithm dynamically recalculating based on ALL active filter options
   const topCountersDetailed = useMemo(() => {
-    return getFilteredCountersForBoss(selectedBoss, {
+    if (!counterEngine) return [];
+    return counterEngine.getFilteredCountersForBoss(selectedBoss, {
       tierMode,
       filterStrategy,
       dualMoves,
@@ -258,14 +322,11 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
       ivFilter,
       limit: 12
     });
-  }, [selectedBoss, tierMode, filterStrategy, dualMoves, excludeFrustration, ivFilter]);
-
-  const counterTypes = useMemo(() => {
-    return getCounterTypesForName(selectedBoss);
-  }, [selectedBoss]);
+  }, [counterEngine, selectedBoss, tierMode, filterStrategy, dualMoves, excludeFrustration, ivFilter]);
 
   const searchFilterString = useMemo(() => {
-    return generateRaidSearchString(selectedBoss, {
+    if (!counterEngine) return '';
+    return counterEngine.generateRaidSearchString(selectedBoss, {
       tierMode,
       includeFrustrationExclusion: excludeFrustration,
       dualMoveCheck: dualMoves,
@@ -274,7 +335,7 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
       weatherBoosted: tierMode === 'weather',
       maxCountersCount: tierMode === 'universal' ? 25 : 16
     });
-  }, [selectedBoss, tierMode, excludeFrustration, dualMoves, ivFilter, filterStrategy]);
+  }, [counterEngine, selectedBoss, tierMode, excludeFrustration, dualMoves, ivFilter, filterStrategy]);
 
   const handleCopyRaid = () => {
     if (!searchFilterString) return;

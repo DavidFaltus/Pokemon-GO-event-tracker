@@ -2,8 +2,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { EventData } from '@/components/EventCard';
 
+let cachedLocalEvents: EventData[] | null = null;
 let cachedFallbackDetailsMap: Record<string, any> | null | undefined;
 let cachedBackendDetailsMap: Record<string, any> | null | undefined;
+const cachedPerEventDetailsMap = new Map<string, any | null>();
+
+/**
+ * Clears all module-level in-memory caches (useful in unit tests or forced reloads).
+ */
+export function clearServerEventLoaderCache(): void {
+  cachedLocalEvents = null;
+  cachedFallbackDetailsMap = undefined;
+  cachedBackendDetailsMap = undefined;
+  cachedPerEventDetailsMap.clear();
+}
 
 function readJsonFromCandidates(candidates: string[]): any {
   for (const filePath of candidates) {
@@ -43,6 +55,10 @@ function frontendPublicCandidates(relPath: string): string[] {
  * Deduplicates by eventID while preserving fresher entries first.
  */
 export function getLocalCachedEvents(): EventData[] {
+  if (cachedLocalEvents !== null) {
+    return cachedLocalEvents;
+  }
+
   const sources = [
     readJsonFromCandidates(backendFileCandidates(path.join('.cache', 'events_list.json'))),
     readJsonFromCandidates(backendFileCandidates(path.join('.cache', 'events_list_cache.json'))),
@@ -66,6 +82,7 @@ export function getLocalCachedEvents(): EventData[] {
     }
   }
 
+  cachedLocalEvents = combined;
   return combined;
 }
 
@@ -79,12 +96,18 @@ export function getLocalCachedEvents(): EventData[] {
 export function getLocalCachedEventDetails(slug: string): any | null {
   if (!slug) return null;
 
+  if (cachedPerEventDetailsMap.has(slug)) {
+    return cachedPerEventDetailsMap.get(slug) ?? null;
+  }
+
   // 1. Per-event detail cache file
   const perFile = readJsonFromCandidates(
     backendFileCandidates(path.join('.cache', `details_${slug}.json`))
   );
   if (perFile) {
-    return perFile.details || perFile;
+    const resolved = perFile.details || perFile;
+    cachedPerEventDetailsMap.set(slug, resolved);
+    return resolved;
   }
 
   // 2. Static fallback event-details.json snapshot (Record<string, SpecialEventDetails>)
@@ -95,7 +118,9 @@ export function getLocalCachedEventDetails(slug: string): any | null {
   }
   if (cachedFallbackDetailsMap && cachedFallbackDetailsMap[slug]) {
     const entry = cachedFallbackDetailsMap[slug];
-    return entry.details || entry;
+    const resolved = entry.details || entry;
+    cachedPerEventDetailsMap.set(slug, resolved);
+    return resolved;
   }
 
   // 3. Combined backend event_details_cache.json (.cache/ first, then legacy root)
@@ -106,9 +131,12 @@ export function getLocalCachedEventDetails(slug: string): any | null {
   }
   if (cachedBackendDetailsMap && cachedBackendDetailsMap[slug]) {
     const entry = cachedBackendDetailsMap[slug];
-    return entry.details || entry;
+    const resolved = entry.details || entry;
+    cachedPerEventDetailsMap.set(slug, resolved);
+    return resolved;
   }
 
+  cachedPerEventDetailsMap.set(slug, null);
   return null;
 }
 

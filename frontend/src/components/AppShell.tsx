@@ -8,7 +8,7 @@ import { PokeballLogo } from './PokeballLogo';
 import { Footer } from './Footer';
 import { LegalModals, type LegalModalType } from './LegalModals';
 import { Calendar, Swords, Shield, Clock, Egg, Sparkles, Trophy, Filter, Settings, BookOpen, Download, Users, ScrollText, Zap, X, Search, ChevronRight, Sun, Moon, Gamepad2 } from 'lucide-react';
-import { apiFetch } from '../config';
+import { fetchSharedScraperStatus } from '../utils/scraperStatusStore';
 import { useTheme } from '../context/ThemeContext';
 import { hydrateArtworkOverrides } from '../utils/costumeOverridesLoader';
 import { safeStorage } from '../utils/safeStorage';
@@ -41,16 +41,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children, lang }) => {
     }
   }, [lang]);
 
-  // Fetch status from API & hydrate public costume/icon overrides (non-blocking)
+  // Fetch status from API & hydrate public costume/icon overrides (non-blocking, deduplicated)
   useEffect(() => {
-    const fetchStatus = async () => {
-      try {
-        const res = await apiFetch('/api/scraper/status');
-        if (res.ok) setScraperStatus(await res.json());
-      } catch {}
-    };
-    fetchStatus();
+    let active = true;
+    void fetchSharedScraperStatus().then((data) => {
+      if (active && data) {
+        setScraperStatus(data);
+      }
+    });
     void hydrateArtworkOverrides();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Determine current active section from pathname

@@ -1,7 +1,7 @@
 'use client';
 
 import './index.css';
-import { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useNotifications } from './hooks/useNotifications';
 import { EventCard } from './components/EventCard';
@@ -12,7 +12,8 @@ import { translations } from './data/translations';
 import type { Language } from './data/translations';
 import { apiFetch } from './config';
 import { AdContainer } from './components/AdContainer';
-import { setPokemonIconOverrides } from './utils/imageResolver';
+import { hydrateArtworkOverrides } from './utils/costumeOverridesLoader';
+import { fetchSharedScraperStatus } from './utils/scraperStatusStore';
 import { trackGAEvent } from './utils/analytics';
 import { useAppNavigate } from './hooks/useAppNavigate';
 import { Calendar, Swords, Shield, Settings, Play, Clock, Egg, Sparkles, Trophy, Filter, LayoutList, BookOpen } from 'lucide-react';
@@ -608,26 +609,49 @@ function App({
     changeTab('filter');
   };
 
-  const [visibleEvents, setVisibleEvents] = useState<VisibleEventsPreference>(() => {
-    const defaults = {
-      communityDays: true,
-      spotlightHours: true,
-      raidHours: true,
-      raidBattles: true,
-      rocketTakeovers: true,
-      goBattleLeague: true,
-      hatchDays: true,
-      researchDays: true,
-      showcases: true,
-      maxMondays: true,
-      majorEvents: true,
-    };
-    return defaults;
-  });
+  const DEFAULT_VISIBLE_EVENTS: VisibleEventsPreference = useMemo(() => ({
+    communityDays: true,
+    spotlightHours: true,
+    raidHours: true,
+    raidBattles: true,
+    rocketTakeovers: true,
+    goBattleLeague: true,
+    hatchDays: true,
+    researchDays: true,
+    showcases: true,
+    maxMondays: true,
+    majorEvents: true,
+  }), []);
+
+  const [visibleEvents, setVisibleEvents] = useState<VisibleEventsPreference>(DEFAULT_VISIBLE_EVENTS);
+  const [hasHydratedVisibleEvents, setHasHydratedVisibleEvents] = useState(false);
+
+  // Hydrate saved visible-event preferences post-mount (merging with defaults) before enabling persistence
+  useEffect(() => {
+    const raw = safeLocalStorage.getItem('pogo_tracker_visible_events');
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const merged: VisibleEventsPreference = { ...DEFAULT_VISIBLE_EVENTS };
+          (Object.keys(DEFAULT_VISIBLE_EVENTS) as Array<keyof VisibleEventsPreference>).forEach((key) => {
+            if (typeof parsed[key] === 'boolean') {
+              merged[key] = parsed[key];
+            }
+          });
+          setVisibleEvents(merged);
+        }
+      } catch {
+        // Ignore malformed preference JSON and keep defaults
+      }
+    }
+    setHasHydratedVisibleEvents(true);
+  }, [DEFAULT_VISIBLE_EVENTS]);
 
   useEffect(() => {
+    if (!hasHydratedVisibleEvents) return;
     safeLocalStorage.setItem('pogo_tracker_visible_events', JSON.stringify(visibleEvents));
-  }, [visibleEvents]);
+  }, [visibleEvents, hasHydratedVisibleEvents]);
 
   // Reactively track calendar filters and settings in Google Analytics
   useEffect(() => {
@@ -688,23 +712,24 @@ function App({
   const notificationsHook = useNotifications();
   const { triggerNotification, notifyNewEvents, addInAppNotification } = notificationsHook;
 
-  // Poll scraper status every 5 minutes to show last update time
+  // Poll scraper status every 5 minutes to show last update time (deduplicated with AppShell on mount)
   useEffect(() => {
-    const fetchScraperStatus = async () => {
-      try {
-        const res = await apiFetch('/api/scraper/status');
-        if (res.ok) {
-          const data = await res.json();
-          setScraperStatus(data);
-        }
-      } catch {
-        // Silently ignore — backend may be unavailable
+    let active = true;
+    const fetchScraperStatus = async (force = false) => {
+      const data = await fetchSharedScraperStatus({ force });
+      if (active && data) {
+        setScraperStatus(data);
       }
     };
 
-    fetchScraperStatus(); // Fetch immediately on mount
-    const interval = setInterval(fetchScraperStatus, 5 * 60 * 1000); // Then every 5 minutes
-    return () => clearInterval(interval);
+    void fetchScraperStatus(false); // Share initial mount request with AppShell
+    const interval = setInterval(() => {
+      void fetchScraperStatus(true);
+    }, 5 * 60 * 1000); // Then refresh every 5 minutes
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, []);
 
   const t = translations[lang] ?? translations['en'];
@@ -755,6 +780,9 @@ function App({
     });
   }, [events, timezone]);
 
+  const langRef = useRef<Language>(lang);
+  langRef.current = lang;
+
   // Load cached events on startup (Offline-First) and fetch updates from PoGo Events API
   useEffect(() => {
     let cancelled = false;
@@ -790,7 +818,7 @@ function App({
 
         // Fire batched notification via the hook (handles native + in-app)
         if (newEvents.length > 0) {
-          notifyNewEvents(newEvents, lang);
+          notifyNewEvents(newEvents, langRef.current);
         }
 
         // Update seen list to full fresh list
@@ -798,12 +826,8 @@ function App({
         safeLocalStorage.setItem('pogo_tracker_seen_event_ids', JSON.stringify(updatedIds));
       };
 
-      apiFetch('/api/pokemon-icons')
-        .then(res => (res.ok ? res.json() : null))
-        .then(data => {
-          if (!cancelled && data && data.overrides) setPokemonIconOverrides(data.overrides);
-        })
-        .catch(() => {});
+      // Deduplicated across AppShell & App via hydrateArtworkOverrides()
+      void hydrateArtworkOverrides();
 
       // 1. Try to read from versioned localStorage cache (instant paint, then validate against backend scraper status)
       const EVENTS_CACHE_KEY = 'pogo_events_cache_v2';
@@ -829,19 +853,13 @@ function App({
             // Check if cache is fresh (< 15 min) AND backend hasn't run a newer scrape
             const ageMinutes = (Date.now() - cacheTimeMs) / (1000 * 60);
             if (cacheTimeMs > 0 && ageMinutes < 15) {
-              try {
-                const statusRes = await apiFetch('/api/scraper/status');
-                if (cancelled) return;
-                if (statusRes.ok) {
-                  const statusData = await statusRes.json();
-                  if (cancelled) return;
-                  const lastScrapedMs = statusData?.lastScrapedAt ? Date.parse(statusData.lastScrapedAt) : 0;
-                  if (!lastScrapedMs || lastScrapedMs <= cacheTimeMs) {
-                    isCacheValid = true;
-                  }
+              const statusData = await fetchSharedScraperStatus();
+              if (cancelled) return;
+              if (statusData) {
+                const lastScrapedMs = statusData.lastScrapedAt ? Date.parse(statusData.lastScrapedAt) : 0;
+                if (!lastScrapedMs || lastScrapedMs <= cacheTimeMs) {
+                  isCacheValid = true;
                 }
-              } catch {
-                // If status check fails, fall through to normal fetch
               }
             }
           }
@@ -893,7 +911,7 @@ function App({
     return () => {
       cancelled = true;
     };
-  }, [lang]);
+  }, []);
 
   // Listen for admin events update signal to re-fetch fresh events list
   useEffect(() => {

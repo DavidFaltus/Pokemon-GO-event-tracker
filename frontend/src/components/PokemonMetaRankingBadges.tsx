@@ -3,7 +3,6 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import type { Language } from '../data/translations';
-import metaIndexData from '../data/pokedexMetaIndex.json';
 import { TYPE_COLORS } from '../utils/typeBadgeHelper';
 import { TypeIcon } from './icons/TypeIcons';
 import { useTheme } from '../context/ThemeContext';
@@ -64,8 +63,6 @@ export interface PokemonMetaEntry {
   maxBattle?: PokemonMetaMaxBattle | null;
 }
 
-const META_INDEX = metaIndexData as Record<string, PokemonMetaEntry>;
-
 interface BadgeItem {
   id: string;
   category: 'pvp' | 'pve' | 'max';
@@ -83,12 +80,12 @@ interface PokemonMetaRankingBadgesProps {
   lang: Language;
   maxItems?: number;
   className?: string;
-  meta?: PokemonMetaEntry;
+  meta?: PokemonMetaEntry | null;
   size?: 'sm' | 'md';
 }
 
 export const PokemonMetaRankingBadges: React.FC<PokemonMetaRankingBadgesProps> = ({
-  slug,
+  slug: _slug,
   lang,
   maxItems = 8,
   className = '',
@@ -98,7 +95,7 @@ export const PokemonMetaRankingBadges: React.FC<PokemonMetaRankingBadgesProps> =
   const router = useRouter();
   const { theme } = useTheme();
   const isLight = theme === 'light';
-  const entry = explicitMeta || META_INDEX[slug.toLowerCase().trim()];
+  const entry = explicitMeta || null;
 
   if (!entry) return null;
 

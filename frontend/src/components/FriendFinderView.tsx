@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import QRCode from 'qrcode';
 import { translations, type Language } from '../data/translations';
 import { apiFetch } from '../config';
 import { trackCopyCode, trackFriendCodePublish } from '../utils/analytics';
@@ -158,15 +157,19 @@ export const FriendFinderView: React.FC<FriendFinderViewProps> = ({ lang }) => {
     }
     let cancelled = false;
     const digits = showQrModal.trainerCode.replace(/\s/g, '');
-    QRCode.toDataURL(digits, {
-      width: 240,
-      margin: 2,
-      color: {
-        dark: '#0f1015',
-        light: '#ffffff',
-      },
-      errorCorrectionLevel: 'M',
-    })
+    import('qrcode')
+      .then((mod) => {
+        const QRCode = mod.default || mod;
+        return QRCode.toDataURL(digits, {
+          width: 240,
+          margin: 2,
+          color: {
+            dark: '#0f1015',
+            light: '#ffffff',
+          },
+          errorCorrectionLevel: 'M',
+        });
+      })
       .then((url) => {
         if (!cancelled) setQrDataUrl(url);
       })

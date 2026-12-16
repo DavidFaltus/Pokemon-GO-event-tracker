@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import QRCode from 'qrcode';
 import {
   Lock,
   User,
@@ -488,6 +487,8 @@ export const ContestAdminView: React.FC = () => {
     let cancelled = false;
     (async () => {
       try {
+        const qrMod = await import('qrcode');
+        const QRCode = qrMod.default || qrMod;
         const [png, svg] = await Promise.all([
           QRCode.toDataURL(effectiveQrUrl, {
             width: 1024,

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import './RaidView.css';
 import { translations } from '../data/translations';
 import type { Language } from '../data/translations';
@@ -15,7 +16,10 @@ import { getPokemonHubRating, getEvolutionInfo } from '../data/hubRatings';
 import { findRaidCounters, raidCountersDb } from '../data/raidCounters';
 import { resolveImage, handlePokemonImageError, MEGA_ICON_URL, PRIMAL_ICON_URL, handleMegaIconError, handlePrimalIconError } from '../utils/imageResolver';
 import { ShadowIcon } from './icons/StatusIcons';
-import { DirectRaidFilterBox } from './DirectRaidFilterBox';
+const DirectRaidFilterBox = dynamic(
+  () => import('./DirectRaidFilterBox').then((m) => ({ default: m.DirectRaidFilterBox })),
+  { ssr: false }
+);
 import { RaidDifficultyBox } from './RaidDifficultyBox';
 import { detectUserRegion, isPokemonInUserRegion } from '../utils/regionalHelper';
 import {
@@ -650,14 +654,23 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
     fetchRaids();
     fetchMaxBattles();
 
+    const FOCUS_REFRESH_COOLDOWN_MS = 60 * 1000;
+    let lastFocusFetchAt = Date.now();
+
     const handleFocus = () => {
-      setClientNowMs(Date.now());
+      const now = Date.now();
+      setClientNowMs(now);
+      if (now - lastFocusFetchAt < FOCUS_REFRESH_COOLDOWN_MS) {
+        return;
+      }
+      lastFocusFetchAt = now;
       fetchRaids(true);
       fetchMaxBattles(true);
     };
     window.addEventListener('focus', handleFocus);
 
     const interval = setInterval(() => {
+      lastFocusFetchAt = Date.now();
       fetchRaids(true);
       fetchMaxBattles(true);
     }, 10 * 60 * 1000);
@@ -668,7 +681,7 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
       clearInterval(interval);
       clearInterval(liveClockInterval);
     };
-  }, [lang, initialExpandedBoss, initialResolvedBosses]);
+  }, [initialExpandedBoss, initialResolvedBosses]);
 
   const getTierLabel = (tier: RaidTier | string) => {
     switch (tier) {

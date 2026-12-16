@@ -9,7 +9,7 @@ import {
 import { getPokedexDescription } from '@/data/pokedexDescriptions';
 import { getPokemonName } from '@/utils/pokemonTranslator';
 import { buildAlternates, safeJsonLd } from '@/utils/seoHelper';
-import { generatePokedexEditorialAnalysis } from '@/utils/pokedexSeoHelper';
+import { buildPokedexDetailServerData } from '@/utils/pokedexServerData';
 import type { Language } from '@/data/translations';
 
 export const revalidate = 3600;
@@ -127,7 +127,8 @@ export default async function PokedexDetailPage({ params }: PokedexDetailPagePro
     notFound();
   }
 
-  const editorial = generatePokedexEditorialAnalysis(entry, validLang);
+  const serverData = buildPokedexDetailServerData(entry, validLang);
+  const editorial = serverData.editorialReport;
   const description = getPokedexDescription(entry.dexId, validLang);
 
   const jsonLd = {
@@ -167,7 +168,12 @@ export default async function PokedexDetailPage({ params }: PokedexDetailPagePro
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <PokedexDetailView entry={entry} lang={validLang} description={description} />
+      <PokedexDetailView
+        entry={entry}
+        lang={validLang}
+        description={description}
+        serverData={serverData}
+      />
     </>
   );
 }

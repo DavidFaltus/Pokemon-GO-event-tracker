@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, RefObject } from 'react';
-import { toPng } from 'html-to-image';
 import {
   getFontEmbedCSS,
   disableTextClipping,
@@ -96,6 +95,7 @@ export function useInfographicExport(): UseInfographicExportResult {
       const w = Math.round(rect.width) || posterNode.offsetWidth || 480;
       const h = Math.round(w * 1.25);
 
+      const { toPng } = await import('html-to-image');
       const dataUrl = await toPng(posterNode, {
         cacheBust: false,
         skipFonts: !fontEmbedCSS,

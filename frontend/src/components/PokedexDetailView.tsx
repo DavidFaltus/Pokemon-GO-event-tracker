@@ -24,15 +24,15 @@ import {
   BookOpen
 } from 'lucide-react';
 
-import {
-  POKEDEX_MAP,
-  type PokedexCatalogEntry,
-  type PokedexVariant,
-  type PokemonType
+import type {
+  PokedexCatalogEntry,
+  PokedexVariant,
+  PokemonType
 } from '../data/pokedexCatalog';
 import type { PokedexDescriptionEntry } from '../types/pokedexDescription';
+import type { PokedexDetailServerData } from '../utils/pokedexServerData';
 import { translations, type Language } from '../data/translations';
-import { getPokemonName, getStatusTagName } from '../utils/pokemonTranslator';
+import { getPokemonName } from '../utils/pokemonTranslator';
 import {
   getHomeSpriteUrl,
   getDefaultSpriteUrl,
@@ -41,12 +41,32 @@ import {
 import { getLocalizedCostumeBadge, resolveCostumeVisual } from '../utils/costumeVisualResolver';
 import { safeStorage } from '../utils/safeStorage';
 import { PokemonCostumeArtwork } from './PokemonCostumeArtwork';
-import { UnifiedTypeBadge, TYPE_COLORS } from '../utils/typeBadgeHelper';
-import { TYPE_CHART, getTopCountersForPokemon } from '../utils/pokemonCountersHelper';
-import { pokemonRankings, type PokemonRankData } from '../data/pokemonRankings';
-import { analyzeGreatLeague, analyzeUltraLeague, generatePokedexEditorialAnalysis } from '../utils/pokedexSeoHelper';
+import { UnifiedTypeBadge } from '../utils/typeBadgeHelper';
 import { PokemonMetaRankingBadges } from './PokemonMetaRankingBadges';
 import './PokedexDetailView.css';
+
+// Lightweight inline Pokémon GO type effectiveness matrix so variant switching
+// stays 100% reactive without importing pokemonCountersHelper / pokemonRankings.json (7.26 MB).
+const POKEMON_TYPE_CHART: Record<string, Record<string, number>> = {
+  Normal:   { Rock: 0.625, Ghost: 0.39, Steel: 0.625 },
+  Fire:     { Fire: 0.625, Water: 0.625, Grass: 1.6, Ice: 1.6, Bug: 1.6, Rock: 0.625, Dragon: 0.625, Steel: 1.6 },
+  Water:    { Fire: 1.6, Water: 0.625, Grass: 0.625, Ground: 1.6, Rock: 1.6, Dragon: 0.625 },
+  Grass:    { Fire: 0.625, Water: 1.6, Grass: 0.625, Poison: 0.625, Ground: 1.6, Flying: 0.625, Bug: 0.625, Rock: 1.6, Dragon: 0.625, Steel: 0.625 },
+  Electric: { Water: 1.6, Grass: 0.625, Electric: 0.625, Ground: 0.39, Flying: 1.6, Dragon: 0.625 },
+  Ice:      { Fire: 0.625, Water: 0.625, Grass: 1.6, Ice: 0.625, Ground: 1.6, Flying: 1.6, Dragon: 1.6, Steel: 0.625 },
+  Fighting: { Normal: 1.6, Ice: 1.6, Poison: 0.625, Flying: 0.625, Psychic: 0.625, Bug: 0.625, Rock: 1.6, Ghost: 0.39, Dark: 1.6, Steel: 1.6, Fairy: 0.625 },
+  Poison:   { Grass: 1.6, Poison: 0.625, Ground: 0.625, Rock: 0.625, Ghost: 0.625, Steel: 0.39, Fairy: 1.6 },
+  Ground:   { Fire: 1.6, Electric: 1.6, Grass: 0.625, Poison: 1.6, Flying: 0.39, Bug: 0.625, Rock: 1.6, Steel: 1.6 },
+  Flying:   { Grass: 1.6, Electric: 0.625, Fighting: 1.6, Bug: 1.6, Rock: 0.625, Steel: 0.625 },
+  Psychic:  { Fighting: 1.6, Poison: 1.6, Psychic: 0.625, Dark: 0.39, Steel: 0.625 },
+  Bug:      { Fire: 0.625, Grass: 1.6, Fighting: 0.625, Poison: 0.625, Flying: 0.625, Psychic: 1.6, Ghost: 0.625, Dark: 1.6, Steel: 0.625, Fairy: 0.625 },
+  Rock:     { Fire: 1.6, Ice: 1.6, Fighting: 0.625, Ground: 0.625, Flying: 1.6, Bug: 1.6, Steel: 0.625 },
+  Ghost:    { Normal: 0.39, Psychic: 1.6, Ghost: 1.6, Dark: 0.625 },
+  Dragon:   { Dragon: 1.6, Steel: 0.625, Fairy: 0.39 },
+  Dark:     { Fighting: 0.625, Psychic: 1.6, Ghost: 1.6, Dark: 0.625, Fairy: 0.625 },
+  Steel:    { Fire: 0.625, Water: 0.625, Electric: 0.625, Ice: 1.6, Rock: 1.6, Steel: 0.625, Fairy: 1.6 },
+  Fairy:    { Fire: 0.625, Fighting: 1.6, Poison: 0.625, Dragon: 1.6, Dark: 1.6, Steel: 0.625 }
+};
 
 const GENERATION_NAMES: Record<number, { cs: string; en: string; ja: string; ru: string; region: string }> = {
   1: { cs: 'Gen 1: Kanto', en: 'Gen 1: Kanto', ja: '第1世代: カントー', ru: 'Ген 1: Канто', region: 'Kanto' },
@@ -70,9 +90,15 @@ interface PokedexDetailViewProps {
   entry: PokedexCatalogEntry;
   lang: Language;
   description?: PokedexDescriptionEntry | null;
+  serverData?: PokedexDetailServerData;
 }
 
-export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lang, description }) => {
+export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({
+  entry,
+  lang,
+  description,
+  serverData,
+}) => {
   const t = translations[lang] || translations.en;
 
   const [activeVariantId, setActiveVariantId] = useState<string | null>(null);
@@ -140,13 +166,13 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
     return { text: description.text, source: description.source };
   }, [description, activeVariant]);
 
-  // Prev & Next Pokémon
-  const prevEntry = POKEDEX_MAP[entry.dexId - 1] || null;
-  const nextEntry = POKEDEX_MAP[entry.dexId + 1] || null;
+  // Prev & Next Pokémon (precomputed on server)
+  const prevEntry = serverData?.prevEntry || null;
+  const nextEntry = serverData?.nextEntry || null;
 
   // Localized Name Formatter
   const getPokeTitle = useCallback(
-    (poke: PokedexCatalogEntry, variant?: PokedexVariant | null) => {
+    (poke: Pick<PokedexCatalogEntry, 'names'>, variant?: PokedexVariant | null) => {
       if (variant) {
         if (lang === 'ja') return variant.name.ja;
         if (lang === 'cs' && variant.name.cs) return variant.name.cs;
@@ -182,7 +208,7 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
   }, [activeVariant]);
 
   const handleImageError = useCallback(
-    (e: React.SyntheticEvent<HTMLImageElement, Event>, poke: PokedexCatalogEntry, shiny = false) => {
+    (e: React.SyntheticEvent<HTMLImageElement, Event>, poke: { dexId: number }, shiny = false) => {
       const target = e.currentTarget;
       const currentSrc = target.src;
 
@@ -209,7 +235,7 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
     ALL_TYPES.forEach((atkType) => {
       let mult = 1.0;
       currentTypes.forEach((defType) => {
-        const attackMap = TYPE_CHART[atkType];
+        const attackMap = POKEMON_TYPE_CHART[atkType];
         if (attackMap && attackMap[defType] !== undefined) {
           mult *= attackMap[defType];
         }
@@ -230,39 +256,14 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
     return { weaknesses: weak, resistances: res };
   }, [currentTypes]);
 
-  // Evolution Chain Nodes
-  const familyNodes = useMemo(() => {
-    return entry.evolutionChainIds
-      .map((id) => POKEDEX_MAP[id])
-      .filter(Boolean);
-  }, [entry.evolutionChainIds]);
-
-  // Cross-reference with pokemonRankings
-  const rankMatch = useMemo(() => {
-    return (
-      pokemonRankings.find((p) => p.pokedexId === entry.dexId && !p.isShadow && !p.isMega && !p.isPrimal) ||
-      pokemonRankings.find((p) => p.pokedexId === entry.dexId) ||
-      null
-    );
-  }, [entry.dexId]);
-
-  const pvpGreatLeague = useMemo(() => {
-    if (!rankMatch) return null;
-    return analyzeGreatLeague(rankMatch);
-  }, [rankMatch]);
-
-  const pvpUltraLeague = useMemo(() => {
-    if (!rankMatch) return null;
-    return analyzeUltraLeague(rankMatch);
-  }, [rankMatch]);
-
-  const topCounters = useMemo(() => {
-    if (!rankMatch) return [];
-    return getTopCountersForPokemon(rankMatch, pokemonRankings).slice(0, 6);
-  }, [rankMatch]);
-
+  // Precomputed server data (evolution family, meta badges, PvP, counters, editorial)
+  const familyNodes = serverData?.familyNodes || [];
+  const metaEntry = serverData?.metaEntry || null;
+  const pvpGreatLeague = serverData?.pvpGreatLeague || null;
+  const pvpUltraLeague = serverData?.pvpUltraLeague || null;
+  const topCounters = serverData?.topCounters || [];
   const totalBaseStats = currentStats.attack + currentStats.defense + currentStats.stamina;
-  const editorialReport = useMemo(() => generatePokedexEditorialAnalysis(entry, lang), [entry, lang]);
+  const editorialReport = serverData?.editorialReport || { paragraphs: [], faqs: [] };
 
   return (
     <div className="pokedex-detail-container">
@@ -394,6 +395,7 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
             <PokemonMetaRankingBadges
               slug={entry.slug}
               lang={lang}
+              meta={metaEntry}
               size="md"
               className="pokedex-title-meta-badges"
               maxItems={8}
@@ -788,7 +790,7 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
           )}
 
           {/* PvP GO Battle League Viability */}
-          {rankMatch && (pvpGreatLeague || pvpUltraLeague) && (
+          {(pvpGreatLeague || pvpUltraLeague) && (
             <section className="pokedex-detail-card" aria-label="PvP Viability">
               <h2 className="pokedex-detail-card-title">
                 <Trophy size={18} style={{ color: '#facc15' }} />
@@ -848,31 +850,26 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({ entry, lan
               </h2>
 
               <div className="pokedex-counters-mini-grid">
-                {topCounters.map((c) => {
-                  const poke = c.pokemon;
-                  const counterEntry = POKEDEX_MAP[poke.pokedexId];
-                  const counterSlug = counterEntry?.slug || poke.pokedexId.toString();
-                  return (
-                    <Link
-                      key={poke.name}
-                      href={`/${lang}/pokedex/${counterSlug}${shinyQuery}`}
-                      className="pokedex-counter-mini-card"
-                    >
-                      <img
-                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${poke.pokedexId}.png`}
-                        alt={poke.name}
-                        className="counter-img"
-                        onError={(e) => handleImageError(e, { dexId: poke.pokedexId } as any, false)}
-                      />
-                      <div className="counter-info">
-                        <span className="counter-name">{getPokemonName(poke.name, lang)}</span>
-                        <span className="counter-moves">
-                          {poke.bestFastMove.name} / {poke.bestChargedMove.name}
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })}
+                {topCounters.map((counter) => (
+                  <Link
+                    key={counter.name}
+                    href={`/${lang}/pokedex/${counter.slug}${shinyQuery}`}
+                    className="pokedex-counter-mini-card"
+                  >
+                    <img
+                      src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${counter.pokedexId}.png`}
+                      alt={counter.name}
+                      className="counter-img"
+                      onError={(e) => handleImageError(e, { dexId: counter.pokedexId }, false)}
+                    />
+                    <div className="counter-info">
+                      <span className="counter-name">{getPokemonName(counter.name, lang)}</span>
+                      <span className="counter-moves">
+                        {counter.bestFastMoveName} / {counter.bestChargedMoveName}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </section>
           )}

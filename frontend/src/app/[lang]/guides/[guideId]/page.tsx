@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { GuidesView } from '@/components/GuidesView';
@@ -8,21 +9,37 @@ import { API_BASE_URL } from '@/config';
 
 export const revalidate = 3600;
 
-async function getGuide(guideId: string): Promise<GuideArticle | undefined> {
-  const localMatch = GUIDES_DATA.find((g) => g.slug === guideId);
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/guides/${guideId}`, { next: { revalidate: 300 } });
-    if (res.ok) {
-      const remote = await res.json();
-      if (remote && remote.slug) {
-        return localMatch ? { ...remote, ...localMatch } : remote;
-      }
-    }
-  } catch {
-    // fallback to local
+const isProductionBuild = process.env.NEXT_PHASE === 'phase-production-build';
+const buildGuideCache = new Map<string, Promise<GuideArticle | undefined>>();
+
+const getGuide = cache(async function getGuide(guideId: string): Promise<GuideArticle | undefined> {
+  if (isProductionBuild) {
+    const cached = buildGuideCache.get(guideId);
+    if (cached) return cached;
   }
-  return localMatch;
-}
+
+  const run = (async (): Promise<GuideArticle | undefined> => {
+    const localMatch = GUIDES_DATA.find((g) => g.slug === guideId);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/guides/${guideId}`, { next: { revalidate: 300 } });
+      if (res.ok) {
+        const remote = await res.json();
+        if (remote && remote.slug) {
+          return localMatch ? { ...remote, ...localMatch } : remote;
+        }
+      }
+    } catch {
+      // fallback to local
+    }
+    return localMatch;
+  })();
+
+  if (isProductionBuild) {
+    buildGuideCache.set(guideId, run);
+  }
+
+  return run;
+});
 
 export async function generateStaticParams() {
   const languages: Language[] = ['cs', 'en', 'ja', 'ru'];

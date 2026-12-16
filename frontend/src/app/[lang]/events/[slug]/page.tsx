@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -322,60 +323,96 @@ interface EventPageProps {
   }>;
 }
 
-async function fetchEventsAndDetail(
+const isProductionBuild = process.env.NEXT_PHASE === 'phase-production-build';
+let buildAllEventsPromise: Promise<EventData[]> | null = null;
+const buildSlugDetailCache = new Map<
+  string,
+  Promise<{ event: EventData | null; rawDetails: any; allEvents: EventData[] }>
+>();
+
+async function fetchRemoteEventsList(): Promise<EventData[]> {
+  const load = async (): Promise<EventData[]> => {
+    try {
+      const resAll = await apiFetch('/api/events', { next: { revalidate: 300 } });
+      if (resAll.ok) {
+        const data = await resAll.json();
+        return Array.isArray(data) ? data : data.events || [];
+      }
+    } catch {}
+    return [];
+  };
+
+  if (isProductionBuild) {
+    if (!buildAllEventsPromise) {
+      buildAllEventsPromise = load();
+    }
+    return buildAllEventsPromise;
+  }
+
+  return load();
+}
+
+const fetchEventsAndDetail = cache(async function fetchEventsAndDetail(
   slug: string
 ): Promise<{ event: EventData | null; rawDetails: any; allEvents: EventData[] }> {
-  const localEvents = getLocalCachedEvents();
-  const mergedMap = new Map<string, EventData>();
-  localEvents.forEach((e) => {
-    if (e.eventID) mergedMap.set(e.eventID, e);
-  });
+  if (isProductionBuild) {
+    const cached = buildSlugDetailCache.get(slug);
+    if (cached) return cached;
+  }
 
-  let detail: EventData | null = mergedMap.get(slug) || null;
-  let rawDetails: any = getLocalCachedEventDetails(slug);
+  const run = (async () => {
+    const localEvents = getLocalCachedEvents();
+    const mergedMap = new Map<string, EventData>();
+    localEvents.forEach((e) => {
+      if (e.eventID) mergedMap.set(e.eventID, e);
+    });
 
-  try {
-    const resAll = await apiFetch('/api/events', { next: { revalidate: 300 } });
-    if (resAll.ok) {
-      const data = await resAll.json();
-      const fetchedList: EventData[] = Array.isArray(data) ? data : data.events || [];
-      if (fetchedList.length > 0) {
-        fetchedList.forEach((e) => {
-          const id = e.eventID || (e as any).id;
-          if (id) {
-            mergedMap.set(id, mergeEventRecords(mergedMap.get(id), { ...e, eventID: id }));
-          }
-        });
-        detail = mergedMap.get(slug) || detail;
-      }
-    }
-  } catch {}
+    let detail: EventData | null = mergedMap.get(slug) || null;
+    let rawDetails: any = getLocalCachedEventDetails(slug);
 
-  if (!detail) {
-    try {
-      const res = await apiFetch(`/api/events/${encodeURIComponent(slug)}`, { next: { revalidate: 300 } });
-      if (res.ok) {
-        const data = await res.json();
-        const fetchedDetail = data.event || data;
-        if (fetchedDetail && (fetchedDetail.eventID || fetchedDetail.id)) {
-          detail = { ...fetchedDetail, eventID: fetchedDetail.eventID || fetchedDetail.id };
+    const fetchedList = await fetchRemoteEventsList();
+    if (fetchedList.length > 0) {
+      fetchedList.forEach((e) => {
+        const id = e.eventID || (e as any).id;
+        if (id) {
+          mergedMap.set(id, mergeEventRecords(mergedMap.get(id), { ...e, eventID: id }));
         }
-      }
-    } catch {}
+      });
+      detail = mergedMap.get(slug) || detail;
+    }
+
+    if (!detail) {
+      try {
+        const res = await apiFetch(`/api/events/${encodeURIComponent(slug)}`, { next: { revalidate: 300 } });
+        if (res.ok) {
+          const data = await res.json();
+          const fetchedDetail = data.event || data;
+          if (fetchedDetail && (fetchedDetail.eventID || fetchedDetail.id)) {
+            detail = { ...fetchedDetail, eventID: fetchedDetail.eventID || fetchedDetail.id };
+          }
+        }
+      } catch {}
+    }
+
+    if (!rawDetails) {
+      try {
+        const resDetails = await apiFetch(`/api/events/${encodeURIComponent(slug)}/details`, { next: { revalidate: 3600 } });
+        if (resDetails.ok) {
+          const dJson = await resDetails.json();
+          rawDetails = dJson.details || dJson;
+        }
+      } catch {}
+    }
+
+    return { event: detail, rawDetails, allEvents: Array.from(mergedMap.values()) };
+  })();
+
+  if (isProductionBuild) {
+    buildSlugDetailCache.set(slug, run);
   }
 
-  if (!rawDetails) {
-    try {
-      const resDetails = await apiFetch(`/api/events/${encodeURIComponent(slug)}/details`, { next: { revalidate: 3600 } });
-      if (resDetails.ok) {
-        const dJson = await resDetails.json();
-        rawDetails = dJson.details || dJson;
-      }
-    } catch {}
-  }
-
-  return { event: detail, rawDetails, allEvents: Array.from(mergedMap.values()) };
-}
+  return run;
+});
 
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   const { lang, slug } = await params;
