@@ -143,9 +143,9 @@ export const RaidDifficultyBox: React.FC<RaidDifficultyBoxProps> = ({
     badgeBorder = 'rgba(59, 130, 246, 0.3)';
     badgeColor = '#60a5fa';
   } else if (dt === 'trio') {
-    badgeBg = 'rgba(168, 85, 247, 0.15)';
-    badgeBorder = 'rgba(168, 85, 247, 0.3)';
-    badgeColor = '#c084fc';
+    badgeBg = 'var(--tint-blue-bg)';
+    badgeBorder = 'var(--tint-blue-border)';
+    badgeColor = 'var(--accent-color)';
   } else if (dt === 'hard-group') {
     badgeBg = 'rgba(239, 68, 68, 0.15)';
     badgeBorder = 'rgba(239, 68, 68, 0.3)';

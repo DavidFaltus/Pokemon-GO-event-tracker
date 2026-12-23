@@ -7,7 +7,7 @@
 }
 
 .rocket-header-card.guides-header {
-  background: var(--bg-card, rgba(22, 27, 44, 0.8));
+  background: var(--bg-card);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   border-radius: 16px;
   padding: 22px 24px;
@@ -28,7 +28,7 @@
   left: -20%;
   width: 140%;
   height: 200%;
-  background: radial-gradient(circle, rgba(170, 59, 255, 0.14) 0%, rgba(239, 68, 68, 0.05) 50%, transparent 80%);
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.14) 0%, rgba(239, 68, 68, 0.05) 50%, transparent 80%);
   pointer-events: none;
 }
 
@@ -41,7 +41,7 @@
 
 .rocket-tab-btn {
   flex: 1;
-  background-color: var(--bg-card, rgba(22, 27, 44, 0.8));
+  background-color: var(--bg-card);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   color: var(--text-muted, #cbd5e1);
   font-family: var(--font-sans);
@@ -59,17 +59,17 @@
 }
 
 .rocket-tab-btn:hover {
-  background-color: var(--bg-card-hover, #1e212b);
-  color: var(--text-primary, #f8fafc);
-  border-color: rgba(168, 85, 247, 0.35);
+  background-color: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: rgba(42, 117, 187, 0.35);
   transform: translateY(-1px);
 }
 
 .rocket-tab-btn.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
+  background: var(--pkm-active-gradient);
   color: #ffffff;
   border-color: transparent;
-  box-shadow: 0 0 12px rgba(170, 59, 255, 0.4);
+  box-shadow: 0 0 12px rgba(42, 117, 187, 0.4);
 }
 
 .rocket-tab-btn.giovanni-btn.active {
@@ -80,7 +80,7 @@
 }
 
 .rocket-content-card {
-  background-color: var(--bg-card, rgba(22, 27, 44, 0.8));
+  background-color: var(--bg-card);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   border-radius: 16px;
   padding: 20px;
@@ -114,7 +114,7 @@
 
 .member-avatar {
   font-size: 2.25rem;
-  background-color: rgba(6, 7, 9, 0.4);
+  background-color: rgba(15, 26, 43, 0.4);
   width: 54px;
   height: 54px;
   border-radius: 50%;
@@ -248,7 +248,7 @@
 
 .slot-item-card.boss {
   border-color: var(--rocket-purple);
-  background-color: rgba(168, 85, 247, 0.05);
+  background-color: rgba(42, 117, 187, 0.05);
 }
 
 /* V2 Slot Items with Pokemon images and types */
@@ -271,12 +271,12 @@
 
 .slot-item-card-v2.boss {
   border-color: var(--rocket-purple);
-  background-color: rgba(168, 85, 247, 0.06);
+  background-color: rgba(42, 117, 187, 0.06);
 }
 
 .slot-item-card-v2.boss:hover {
-  background-color: rgba(168, 85, 247, 0.12);
-  border-color: rgba(168, 85, 247, 0.4);
+  background-color: rgba(42, 117, 187, 0.12);
+  border-color: rgba(42, 117, 187, 0.4);
 }
 
 .slot-pokemon-img {
@@ -391,7 +391,7 @@
 }
 
 .grunt-card:hover {
-  border-color: rgba(168, 85, 247, 0.3);
+  border-color: rgba(42, 117, 187, 0.3);
 }
 
 .grunt-card-header {
@@ -502,7 +502,7 @@
 .shadow-pokemon-tag {
   font-size: 0.7rem;
   font-weight: 700;
-  background-color: rgba(6, 7, 9, 0.3);
+  background-color: rgba(15, 26, 43, 0.3);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
   padding: 3px 8px;
@@ -512,9 +512,9 @@
 .grunt-counter-tag {
   font-size: 0.68rem;
   font-weight: 750;
-  background-color: rgba(170, 59, 255, 0.1);
+  background-color: rgba(42, 117, 187, 0.1);
   color: var(--accent-color);
-  border: 1px solid rgba(170, 59, 255, 0.2);
+  border: 1px solid rgba(42, 117, 187, 0.2);
   padding: 2px 8px;
   border-radius: 8px;
 }
@@ -535,7 +535,7 @@
 .grunts-focus-section {
   background-color: var(--bg-card);
   border: 1px solid rgba(250, 204, 21, 0.25); /* Gold outline */
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.05) 0%, rgba(23, 25, 33, 0.4) 100%);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.05) 0%, rgba(24, 37, 61, 0.4) 100%);
   border-radius: 16px;
   padding: 18px;
   margin-bottom: 8px;
@@ -752,11 +752,11 @@
 }
 
 .counter-level-col li.counter-item-card {
-  background-color: var(--bg-card, rgba(22, 27, 44, 0.8));
+  background-color: var(--bg-card);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   padding: 10px 8px;
   border-radius: 10px;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -768,8 +768,8 @@
 }
 
 .counter-level-col li.counter-item-card:hover {
-  background-color: var(--bg-card-hover, #1e212b);
-  border-color: rgba(168, 85, 247, 0.4);
+  background-color: var(--bg-card-hover);
+  border-color: rgba(42, 117, 187, 0.4);
   transform: translateY(-2px);
 }
 
@@ -796,7 +796,7 @@
 .counter-pokemon-name {
   font-weight: 750;
   font-size: 0.82rem;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   line-height: 1.2;
 }
 
@@ -836,7 +836,7 @@ body.light-mode .counter-level-col,
 body.light-mode li.counter-item-card {
   background-color: #ffffff !important;
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: #CBD7EA !important;
   color: #0f172a !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
 }
@@ -851,11 +851,11 @@ body.light-mode .slot-pokemon-name {
 
 body.light-mode .rocket-tab-btn {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   color: #334155 !important;
 }
 
 body.light-mode .rocket-tab-btn.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%)) !important;
+  background: var(--pkm-active-gradient) !important;
   color: #ffffff !important;
 }

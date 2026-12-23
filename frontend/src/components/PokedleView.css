@@ -1,5 +1,5 @@
 /* ─── PokedleView.css ─────────────────────────────────────────────────────────
-   Dark glassmorphic PoGoDle daily guessing game adhering to AGENTS.md standards.
+   Dual-palette PoGoDle daily guessing game (L2 Dark & M2 Light).
 ────────────────────────────────────────────────────────────────────────────── */
 
 .pokedle-container {
@@ -12,14 +12,14 @@
 /* ─── Header Card ─────────────────────────────────────────────────────────── */
 
 .pokedle-header-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  background: var(--surface-card, #18253D);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 18px;
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .pokedle-header-top {
@@ -43,9 +43,9 @@
   gap: 6px;
   padding: 4px 11px;
   border-radius: 100px;
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  color: #d8b4fe;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.76rem;
   font-weight: 800;
 }
@@ -98,17 +98,17 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  border: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .pokedle-icon-btn:hover {
-  border-color: var(--accent-color);
+  border-color: var(--pkm-yellow, #FFCB05);
   color: var(--text-primary);
-  background: rgba(168, 85, 247, 0.14);
+  background: var(--surface-control-hover, #223556);
 }
 
 .pokedle-help-pill-btn {
@@ -118,9 +118,9 @@
   height: 34px;
   padding: 0 13px;
   border-radius: 10px;
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  background: rgba(168, 85, 247, 0.14);
-  color: #e9d5ff;
+  border: 1.5px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  color: var(--text-primary);
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
@@ -128,13 +128,13 @@
 }
 
 .pokedle-help-pill-btn:hover {
-  background: rgba(168, 85, 247, 0.24);
-  border-color: var(--accent-color);
-  color: #ffffff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
   transform: translateY(-1px);
 }
 
-/* Daily vs Endless Row — Unified Glassmorphic Buttons */
+/* Daily vs Endless Row — Unified Controls */
 .pokedle-playtype-row {
   display: flex;
   align-items: center;
@@ -161,8 +161,8 @@
   height: 38px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
   color: var(--text-secondary);
   font-size: 0.82rem;
   font-weight: 800;
@@ -172,16 +172,17 @@
 }
 
 .pokedle-seg-btn:hover {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--pkm-yellow, #FFCB05);
+  background: var(--surface-control-hover, #223556);
   color: var(--text-primary);
   transform: translateY(-1px);
 }
 
 .pokedle-seg-btn.active {
-  background: var(--accent-gradient);
-  border-color: var(--accent-color);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.35);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34);
 }
 
 .pokedle-new-round-btn {
@@ -218,8 +219,8 @@
   height: 38px;
   padding: 0 28px 0 12px;
   border-radius: 12px;
-  border: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
   color: var(--text-primary);
   font-size: 0.8rem;
   font-weight: 750;
@@ -227,8 +228,8 @@
   outline: none;
   appearance: none;
   -webkit-appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, #94a3b8 50%),
-    linear-gradient(135deg, #94a3b8 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, #A9BAD6 50%),
+    linear-gradient(135deg, #A9BAD6 50%, transparent 50%);
   background-position: calc(100% - 14px) 16px, calc(100% - 9px) 16px;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
@@ -237,12 +238,12 @@
 
 .pokedle-gen-select:hover,
 .pokedle-gen-select:focus {
-  border-color: var(--accent-color);
+  border-color: var(--focus-ring, #FFCB05);
 }
 
 .pokedle-gen-select option {
-  background: #171921;
-  color: #f8fafc;
+  background: #18253D;
+  color: #FFFFFF;
 }
 
 /* 3 Mode Tabs (Always 3 columns in 1 sleek horizontal row) */
@@ -260,8 +261,8 @@
   gap: 8px;
   padding: 11px 14px;
   border-radius: 13px;
-  border: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
   color: var(--text-secondary);
   font-size: 0.86rem;
   font-weight: 800;
@@ -270,42 +271,44 @@
 }
 
 .pokedle-mode-tab:hover {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--pkm-yellow, #FFCB05);
+  background: var(--surface-control-hover, #223556);
   color: var(--text-primary);
   transform: translateY(-1px);
 }
 
 .pokedle-mode-tab.active {
-  background: var(--accent-gradient);
-  border-color: var(--accent-color);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.35);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34);
 }
 
 .pokedle-mode-tab.completed:not(.active) {
-  border-color: rgba(34, 197, 94, 0.45);
-  background: rgba(34, 197, 94, 0.08);
-  color: #4ade80;
+  border-color: var(--tint-green-border, rgba(95, 214, 160, 0.45));
+  background: var(--tint-green-bg, rgba(95, 214, 160, 0.22));
+  color: #5FD6A0;
 }
 
 .pokedle-tab-check {
-  color: #4ade80;
+  color: #5FD6A0;
 }
 
 .pokedle-mode-tab.active .pokedle-tab-check {
-  color: #ffffff;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 /* ─── Mode Stage Cards (Lore & Silhouette) ────────────────────────────────── */
 
 .pokedle-stage-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  background: var(--surface-card, #18253D);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 18px;
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .pokedle-stage-prompt {
@@ -318,9 +321,9 @@
 .pokedle-lore-quote-panel {
   padding: 18px 20px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.1) 0%, rgba(56, 189, 248, 0.05) 100%);
-  border: 1px solid rgba(168, 85, 247, 0.28);
-  border-left: 4px solid var(--accent-color);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  border-left: 4px solid var(--pkm-blue, #2A75BB);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -363,9 +366,9 @@
   border-radius: 100px;
   font-size: 0.74rem;
   font-weight: 800;
-  background: rgba(168, 85, 247, 0.14);
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  color: #d8b4fe;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  color: var(--accent-color, #4FC3F7);
 }
 
 .pokedle-silhouette-stage {
@@ -374,8 +377,8 @@
   height: 280px;
   margin: 0 auto;
   border-radius: 20px;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.22) 0%, rgba(15, 23, 42, 0.85) 75%);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: radial-gradient(circle, rgba(79, 195, 247, 0.20) 0%, #0F1A2B 78%);
+  border: 1.5px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -384,9 +387,9 @@
 }
 
 .pokedle-silhouette-stage.revealed {
-  background: radial-gradient(circle, rgba(34, 197, 94, 0.22) 0%, rgba(15, 23, 42, 0.85) 75%);
-  border-color: rgba(34, 197, 94, 0.55);
-  box-shadow: 0 0 28px rgba(34, 197, 94, 0.22);
+  background: radial-gradient(circle, rgba(95, 214, 160, 0.22) 0%, #0F1A2B 78%);
+  border-color: rgba(95, 214, 160, 0.65);
+  box-shadow: 0 0 28px rgba(95, 214, 160, 0.22);
 }
 
 .pokedle-silhouette-canvas {
@@ -476,14 +479,14 @@
 .pokedle-guess-hero-card {
   position: relative;
   z-index: 25;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.14) 0%, rgba(23, 25, 33, 0.96) 55%, rgba(56, 189, 248, 0.1) 100%);
-  border: 1.5px solid rgba(168, 85, 247, 0.55);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 2px solid var(--pkm-blue, #2A75BB);
   border-radius: 18px;
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-shadow: 0 8px 28px rgba(168, 85, 247, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 1px rgba(255, 203, 5, 0.32), var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .pokedle-guess-hero-top {
@@ -507,12 +510,12 @@
   gap: 5px;
   padding: 4px 10px;
   border-radius: 100px;
-  background: var(--accent-gradient);
-  color: #ffffff;
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
+  color: var(--pkm-blue-ink, #0B254B);
   font-size: 0.7rem;
   font-weight: 850;
   letter-spacing: 0.04em;
-  box-shadow: 0 2px 10px rgba(170, 59, 255, 0.35);
 }
 
 .pokedle-guess-hero-heading {
@@ -534,21 +537,20 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(6, 7, 9, 0.78);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1.5px solid var(--border-color, #2F456B);
   border-radius: 13px;
   padding: 6px 12px 6px 15px;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 .pokedle-search-input-wrap:focus-within {
-  border-color: #38bdf8;
-  background: rgba(6, 7, 9, 0.95);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  border-color: var(--focus-ring, #FFCB05);
+  box-shadow: 0 0 0 3px rgba(42, 117, 187, 0.30);
 }
 
 .pokedle-search-icon {
-  color: #c084fc;
+  color: var(--accent-color, #4FC3F7);
   flex-shrink: 0;
 }
 
@@ -576,7 +578,7 @@
   height: 26px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-control, #1A2942);
   color: var(--text-muted);
   cursor: pointer;
 }
@@ -589,21 +591,21 @@
   padding: 0 22px;
   min-height: 48px;
   border-radius: 13px;
-  border: 1px solid rgba(168, 85, 247, 0.6);
-  background: var(--accent-gradient);
-  color: #ffffff;
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  color: #FFFFFF;
   font-size: 0.92rem;
   font-weight: 850;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 4px 16px rgba(170, 59, 255, 0.4);
+  box-shadow: 0 4px 16px rgba(42, 117, 187, 0.38);
   transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
 }
 
 .pokedle-submit-guess-btn:hover {
   transform: translateY(-1px);
-  filter: brightness(1.1);
-  box-shadow: 0 6px 20px rgba(170, 59, 255, 0.55);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 20px rgba(42, 117, 187, 0.48);
 }
 
 .pokedle-quick-starters-row {
@@ -633,8 +635,8 @@
   gap: 6px;
   padding: 5px 11px 5px 7px;
   border-radius: 100px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
   color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 750;
@@ -643,22 +645,23 @@
 }
 
 .pokedle-quick-chip:hover {
-  background: rgba(168, 85, 247, 0.22);
-  border-color: rgba(168, 85, 247, 0.55);
-  color: #ffffff;
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--pkm-yellow, #FFCB05);
+  color: var(--text-primary);
   transform: translateY(-1px);
 }
 
 .pokedle-quick-chip.random {
   padding: 6px 12px;
-  border-color: rgba(56, 189, 248, 0.45);
-  background: rgba(56, 189, 248, 0.14);
-  color: #38bdf8;
+  border-color: var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  color: var(--accent-color, #4FC3F7);
 }
 
 .pokedle-quick-chip.random:hover {
-  background: rgba(56, 189, 248, 0.24);
-  color: #ffffff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
 }
 
 .pokedle-quick-img {
@@ -692,10 +695,10 @@
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  background: #141722;
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: var(--bg-card, #18253D);
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
   border-radius: 14px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--surface-shadow, 0 16px 36px rgba(0, 0, 0, 0.45));
   overflow: hidden;
   max-height: 360px;
   overflow-y: auto;
@@ -715,7 +718,7 @@
   gap: 12px;
   padding: 9px 14px;
   border: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--border-color, #2F456B);
   background: transparent;
   color: var(--text-primary);
   text-align: left;
@@ -729,7 +732,7 @@
 
 .pokedle-dropdown-item.highlighted,
 .pokedle-dropdown-item:hover {
-  background: rgba(168, 85, 247, 0.16);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
 }
 
 .pokedle-dropdown-sprite {
@@ -808,8 +811,8 @@
 .pokedle-share-card {
   padding: 18px 20px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.14) 0%, rgba(15, 23, 42, 0.9) 55%, rgba(34, 197, 94, 0.12) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(145deg, rgba(42, 117, 187, 0.20) 0%, #18253D 55%, rgba(95, 214, 160, 0.14) 100%);
+  border: 1px solid var(--border-color, #2F456B);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -828,7 +831,7 @@
   gap: 6px;
   font-size: 0.76rem;
   font-weight: 800;
-  color: #d8b4fe;
+  color: var(--accent-color, #4FC3F7);
 }
 
 .pokedle-share-card-streak {
@@ -935,34 +938,34 @@
 }
 
 .pokedle-action-btn.primary {
-  background: var(--accent-gradient);
-  border-color: var(--accent-color);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.35);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34);
 }
 
 .pokedle-action-btn.next-cta {
-  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-  border-color: rgba(74, 222, 128, 0.6);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 2px solid var(--pkm-blue, #2A75BB);
+  color: var(--pkm-blue-ink, #0B254B);
+  box-shadow: 0 4px 14px rgba(255, 203, 5, 0.30);
 }
 
 .pokedle-action-btn.secondary {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--surface-control, #1A2942);
   color: var(--text-primary);
 }
 
 .pokedle-action-btn.pokedex-bridge {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.4);
-  color: #38bdf8;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border-color: var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  color: var(--accent-color, #4FC3F7);
 }
 
 .pokedle-action-btn.next-mode {
-  background: rgba(34, 197, 94, 0.14);
-  border-color: rgba(34, 197, 94, 0.4);
-  color: #4ade80;
+  background: var(--tint-green-bg, rgba(95, 214, 160, 0.22));
+  border-color: var(--tint-green-border, rgba(95, 214, 160, 0.45));
+  color: #5FD6A0;
 }
 
 .pokedle-share-icon-group {
@@ -979,17 +982,17 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  border: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.16s ease;
 }
 
 .pokedle-action-icon-btn:hover {
-  border-color: var(--accent-color);
+  border-color: var(--pkm-yellow, #FFCB05);
   color: var(--text-primary);
-  background: rgba(168, 85, 247, 0.16);
+  background: var(--surface-control-hover, #223556);
 }
 
 .pokedle-action-icon-btn.copied {
@@ -1006,13 +1009,14 @@
 /* ─── Classic Mode 6-Column Grid ──────────────────────────────────────────── */
 
 .pokedle-grid-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  background: var(--surface-card, #18253D);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 18px;
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .pokedle-grid-scroll {
@@ -1059,8 +1063,8 @@
   min-width: 680px;
   padding: 22px 16px;
   border-radius: 12px;
-  border: 1.5px dashed rgba(168, 85, 247, 0.32);
-  background: rgba(168, 85, 247, 0.04);
+  border: 1.5px dashed var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  background: var(--surface-recessed, #0F1A2B);
   text-align: center;
   font-size: 0.85rem;
   font-weight: 650;
@@ -1298,7 +1302,7 @@
 .pokedle-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
+  background: var(--modal-overlay, rgba(11, 17, 32, 0.78));
   backdrop-filter: blur(6px);
   z-index: 1200;
   display: flex;
@@ -1312,14 +1316,14 @@
   max-width: 440px;
   max-height: 90vh;
   overflow-y: auto;
-  background: #171921;
-  border: 1px solid var(--border-color);
+  background: var(--bg-card, #18253D);
+  border: 2px solid var(--pkm-blue, #2A75BB);
   border-radius: 18px;
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 1px rgba(255, 203, 5, 0.35), var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .pokedle-modal-header {
@@ -1423,9 +1427,9 @@
   gap: 5px;
   padding: 3px 10px;
   border-radius: 100px;
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.2) 0%, rgba(168, 85, 247, 0.24) 100%);
-  border: 1px solid rgba(250, 204, 21, 0.45);
-  color: #fde047;
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.20));
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
+  color: var(--pkm-yellow, #FFCB05);
   font-size: 0.74rem;
   font-weight: 800;
 }
@@ -1491,7 +1495,7 @@
 .pokedle-hist-bar-fill {
   height: 100%;
   border-radius: 7px;
-  background: linear-gradient(90deg, #aa3bff 0%, #38bdf8 100%);
+  background: linear-gradient(90deg, var(--pkm-blue, #2A75BB) 0%, var(--accent-color, #4FC3F7) 100%);
   transition: width 0.35s ease;
 }
 
@@ -1502,195 +1506,249 @@
   text-align: left;
 }
 
-/* ─── Light Mode Overrides (AGENTS.md Standard) ───────────────────────────── */
+/* ─── Light Mode Overrides (M2 Light) ─────────────────────────────────────── */
 
 body.light-mode .pokedle-header-card,
 body.light-mode .pokedle-stage-card,
 body.light-mode .pokedle-grid-card,
 body.light-mode .pokedle-guesses-strip,
-body.light-mode .pokedle-result-wrapper,
-body.light-mode .pokedle-search-input-wrap,
+body.light-mode .pokedle-result-wrapper {
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF)) !important;
+  border-color: var(--border-color, #CBD7EA) !important;
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06)) !important;
+}
+
+body.light-mode .pokedle-search-input-wrap {
+  background-color: var(--surface-recessed, #EEF3FA) !important;
+  border-color: var(--border-color, #CBD7EA) !important;
+}
+
 body.light-mode .pokedle-modal-card {
-  background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background-color: #FFFFFF !important;
+  border: 2px solid var(--pkm-blue, #2A75BB) !important;
 }
 
 body.light-mode .pokedle-brand-badge {
-  background: rgba(126, 34, 206, 0.1) !important;
-  border-color: rgba(126, 34, 206, 0.3) !important;
-  color: #7e22ce !important;
+  background: var(--tint-blue-bg, #DCF0FC) !important;
+  border-color: var(--tint-blue-border, #9AD3F5) !important;
+  color: var(--pkm-blue-mid, #1D56A3) !important;
+}
+
+body.light-mode .pokedle-zoom-pill {
+  background: var(--tint-blue-bg, #DCF0FC) !important;
+  border-color: var(--tint-blue-border, #9AD3F5) !important;
+  color: var(--pkm-blue-mid, #1D56A3) !important;
 }
 
 body.light-mode .pokedle-metric-pill.timer {
-  color: #0369a1 !important;
+  background: var(--tint-blue-bg, #DCF0FC) !important;
+  border-color: var(--tint-blue-border, #9AD3F5) !important;
+  color: var(--pkm-blue-mid, #1D56A3) !important;
 }
 
 body.light-mode .pokedle-metric-pill.streak {
-  color: #b45309 !important;
+  background: var(--tint-yellow-bg, #FEF3CC) !important;
+  border-color: var(--tint-yellow-border, #EBD07A) !important;
+  color: var(--pkm-yellow-deep, #B77900) !important;
 }
 
 body.light-mode .pokedle-seg-btn:not(.active),
 body.light-mode .pokedle-mode-tab:not(.active),
+body.light-mode .pokedle-icon-btn {
+  background-color: var(--surface-control, #FFFFFF) !important;
+  border-color: var(--border-color, #CBD7EA) !important;
+  color: var(--text-secondary, #1E2E4A) !important;
+}
+
+body.light-mode .pokedle-seg-btn:not(.active):hover,
+body.light-mode .pokedle-mode-tab:not(.active):hover,
+body.light-mode .pokedle-icon-btn:hover {
+  background-color: var(--surface-control-hover, #E9F2FD) !important;
+  border-color: var(--pkm-blue, #2A75BB) !important;
+  color: var(--pkm-blue-deep, #143B7A) !important;
+}
+
+body.light-mode .pokedle-mode-tab.completed:not(.active) {
+  background: var(--tint-green-bg, #DAF4E8) !important;
+  border-color: var(--tint-green-border, #8CD9B8) !important;
+  color: #178A5E !important;
+}
+
 body.light-mode .pokedle-hint-box,
 body.light-mode .pokedle-cell.pokemon-cell,
 body.light-mode .pokedle-stat-box,
 body.light-mode .pokedle-mode-row {
-  background-color: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  color: #1e293b !important;
+  background-color: var(--surface-recessed, #EEF3FA) !important;
+  border-color: var(--border-color, #CBD7EA) !important;
+  color: var(--text-primary, #0F1A2B) !important;
 }
 
 body.light-mode .pokedle-lore-quote-panel {
-  background: linear-gradient(135deg, #faf5ff 0%, #f0f9ff 100%) !important;
-  border-color: rgba(126, 34, 206, 0.25) !important;
-  border-left-color: #7e22ce !important;
+  background: var(--tint-blue-bg, #DCF0FC) !important;
+  border-color: var(--tint-blue-border, #9AD3F5) !important;
+  border-left-color: var(--pkm-blue, #2A75BB) !important;
 }
 
 body.light-mode .pokedle-lore-text {
-  color: #0f172a !important;
+  color: var(--text-primary, #0F1A2B) !important;
 }
 
 body.light-mode .pokedle-lore-source {
-  color: #0369a1 !important;
+  color: var(--pkm-blue-mid, #1D56A3) !important;
 }
 
 body.light-mode .pokedle-silhouette-stage {
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.14) 0%, #f1f5f9 80%) !important;
-  border-color: rgba(126, 34, 206, 0.3) !important;
+  background: radial-gradient(circle, rgba(79, 195, 247, 0.22) 0%, #EEF3FA 80%) !important;
+  border-color: var(--tint-blue-border, #9AD3F5) !important;
 }
 
 body.light-mode .pokedle-dropdown {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.18) !important;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
+  background: #FFFFFF !important;
+  border-color: var(--pkm-blue, #2A75BB) !important;
+  box-shadow: var(--surface-shadow, 0 12px 30px rgba(15, 26, 43, 0.14)) !important;
 }
 
 body.light-mode .pokedle-dropdown-item {
-  color: #0f172a !important;
-  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+  color: var(--text-primary, #0F1A2B) !important;
+  border-bottom-color: var(--border-color, #CBD7EA) !important;
+}
+
+body.light-mode .pokedle-dropdown-item.highlighted,
+body.light-mode .pokedle-dropdown-item:hover {
+  background: var(--tint-blue-bg, #DCF0FC) !important;
 }
 
 body.light-mode .pokedle-share-card {
-  background: linear-gradient(135deg, #faf5ff 0%, #ffffff 55%, #f0fdf4 100%) !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background: linear-gradient(135deg, #DCF0FC 0%, #FFFFFF 55%, #DAF4E8 100%) !important;
+  border-color: var(--border-color, #CBD7EA) !important;
 }
 
 body.light-mode .pokedle-share-card-tag {
-  color: #7e22ce !important;
+  color: var(--pkm-blue-mid, #1D56A3) !important;
 }
 
 body.light-mode .pokedle-cell.state-exact {
-  background: #dcfce7 !important;
-  border-color: #22c55e !important;
-  color: #14532d !important;
+  background: #DAF4E8 !important;
+  border-color: #178A5E !important;
+  color: #0B3D2A !important;
 }
 
 body.light-mode .pokedle-cell.state-partial {
-  background: #fef3c7 !important;
-  border-color: #f59e0b !important;
-  color: #78350f !important;
+  background: #FEF3CC !important;
+  border-color: #B77900 !important;
+  color: #5C3D00 !important;
 }
 
 body.light-mode .pokedle-cell.state-wrong {
-  background: #fee2e2 !important;
-  border-color: #ef4444 !important;
-  color: #7f1d1d !important;
+  background: #FCE1E5 !important;
+  border-color: #C4354A !important;
+  color: #6B1422 !important;
 }
 
 body.light-mode .pokedle-guess-chip.wrong {
-  background: #fee2e2 !important;
-  color: #991b1b !important;
+  background: #FCE1E5 !important;
+  color: #9A1B2F !important;
 }
 
 body.light-mode .pokedle-guess-chip.correct {
-  background: #dcfce7 !important;
-  color: #166534 !important;
+  background: #DAF4E8 !important;
+  color: #136B49 !important;
 }
 
 body.light-mode .pokedle-action-btn.secondary {
-  background: #f1f5f9 !important;
-  color: #0f172a !important;
+  background: var(--surface-recessed, #EEF3FA) !important;
+  color: var(--text-primary, #0F1A2B) !important;
 }
 
 body.light-mode .pokedle-action-btn.pokedex-bridge {
-  color: #0369a1 !important;
+  background: var(--tint-blue-bg, #DCF0FC) !important;
+  border-color: var(--tint-blue-border, #9AD3F5) !important;
+  color: var(--pkm-blue-mid, #1D56A3) !important;
 }
 
 body.light-mode .pokedle-action-btn.next-mode {
-  color: #15803d !important;
+  background: var(--tint-green-bg, #DAF4E8) !important;
+  border-color: var(--tint-green-border, #8CD9B8) !important;
+  color: #178A5E !important;
 }
 
 body.light-mode .pokedle-result-cp {
-  background: #fef9c3 !important;
-  color: #a16207 !important;
+  background: var(--tint-yellow-bg, #FEF3CC) !important;
+  color: var(--pkm-yellow-deep, #B77900) !important;
 }
 
 body.light-mode .pokedle-result-tries {
-  background: #f1f5f9 !important;
-  color: #334155 !important;
+  background: var(--surface-recessed, #EEF3FA) !important;
+  color: var(--text-secondary, #1E2E4A) !important;
 }
 
 body.light-mode .pokedle-help-pill-btn {
-  background: #f3e8ff !important;
-  border-color: rgba(126, 34, 206, 0.35) !important;
-  color: #6b21a8 !important;
+  background: var(--tint-blue-bg, #DCF0FC) !important;
+  border-color: var(--tint-blue-border, #9AD3F5) !important;
+  color: var(--pkm-blue-deep, #143B7A) !important;
 }
 
 body.light-mode .pokedle-guess-hero-card {
-  background: linear-gradient(135deg, #faf5ff 0%, #ffffff 55%, #f0f9ff 100%) !important;
-  border-color: rgba(126, 34, 206, 0.45) !important;
-  box-shadow: 0 8px 24px rgba(126, 34, 206, 0.1) !important;
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF)) !important;
+  border: 2px solid var(--pkm-blue, #2A75BB) !important;
+  box-shadow: 0 0 0 1.5px rgba(255, 203, 5, 0.55), var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06)) !important;
 }
 
 body.light-mode .pokedle-quick-chip {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  color: #1e293b !important;
+  background: var(--surface-control, #FFFFFF) !important;
+  border-color: var(--border-color, #CBD7EA) !important;
+  color: var(--text-secondary, #1E2E4A) !important;
+}
+
+body.light-mode .pokedle-quick-chip:hover {
+  background: var(--surface-control-hover, #E9F2FD) !important;
+  border-color: var(--pkm-blue, #2A75BB) !important;
+  color: var(--pkm-blue-deep, #143B7A) !important;
 }
 
 body.light-mode .pokedle-quick-chip.random {
-  background: #e0f2fe !important;
-  border-color: rgba(2, 132, 199, 0.35) !important;
-  color: #0369a1 !important;
+  background: var(--tint-blue-bg, #DCF0FC) !important;
+  border-color: var(--tint-blue-border, #9AD3F5) !important;
+  color: var(--pkm-blue-mid, #1D56A3) !important;
 }
 
 body.light-mode .pokedle-grid-empty-placeholder,
 body.light-mode .pokedle-help-mode-item {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  color: #334155 !important;
+  background: var(--surface-recessed, #EEF3FA) !important;
+  border-color: var(--border-color, #CBD7EA) !important;
+  color: var(--text-secondary, #1E2E4A) !important;
 }
 
 body.light-mode .pokedle-community-strip {
-  background: #f0f9ff !important;
-  border-color: rgba(2, 132, 199, 0.3) !important;
-  color: #0369a1 !important;
+  background: var(--tint-blue-bg, #DCF0FC) !important;
+  border-color: var(--tint-blue-border, #9AD3F5) !important;
+  color: var(--pkm-blue-mid, #1D56A3) !important;
 }
 
 body.light-mode .pokedle-percentile-pill {
-  background: linear-gradient(135deg, #fef9c3 0%, #f3e8ff 100%) !important;
-  border-color: rgba(202, 138, 4, 0.45) !important;
-  color: #854d0e !important;
+  background: var(--tint-yellow-bg, #FEF3CC) !important;
+  border-color: var(--tint-yellow-border, #EBD07A) !important;
+  color: var(--pkm-yellow-deep, #B77900) !important;
 }
 
 body.light-mode .pokedle-stat-box.community strong {
-  color: #0284c7 !important;
+  color: var(--pkm-blue-mid, #1D56A3) !important;
 }
 
 body.light-mode .pokedle-hist-bar-track {
-  background: #e2e8f0 !important;
+  background: #DCE5F2 !important;
 }
 
 body.light-mode .pokedle-gen-select,
 body.light-mode .pokedle-action-icon-btn {
-  background-color: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.16) !important;
-  color: #0f172a !important;
+  background-color: var(--surface-control, #FFFFFF) !important;
+  border-color: var(--border-color, #CBD7EA) !important;
+  color: var(--text-primary, #0F1A2B) !important;
 }
 
 body.light-mode .pokedle-gen-select option {
-  background: #ffffff;
-  color: #0f172a;
+  background: #FFFFFF;
+  color: #0F1A2B;
 }
 
 body.light-mode .pokedle-grid-type-icon {

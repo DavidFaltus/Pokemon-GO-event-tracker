@@ -440,7 +440,7 @@ export default async function RaidBossCounterPage({ params }: PageProps) {
             marginBottom: '18px',
           }}
         >
-          <div style={{ padding: '12px 14px', borderRadius: '12px', border: '1px solid var(--border-color)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+          <div style={{ padding: '12px 14px', borderRadius: '12px', border: '1px solid var(--border-color)', backgroundColor: 'var(--surface-recessed)' }}>
             <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 700 }}>
               {lang === 'cs'
                 ? '100% IV Hundo (Level 20 – Bez počasí)'
@@ -465,7 +465,7 @@ export default async function RaidBossCounterPage({ params }: PageProps) {
             </div>
           </div>
 
-          <div style={{ padding: '12px 14px', borderRadius: '12px', border: '1px solid var(--border-color)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+          <div style={{ padding: '12px 14px', borderRadius: '12px', border: '1px solid var(--border-color)', backgroundColor: 'var(--surface-recessed)' }}>
             <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 700 }}>
               {lang === 'cs'
                 ? '100% IV Weather Boost (Level 25)'
@@ -490,7 +490,7 @@ export default async function RaidBossCounterPage({ params }: PageProps) {
             </div>
           </div>
 
-          <div style={{ padding: '12px 14px', borderRadius: '12px', border: '1px solid var(--border-color)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+          <div style={{ padding: '12px 14px', borderRadius: '12px', border: '1px solid var(--border-color)', backgroundColor: 'var(--surface-recessed)' }}>
             <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 700 }}>
               {lang === 'cs'
                 ? 'Maximální CP (Level 50) & Statistiky'
@@ -559,7 +559,7 @@ export default async function RaidBossCounterPage({ params }: PageProps) {
               </thead>
               <tbody>
                 {countersList.map((c, idx) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                  <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '8px', fontWeight: 800 }}>{idx + 1}</td>
                     <td style={{ padding: '8px', fontWeight: 700 }}>
                       <Link href={`/${lang}/pokedex/${c.slug}`} style={{ color: 'var(--cyan-accent)', textDecoration: 'none' }}>
@@ -609,7 +609,7 @@ export default async function RaidBossCounterPage({ params }: PageProps) {
                 padding: '14px 16px',
                 borderRadius: '12px',
                 border: '1px solid var(--border-color)',
-                backgroundColor: 'rgba(255,255,255,0.02)',
+                backgroundColor: 'var(--surface-recessed)',
               }}
             >
               <h3 style={{ fontSize: '0.94rem', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>{f.q}</h3>
@@ -653,7 +653,7 @@ export default async function RaidBossCounterPage({ params }: PageProps) {
                 padding: '10px 14px',
                 borderRadius: '12px',
                 border: '1px solid var(--border-color)',
-                backgroundColor: 'rgba(255,255,255,0.02)',
+                backgroundColor: 'var(--surface-recessed)',
                 textDecoration: 'none',
                 color: 'var(--text-primary)',
                 fontWeight: 750,

@@ -24,7 +24,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ pageType, lang }) 
       case 'Info': return <Info size={22} color="#38bdf8" />;
       case 'FileText': return <FileText size={22} color="#f59e0b" />;
       case 'AlertTriangle': return <AlertTriangle size={22} color="#ef4444" />;
-      case 'Mail': return <Mail size={22} color="#a855f7" />;
+      case 'Mail': return <Mail size={22} color="#2A75BB" />;
       default: return <Info size={22} color="#38bdf8" />;
     }
   };

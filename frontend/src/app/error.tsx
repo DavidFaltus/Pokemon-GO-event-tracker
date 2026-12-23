@@ -88,11 +88,11 @@ export default function AppError({ error, reset }: ErrorPageProps) {
         style={{
           width: '100%',
           maxWidth: '540px',
-          background: 'var(--bg-card, #171921)',
-          border: '1px solid var(--border-color, #242836)',
+          background: 'var(--surface-card, linear-gradient(160deg, #1E3354, #18253D))',
+          border: '1px solid var(--border-color, #2F456B)',
           borderRadius: '20px',
           padding: '32px 28px',
-          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.35)',
+          boxShadow: 'var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28))',
           backdropFilter: 'blur(14px)',
           textAlign: 'center',
         }}
@@ -156,13 +156,13 @@ export default function AppError({ error, reset }: ErrorPageProps) {
               gap: '8px',
               padding: '11px 20px',
               borderRadius: '12px',
-              border: 'none',
-              background: 'var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%))',
+              border: '2px solid var(--pkm-yellow, #FFCB05)',
+              background: 'var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%))',
               color: '#ffffff',
               fontSize: '0.92rem',
               fontWeight: 700,
               cursor: 'pointer',
-              boxShadow: '0 8px 20px rgba(170, 59, 255, 0.3)',
+              boxShadow: '0 8px 20px rgba(42, 117, 187, 0.34)',
             }}
           >
             <RotateCcw size={16} aria-hidden="true" />
@@ -177,9 +177,9 @@ export default function AppError({ error, reset }: ErrorPageProps) {
               gap: '8px',
               padding: '11px 20px',
               borderRadius: '12px',
-              border: '1px solid var(--border-color, #242836)',
-              background: 'rgba(255, 255, 255, 0.04)',
-              color: 'var(--text-primary, #f8fafc)',
+              border: '1px solid var(--border-color, #2F456B)',
+              background: 'var(--surface-control, #1A2942)',
+              color: 'var(--text-primary, #FFFFFF)',
               fontSize: '0.92rem',
               fontWeight: 700,
               textDecoration: 'none',
@@ -209,11 +209,13 @@ export default function AppError({ error, reset }: ErrorPageProps) {
                 borderRadius: '8px',
                 border:
                   lang === code
-                    ? '1px solid var(--accent-color, #aa3bff)'
-                    : '1px solid var(--border-color, #242836)',
+                    ? '1.5px solid var(--pkm-yellow, #FFCB05)'
+                    : '1px solid var(--border-color, #2F456B)',
                 background:
-                  lang === code ? 'rgba(170, 59, 255, 0.18)' : 'transparent',
-                color: 'var(--text-secondary, #e2e8f0)',
+                  lang === code
+                    ? 'var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%))'
+                    : 'var(--surface-control, #1A2942)',
+                color: lang === code ? '#FFFFFF' : 'var(--text-secondary, #F4F6FB)',
                 fontSize: '0.75rem',
                 fontWeight: 700,
                 cursor: 'pointer',

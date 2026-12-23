@@ -86,7 +86,7 @@ export const COLOR_META: Record<
   green: { hex: '#22c55e', labels: { cs: 'Zelená', en: 'Green', ja: 'みどり', ru: 'Зелёный' } },
   black: { hex: '#334155', labels: { cs: 'Černá', en: 'Black', ja: 'くろ', ru: 'Чёрный' } },
   brown: { hex: '#a16207', labels: { cs: 'Hnědá', en: 'Brown', ja: 'ちゃいろ', ru: 'Коричневый' } },
-  purple: { hex: '#a855f7', labels: { cs: 'Fialová', en: 'Purple', ja: 'むらさき', ru: 'Фиолетовый' } },
+  purple: { hex: '#8b5cf6', labels: { cs: 'Fialová', en: 'Purple', ja: 'むらさき', ru: 'Фиолетовый' } },
   gray: { hex: '#94a3b8', labels: { cs: 'Šedá', en: 'Gray', ja: 'はいいろ', ru: 'Серый' } },
   white: { hex: '#f8fafc', labels: { cs: 'Bílá', en: 'White', ja: 'しろ', ru: 'Белый' } },
   pink: { hex: '#ec4899', labels: { cs: 'Růžová', en: 'Pink', ja: 'ももいろ', ru: 'Розовый' } },

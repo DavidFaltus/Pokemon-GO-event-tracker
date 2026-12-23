@@ -5,7 +5,8 @@ describe('typeBackgroundHelper', () => {
   it('returns default dark style when types array is empty', () => {
     const style = getTypeBackgroundStyle([]);
     expect(style.primaryType).toBe('default');
-    expect(style.radialGlowColor).toContain('168, 85, 247');
+    expect(style.radialGlowColor).toContain('42, 117, 187');
+    expect(style.accentColor).toBe('#4FC3F7');
   });
 
   it('generates fire themed background for fire type', () => {

@@ -896,7 +896,7 @@ export const RocketGuide: React.FC<RocketGuideProps> = ({ lang, initialRocketDat
  
                    <div className="grunt-reward-row">
                      <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
-                       <Gift size={12} style={{ color: '#c084fc' }} /> {t.rocket_grunt_reward}
+                       <Gift size={12} style={{ color: 'var(--accent-color)' }} /> {t.rocket_grunt_reward}
                      </strong>
                      <div className="shadow-pokemon-tags" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                         {grunt.shadowPokemon.map(p => {

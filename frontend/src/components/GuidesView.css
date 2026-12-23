@@ -1,4 +1,4 @@
-/* GuidesView Glassmorphic & App Theme Design System (Purple Accent) */
+/* GuidesView Design System — L2 Dark + M2 Light + Pokémon Blue & Yellow */
 
 .guides-container {
   display: flex;
@@ -6,18 +6,16 @@
   gap: 18px;
   width: 100%;
   max-width: 100%;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
   animation: fadeIn 0.3s ease-in-out;
 }
 
 .guides-header {
-  background: var(--bg-card, rgba(22, 27, 44, 0.8));
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 22px 24px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   position: relative;
   overflow: hidden;
 }
@@ -29,7 +27,7 @@
   left: -20%;
   width: 140%;
   height: 200%;
-  background: radial-gradient(circle, rgba(170, 59, 255, 0.12) 0%, rgba(56, 189, 248, 0.05) 50%, transparent 80%);
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.14) 0%, rgba(79, 195, 247, 0.06) 50%, transparent 80%);
   pointer-events: none;
 }
 
@@ -38,10 +36,10 @@
   align-items: center;
   gap: 8px;
   padding: 4px 12px;
-  background: rgba(170, 59, 255, 0.16);
-  border: 1px solid rgba(170, 59, 255, 0.35);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
   border-radius: 20px;
-  color: #c084fc;
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.78rem;
   font-weight: 750;
   margin-bottom: 12px;
@@ -53,11 +51,11 @@
   font-size: 1.75rem;
   font-weight: 850;
   margin: 0 0 8px 0;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .guides-header p {
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted, #A9BAD6);
   font-size: 0.95rem;
   line-height: 1.6;
   margin: 0 0 16px 0;
@@ -76,8 +74,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--bg-card-hover, rgba(30, 33, 43, 0.8));
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1.5px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 10px 16px;
   width: 100%;
@@ -86,15 +84,15 @@
 }
 
 .guides-search:focus-within {
-  border-color: var(--accent-color, #aa3bff);
-  box-shadow: 0 0 12px rgba(170, 59, 255, 0.25);
+  border-color: var(--focus-ring, #FFCB05);
+  box-shadow: 0 0 0 3px rgba(42, 117, 187, 0.28);
 }
 
 .guides-search input {
   background: none;
   border: none;
   outline: none;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
   font-size: 0.95rem;
   font-weight: 500;
   font-family: inherit;
@@ -102,7 +100,7 @@
 }
 
 .guides-search input::placeholder {
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted, #A9BAD6);
 }
 
 /* Guides Grid */
@@ -124,8 +122,8 @@
 }
 
 .guide-card {
-  background: var(--bg-card, rgba(22, 27, 44, 0.8));
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   overflow: hidden;
   display: flex;
@@ -133,9 +131,7 @@
   cursor: pointer;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   position: relative;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   height: 100%;
   text-decoration: none;
   color: inherit;
@@ -143,16 +139,17 @@
 
 .guide-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.4);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border-color: var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 12px 28px rgba(42, 117, 187, 0.28);
 }
 
 .guide-card.featured {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 280px 1fr;
-  border-color: rgba(168, 85, 247, 0.35);
-  background: var(--bg-card, rgba(22, 27, 44, 0.85));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  box-shadow: 0 10px 30px rgba(42, 117, 187, 0.28);
   height: auto;
 }
 
@@ -168,7 +165,7 @@
   position: relative;
   height: 180px;
   width: 100%;
-  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.15) 0%, rgba(15, 23, 42, 0.8) 70%);
+  background: radial-gradient(circle at center, rgba(79, 195, 247, 0.2) 0%, #0F1A2B 75%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -184,7 +181,7 @@
   max-width: 140px;
   max-height: 140px;
   object-fit: contain;
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
   transition: transform 0.3s ease;
 }
 
@@ -205,7 +202,7 @@
   gap: 6px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
   text-transform: uppercase;
   margin-bottom: 10px;
 }
@@ -213,7 +210,7 @@
 .guide-card h2 {
   font-size: 1.15rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0 0 8px 0;
   line-height: 1.4;
 }
@@ -223,7 +220,7 @@
 }
 
 .guide-card p {
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
   font-size: 0.88rem;
   line-height: 1.5;
   margin: 0 0 16px 0;
@@ -239,41 +236,67 @@
   align-items: center;
   gap: 12px;
   font-size: 0.8rem;
-  color: #64748b;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-muted, #A9BAD6);
+  border-top: 1px solid var(--border-color, #2F456B);
   padding-top: 12px;
 }
 
 /* Article Reader View */
 .guide-article-reader {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 20px;
   padding: 32px;
-  backdrop-filter: blur(16px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .back-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(30, 41, 59, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
+  background: var(--surface-control, #1A2942);
+  border: 1.5px solid var(--border-color, #2F456B);
+  color: var(--text-primary, #FFFFFF);
   padding: 8px 16px;
   border-radius: 10px;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  margin-bottom: 24px;
+  margin-bottom: 0;
   transition: all 0.2s ease;
 }
 
 .back-btn:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
-  color: #38bdf8;
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--pkm-yellow, #FFCB05);
+  color: var(--text-primary, #FFFFFF);
+}
+
+.share-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  border-radius: 10px;
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 3px 12px rgba(42, 117, 187, 0.3);
+}
+
+.share-guide-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.share-guide-btn.is-copied {
+  background: linear-gradient(135deg, #178A5E 0%, #126E4B 100%);
+  border-color: #5FD6A0;
+  color: #FFFFFF;
 }
 
 /* Hero Deck in Reader */
@@ -282,8 +305,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.9) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 24px;
 }
@@ -295,13 +318,13 @@
 .article-hero-info h1 {
   font-size: 1.85rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0 0 10px 0;
   line-height: 1.3;
 }
 
 .article-subtitle {
-  color: #cbd5e1;
+  color: var(--text-secondary, #F4F6FB);
   font-size: 1rem;
   line-height: 1.6;
   margin: 0 0 16px 0;
@@ -311,7 +334,7 @@
   width: 160px;
   height: 160px;
   flex-shrink: 0;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(79, 195, 247, 0.2) 0%, transparent 70%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -321,7 +344,7 @@
   max-width: 150px;
   max-height: 150px;
   object-fit: contain;
-  filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.5));
 }
 
 /* Article Sections */
@@ -332,15 +355,15 @@
 .article-section h2 {
   font-size: 1.35rem;
   font-weight: 700;
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
   margin: 0 0 16px 0;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  border-bottom: 1px solid var(--border-color, #2F456B);
   padding-bottom: 8px;
 }
 
 .guide-section-pokemon-deck {
-  background: rgba(30, 41, 59, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 12px 16px;
   margin-bottom: 16px;
@@ -354,14 +377,14 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .article-text-flow {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  color: #cbd5e1;
+  color: var(--text-secondary, #F4F6FB);
   font-size: 0.95rem;
   line-height: 1.7;
 }
@@ -370,8 +393,9 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  background: rgba(15, 23, 42, 0.5);
-  border-left: 3px solid #38bdf8;
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
+  border-left: 3px solid var(--pkm-blue, #2A75BB);
   padding: 10px 14px;
   border-radius: 0 8px 8px 0;
 }
@@ -380,15 +404,15 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #38bdf8;
+  background: var(--accent-color, #4FC3F7);
   margin-top: 8px;
   flex-shrink: 0;
 }
 
 .tips-box {
-  background: rgba(56, 189, 248, 0.06);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  border-left: 4px solid #38bdf8;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  border-left: 4px solid var(--pkm-yellow, #FFCB05);
   border-radius: 12px;
   padding: 16px 20px;
   margin-top: 16px;
@@ -396,7 +420,7 @@
 
 .tips-box h4 {
   margin: 0 0 10px 0;
-  color: #38bdf8;
+  color: var(--pkm-yellow, #FFCB05);
   font-size: 0.95rem;
   display: flex;
   align-items: center;
@@ -406,7 +430,7 @@
 .tips-box ul {
   margin: 0;
   padding-left: 20px;
-  color: #e2e8f0;
+  color: var(--text-secondary, #F4F6FB);
 }
 
 .tips-box li {
@@ -425,13 +449,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
   padding: 6px 12px;
   border-radius: 10px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .guide-pokemon-chip img {
@@ -442,7 +466,7 @@
 
 /* Evolution Quests Widget */
 .guide-visual-widget {
-  background: rgba(15, 23, 42, 0.7);
+  background: rgba(15, 26, 43, 0.7);
   border: 1px solid rgba(56, 189, 248, 0.2);
   border-radius: 16px;
   padding: 20px;
@@ -476,7 +500,7 @@
 }
 
 .widget-tab-btn {
-  background: rgba(30, 41, 59, 0.6);
+  background: rgba(26, 41, 66, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: #94a3b8;
   padding: 6px 12px;
@@ -514,7 +538,7 @@
 }
 
 .guide-evolution-card {
-  background: rgba(30, 41, 59, 0.5);
+  background: rgba(26, 41, 66, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 14px;
@@ -533,7 +557,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15, 26, 43, 0.6);
   border-radius: 10px;
   padding: 10px 14px;
 }
@@ -598,7 +622,7 @@
   gap: 6px;
   font-size: 0.78rem;
   color: #94a3b8;
-  background: rgba(15, 23, 42, 0.4);
+  background: rgba(15, 26, 43, 0.4);
   padding: 8px;
   border-radius: 6px;
   line-height: 1.4;
@@ -612,7 +636,7 @@
 }
 
 .guide-vivillon-card {
-  background: rgba(30, 41, 59, 0.5);
+  background: rgba(26, 41, 66, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 12px;
@@ -631,7 +655,7 @@
 
 .guide-vivillon-card.rare {
   border-color: rgba(234, 179, 8, 0.35);
-  background: radial-gradient(circle at top, rgba(234, 179, 8, 0.1) 0%, rgba(30, 41, 59, 0.6) 70%);
+  background: radial-gradient(circle at top, rgba(234, 179, 8, 0.1) 0%, rgba(26, 41, 66, 0.6) 70%);
 }
 
 .vivillon-img-wrapper {
@@ -686,7 +710,7 @@
 
 .postcard-milestone-box {
   margin-top: 16px;
-  background: rgba(30, 41, 59, 0.6);
+  background: rgba(26, 41, 66, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 14px 18px;
@@ -715,7 +739,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: rgba(15, 23, 42, 0.7);
+  background: rgba(15, 26, 43, 0.7);
   padding: 8px 16px;
   border-radius: 8px;
   border: 1px solid rgba(56, 189, 248, 0.2);
@@ -746,7 +770,7 @@
 }
 
 .guide-slot-card {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15, 26, 43, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 14px;
@@ -777,7 +801,7 @@
 }
 
 .mini-event-category-card {
-  background: rgba(15, 23, 42, 0.7);
+  background: rgba(15, 26, 43, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
   padding: 16px;
@@ -879,7 +903,7 @@
 
 /* Regional Pokémon Atlas Widget */
 .guide-regional-widget {
-  background: var(--bg-card, rgba(22, 27, 44, 0.8));
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   border-radius: 16px;
   padding: 24px;
@@ -921,8 +945,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(170, 59, 255, 0.12);
-  border: 1px solid rgba(170, 59, 255, 0.3);
+  background: rgba(42, 117, 187, 0.12);
+  border: 1px solid rgba(42, 117, 187, 0.3);
   padding: 8px 16px;
   border-radius: 12px;
   min-width: 68px;
@@ -932,7 +956,7 @@
 .regional-count-num {
   font-size: 1.35rem;
   font-weight: 850;
-  color: #c084fc;
+  color: #4FC3F7;
   line-height: 1;
 }
 
@@ -968,7 +992,7 @@
 .regional-search-input {
   width: 100%;
   padding: 10px 38px 10px 40px;
-  background: var(--bg-body, #060709);
+  background: var(--bg-body, #0F1A2B);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
   border-radius: 12px;
   color: var(--text-primary, #f8fafc);
@@ -978,8 +1002,8 @@
 }
 
 .regional-search-input:focus {
-  border-color: var(--accent-color, #aa3bff);
-  box-shadow: 0 0 12px rgba(170, 59, 255, 0.2);
+  border-color: var(--accent-color, #4FC3F7);
+  box-shadow: 0 0 12px rgba(42, 117, 187, 0.2);
 }
 
 .regional-search-clear {
@@ -1026,11 +1050,11 @@
 }
 
 .widget-tab.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
-  border-color: rgba(170, 59, 255, 0.5);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: rgba(42, 117, 187, 0.5);
   color: #ffffff;
   font-weight: 750;
-  box-shadow: 0 2px 10px rgba(170, 59, 255, 0.3);
+  box-shadow: 0 2px 10px rgba(42, 117, 187, 0.3);
 }
 
 .regional-cards-grid {
@@ -1053,7 +1077,7 @@
 
 .regional-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(170, 59, 255, 0.35);
+  border-color: rgba(42, 117, 187, 0.35);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
@@ -1070,8 +1094,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle, rgba(170, 59, 255, 0.2) 0%, rgba(22, 27, 44, 0.4) 70%);
-  border: 1px solid rgba(170, 59, 255, 0.2);
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.2) 0%, rgba(24, 37, 61, 0.4) 70%);
+  border: 1px solid rgba(42, 117, 187, 0.2);
   border-radius: 14px;
   padding: 4px;
 }
@@ -1234,20 +1258,46 @@
   }
 }
 
-/* Light Mode Overrides */
+/* M2 Light Mode Overrides */
 body.light-mode .guides-container .guides-header,
 body.light-mode .guides-container .guide-card,
 body.light-mode .guides-container .guide-article-reader {
-  background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF)) !important;
+  border-color: #CBD7EA !important;
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06)) !important;
 }
 
-body.light-mode .guides-container .guides-search,
+body.light-mode .guides-container .guide-card:hover {
+  border-color: #2A75BB !important;
+}
+
+body.light-mode .guides-container .guide-card.featured {
+  border: 2px solid #2A75BB !important;
+  box-shadow: 0 8px 26px rgba(42, 117, 187, 0.14) !important;
+}
+
+body.light-mode .guides-container .guides-title-badge {
+  background: #DCF0FC !important;
+  border-color: #9AD3F5 !important;
+  color: #143B7A !important;
+}
+
+body.light-mode .guides-container .guides-search {
+  background-color: #EEF3FA !important;
+  border-color: #CBD7EA !important;
+  color: #0F1A2B !important;
+}
+
 body.light-mode .guides-container .back-btn {
-  background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  color: #334155 !important;
+  background-color: #FFFFFF !important;
+  border-color: #CBD7EA !important;
+  color: #0F1A2B !important;
+}
+
+body.light-mode .guides-container .back-btn:hover {
+  background-color: #E9F2FD !important;
+  border-color: #2A75BB !important;
+  color: #143B7A !important;
 }
 
 body.light-mode .guides-container .guides-header h1,
@@ -1255,77 +1305,105 @@ body.light-mode .guides-container .guide-card h2,
 body.light-mode .guides-container .article-hero-info h1,
 body.light-mode .guides-container .regional-hero-text h3,
 body.light-mode .guides-container .regional-card-title-row h4 {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .guide-regional-widget {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF)) !important;
+  border-color: #CBD7EA !important;
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06)) !important;
 }
 
 body.light-mode .regional-card {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .regional-card:hover {
-  background: #f1f5f9 !important;
-  border-color: rgba(168, 85, 247, 0.4) !important;
+  background: #E9F2FD !important;
+  border-color: #2A75BB !important;
 }
 
 body.light-mode .regional-search-input {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  color: #0f172a !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .regional-card-note {
-  color: #475569 !important;
+  color: #4A5B78 !important;
 }
 
 body.light-mode .regional-card-avatar {
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, rgba(241, 245, 249, 0.8) 70%) !important;
-  border-color: rgba(168, 85, 247, 0.2) !important;
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.14) 0%, #EEF3FA 70%) !important;
+  border-color: #9AD3F5 !important;
 }
 
 body.light-mode .widget-tab:not(.active) {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  color: #475569 !important;
+  background: #FFFFFF !important;
+  border-color: #CBD7EA !important;
+  color: #1E2E4A !important;
 }
 
 body.light-mode .article-hero-deck {
-  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%) !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
+  box-shadow: 0 4px 16px rgba(15, 26, 43, 0.05) !important;
 }
 
-body.light-mode .article-subtitle {
-  color: #334155 !important;
+body.light-mode .article-subtitle,
+body.light-mode .article-text-flow {
+  color: #1E2E4A !important;
 }
 
-body.light-mode .article-section h2 {
-  color: #0284c7 !important;
-  border-color: rgba(2, 132, 199, 0.2) !important;
+body.light-mode .article-section h2,
+body.light-mode .guide-card-tag {
+  color: #1D56A3 !important;
+  border-color: #CBD7EA !important;
 }
 
-body.light-mode .guide-section-pokemon-deck {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+body.light-mode .guide-section-pokemon-deck,
+body.light-mode .guide-bullet-point-row {
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
+  color: #0F1A2B !important;
+}
+
+body.light-mode .guide-bullet-point-row {
+  border-left-color: #2A75BB !important;
+}
+
+body.light-mode .tips-box {
+  background: #DCF0FC !important;
+  border-color: #9AD3F5 !important;
+  border-left-color: #B77900 !important;
+}
+
+body.light-mode .tips-box h4 {
+  color: #9A6400 !important;
+}
+
+body.light-mode .tips-box ul {
+  color: #0F1A2B !important;
+}
+
+body.light-mode .guide-pokemon-chip {
+  background: #FFFFFF !important;
+  border-color: #CBD7EA !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .guide-card-image-wrapper {
-  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.12) 0%, rgba(241, 245, 249, 0.9) 70%) !important;
+  background: radial-gradient(circle at center, rgba(79, 195, 247, 0.18) 0%, #EEF3FA 75%) !important;
 }
 
 body.light-mode .guide-card p {
-  color: #475569 !important;
+  color: #4A5B78 !important;
 }
 
 body.light-mode .guide-card-meta {
-  color: #64748b !important;
-  border-color: rgba(15, 23, 42, 0.08) !important;
+  color: #4A5B78 !important;
+  border-color: #CBD7EA !important;
 }
 
 /* ==========================================================================
@@ -1334,7 +1412,7 @@ body.light-mode .guide-card-meta {
 
 .guide-adventure-widget {
   margin: 24px 0;
-  background: rgba(23, 25, 33, 0.85);
+  background: rgba(24, 37, 61, 0.85);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-color);
   border-radius: 16px;
@@ -1351,7 +1429,7 @@ body.light-mode .guide-card-meta {
 }
 
 .guide-adventure-card {
-  background: rgba(22, 27, 44, 0.7);
+  background: rgba(24, 37, 61, 0.7);
   border: 1px solid var(--border-color);
   border-radius: 14px;
   padding: 16px;
@@ -1362,7 +1440,7 @@ body.light-mode .guide-card-meta {
 
 .guide-adventure-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: rgba(42, 117, 187, 0.4);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
@@ -1391,7 +1469,7 @@ body.light-mode .guide-card-meta {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, rgba(15, 23, 42, 0.6) 70%);
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.15) 0%, rgba(15, 26, 43, 0.6) 70%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
 }
@@ -1436,9 +1514,9 @@ body.light-mode .guide-card-meta {
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 9999px;
-  background: rgba(168, 85, 247, 0.15);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: rgba(42, 117, 187, 0.15);
+  color: #4FC3F7;
+  border: 1px solid rgba(42, 117, 187, 0.3);
   white-space: nowrap;
 }
 
@@ -1533,7 +1611,7 @@ body.light-mode .guide-card-meta {
 
 .adventure-rules-box {
   margin-top: 22px;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15, 26, 43, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 16px;
@@ -1555,7 +1633,7 @@ body.light-mode .guide-card-meta {
 }
 
 .adventure-rules-box .rule-item {
-  background: rgba(30, 41, 59, 0.5);
+  background: rgba(26, 41, 66, 0.5);
   border-radius: 8px;
   padding: 10px 12px;
   border: 1px solid rgba(255, 255, 255, 0.05);
@@ -1581,13 +1659,13 @@ body.light-mode .guide-card-meta {
 /* Light mode overrides for Adventure Effects widget */
 body.light-mode .guide-adventure-widget {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(15, 26, 43, 0.12) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
 }
 
 body.light-mode .guide-adventure-card {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .guide-adventure-card:hover {
@@ -1595,7 +1673,7 @@ body.light-mode .guide-adventure-card:hover {
 }
 
 body.light-mode .adventure-name-row h4 {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .adventure-effect-desc p {
@@ -1604,7 +1682,7 @@ body.light-mode .adventure-effect-desc p {
 
 body.light-mode .adventure-sprite-box {
   background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .adventure-pro-tip {
@@ -1615,16 +1693,16 @@ body.light-mode .adventure-pro-tip {
 
 body.light-mode .adventure-rules-box {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .adventure-rules-box .rules-header {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .adventure-rules-box .rule-item {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 26, 43, 0.08) !important;
 }
 
 body.light-mode .adventure-rules-box .rule-item p {
@@ -1640,7 +1718,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 /* Shared Hero & Callout Banners */
 .guide-pokelid-widget,
 .guide-special-bg-widget {
-  background: rgba(22, 27, 44, 0.7);
+  background: rgba(24, 37, 61, 0.7);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-color);
   border-radius: 16px;
@@ -1650,7 +1728,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 }
 
 .pokelid-hero-banner {
-  background: linear-gradient(135deg, rgba(234, 179, 8, 0.12) 0%, rgba(168, 85, 247, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.12) 0%, rgba(42, 117, 187, 0.1) 100%);
   border: 1px solid rgba(234, 179, 8, 0.3);
   border-radius: 14px;
   padding: 20px 24px;
@@ -1806,7 +1884,7 @@ body.light-mode .adventure-rules-box .rule-item p {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle, rgba(234, 179, 8, 0.25) 0%, rgba(15, 23, 42, 0.6) 70%);
+  background: radial-gradient(circle, rgba(234, 179, 8, 0.25) 0%, rgba(15, 26, 43, 0.6) 70%);
   border: 1px solid rgba(234, 179, 8, 0.4);
   border-radius: 14px;
 }
@@ -1889,7 +1967,7 @@ body.light-mode .adventure-rules-box .rule-item p {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15, 26, 43, 0.6);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 8px 14px;
@@ -1917,7 +1995,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 }
 
 .pokelid-card {
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(15, 26, 43, 0.65);
   border: 1px solid var(--border-color);
   border-radius: 14px;
   padding: 18px;
@@ -1968,7 +2046,7 @@ body.light-mode .adventure-rules-box .rule-item p {
   display: flex;
   gap: 12px;
   align-items: center;
-  background: rgba(30, 41, 59, 0.45);
+  background: rgba(26, 41, 66, 0.45);
   border-radius: 10px;
   padding: 8px 12px;
   border: 1px solid rgba(255, 255, 255, 0.05);
@@ -2072,8 +2150,8 @@ body.light-mode .adventure-rules-box .rule-item p {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.15) 0%, rgba(56, 189, 248, 0.1) 100%);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.15) 0%, rgba(56, 189, 248, 0.1) 100%);
+  border: 1px solid rgba(42, 117, 187, 0.35);
   border-radius: 14px;
   padding: 16px 20px;
   margin-top: 24px;
@@ -2104,7 +2182,7 @@ body.light-mode .adventure-rules-box .rule-item p {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
   border: none;
   color: #ffffff;
   padding: 8px 16px;
@@ -2118,7 +2196,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 
 .crosslink-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.4);
 }
 
 /* ==========================================================================
@@ -2199,7 +2277,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 
 /* 4 Golden Rules Banner */
 .special-bg-rules-banner {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15, 26, 43, 0.6);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 16px 18px;
@@ -2223,7 +2301,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 }
 
 .special-bg-rules-banner .rule-item {
-  background: rgba(30, 41, 59, 0.5);
+  background: rgba(26, 41, 66, 0.5);
   border-radius: 8px;
   padding: 10px 12px;
   border: 1px solid rgba(255, 255, 255, 0.05);
@@ -2278,21 +2356,21 @@ body.light-mode .adventure-rules-box .rule-item p {
 
 .special-bg-tab-btn:hover {
   color: #f8fafc;
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: rgba(42, 117, 187, 0.4);
 }
 
 .special-bg-tab-btn.active {
   background: var(--accent-gradient);
   color: #ffffff;
-  border-color: #aa3bff;
-  box-shadow: 0 0 12px rgba(170, 59, 255, 0.35);
+  border-color: #2A75BB;
+  box-shadow: 0 0 12px rgba(42, 117, 187, 0.35);
 }
 
 .special-bg-search-box {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15, 26, 43, 0.6);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 8px 14px;
@@ -2320,7 +2398,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 }
 
 .special-bg-card {
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(15, 26, 43, 0.65);
   border: 1px solid var(--border-color);
   border-radius: 14px;
   padding: 18px;
@@ -2332,7 +2410,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 
 .special-bg-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: rgba(42, 117, 187, 0.4);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
@@ -2360,9 +2438,9 @@ body.light-mode .adventure-rules-box .rule-item p {
 }
 
 .cat-global {
-  background: rgba(168, 85, 247, 0.15);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: rgba(42, 117, 187, 0.15);
+  color: #4FC3F7;
+  border: 1px solid rgba(42, 117, 187, 0.3);
 }
 
 .cat-go-fest {
@@ -2406,7 +2484,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 .special-bg-event {
   margin: -4px 0 0 0;
   font-size: 0.8rem;
-  color: #a855f7;
+  color: #2A75BB;
   font-weight: 650;
 }
 
@@ -2437,7 +2515,7 @@ body.light-mode .adventure-rules-box .rule-item p {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(15, 23, 42, 0.7);
+  background: rgba(15, 26, 43, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 3px 8px 3px 5px;
   border-radius: 14px;
@@ -2455,7 +2533,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 }
 
 .special-bg-artwork-box {
-  background: rgba(30, 41, 59, 0.4);
+  background: rgba(26, 41, 66, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 8px;
   padding: 8px 10px;
@@ -2508,8 +2586,8 @@ body.light-mode .adventure-rules-box .rule-item p {
 
 /* Fusion Genetics Explainer Card */
 .fusion-genetics-card {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.12) 0%, rgba(30, 41, 59, 0.7) 100%);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.12) 0%, rgba(26, 41, 66, 0.7) 100%);
+  border: 1px solid rgba(42, 117, 187, 0.35);
   border-radius: 14px;
   padding: 20px;
   margin-top: 24px;
@@ -2536,7 +2614,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 }
 
 .fusion-scenario {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15, 26, 43, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 10px;
   padding: 12px 14px;
@@ -2554,7 +2632,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 }
 
 .badge-resonance {
-  color: #c084fc;
+  color: #4FC3F7;
 }
 
 .badge-city {
@@ -2584,7 +2662,7 @@ body.light-mode .adventure-rules-box .rule-item p {
 body.light-mode .guide-pokelid-widget,
 body.light-mode .guide-special-bg-widget {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(15, 26, 43, 0.12) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
 }
 
@@ -2594,7 +2672,7 @@ body.light-mode .pokelid-hero-banner {
 }
 
 body.light-mode .pokelid-hero-banner h3 {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .pokelid-hero-banner p {
@@ -2604,13 +2682,13 @@ body.light-mode .pokelid-hero-banner p {
 body.light-mode .pokelid-card,
 body.light-mode .special-bg-card {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .pokelid-card:hover,
 body.light-mode .special-bg-card:hover {
   background: #f1f5f9 !important;
-  border-color: rgba(168, 85, 247, 0.35) !important;
+  border-color: rgba(42, 117, 187, 0.35) !important;
 }
 
 body.light-mode .pokelid-pref-title h4,
@@ -2621,7 +2699,7 @@ body.light-mode .callout-main-col h4,
 body.light-mode .crosslink-content h4,
 body.light-mode .fusion-card-header h4,
 body.light-mode .fusion-scenario strong {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .pokelid-rationale,
@@ -2635,24 +2713,24 @@ body.light-mode .fusion-scenario p {
 }
 
 body.light-mode .pokelid-ambassador-info strong {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .pokelid-search-box,
 body.light-mode .special-bg-search-box {
   background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(15, 26, 43, 0.12) !important;
 }
 
 body.light-mode .pokelid-search-box input,
 body.light-mode .special-bg-search-box input {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .pokelid-tab-btn,
 body.light-mode .special-bg-tab-btn {
   background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(15, 26, 43, 0.12) !important;
   color: #475569 !important;
 }
 
@@ -2668,16 +2746,16 @@ body.light-mode .special-bg-tab-btn.active {
 
 body.light-mode .special-bg-rules-banner {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .special-bg-rules-banner .rules-header {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .special-bg-rules-banner .rule-item {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 26, 43, 0.08) !important;
 }
 
 body.light-mode .special-bg-rules-banner .rule-item p {
@@ -2686,17 +2764,17 @@ body.light-mode .special-bg-rules-banner .rule-item p {
 
 body.light-mode .fusion-genetics-card {
   background: #f8fafc !important;
-  border-color: rgba(168, 85, 247, 0.25) !important;
+  border-color: rgba(42, 117, 187, 0.25) !important;
 }
 
 body.light-mode .fusion-scenario {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 26, 43, 0.08) !important;
 }
 
 body.light-mode .pokelid-ambassador-row {
   background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 26, 43, 0.08) !important;
 }
 
 body.light-mode .pokelid-bg-theme-row {
@@ -2710,13 +2788,13 @@ body.light-mode .pokelid-bg-theme-row .bg-theme-text {
 
 body.light-mode .special-bg-artwork-box {
   background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 26, 43, 0.08) !important;
 }
 
 body.light-mode .special-bg-pkm-chip {
   background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  color: #0f172a !important;
+  border-color: rgba(15, 26, 43, 0.12) !important;
+  color: #0F1A2B !important;
 }
 
 /* Responsive Breakpoints */
@@ -2792,7 +2870,7 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .pokelid-manhole-frame {
-  background: radial-gradient(circle, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.95) 75%);
+  background: radial-gradient(circle, rgba(26, 41, 66, 0.8) 0%, rgba(15, 26, 43, 0.95) 75%);
   border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
@@ -2830,13 +2908,13 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .card-badge {
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(15, 26, 43, 0.88);
   color: #38bdf8;
   border: 1px solid rgba(56, 189, 248, 0.4);
 }
 
 .manhole-badge {
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(15, 26, 43, 0.88);
   color: #fbbf24;
   border: 1px solid rgba(245, 158, 11, 0.4);
 }
@@ -2848,7 +2926,7 @@ body.light-mode .special-bg-pkm-chip {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.75);
+  background: rgba(15, 26, 43, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: #f8fafc;
   display: flex;
@@ -2880,8 +2958,8 @@ body.light-mode .special-bg-pkm-chip {
 
 .special-bg-preview-banner:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.5);
-  box-shadow: 0 6px 18px rgba(168, 85, 247, 0.2);
+  border-color: rgba(42, 117, 187, 0.5);
+  box-shadow: 0 6px 18px rgba(42, 117, 187, 0.2);
 }
 
 .special-bg-banner-img {
@@ -2899,7 +2977,7 @@ body.light-mode .special-bg-pkm-chip {
 .special-bg-banner-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(15, 23, 42, 0.5) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(15, 26, 43, 0.5) 100%);
   pointer-events: none;
 }
 
@@ -2911,7 +2989,7 @@ body.light-mode .special-bg-pkm-chip {
   font-weight: 750;
   padding: 2px 8px;
   border-radius: 6px;
-  background: rgba(15, 23, 42, 0.82);
+  background: rgba(15, 26, 43, 0.82);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: #f8fafc;
@@ -2929,7 +3007,7 @@ body.light-mode .special-bg-pkm-chip {
   font-weight: 750;
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(15, 23, 42, 0.82);
+  background: rgba(15, 26, 43, 0.82);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: #38bdf8;
@@ -2938,16 +3016,16 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .special-bg-preview-banner:hover .special-bg-zoom-badge {
-  background: rgba(168, 85, 247, 0.9);
+  background: rgba(42, 117, 187, 0.9);
   color: #ffffff;
-  border-color: #a855f7;
+  border-color: #2A75BB;
 }
 
 /* Lightbox Modal */
 .guide-lightbox-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.88);
+  background: var(--modal-overlay, rgba(11, 17, 32, 0.84));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   z-index: 999999;
@@ -2960,8 +3038,8 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .guide-lightbox-modal {
-  background: #11141e;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #18253D;
+  border: 1.5px solid #2F456B;
   border-radius: 24px;
   max-width: 860px;
   width: 95vw;
@@ -2969,7 +3047,7 @@ body.light-mode .special-bg-pkm-chip {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8), 0 0 35px rgba(170, 59, 255, 0.25);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.72), 0 0 35px rgba(42, 117, 187, 0.28);
   animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
 }
@@ -2990,8 +3068,8 @@ body.light-mode .special-bg-pkm-chip {
   justify-content: space-between;
   gap: 12px;
   padding: 14px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(15, 23, 42, 0.6);
+  border-bottom: 1px solid #2F456B;
+  background: #0F1A2B;
 }
 
 .lightbox-modal-header h4 {
@@ -3037,7 +3115,7 @@ body.light-mode .special-bg-pkm-chip {
 
 .lightbox-hero-id-badge {
   background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
-  color: #0f172a;
+  color: #0F1A2B;
   font-size: 0.82rem;
   font-weight: 850;
   padding: 2px 8px;
@@ -3070,14 +3148,14 @@ body.light-mode .special-bg-pkm-chip {
 
 .lightbox-maps-action-btn:hover {
   background: #38bdf8;
-  color: #0f172a;
+  color: #0F1A2B;
   transform: translateY(-1px);
 }
 
 .lightbox-counter-badge {
   font-size: 0.76rem;
   font-weight: 700;
-  color: #c084fc;
+  color: #4FC3F7;
 }
 
 .lightbox-image-container {
@@ -3085,7 +3163,7 @@ body.light-mode .special-bg-pkm-chip {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle, rgba(30, 41, 59, 0.45) 0%, rgba(10, 12, 18, 0.98) 100%);
+  background: radial-gradient(circle, rgba(30, 51, 84, 0.55) 0%, #0B1120 100%);
   overflow: hidden;
   position: relative;
   min-height: 320px;
@@ -3099,25 +3177,23 @@ body.light-mode .special-bg-pkm-chip {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(23, 25, 33, 0.88);
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  color: #f8fafc;
+  background: #1A2942;
+  border: 1.5px solid #2F456B;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 10;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   transition: all 0.2s ease;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 
 .lightbox-nav-btn:hover {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
-  border-color: #ffffff;
-  transform: translateY(-50%) scale(1.12);
-  box-shadow: 0 0 20px rgba(170, 59, 255, 0.6);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: var(--pkm-yellow, #FFCB05);
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: 0 4px 18px rgba(42, 117, 187, 0.45);
 }
 
 .lightbox-prev-btn {
@@ -3208,9 +3284,9 @@ body.light-mode .special-bg-pkm-chip {
   text-align: center;
   padding: 6px 12px;
   font-size: 0.74rem;
-  color: var(--text-muted, #94a3b8);
-  background: rgba(10, 12, 18, 0.7);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: #A9BAD6;
+  background: #0F1A2B;
+  border-top: 1px solid #2F456B;
 }
 
 .lightbox-thumbnail-strip {
@@ -3218,10 +3294,10 @@ body.light-mode .special-bg-pkm-chip {
   gap: 10px;
   overflow-x: auto;
   padding: 10px 16px;
-  background: rgba(10, 12, 18, 0.96);
-  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: #0B1120;
+  border-top: 1px solid #2F456B;
   scrollbar-width: thin;
-  scrollbar-color: rgba(170, 59, 255, 0.5) transparent;
+  scrollbar-color: #2A75BB transparent;
 }
 
 .lightbox-thumbnail-strip::-webkit-scrollbar {
@@ -3229,7 +3305,7 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .lightbox-thumbnail-strip::-webkit-scrollbar-thumb {
-  background: rgba(170, 59, 255, 0.5);
+  background: #2A75BB;
   border-radius: 3px;
 }
 
@@ -3238,7 +3314,7 @@ body.light-mode .special-bg-pkm-chip {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #1e212b;
+  background: #1A2942;
   border: 2px solid transparent;
   padding: 0;
   cursor: pointer;
@@ -3249,13 +3325,13 @@ body.light-mode .special-bg-pkm-chip {
 
 .lightbox-thumb-btn:hover {
   transform: scale(1.12);
-  border-color: rgba(56, 189, 248, 0.7);
+  border-color: #4FC3F7;
 }
 
 .lightbox-thumb-btn.active {
-  border-color: var(--accent-color, #aa3bff);
+  border-color: #FFCB05;
   transform: scale(1.15);
-  box-shadow: 0 0 12px rgba(170, 59, 255, 0.8);
+  box-shadow: 0 0 12px rgba(255, 203, 5, 0.65);
 }
 
 .lightbox-thumb-img {
@@ -3283,7 +3359,7 @@ body.light-mode .special-bg-pkm-chip {
    ========================================================================== */
 
 .pokelid-interactive-map-card {
-  background: var(--bg-card, rgba(22, 27, 44, 0.85));
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   border-radius: 18px;
   padding: 24px;
@@ -3306,10 +3382,10 @@ body.light-mode .special-bg-pkm-chip {
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  background: rgba(170, 59, 255, 0.15);
-  border: 1px solid rgba(170, 59, 255, 0.35);
+  background: rgba(42, 117, 187, 0.15);
+  border: 1px solid rgba(42, 117, 187, 0.35);
   border-radius: 100px;
-  color: #c084fc;
+  color: #4FC3F7;
   font-size: 0.78rem;
   font-weight: 750;
   width: fit-content;
@@ -3385,16 +3461,16 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .map-region-pill:hover {
-  background: rgba(170, 59, 255, 0.18);
-  border-color: rgba(170, 59, 255, 0.4);
+  background: rgba(42, 117, 187, 0.18);
+  border-color: rgba(42, 117, 187, 0.4);
   color: #ffffff;
 }
 
 .map-region-pill.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
-  border-color: #aa3bff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: #2A75BB;
   color: #ffffff;
-  box-shadow: 0 0 14px rgba(170, 59, 255, 0.4);
+  box-shadow: 0 0 14px rgba(42, 117, 187, 0.4);
 }
 
 /* SVG Map Viewport */
@@ -3429,26 +3505,26 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .map-pref-path.subtle-prefecture {
-  fill: rgba(22, 27, 44, 0.65);
+  fill: rgba(24, 37, 61, 0.65);
   stroke: rgba(255, 255, 255, 0.08);
   stroke-width: 0.85;
 }
 
 .map-pref-path.subtle-prefecture:hover {
-  fill: rgba(30, 41, 59, 0.85);
+  fill: rgba(26, 41, 66, 0.85);
   stroke: rgba(255, 255, 255, 0.2);
 }
 
 .map-pref-path.has-pokelid {
-  fill: rgba(168, 85, 247, 0.2);
-  stroke: #aa3bff;
+  fill: rgba(42, 117, 187, 0.2);
+  stroke: #2A75BB;
   stroke-width: 1.5;
   cursor: pointer;
 }
 
 .map-pref-path.has-pokelid:hover,
 .map-pref-path.has-pokelid.is-hovered {
-  fill: rgba(168, 85, 247, 0.45);
+  fill: rgba(42, 117, 187, 0.45);
   stroke: #facc15;
   stroke-width: 2.2;
 }
@@ -3497,11 +3573,11 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .local-back-to-japan-btn:hover {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
   color: #ffffff;
   border-color: rgba(255, 255, 255, 0.3);
   transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.4);
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.4);
 }
 
 .local-header-title-badge {
@@ -3510,8 +3586,8 @@ body.light-mode .special-bg-pkm-chip {
   gap: 8px;
   padding: 6px 14px;
   border-radius: 100px;
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: rgba(42, 117, 187, 0.15);
+  border: 1px solid rgba(42, 117, 187, 0.35);
 }
 
 .local-ambassador-badge-avatar {
@@ -3550,8 +3626,8 @@ body.light-mode .special-bg-pkm-chip {
   align-items: center;
   gap: 8px;
   padding: 9px 14px;
-  background: rgba(168, 85, 247, 0.08);
-  border: 1px solid rgba(168, 85, 247, 0.22);
+  background: rgba(42, 117, 187, 0.08);
+  border: 1px solid rgba(42, 117, 187, 0.22);
   border-radius: 10px;
   color: #cbd5e1;
   font-size: 0.82rem;
@@ -3567,8 +3643,8 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .local-prefecture-boundary-path {
-  fill: rgba(168, 85, 247, 0.12);
-  stroke: #aa3bff;
+  fill: rgba(42, 117, 187, 0.12);
+  stroke: #2A75BB;
   stroke-width: 2;
   stroke-linejoin: round;
 }
@@ -3591,8 +3667,8 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .local-lid-pin-halo {
-  fill: rgba(170, 59, 255, 0.35);
-  stroke: #aa3bff;
+  fill: rgba(42, 117, 187, 0.35);
+  stroke: #2A75BB;
   stroke-width: 1.5;
   transition: fill 0.18s ease, stroke 0.18s ease;
 }
@@ -3628,7 +3704,7 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .local-lid-pin-bg {
-  fill: #171921;
+  fill: #18253D;
   stroke: #facc15;
   stroke-width: 1.5;
 }
@@ -3638,7 +3714,7 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .local-lid-id-rect {
-  fill: rgba(15, 23, 42, 0.94);
+  fill: rgba(15, 26, 43, 0.94);
   stroke: #facc15;
   stroke-width: 1.2;
 }
@@ -3652,7 +3728,7 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .local-lid-city-rect {
-  fill: rgba(15, 23, 42, 0.9);
+  fill: rgba(15, 26, 43, 0.9);
   stroke: rgba(255, 255, 255, 0.16);
   stroke-width: 0.8;
 }
@@ -3687,7 +3763,7 @@ body.light-mode .special-bg-pkm-chip {
 
 .map-route-line {
   fill: none;
-  stroke: rgba(168, 85, 247, 0.3);
+  stroke: rgba(42, 117, 187, 0.3);
   stroke-width: 1.5;
   stroke-dasharray: 5, 4;
   pointer-events: none;
@@ -3705,7 +3781,7 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .pin-subtle-dot-halo {
-  fill: rgba(170, 59, 255, 0.4);
+  fill: rgba(42, 117, 187, 0.4);
   animation: subtleDotPulse 2.5s infinite ease-in-out;
 }
 
@@ -3741,8 +3817,8 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .pin-circle {
-  fill: #171921;
-  stroke: #a855f7;
+  fill: #18253D;
+  stroke: #2A75BB;
   stroke-width: 2;
   transition: stroke 0.2s ease, fill 0.2s ease, box-shadow 0.2s ease;
 }
@@ -3754,15 +3830,15 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .map-pin-group.active .pin-circle {
-  fill: #7e22ce;
+  fill: #1D56A3;
   stroke: #facc15;
   stroke-width: 2.5;
-  filter: drop-shadow(0 0 10px rgba(170, 59, 255, 0.8));
+  filter: drop-shadow(0 0 10px rgba(42, 117, 187, 0.8));
 }
 
 .pin-pulse-ring {
   fill: none;
-  stroke: #aa3bff;
+  stroke: #2A75BB;
   stroke-width: 2;
   animation: pinPulseRing 1.8s infinite ease-out;
 }
@@ -3779,7 +3855,7 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .pin-label-bg {
-  fill: rgba(15, 23, 42, 0.88);
+  fill: rgba(15, 26, 43, 0.88);
   stroke: rgba(255, 255, 255, 0.15);
   stroke-width: 1;
 }
@@ -3837,15 +3913,15 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .pref-chip-btn:hover {
-  background: rgba(170, 59, 255, 0.15);
-  border-color: rgba(170, 59, 255, 0.4);
+  background: rgba(42, 117, 187, 0.15);
+  border-color: rgba(42, 117, 187, 0.4);
 }
 
 .pref-chip-btn.active {
-  background: rgba(170, 59, 255, 0.25);
-  border-color: #aa3bff;
+  background: rgba(42, 117, 187, 0.25);
+  border-color: #2A75BB;
   color: #ffffff;
-  box-shadow: 0 0 12px rgba(170, 59, 255, 0.35);
+  box-shadow: 0 0 12px rgba(42, 117, 187, 0.35);
 }
 
 .pref-chip-avatar {
@@ -3865,8 +3941,8 @@ body.light-mode .special-bg-pkm-chip {
 
 /* Card view lids button */
 .pokelid-card.highlighted-prefecture {
-  border-color: #aa3bff;
-  box-shadow: 0 0 20px rgba(170, 59, 255, 0.3);
+  border-color: #2A75BB;
+  box-shadow: 0 0 20px rgba(42, 117, 187, 0.3);
 }
 
 .pokelid-view-lids-btn {
@@ -3877,8 +3953,8 @@ body.light-mode .special-bg-pkm-chip {
   width: 100%;
   padding: 8px 14px;
   border-radius: 10px;
-  background: rgba(170, 59, 255, 0.18);
-  border: 1px solid rgba(170, 59, 255, 0.35);
+  background: rgba(42, 117, 187, 0.18);
+  border: 1px solid rgba(42, 117, 187, 0.35);
   color: #f8fafc;
   font-size: 0.85rem;
   font-weight: 750;
@@ -3887,9 +3963,9 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .pokelid-view-lids-btn:hover {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
   border-color: #ffffff;
-  box-shadow: 0 0 14px rgba(170, 59, 255, 0.4);
+  box-shadow: 0 0 14px rgba(42, 117, 187, 0.4);
 }
 
 /* ==========================================================================
@@ -3897,7 +3973,7 @@ body.light-mode .special-bg-pkm-chip {
    ========================================================================== */
 
 .pokelid-lids-explorer-section {
-  background: var(--bg-card, rgba(22, 27, 44, 0.85));
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   border-radius: 18px;
   padding: 24px;
@@ -3959,19 +4035,19 @@ body.light-mode .special-bg-pkm-chip {
   gap: 8px;
   padding: 10px 18px;
   border-radius: 12px;
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
   font-size: 0.88rem;
   font-weight: 750;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.35);
 }
 
 .explorer-fullscreen-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(170, 59, 255, 0.5);
+  box-shadow: 0 6px 20px rgba(42, 117, 187, 0.5);
 }
 
 /* Explorer Live Search Bar */
@@ -3988,8 +4064,8 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .explorer-search-bar:focus-within {
-  border-color: var(--accent-color, #aa3bff);
-  box-shadow: 0 0 12px rgba(170, 59, 255, 0.25);
+  border-color: var(--accent-color, #4FC3F7);
+  box-shadow: 0 0 12px rgba(42, 117, 187, 0.25);
 }
 
 .explorer-search-bar input {
@@ -4062,7 +4138,7 @@ body.light-mode .special-bg-pkm-chip {
 
 .pokelid-lid-item-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(170, 59, 255, 0.5);
+  border-color: rgba(42, 117, 187, 0.5);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   background: rgba(30, 33, 43, 0.95);
 }
@@ -4080,7 +4156,7 @@ body.light-mode .special-bg-pkm-chip {
   display: inline-flex;
   align-items: baseline;
   gap: 1px;
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.18) 0%, rgba(168, 85, 247, 0.22) 100%);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.18) 0%, rgba(42, 117, 187, 0.22) 100%);
   border: 1.5px solid rgba(250, 204, 21, 0.55);
   border-radius: 8px;
   padding: 2px 7px;
@@ -4088,7 +4164,7 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .lid-card-hash {
-  color: #c084fc;
+  color: #4FC3F7;
   font-weight: 800;
   font-size: 0.78rem;
 }
@@ -4117,7 +4193,7 @@ body.light-mode .special-bg-pkm-chip {
 
 .lid-card-map-btn:hover {
   background: #38bdf8;
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 .lid-thumbnail-frame {
@@ -4127,7 +4203,7 @@ body.light-mode .special-bg-pkm-chip {
   align-items: center;
   justify-content: center;
   border-radius: 14px;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, rgba(15, 23, 42, 0.6) 100%);
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.12) 0%, rgba(15, 26, 43, 0.6) 100%);
   padding: 8px;
   box-sizing: border-box;
   overflow: hidden;
@@ -4185,8 +4261,8 @@ body.light-mode .special-bg-pkm-chip {
 .reset-filter-btn {
   padding: 8px 16px;
   border-radius: 10px;
-  background: rgba(170, 59, 255, 0.2);
-  border: 1px solid #aa3bff;
+  background: rgba(42, 117, 187, 0.2);
+  border: 1px solid #2A75BB;
   color: #ffffff;
   font-size: 0.85rem;
   font-weight: 700;
@@ -4195,7 +4271,7 @@ body.light-mode .special-bg-pkm-chip {
 }
 
 .reset-filter-btn:hover {
-  background: #aa3bff;
+  background: #2A75BB;
 }
 
 /* ==========================================================================
@@ -4205,38 +4281,38 @@ body.light-mode .special-bg-pkm-chip {
 body.light-mode .pokelid-interactive-map-card,
 body.light-mode .pokelid-lids-explorer-section {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(15, 26, 43, 0.12) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
 }
 
 body.light-mode .pokelid-svg-viewport {
   background: radial-gradient(circle at 60% 40%, #f1f5f9 0%, #e2e8f0 100%) !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .map-pref-path.subtle-prefecture {
   fill: #e2e8f0 !important;
-  stroke: rgba(15, 23, 42, 0.14) !important;
+  stroke: rgba(15, 26, 43, 0.14) !important;
 }
 
 body.light-mode .map-pref-path.subtle-prefecture:hover {
   fill: #cbd5e1 !important;
-  stroke: rgba(15, 23, 42, 0.3) !important;
+  stroke: rgba(15, 26, 43, 0.3) !important;
 }
 
 body.light-mode .map-pref-path.has-pokelid {
-  fill: rgba(168, 85, 247, 0.15) !important;
-  stroke: #9333ea !important;
+  fill: rgba(42, 117, 187, 0.15) !important;
+  stroke: #1D56A3 !important;
 }
 
 body.light-mode .map-pref-path.has-pokelid:hover,
 body.light-mode .map-pref-path.has-pokelid.is-hovered {
-  fill: rgba(168, 85, 247, 0.3) !important;
+  fill: rgba(42, 117, 187, 0.3) !important;
   stroke: #d97706 !important;
 }
 
 body.light-mode .pin-subtle-dot-halo {
-  fill: rgba(147, 51, 234, 0.25) !important;
+  fill: rgba(42, 117, 187, 0.25) !important;
 }
 
 body.light-mode .pin-subtle-dot-center {
@@ -4249,19 +4325,19 @@ body.light-mode .local-lid-active-ring {
 }
 
 body.light-mode .local-prefecture-boundary-path {
-  fill: rgba(168, 85, 247, 0.08) !important;
-  stroke: #7e22ce !important;
+  fill: rgba(42, 117, 187, 0.08) !important;
+  stroke: #1D56A3 !important;
 }
 
 body.light-mode .local-back-to-japan-btn {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.15) !important;
-  color: #0f172a !important;
+  border-color: rgba(15, 26, 43, 0.15) !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .local-map-gps-banner {
-  background: rgba(168, 85, 247, 0.08) !important;
-  border-color: rgba(168, 85, 247, 0.2) !important;
+  background: rgba(42, 117, 187, 0.08) !important;
+  border-color: rgba(42, 117, 187, 0.2) !important;
   color: #334155 !important;
 }
 
@@ -4281,11 +4357,11 @@ body.light-mode .local-lid-id-text {
 
 body.light-mode .local-lid-city-rect {
   fill: rgba(255, 255, 255, 0.92) !important;
-  stroke: rgba(15, 23, 42, 0.2) !important;
+  stroke: rgba(15, 26, 43, 0.2) !important;
 }
 
 body.light-mode .local-lid-city-text {
-  fill: #0f172a !important;
+  fill: #0F1A2B !important;
 }
 
 body.light-mode .lid-card-id-pill {
@@ -4310,21 +4386,21 @@ body.light-mode .lightbox-hero-id-badge {
 
 body.light-mode .map-okinawa-box {
   fill: #f8fafc !important;
-  stroke: rgba(15, 23, 42, 0.15) !important;
+  stroke: rgba(15, 26, 43, 0.15) !important;
 }
 
 body.light-mode .pin-circle {
   fill: #ffffff !important;
-  stroke: #7e22ce !important;
+  stroke: #1D56A3 !important;
 }
 
 body.light-mode .pin-label-bg {
   fill: rgba(255, 255, 255, 0.95) !important;
-  stroke: rgba(15, 23, 42, 0.2) !important;
+  stroke: rgba(15, 26, 43, 0.2) !important;
 }
 
 body.light-mode .pin-label-text {
-  fill: #0f172a !important;
+  fill: #0F1A2B !important;
 }
 
 body.light-mode .pin-count-text {
@@ -4333,7 +4409,7 @@ body.light-mode .pin-count-text {
 
 body.light-mode .map-stat-badge {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .stat-num {
@@ -4343,18 +4419,18 @@ body.light-mode .stat-num {
 body.light-mode .map-region-pill,
 body.light-mode .pref-chip-btn {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  color: #1e293b !important;
+  border-color: rgba(15, 26, 43, 0.12) !important;
+  color: #1E2E4A !important;
 }
 
 body.light-mode .map-region-pill:hover,
 body.light-mode .pref-chip-btn:hover {
-  background: rgba(170, 59, 255, 0.1) !important;
+  background: rgba(42, 117, 187, 0.1) !important;
 }
 
 body.light-mode .map-region-pill.active,
 body.light-mode .pref-chip-btn.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%)) !important;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%)) !important;
   color: #ffffff !important;
 }
 
@@ -4365,16 +4441,16 @@ body.light-mode .pref-chip-count {
 
 body.light-mode .explorer-search-bar {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(15, 26, 43, 0.12) !important;
 }
 
 body.light-mode .explorer-search-bar input {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .pokelid-lid-item-card {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .pokelid-lid-item-card:hover {
@@ -4384,11 +4460,11 @@ body.light-mode .pokelid-lid-item-card:hover {
 
 body.light-mode .lid-thumbnail-frame {
   background: radial-gradient(circle, #f1f5f9 0%, #e2e8f0 85%) !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .lid-city-name {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .lid-number-badge {
@@ -4399,16 +4475,16 @@ body.light-mode .lid-number-badge {
 
 body.light-mode .guide-lightbox-modal {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.15) !important;
+  border-color: rgba(15, 26, 43, 0.15) !important;
 }
 
 body.light-mode .lightbox-modal-header {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .lightbox-modal-header h4 {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .lightbox-close-btn {
@@ -4416,8 +4492,8 @@ body.light-mode .lightbox-close-btn {
 }
 
 body.light-mode .lightbox-close-btn:hover {
-  background: rgba(15, 23, 42, 0.08) !important;
-  color: #0f172a !important;
+  background: rgba(15, 26, 43, 0.08) !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .lightbox-image-container {
@@ -4426,19 +4502,19 @@ body.light-mode .lightbox-image-container {
 
 body.light-mode .lightbox-nav-btn {
   background: rgba(255, 255, 255, 0.9) !important;
-  border-color: rgba(15, 23, 42, 0.15) !important;
-  color: #0f172a !important;
+  border-color: rgba(15, 26, 43, 0.15) !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .lightbox-nav-btn:hover {
-  background: #aa3bff !important;
+  background: #2A75BB !important;
   color: #ffffff !important;
 }
 
 body.light-mode .lightbox-nav-hint,
 body.light-mode .lightbox-thumbnail-strip {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .lightbox-thumb-btn {
@@ -4455,9 +4531,9 @@ body.light-mode .lightbox-full-img {
   margin: 18px 0 22px 0;
   border-radius: 14px;
   overflow: hidden;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   cursor: pointer;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   max-width: 620px;
@@ -4465,15 +4541,15 @@ body.light-mode .lightbox-full-img {
 
 .guide-inline-image-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.45);
-  box-shadow: 0 10px 24px rgba(168, 85, 247, 0.2);
+  border-color: var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 10px 24px rgba(42, 117, 187, 0.28);
 }
 
 .guide-inline-image-frame {
   position: relative;
   width: 100%;
   height: 200px;
-  background: #060709;
+  background: #0F1A2B;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -4501,46 +4577,45 @@ body.light-mode .lightbox-full-img {
   gap: 5px;
   padding: 4px 10px;
   border-radius: 20px;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(8px);
-  color: #38bdf8;
+  background: rgba(15, 26, 43, 0.88);
+  color: #4FC3F7;
   font-size: 0.75rem;
   font-weight: 750;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  border: 1px solid rgba(79, 195, 247, 0.45);
   transition: all 0.2s ease;
 }
 
 .guide-inline-image-card:hover .guide-inline-image-overlay {
-  background: rgba(168, 85, 247, 0.9);
-  color: #ffffff;
-  border-color: #a855f7;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  color: #FFFFFF;
+  border-color: var(--pkm-yellow, #FFCB05);
 }
 
 .guide-inline-image-caption {
   padding: 10px 14px;
   font-size: 0.82rem;
   font-weight: 650;
-  color: var(--text-secondary);
-  background: rgba(22, 27, 44, 0.6);
-  border-top: 1px solid var(--border-color);
+  color: var(--text-secondary, #F4F6FB);
+  background: var(--surface-recessed, #0F1A2B);
+  border-top: 1px solid var(--border-color, #2F456B);
 }
 
 .guide-content-subheading {
   font-size: 1.15rem;
   font-weight: 800;
-  color: var(--text-primary);
+  color: var(--text-primary, #FFFFFF);
   margin: 26px 0 12px 0;
   padding-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-color, #2F456B);
   letter-spacing: -0.01em;
 }
 
 .guide-inline-article-link {
   display: inline-flex;
   align-items: center;
-  background: rgba(168, 85, 247, 0.12);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  color: var(--accent-color, #4FC3F7);
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
   padding: 2px 8px;
   border-radius: 6px;
   font-size: 0.88rem;
@@ -4553,61 +4628,69 @@ body.light-mode .lightbox-full-img {
 }
 
 .guide-inline-article-link:hover {
-  background: rgba(168, 85, 247, 0.25);
-  color: #ffffff;
-  border-color: #a855f7;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  color: #FFFFFF;
+  border-color: var(--pkm-yellow, #FFCB05);
 }
 
 .guide-inline-link {
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: 650;
 }
 
 .guide-inline-link:hover {
-  color: #7dd3fc;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .guide-bullet-point-row.sub-bullet {
   padding-left: 24px;
-  opacity: 0.95;
   margin-top: 4px;
 }
 
 .bullet-dot.sub-dot {
   width: 5px;
   height: 5px;
-  background: #38bdf8;
+  background: var(--accent-color, #4FC3F7);
 }
 
-/* Light mode overrides */
+/* M2 Light mode overrides */
 body.light-mode .guide-inline-image-card {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.14);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06));
 }
 
 body.light-mode .guide-inline-image-caption {
-  background: #f8fafc;
-  color: #334155;
-  border-top-color: rgba(15, 23, 42, 0.1);
+  background: #EEF3FA;
+  color: #1E2E4A;
+  border-top-color: #CBD7EA;
 }
 
 body.light-mode .guide-content-subheading {
-  color: #0f172a;
-  border-bottom-color: rgba(15, 23, 42, 0.12);
+  color: #0F1A2B;
+  border-bottom-color: #CBD7EA;
 }
 
 body.light-mode .guide-inline-article-link {
-  background: rgba(168, 85, 247, 0.1);
-  color: #7e22ce;
-  border-color: rgba(168, 85, 247, 0.3);
+  background: #DCF0FC;
+  color: #143B7A;
+  border-color: #9AD3F5;
 }
 
 body.light-mode .guide-inline-article-link:hover {
-  background: #aa3bff;
-  color: #ffffff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+}
+
+body.light-mode .guide-inline-link {
+  color: #1D56A3;
+}
+
+body.light-mode .guide-inline-link:hover {
+  color: #143B7A;
 }
 
 
@@ -4627,8 +4710,8 @@ body.light-mode .guide-inline-article-link:hover {
 
 /* Hero Stats Banner */
 .trainer-levels-hero-banner {
-  background: linear-gradient(135deg, rgba(23, 25, 33, 0.95) 0%, rgba(30, 27, 44, 0.95) 100%);
-  border: 1px solid rgba(170, 59, 255, 0.35);
+  background: linear-gradient(135deg, rgba(24, 37, 61, 0.95) 0%, rgba(30, 27, 44, 0.95) 100%);
+  border: 1px solid rgba(42, 117, 187, 0.35);
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
@@ -4690,7 +4773,7 @@ body.light-mode .guide-inline-article-link:hover {
 }
 
 .trainer-hero-stat-card {
-  background: rgba(15, 23, 42, 0.7);
+  background: rgba(15, 26, 43, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 12px 14px;
@@ -4777,7 +4860,7 @@ body.light-mode .guide-inline-article-link:hover {
 /* Platinum Medals Blueprint Card */
 .platinum-blueprint-card {
   background: var(--bg-card);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid rgba(42, 117, 187, 0.3);
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
@@ -4805,8 +4888,8 @@ body.light-mode .guide-inline-article-link:hover {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: rgba(42, 117, 187, 0.15);
+  border: 1px solid rgba(42, 117, 187, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4827,9 +4910,9 @@ body.light-mode .guide-inline-article-link:hover {
 }
 
 .platinum-toggle-btn {
-  background: rgba(168, 85, 247, 0.12);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  color: #c084fc;
+  background: rgba(42, 117, 187, 0.12);
+  border: 1px solid rgba(42, 117, 187, 0.3);
+  color: #4FC3F7;
   border-radius: 20px;
   padding: 6px 14px;
   font-size: 0.78rem;
@@ -4843,7 +4926,7 @@ body.light-mode .guide-inline-article-link:hover {
 }
 
 .platinum-toggle-btn:hover {
-  background: rgba(168, 85, 247, 0.25);
+  background: rgba(42, 117, 187, 0.25);
   color: #ffffff;
 }
 
@@ -4861,7 +4944,7 @@ body.light-mode .guide-inline-article-link:hover {
 }
 
 .platinum-tier-column {
-  background: rgba(15, 23, 42, 0.5);
+  background: rgba(15, 26, 43, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 12px;
   padding: 14px;
@@ -4923,7 +5006,7 @@ body.light-mode .guide-inline-article-link:hover {
 }
 
 .medal-item-card {
-  background: rgba(22, 27, 44, 0.75);
+  background: rgba(24, 37, 61, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 8px;
   padding: 10px 12px;
@@ -5016,7 +5099,7 @@ body.light-mode .guide-inline-article-link:hover {
 }
 
 .trainer-tier-btn:hover {
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: rgba(42, 117, 187, 0.4);
   color: #ffffff;
   transform: translateY(-1px);
 }
@@ -5025,7 +5108,7 @@ body.light-mode .guide-inline-article-link:hover {
   background: var(--accent-gradient);
   border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.35);
 }
 
 .tier-task-indicator {
@@ -5065,7 +5148,7 @@ body.light-mode .guide-inline-article-link:hover {
 
 .trainer-search-wrapper input:focus {
   border-color: var(--accent-color);
-  box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
+  box-shadow: 0 0 12px rgba(42, 117, 187, 0.2);
 }
 
 .trainer-clear-search {
@@ -5109,33 +5192,33 @@ body.light-mode .guide-inline-article-link:hover {
 
 .trainer-level-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.35);
+  border-color: rgba(42, 117, 187, 0.35);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
 .trainer-level-card.is-endgame-level {
-  border-left: 4px solid #aa3bff;
+  border-left: 4px solid #2A75BB;
 }
 
 .trainer-level-card.is-milestone.milestone-40 {
   border-color: rgba(56, 189, 248, 0.4);
-  background: linear-gradient(135deg, rgba(23, 25, 33, 0.95) 0%, rgba(20, 32, 50, 0.95) 100%);
+  background: linear-gradient(135deg, rgba(24, 37, 61, 0.95) 0%, rgba(20, 32, 50, 0.95) 100%);
 }
 
 .trainer-level-card.is-milestone.milestone-50 {
   border-color: rgba(250, 204, 21, 0.4);
-  background: linear-gradient(135deg, rgba(23, 25, 33, 0.95) 0%, rgba(45, 35, 15, 0.95) 100%);
+  background: linear-gradient(135deg, rgba(24, 37, 61, 0.95) 0%, rgba(45, 35, 15, 0.95) 100%);
 }
 
 .trainer-level-card.is-milestone.milestone-70 {
   border-color: rgba(249, 115, 22, 0.4);
-  background: linear-gradient(135deg, rgba(23, 25, 33, 0.95) 0%, rgba(45, 25, 15, 0.95) 100%);
+  background: linear-gradient(135deg, rgba(24, 37, 61, 0.95) 0%, rgba(45, 25, 15, 0.95) 100%);
 }
 
 .trainer-level-card.is-milestone.milestone-80 {
-  border-color: rgba(170, 59, 255, 0.6);
+  border-color: rgba(42, 117, 187, 0.6);
   background: linear-gradient(135deg, rgba(28, 20, 48, 0.95) 0%, rgba(20, 24, 38, 0.95) 100%);
-  box-shadow: 0 0 24px rgba(170, 59, 255, 0.25);
+  box-shadow: 0 0 24px rgba(42, 117, 187, 0.25);
 }
 
 /* Level Card Header */
@@ -5165,7 +5248,7 @@ body.light-mode .guide-inline-article-link:hover {
   display: inline-flex;
   align-items: baseline;
   gap: 3px;
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(15, 26, 43, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   padding: 6px 14px;
@@ -5216,9 +5299,9 @@ body.light-mode .guide-inline-article-link:hover {
 }
 
 .milestone-tag.milestone-80 {
-  background: rgba(170, 59, 255, 0.2);
-  border: 1px solid rgba(170, 59, 255, 0.5);
-  color: #c084fc;
+  background: rgba(42, 117, 187, 0.2);
+  border: 1px solid rgba(42, 117, 187, 0.5);
+  color: #4FC3F7;
 }
 
 .level-xp-metrics {
@@ -5330,7 +5413,7 @@ body.light-mode .guide-inline-article-link:hover {
 }
 
 .task-item-card {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15, 26, 43, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 10px;
   padding: 10px 12px;
@@ -5407,7 +5490,7 @@ body.light-mode .guide-inline-article-link:hover {
 }
 
 .reward-chip-item {
-  background: rgba(23, 25, 33, 0.9);
+  background: rgba(24, 37, 61, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   padding: 6px 10px;
@@ -5418,7 +5501,7 @@ body.light-mode .guide-inline-article-link:hover {
 }
 
 .reward-chip-item:hover {
-  border-color: rgba(170, 59, 255, 0.4);
+  border-color: rgba(42, 117, 187, 0.4);
   transform: translateY(-1px);
 }
 
@@ -5432,8 +5515,8 @@ body.light-mode .guide-inline-article-link:hover {
 .reward-qty-badge {
   font-size: 0.78rem;
   font-weight: 850;
-  color: #aa3bff;
-  background: rgba(170, 59, 255, 0.12);
+  color: #2A75BB;
+  background: rgba(42, 117, 187, 0.12);
   border-radius: 6px;
   padding: 1px 5px;
 }
@@ -5447,12 +5530,12 @@ body.light-mode .guide-inline-article-link:hover {
 /* Light Mode Overrides for Trainer Levels Widget */
 body.light-mode .trainer-levels-hero-banner {
   background: #ffffff;
-  border-color: rgba(168, 85, 247, 0.35);
+  border-color: rgba(42, 117, 187, 0.35);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 
 body.light-mode .trainer-hero-title {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .trainer-hero-desc {
@@ -5461,32 +5544,32 @@ body.light-mode .trainer-hero-desc {
 
 body.light-mode .trainer-hero-stat-card {
   background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 26, 43, 0.08);
 }
 
 body.light-mode .platinum-blueprint-card {
   background: #ffffff;
-  border-color: rgba(168, 85, 247, 0.3);
+  border-color: rgba(42, 117, 187, 0.3);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 
 body.light-mode .platinum-title {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .platinum-tier-column {
   background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.1);
+  border-color: rgba(15, 26, 43, 0.1);
 }
 
 body.light-mode .medal-item-card {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 26, 43, 0.08);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
 body.light-mode .medal-name {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .medal-desc {
@@ -5495,7 +5578,7 @@ body.light-mode .medal-desc {
 
 body.light-mode .trainer-tier-btn {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.14);
+  border-color: rgba(15, 26, 43, 0.14);
   color: #334155;
 }
 
@@ -5506,23 +5589,23 @@ body.light-mode .trainer-tier-btn.active {
 
 body.light-mode .trainer-search-wrapper input {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #0f172a;
+  border-color: rgba(15, 26, 43, 0.14);
+  color: #0F1A2B;
 }
 
 body.light-mode .trainer-level-card {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
+  border-color: rgba(15, 26, 43, 0.12);
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
 }
 
 body.light-mode .level-number-badge {
   background: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.1);
+  border-color: rgba(15, 26, 43, 0.1);
 }
 
 body.light-mode .level-number-badge .lvl-num {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .unlock-feature-card {
@@ -5531,7 +5614,7 @@ body.light-mode .unlock-feature-card {
 }
 
 body.light-mode .unlock-feature-title {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .unlock-feature-desc {
@@ -5540,7 +5623,7 @@ body.light-mode .unlock-feature-desc {
 
 body.light-mode .task-item-card {
   background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 26, 43, 0.08);
 }
 
 body.light-mode .task-item-card.is-completed {
@@ -5549,7 +5632,7 @@ body.light-mode .task-item-card.is-completed {
 }
 
 body.light-mode .task-text-body {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .task-text-body.done-text {
@@ -5563,11 +5646,11 @@ body.light-mode .task-tip-box {
 
 body.light-mode .reward-chip-item {
   background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.1);
+  border-color: rgba(15, 26, 43, 0.1);
 }
 
 body.light-mode .reward-item-name {
-  color: #1e293b;
+  color: #1E2E4A;
 }
 
 /* ==========================================================================
@@ -5630,22 +5713,22 @@ body.light-mode .reward-item-name {
 }
 
 .stardust-tier-card:hover {
-  border-color: rgba(168, 85, 247, 0.35);
+  border-color: rgba(42, 117, 187, 0.35);
 }
 
 .stardust-tier-card.tier-2100 {
   border-color: rgba(250, 204, 21, 0.45);
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.08) 0%, rgba(23, 25, 33, 0.96) 100%);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.08) 0%, rgba(24, 37, 61, 0.96) 100%);
 }
 
 .stardust-tier-card.tier-1200 {
-  border-color: rgba(168, 85, 247, 0.4);
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(23, 25, 33, 0.96) 100%);
+  border-color: rgba(42, 117, 187, 0.4);
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.08) 0%, rgba(24, 37, 61, 0.96) 100%);
 }
 
 .stardust-tier-card.tier-1000 {
   border-color: rgba(56, 189, 248, 0.38);
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.07) 0%, rgba(23, 25, 33, 0.96) 100%);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.07) 0%, rgba(24, 37, 61, 0.96) 100%);
 }
 
 .stardust-tier-header {
@@ -5670,7 +5753,7 @@ body.light-mode .reward-item-name {
   font-weight: 850;
   font-size: 0.95rem;
   letter-spacing: -0.01em;
-  box-shadow: 0 2px 10px rgba(170, 59, 255, 0.3);
+  box-shadow: 0 2px 10px rgba(42, 117, 187, 0.3);
 }
 
 .tier-2100 .stardust-tier-title-badge {
@@ -5679,7 +5762,7 @@ body.light-mode .reward-item-name {
 }
 
 .tier-1200 .stardust-tier-title-badge {
-  background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
 }
 
 .tier-1000 .stardust-tier-title-badge {
@@ -5698,7 +5781,7 @@ body.light-mode .reward-item-name {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(15, 26, 43, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 10px;
   padding: 5px 10px;
@@ -5727,7 +5810,7 @@ body.light-mode .reward-item-name {
 
 .stardust-stat-pill .pill-value.purple-val,
 .payout-val.purple-val {
-  color: #c084fc;
+  color: #4FC3F7;
 }
 
 .stardust-pokemon-grid {
@@ -5749,7 +5832,7 @@ body.light-mode .reward-item-name {
 }
 
 .stardust-pokemon-item-card {
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 26, 43, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
   padding: 12px 14px;
@@ -5761,7 +5844,7 @@ body.light-mode .reward-item-name {
 
 .stardust-pokemon-item-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.35);
+  border-color: rgba(42, 117, 187, 0.35);
 }
 
 .stardust-pkm-top {
@@ -5774,7 +5857,7 @@ body.light-mode .reward-item-name {
   width: 54px;
   height: 54px;
   border-radius: 12px;
-  background: rgba(30, 41, 59, 0.7);
+  background: rgba(26, 41, 66, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
@@ -5838,8 +5921,8 @@ body.light-mode .reward-item-name {
 }
 
 .stardust-weather-chip.weather-fog {
-  background: rgba(168, 85, 247, 0.14);
-  border-color: rgba(168, 85, 247, 0.32);
+  background: rgba(42, 117, 187, 0.14);
+  border-color: rgba(42, 117, 187, 0.32);
 }
 
 .stardust-pkm-payout-row {
@@ -5889,17 +5972,17 @@ body.light-mode .reward-item-name {
 /* Light Mode Support for Extra Stardust Widget */
 body.light-mode .stardust-tier-card {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: rgba(15, 26, 43, 0.14) !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05) !important;
 }
 
 body.light-mode .stardust-tier-header {
-  border-bottom-color: rgba(15, 23, 42, 0.1) !important;
+  border-bottom-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .stardust-stat-pill {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(15, 26, 43, 0.12) !important;
 }
 
 body.light-mode .stardust-stat-pill .pill-label,
@@ -5910,7 +5993,7 @@ body.light-mode .payout-label {
 body.light-mode .stardust-stat-pill .pill-value,
 body.light-mode .stardust-pkm-name,
 body.light-mode .payout-val {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .stardust-stat-pill .pill-value.cyan-val,
@@ -5920,32 +6003,32 @@ body.light-mode .payout-val.cyan-val {
 
 body.light-mode .stardust-stat-pill .pill-value.purple-val,
 body.light-mode .payout-val.purple-val {
-  color: #7e22ce !important;
+  color: #1D56A3 !important;
 }
 
 body.light-mode .stardust-pokemon-item-card {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(15, 26, 43, 0.12) !important;
 }
 
 body.light-mode .stardust-pkm-avatar-wrap {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 26, 43, 0.1) !important;
 }
 
 body.light-mode .stardust-weather-chip {
-  color: #1e293b !important;
+  color: #1E2E4A !important;
   background: #e2e8f0 !important;
-  border-color: rgba(15, 23, 42, 0.15) !important;
+  border-color: rgba(15, 26, 43, 0.15) !important;
 }
 
 body.light-mode .stardust-pkm-payout-row {
-  border-top-color: rgba(15, 23, 42, 0.08) !important;
+  border-top-color: rgba(15, 26, 43, 0.08) !important;
 }
 
 body.light-mode .payout-cell {
   background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid rgba(15, 26, 43, 0.08) !important;
 }
 
 body.light-mode .payout-cell.best-cell {
@@ -5965,20 +6048,20 @@ body.light-mode .payout-cell.best-cell {
   padding: 14px 16px;
   margin: 12px 0;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(23, 25, 33, 0.94) 0%, rgba(30, 27, 54, 0.88) 100%);
-  border: 1px solid rgba(168, 85, 247, 0.34);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .guide-collectible-bg-card.kind-location {
-  border-color: rgba(56, 189, 248, 0.38);
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(23, 37, 64, 0.86) 100%);
+  border-color: var(--pkm-blue, #2A75BB);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
 }
 
 .guide-collectible-bg-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.6);
+  border-color: var(--pkm-yellow, #FFCB05);
 }
 
 .collectible-card-art {
@@ -6012,15 +6095,15 @@ body.light-mode .payout-cell.best-cell {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: rgba(168, 85, 247, 0.2);
-  color: #e9d5ff;
-  border: 1px solid rgba(168, 85, 247, 0.4);
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.20));
+  color: var(--pkm-yellow, #FFCB05);
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
 }
 
 .guide-collectible-bg-card.kind-location .collectible-card-kind-pill {
-  background: rgba(56, 189, 248, 0.18);
-  color: #bae6fd;
-  border-color: rgba(56, 189, 248, 0.4);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  color: var(--accent-color, #4FC3F7);
+  border-color: var(--tint-blue-border, rgba(79, 195, 247, 0.45));
 }
 
 .collectible-card-year-pill {
@@ -6028,51 +6111,51 @@ body.light-mode .payout-cell.best-cell {
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 800;
-  background: rgba(250, 204, 21, 0.16);
-  color: #fde047;
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.20));
+  color: var(--pkm-yellow-bright, #FFE047);
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
 }
 
 .collectible-card-title {
   font-size: 0.94rem;
   font-weight: 750;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   line-height: 1.4;
 }
 
 body.light-mode .guide-collectible-bg-card {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF)) !important;
+  border-color: #CBD7EA !important;
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06));
 }
 
 body.light-mode .collectible-card-kind-pill {
-  background: #f3e8ff;
-  color: #6b21a8;
-  border-color: #d8b4fe;
+  background: #FEF3CC;
+  color: #9A6400;
+  border-color: #EBD07A;
 }
 
 body.light-mode .guide-collectible-bg-card.kind-location .collectible-card-kind-pill {
-  background: #e0f2fe;
-  color: #0369a1;
-  border-color: #7dd3fc;
+  background: #DCF0FC;
+  color: #143B7A;
+  border-color: #9AD3F5;
 }
 
 body.light-mode .collectible-card-year-pill {
-  background: #fef9c3;
-  color: #a16207;
-  border-color: #fde047;
+  background: #FEF3CC;
+  color: #9A6400;
+  border-color: #EBD07A;
 }
 
 body.light-mode .collectible-card-title {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 /* ── Contextual Related Live Tools & Trackers Card Strip ── */
 .guide-related-tools-section {
   margin-top: 32px;
   padding-top: 26px;
-  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-top: 1px solid var(--border-color, #2F456B);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -6095,21 +6178,21 @@ body.light-mode .collectible-card-title {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 800;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
 .guide-related-tools-title-icon {
-  color: var(--accent-color, #aa3bff);
+  color: var(--accent-color, #4FC3F7);
   flex-shrink: 0;
 }
 
 .guide-related-tools-subtitle {
   margin: 0;
   font-size: 0.88rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted, #A9BAD6);
   line-height: 1.5;
 }
 
@@ -6125,20 +6208,18 @@ body.light-mode .collectible-card-title {
   gap: 10px;
   padding: 16px;
   border-radius: 14px;
-  background: var(--bg-card, rgba(22, 27, 44, 0.82));
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   text-decoration: none;
   color: inherit;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
 
 .guide-related-tool-card:hover {
   transform: translateY(-2px);
-  border-color: var(--tool-accent, #aa3bff);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  border-color: var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 8px 22px rgba(42, 117, 187, 0.26);
 }
 
 .guide-tool-card-top {
@@ -6155,34 +6236,34 @@ body.light-mode .collectible-card-title {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--tool-accent, #c084fc);
-  background: rgba(170, 59, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--tool-accent, #4FC3F7);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
 }
 
 .guide-tool-card-title {
   font-size: 0.94rem;
   font-weight: 800;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
   line-height: 1.3;
   flex: 1;
 }
 
 .guide-tool-card-arrow {
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted, #A9BAD6);
   flex-shrink: 0;
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .guide-related-tool-card:hover .guide-tool-card-arrow {
-  color: var(--tool-accent, #c084fc);
+  color: var(--pkm-yellow, #FFCB05);
   transform: translate(2px, -2px);
 }
 
 .guide-tool-card-desc {
   margin: 0;
   font-size: 0.82rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted, #A9BAD6);
   line-height: 1.5;
   flex: 1;
 }
@@ -6193,63 +6274,63 @@ body.light-mode .collectible-card-title {
   gap: 4px;
   font-size: 0.78rem;
   font-weight: 750;
-  color: var(--tool-accent, #c084fc);
+  color: var(--accent-color, #4FC3F7);
   margin-top: 2px;
 }
 
-/* Light Mode Overrides for Related Live Tools & Trackers */
+/* M2 Light Mode Overrides for Related Live Tools & Trackers */
 body.light-mode .guide-related-tools-section {
-  border-top-color: rgba(15, 23, 42, 0.12) !important;
+  border-top-color: #CBD7EA !important;
 }
 
 body.light-mode .guide-related-tools-title {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .guide-related-tools-title-icon {
-  color: #7e22ce !important;
+  color: #1D56A3 !important;
 }
 
 body.light-mode .guide-related-tools-subtitle {
-  color: #475569 !important;
+  color: #4A5B78 !important;
 }
 
 body.light-mode .guide-related-tool-card {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+  background: #FFFFFF !important;
+  border-color: #CBD7EA !important;
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06)) !important;
 }
 
 body.light-mode .guide-related-tool-card:hover {
-  background: #faf5ff !important;
-  border-color: #9333ea !important;
-  box-shadow: 0 8px 20px rgba(147, 51, 234, 0.12) !important;
+  background: #F5F9FF !important;
+  border-color: #2A75BB !important;
+  box-shadow: 0 8px 20px rgba(42, 117, 187, 0.14) !important;
 }
 
 body.light-mode .guide-tool-icon-badge {
-  background: #f3e8ff !important;
-  border-color: #d8b4fe !important;
-  color: #7e22ce !important;
+  background: #DCF0FC !important;
+  border-color: #9AD3F5 !important;
+  color: #1D56A3 !important;
 }
 
 body.light-mode .guide-tool-card-title {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .guide-tool-card-desc {
-  color: #475569 !important;
+  color: #4A5B78 !important;
 }
 
 body.light-mode .guide-tool-card-arrow {
-  color: #64748b !important;
+  color: #4A5B78 !important;
 }
 
 body.light-mode .guide-related-tool-card:hover .guide-tool-card-arrow {
-  color: #7e22ce !important;
+  color: #1D56A3 !important;
 }
 
 body.light-mode .guide-tool-card-cta {
-  color: #7e22ce !important;
+  color: #1D56A3 !important;
 }
 
 @media (max-width: 640px) {

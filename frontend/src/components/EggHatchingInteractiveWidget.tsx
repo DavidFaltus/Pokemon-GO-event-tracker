@@ -209,7 +209,7 @@ export const EggHatchingInteractiveWidget: React.FC<EggHatchingInteractiveWidget
       {/* Interactive Distance & Incubator Simulator Card */}
       <div className="egg-card-panel">
         <div className="panel-title-bar">
-          <Zap size={20} color="#aa3bff" />
+          <Zap size={20} color="var(--accent-color, #4FC3F7)" />
           <h3>
             {lang === 'cs' ? 'Kalkulačka Zkrácení Vzdálenosti & Odměn z Líhnutí' :
              lang === 'ja' ? '距離短縮＆孵化リワード計算シミュレータ' :

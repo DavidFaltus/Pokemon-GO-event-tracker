@@ -14,7 +14,7 @@
   width: 100%;
   max-width: 430px;
   background: linear-gradient(135deg, rgba(28, 20, 48, 0.94), rgba(14, 16, 26, 0.96));
-  border: 1px solid rgba(168, 85, 247, 0.34);
+  border: 1px solid rgba(42, 117, 187, 0.34);
   border-radius: 22px;
   padding: 34px 28px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.42);
@@ -34,7 +34,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px rgba(168, 85, 247, 0.4);
+  box-shadow: 0 8px 24px rgba(42, 117, 187, 0.4);
 }
 
 .cadmin-login-card h2 {
@@ -54,8 +54,8 @@
 .cadmin-login-sub code {
   padding: 2px 6px;
   border-radius: 5px;
-  background: rgba(168, 85, 247, 0.16);
-  color: #d8b4fe;
+  background: rgba(42, 117, 187, 0.16);
+  color: #93D4FF;
   font-size: 0.8rem;
 }
 
@@ -95,7 +95,7 @@
 }
 
 .cadmin-env-badge.prod {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(34, 197, 94, 0.16));
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.18), rgba(34, 197, 94, 0.16));
   border: 1px solid rgba(34, 197, 94, 0.42);
   color: #86efac;
   box-shadow: 0 0 12px rgba(34, 197, 94, 0.16);
@@ -151,7 +151,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  background: rgba(6, 7, 9, 0.55);
+  background: rgba(15, 26, 43, 0.55);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 0 12px;
@@ -161,7 +161,7 @@
 
 .cadmin-input-with-icon:focus-within {
   border-color: var(--accent-color);
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+  box-shadow: 0 0 0 3px rgba(42, 117, 187, 0.18);
 }
 
 .cadmin-input-with-icon svg {
@@ -210,7 +210,7 @@
   padding: 18px 22px;
   border-radius: 16px;
   background: linear-gradient(135deg, rgba(28, 20, 48, 0.9), rgba(16, 18, 28, 0.92));
-  border: 1px solid rgba(168, 85, 247, 0.26);
+  border: 1px solid rgba(42, 117, 187, 0.26);
 }
 
 .cadmin-header-left {
@@ -265,7 +265,7 @@
   padding: 1px 6px;
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.06);
-  color: #d8b4fe;
+  color: #93D4FF;
 }
 
 .cadmin-header-actions {
@@ -299,7 +299,7 @@
 .cadmin-btn.primary {
   background: var(--accent-gradient);
   color: #ffffff;
-  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.3);
+  box-shadow: 0 4px 16px rgba(42, 117, 187, 0.3);
 }
 
 .cadmin-btn.primary:hover {
@@ -318,7 +318,7 @@
 }
 
 .cadmin-btn.secondary:hover {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: rgba(42, 117, 187, 0.45);
   color: var(--text-primary);
 }
 
@@ -414,7 +414,7 @@
 .cadmin-tab-btn.active {
   background: var(--accent-gradient);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.3);
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.3);
 }
 
 /* SPLIT LAYOUT */
@@ -469,8 +469,8 @@
 }
 
 .cadmin-mini-pill.active {
-  background: rgba(168, 85, 247, 0.2);
-  border-color: rgba(168, 85, 247, 0.5);
+  background: rgba(42, 117, 187, 0.2);
+  border-color: rgba(42, 117, 187, 0.5);
   color: #e9d5ff;
 }
 
@@ -499,13 +499,13 @@
 }
 
 .cadmin-contest-item:hover {
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: rgba(42, 117, 187, 0.4);
   background: var(--bg-card-hover);
 }
 
 .cadmin-contest-item.selected {
   border-color: var(--accent-color);
-  background: rgba(168, 85, 247, 0.12);
+  background: rgba(42, 117, 187, 0.12);
 }
 
 .cadmin-item-badges {
@@ -708,7 +708,7 @@
 .cadmin-section-box {
   padding: 15px;
   border-radius: 14px;
-  background: rgba(6, 7, 9, 0.35);
+  background: rgba(15, 26, 43, 0.35);
   border: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
@@ -738,8 +738,8 @@
   gap: 5px;
   padding: 5px 10px;
   border-radius: 8px;
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.34);
+  background: rgba(42, 117, 187, 0.16);
+  border: 1px solid rgba(42, 117, 187, 0.34);
   color: #e9d5ff;
   font-size: 0.74rem;
   font-weight: 750;
@@ -771,7 +771,7 @@
   width: 140px;
   height: 140px;
   border-radius: 14px;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.22), rgba(6, 7, 9, 0.8));
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.22), var(--modal-overlay));
   border: 1px solid var(--border-color);
   display: flex;
   align-items: center;
@@ -934,8 +934,8 @@
 .cadmin-raffle-box {
   padding: 18px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(250, 204, 21, 0.08));
-  border: 1px solid rgba(168, 85, 247, 0.36);
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.14), rgba(250, 204, 21, 0.08));
+  border: 1px solid rgba(42, 117, 187, 0.36);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -948,7 +948,7 @@
 }
 
 .cadmin-raffle-box-header svg {
-  color: #c084fc;
+  color: var(--accent-color);
 }
 
 .cadmin-raffle-box-header h3 {
@@ -983,7 +983,7 @@
 .cadmin-drawn-result {
   padding: 14px;
   border-radius: 12px;
-  background: rgba(6, 7, 9, 0.55);
+  background: rgba(15, 26, 43, 0.55);
   border: 1px solid rgba(250, 204, 21, 0.45);
   display: flex;
   flex-direction: column;
@@ -1120,14 +1120,14 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(6, 7, 9, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.34);
+  background: rgba(15, 26, 43, 0.5);
+  border: 1px solid rgba(42, 117, 187, 0.34);
   flex-wrap: wrap;
 }
 
 .cadmin-url-copy-box code {
   font-size: 0.84rem;
-  color: #d8b4fe;
+  color: #93D4FF;
   word-break: break-all;
 }
 
@@ -1210,7 +1210,7 @@ body.light-mode .cadmin-card,
 [data-theme='light'] .cadmin-tabs,
 body.light-mode .cadmin-tabs {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06) !important;
 }
 
@@ -1220,8 +1220,8 @@ body.light-mode .cadmin-section-box,
 body.light-mode .cadmin-input-with-icon,
 [data-theme='light'] .cadmin-url-copy-box,
 body.light-mode .cadmin-url-copy-box {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
 }
 
 [data-theme='light'] .cadmin-login-sub code,
@@ -1231,7 +1231,7 @@ body.light-mode .cadmin-header-sub code,
 [data-theme='light'] .cadmin-url-copy-box code,
 body.light-mode .cadmin-url-copy-box code {
   color: #6b21a8 !important;
-  background: rgba(126, 34, 206, 0.08) !important;
+  background: rgba(42, 117, 187, 0.08) !important;
 }
 
 [data-theme='light'] .cadmin-small-add,
@@ -1239,7 +1239,7 @@ body.light-mode .cadmin-small-add,
 [data-theme='light'] .cadmin-mini-pill.active,
 body.light-mode .cadmin-mini-pill.active {
   color: #6b21a8 !important;
-  background: rgba(126, 34, 206, 0.1) !important;
+  background: rgba(42, 117, 187, 0.1) !important;
 }
 
 [data-theme='light'] .cadmin-gcs-strip,
@@ -1266,7 +1266,7 @@ body.light-mode .cadmin-env-badge.local .cadmin-env-dot {
 
 [data-theme='light'] .cadmin-env-badge.prod,
 body.light-mode .cadmin-env-badge.prod {
-  background: linear-gradient(135deg, rgba(126, 34, 206, 0.09), rgba(22, 163, 74, 0.1)) !important;
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.09), rgba(22, 163, 74, 0.1)) !important;
   border-color: rgba(22, 163, 74, 0.4) !important;
   color: #15803d !important;
   box-shadow: none !important;
@@ -1324,8 +1324,8 @@ body.light-mode .cadmin-btn.sync-prod:hover:not(:disabled) {
   gap: 5px;
   padding: 2px 9px;
   border-radius: 999px;
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: rgba(42, 117, 187, 0.16);
+  border: 1px solid rgba(42, 117, 187, 0.35);
   color: #e9d5ff;
   font-size: 0.72rem;
   font-weight: 700;
@@ -1349,7 +1349,7 @@ body.light-mode .cadmin-btn.sync-prod:hover:not(:disabled) {
   border-radius: 6px;
   font-size: 0.66rem;
   font-weight: 800;
-  background: rgba(168, 85, 247, 0.2);
+  background: rgba(42, 117, 187, 0.2);
   color: #e9d5ff;
 }
 
@@ -1359,13 +1359,13 @@ body.light-mode .cadmin-btn.sync-prod:hover:not(:disabled) {
 }
 
 .cadmin-section-box.template-box {
-  border-color: rgba(168, 85, 247, 0.4);
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(6, 7, 9, 0.42));
+  border-color: rgba(42, 117, 187, 0.4);
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.08), rgba(15, 26, 43, 0.42));
 }
 
 .cadmin-section-box.template-box.stats-box {
   border-color: rgba(56, 189, 248, 0.38);
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(6, 7, 9, 0.42));
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(15, 26, 43, 0.42));
 }
 
 .cadmin-req-poke-tag {
@@ -1374,8 +1374,8 @@ body.light-mode .cadmin-btn.sync-prod:hover:not(:disabled) {
   gap: 5px;
   padding: 4px 9px;
   border-radius: 8px;
-  background: rgba(168, 85, 247, 0.2);
-  border: 1px solid rgba(168, 85, 247, 0.42);
+  background: rgba(42, 117, 187, 0.2);
+  border: 1px solid rgba(42, 117, 187, 0.42);
   color: #f3e8ff;
   font-size: 0.78rem;
   font-weight: 700;
@@ -1536,8 +1536,8 @@ body.light-mode .cadmin-btn.sync-prod:hover:not(:disabled) {
   gap: 8px;
   padding: 4px 10px 4px 4px;
   border-radius: 9px;
-  background: rgba(168, 85, 247, 0.12);
-  border: 1px solid rgba(168, 85, 247, 0.32);
+  background: rgba(42, 117, 187, 0.12);
+  border: 1px solid rgba(42, 117, 187, 0.32);
   color: #e9d5ff;
   font-size: 0.74rem;
   font-weight: 700;
@@ -1626,8 +1626,8 @@ body.light-mode .cadmin-btn.sync-prod:hover:not(:disabled) {
   position: relative;
   max-width: 92vw;
   max-height: 90vh;
-  background: #0f1015;
-  border: 1px solid rgba(168, 85, 247, 0.45);
+  background: #0F1A2B;
+  border: 1px solid rgba(42, 117, 187, 0.45);
   border-radius: 16px;
   padding: 12px;
 }
@@ -1659,7 +1659,7 @@ body.light-mode .cadmin-btn.sync-prod:hover:not(:disabled) {
 [data-theme='light'] .cadmin-ocr-pill,
 body.light-mode .cadmin-ocr-pill {
   color: #6b21a8 !important;
-  background: rgba(126, 34, 206, 0.1) !important;
+  background: rgba(42, 117, 187, 0.1) !important;
 }
 
 [data-theme='light'] .cadmin-metric-row.enabled,
@@ -1696,7 +1696,7 @@ body.light-mode .cadmin-metric-unit {
 
 .cadmin-section-box.template-box.bingo-box {
   border-color: rgba(250, 204, 21, 0.42);
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.08), rgba(168, 85, 247, 0.06), rgba(6, 7, 9, 0.44));
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.08), rgba(42, 117, 187, 0.06), rgba(15, 26, 43, 0.44));
 }
 
 .cadmin-bingo-dim-pill {
@@ -1738,7 +1738,7 @@ body.light-mode .cadmin-metric-unit {
 }
 
 .cadmin-bingo-pill:hover {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: rgba(42, 117, 187, 0.45);
   color: var(--text-primary);
 }
 
@@ -1746,7 +1746,7 @@ body.light-mode .cadmin-metric-unit {
   background: var(--accent-gradient);
   border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.32);
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.32);
 }
 
 .cadmin-bingo-lines-picker {
@@ -1924,11 +1924,11 @@ body.light-mode .cadmin-metric-unit {
 
 .cadmin-bingo-tile-cell:focus-within {
   border-color: var(--accent-color);
-  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.2);
+  box-shadow: 0 0 0 2px rgba(42, 117, 187, 0.2);
 }
 
 .cadmin-bingo-tile-cell.is-free {
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(168, 85, 247, 0.14));
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(42, 117, 187, 0.14));
   border-color: rgba(250, 204, 21, 0.5);
 }
 
@@ -1986,7 +1986,7 @@ body.light-mode .cadmin-metric-unit {
   min-height: 54px;
   padding: 6px 7px;
   border-radius: 8px;
-  background: rgba(6, 7, 9, 0.45);
+  background: rgba(15, 26, 43, 0.45);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--text-primary);
   font-size: 0.76rem;
@@ -2022,7 +2022,7 @@ body.light-mode .cadmin-metric-unit {
   gap: 3px;
   padding: 5px;
   border-radius: 9px;
-  background: rgba(6, 7, 9, 0.55);
+  background: rgba(15, 26, 43, 0.55);
   border: 1px solid var(--border-color);
   flex-shrink: 0;
   align-items: start;
@@ -2091,8 +2091,8 @@ body.light-mode .cadmin-metric-unit {
 .cadmin-bingo-linetype-chip {
   padding: 2px 7px;
   border-radius: 6px;
-  background: rgba(168, 85, 247, 0.18);
-  border: 1px solid rgba(168, 85, 247, 0.34);
+  background: rgba(42, 117, 187, 0.18);
+  border: 1px solid rgba(42, 117, 187, 0.34);
   color: #e9d5ff;
   font-size: 0.69rem;
   font-weight: 750;
@@ -2139,7 +2139,7 @@ body.light-mode .cadmin-bingo-pill,
 [data-theme='light'] .cadmin-bingo-num-pill,
 body.light-mode .cadmin-bingo-num-pill {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.16) !important;
+  border-color: #CBD7EA !important;
   color: #1e293b !important;
 }
 
@@ -2167,7 +2167,7 @@ body.light-mode .cadmin-bingo-blackout-note {
 [data-theme='light'] .cadmin-bingo-toggle-item,
 body.light-mode .cadmin-bingo-toggle-item {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
 }
 
 [data-theme='light'] .cadmin-bingo-star-icon,
@@ -2196,7 +2196,7 @@ body.light-mode .cadmin-bingo-preset-btn:hover {
 [data-theme='light'] .cadmin-bingo-tile-cell,
 body.light-mode .cadmin-bingo-tile-cell {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
 }
 
 [data-theme='light'] .cadmin-bingo-tile-cell.is-free,
@@ -2218,27 +2218,27 @@ body.light-mode .cadmin-bingo-free-placeholder strong {
 
 [data-theme='light'] .cadmin-bingo-tile-input,
 body.light-mode .cadmin-bingo-tile-input {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
   color: #0f172a !important;
 }
 
 [data-theme='light'] .cadmin-bingo-entry-card,
 body.light-mode .cadmin-bingo-entry-card {
-  background: #f8fafc !important;
+  background: #EEF3FA !important;
   border-color: rgba(217, 119, 6, 0.28) !important;
 }
 
 [data-theme='light'] .cadmin-bingo-mini-grid,
 body.light-mode .cadmin-bingo-mini-grid {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
 }
 
 [data-theme='light'] .cadmin-bingo-mini-cell,
 body.light-mode .cadmin-bingo-mini-cell {
-  background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
   color: #64748b !important;
 }
 
@@ -2259,8 +2259,8 @@ body.light-mode .cadmin-bingo-mini-cell.win {
 
 [data-theme='light'] .cadmin-bingo-linetype-chip,
 body.light-mode .cadmin-bingo-linetype-chip {
-  background: rgba(126, 34, 206, 0.1) !important;
-  border-color: rgba(126, 34, 206, 0.28) !important;
+  background: rgba(42, 117, 187, 0.1) !important;
+  border-color: rgba(42, 117, 187, 0.28) !important;
   color: #6b21a8 !important;
 }
 

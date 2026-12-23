@@ -41,7 +41,7 @@
   margin: 0;
   font-size: 1.35rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -118,12 +118,12 @@ body.light-mode .legal-modal-overlay {
 
 body.light-mode .legal-modal-card {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15) !important;
 }
 
 body.light-mode .legal-modal-header {
-  background: #f8fafc !important;
+  background: #EEF3FA !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
 }
 
@@ -132,7 +132,7 @@ body.light-mode .legal-modal-header h2 {
 }
 
 body.light-mode .legal-modal-close {
-  background: #f1f5f9 !important;
+  background: #EEF3FA !important;
   color: #475569 !important;
 }
 

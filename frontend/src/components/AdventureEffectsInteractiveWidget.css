@@ -1,3 +1,5 @@
+/* Adventure Effects Interactive Widget — L2 Dark + M2 Light + Pokémon Blue/Yellow */
+
 .adventure-effects-widget-container {
   display: flex;
   flex-direction: column;
@@ -8,11 +10,11 @@
 
 /* Hero Header */
 .adventure-hero-header {
-  background: linear-gradient(135deg, rgba(23, 25, 33, 0.95) 0%, rgba(88, 28, 135, 0.35) 100%);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.35));
   border-radius: 18px;
   padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -22,9 +24,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  color: #c084fc;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.2));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.4));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -36,22 +38,22 @@
 .adventure-hero-header h2 {
   font-size: 1.5rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
   line-height: 1.3;
 }
 
 .adventure-hero-header p {
   font-size: 0.92rem;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
   margin: 0;
   line-height: 1.5;
 }
 
 /* Duration Cost Calculator Card */
 .adventure-cost-calculator-card {
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(234, 179, 8, 0.35);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.4));
   border-radius: 14px;
   padding: 16px 18px;
   display: flex;
@@ -63,7 +65,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
   font-size: 0.88rem;
 }
 
@@ -77,7 +79,7 @@
 .duration-label {
   font-size: 0.8rem;
   font-weight: 750;
-  color: #cbd5e1;
+  color: var(--text-secondary, #F4F6FB);
 }
 
 .duration-chips {
@@ -87,9 +89,9 @@
 }
 
 .duration-chip {
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #94a3b8;
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
+  color: var(--text-muted, #A9BAD6);
   padding: 5px 12px;
   border-radius: 8px;
   font-size: 0.78rem;
@@ -99,15 +101,16 @@
 }
 
 .duration-chip:hover {
-  background: rgba(30, 41, 59, 0.8);
-  color: #ffffff;
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--accent-color, #4FC3F7);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .duration-chip.active {
-  background: #facc15;
-  border-color: #facc15;
-  color: #0f172a;
-  box-shadow: 0 2px 8px rgba(250, 204, 21, 0.3);
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
+  color: var(--pkm-blue-ink, #0B254B);
+  box-shadow: 0 2px 10px rgba(255, 203, 5, 0.3);
 }
 
 .calc-metrics-grid {
@@ -117,8 +120,8 @@
 }
 
 .calc-metric-box {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-card, #18253D);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 10px;
   padding: 12px;
   display: flex;
@@ -127,37 +130,38 @@
 }
 
 .calc-metric-box.highlight {
-  border-color: rgba(168, 85, 247, 0.4);
-  background: rgba(88, 28, 135, 0.15);
+  border-color: var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.16));
 }
 
 .metric-label {
   font-size: 0.74rem;
   font-weight: 750;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .metric-val {
   font-size: 0.95rem;
   font-weight: 850;
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
   letter-spacing: 0.01em;
 }
 
 .metric-desc {
   font-size: 0.7rem;
-  color: #cbd5e1;
+  color: var(--text-secondary, #F4F6FB);
 }
 
 /* Controls Card */
 .adventure-controls-card {
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, #242836);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .adventure-search-row {
@@ -170,29 +174,29 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 10px 14px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .adventure-search-wrap:focus-within {
-  border-color: #a855f7;
-  box-shadow: 0 0 12px rgba(168, 85, 247, 0.25);
+  border-color: var(--focus-ring, #FFCB05);
+  box-shadow: 0 0 0 2px rgba(255, 203, 5, 0.22);
 }
 
 .adventure-search-input {
   background: transparent;
   border: none;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   font-size: 0.9rem;
   width: 100%;
   outline: none;
 }
 
 .adventure-search-input::placeholder {
-  color: #64748b;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .category-filter-tabs {
@@ -202,9 +206,9 @@
 }
 
 .cat-tab-btn {
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
+  color: var(--text-secondary, #F4F6FB);
   padding: 8px 14px;
   border-radius: 100px;
   font-size: 0.82rem;
@@ -217,22 +221,22 @@
 }
 
 .cat-tab-btn:hover {
-  background: rgba(30, 41, 59, 0.8);
-  border-color: rgba(168, 85, 247, 0.4);
-  color: #ffffff;
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--accent-color, #4FC3F7);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .cat-tab-btn.active {
-  background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
-  border-color: #c084fc;
-  color: #ffffff;
-  box-shadow: 0 2px 10px rgba(168, 85, 247, 0.35);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(20, 59, 122, 0.35);
 }
 
 .results-count-bar {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
   padding-bottom: 2px;
 }
 
@@ -245,8 +249,8 @@
 }
 
 .adventure-card {
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 14px;
   padding: 16px;
   display: flex;
@@ -257,8 +261,8 @@
 
 .adventure-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.45);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  border-color: var(--accent-color, #4FC3F7);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .card-top-header {
@@ -270,8 +274,8 @@
 .pokemon-avatar-box {
   width: 58px;
   height: 58px;
-  background: rgba(11, 15, 25, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--bg-card, #18253D);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -283,7 +287,7 @@
   width: 50px;
   height: 50px;
   object-fit: contain;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
   transition: transform 0.2s ease;
 }
 
@@ -308,13 +312,13 @@
 .name-form-row h4 {
   font-size: 0.95rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
 }
 
 .form-tag {
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
   font-weight: 700;
 }
 
@@ -330,14 +334,14 @@
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 6px;
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  color: #c084fc;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.2));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.4));
+  color: var(--accent-color, #4FC3F7);
 }
 
 .cost-pill {
   font-size: 0.68rem;
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
   font-weight: 750;
 }
 
@@ -356,19 +360,19 @@
 }
 
 .effect-title {
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.74rem;
   letter-spacing: 0.02em;
 }
 
 .effect-desc-box p {
-  color: #cbd5e1;
+  color: var(--text-secondary, #F4F6FB);
   margin: 0;
 }
 
 .protip-box {
-  background: rgba(234, 179, 8, 0.08);
-  border: 1px solid rgba(234, 179, 8, 0.25);
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.1));
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.35));
   border-radius: 8px;
   padding: 8px 10px;
   display: flex;
@@ -385,12 +389,12 @@
 }
 
 .protip-text strong {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
   font-size: 0.7rem;
 }
 
 .protip-text span {
-  color: #fbbf24;
+  color: var(--text-secondary, #F4F6FB);
 }
 
 .card-footer-strip {
@@ -398,9 +402,9 @@
   align-items: center;
   justify-content: space-between;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--border-color, #2F456B);
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .duration-tag, .stack-tag {
@@ -411,13 +415,14 @@
 
 /* Search Panel */
 .adventure-search-panel {
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, #242836);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .panel-title-row {
@@ -429,7 +434,7 @@
 .panel-title-row h3 {
   font-size: 1.1rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
 }
 
@@ -444,8 +449,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 12px 14px;
 }
@@ -459,22 +464,22 @@
 .search-info code {
   font-family: monospace;
   font-size: 0.95rem;
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
 }
 
 .search-info span {
   font-size: 0.74rem;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .copy-chip-btn {
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
-  padding: 6px 10px;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  padding: 6px 12px;
   border-radius: 8px;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 750;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -484,97 +489,166 @@
 }
 
 .copy-chip-btn:hover {
-  background: rgba(56, 189, 248, 0.25);
-  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(20, 59, 122, 0.35);
 }
 
-/* Light Mode Overrides */
+/* M2 Light Mode Overrides */
 body.light-mode .adventure-effects-widget-container {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .adventure-hero-header {
-  background: #ffffff;
-  border-color: rgba(168, 85, 247, 0.3);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  background: linear-gradient(160deg, #FFFFFF, #F5F9FF);
+  border-color: #CBD7EA;
+  box-shadow: 0 8px 24px rgba(15, 26, 43, 0.06);
 }
 
-body.light-mode .adventure-hero-header h2 {
-  color: #0f172a;
+body.light-mode .adventure-badge-pill {
+  background: #E9F2FD;
+  border-color: #2A75BB;
+  color: #1D56A3;
 }
 
-body.light-mode .adventure-hero-header p {
-  color: #475569;
+body.light-mode .adventure-hero-header h2,
+body.light-mode .panel-title-row h3,
+body.light-mode .name-form-row h4 {
+  color: #0F1A2B;
+}
+
+body.light-mode .adventure-hero-header p,
+body.light-mode .metric-label,
+body.light-mode .form-tag,
+body.light-mode .results-count-bar,
+body.light-mode .card-footer-strip,
+body.light-mode .search-info span {
+  color: #4A5B78;
 }
 
 body.light-mode .adventure-cost-calculator-card {
-  background: #fefce8;
-  border-color: #fde047;
+  background: #FFFDF2;
+  border-color: #E5B800;
+}
+
+body.light-mode .calc-header-row {
+  color: #B77900;
+}
+
+body.light-mode .duration-label {
+  color: #1E2E4A;
+}
+
+body.light-mode .duration-chip {
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #1E2E4A;
+}
+
+body.light-mode .duration-chip:hover {
+  background: #E9F2FD;
+  border-color: #2A75BB;
+  color: #0F1A2B;
+}
+
+body.light-mode .duration-chip.active {
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border-color: #2A75BB;
+  color: #0B254B;
 }
 
 body.light-mode .calc-metric-box {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.1);
+  background: #FFFFFF;
+  border-color: #CBD7EA;
 }
 
-body.light-mode .metric-val {
-  color: #a16207;
+body.light-mode .calc-metric-box.highlight {
+  background: #E9F2FD;
+  border-color: #2A75BB;
 }
 
-body.light-mode .metric-desc {
-  color: #475569;
+body.light-mode .metric-val,
+body.light-mode .cost-pill,
+body.light-mode .protip-text strong {
+  color: #B77900;
+}
+
+body.light-mode .metric-desc,
+body.light-mode .effect-desc-box p {
+  color: #1E2E4A;
 }
 
 body.light-mode .adventure-controls-card,
 body.light-mode .adventure-search-panel {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  box-shadow: 0 8px 24px rgba(15, 26, 43, 0.06);
 }
 
 body.light-mode .adventure-search-wrap {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.1);
+  background: #EEF3FA;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .adventure-search-wrap:focus-within {
+  border-color: #2A75BB;
+  box-shadow: 0 0 0 2px rgba(42, 117, 187, 0.2);
 }
 
 body.light-mode .adventure-search-input {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .cat-tab-btn {
-  background: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.1);
-  color: #475569;
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #1E2E4A;
+}
+
+body.light-mode .cat-tab-btn:hover {
+  background: #E9F2FD;
+  border-color: #2A75BB;
+  color: #0F1A2B;
+}
+
+body.light-mode .cat-tab-btn.active {
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: #FFCB05;
+  color: #FFFFFF;
 }
 
 body.light-mode .adventure-card {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.1);
+  background: #F5F9FF;
+  border-color: #CBD7EA;
 }
 
 body.light-mode .pokemon-avatar-box {
-  background: #f1f5f9;
+  background: #FFFFFF;
+  border-color: #CBD7EA;
 }
 
-body.light-mode .name-form-row h4 {
-  color: #0f172a;
+body.light-mode .move-badge {
+  background: #E9F2FD;
+  border-color: #2A75BB;
+  color: #1D56A3;
 }
 
-body.light-mode .effect-desc-box p {
-  color: #334155;
+body.light-mode .effect-title,
+body.light-mode .search-info code {
+  color: #1D56A3;
 }
 
 body.light-mode .protip-box {
-  background: #fefce8;
-  border-color: #fef08a;
+  background: #FFFBEB;
+  border-color: #E5B800;
 }
 
 body.light-mode .protip-text span {
-  color: #854d0e;
+  color: #1E2E4A;
 }
 
 body.light-mode .search-action-card {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.1);
+  background: #F5F9FF;
+  border-color: #CBD7EA;
 }
 
 @media (max-width: 768px) {

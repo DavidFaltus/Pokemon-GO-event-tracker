@@ -25,7 +25,7 @@ const applyThemeToDom = (newTheme: ThemeMode) => {
     }
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', newTheme === 'light' ? '#f8fafc' : '#0f1015');
+      metaThemeColor.setAttribute('content', newTheme === 'light' ? '#EEF3FA' : '#0F1A2B');
     }
   }
 };

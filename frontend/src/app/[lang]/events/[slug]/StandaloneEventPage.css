@@ -9,10 +9,10 @@
 
 .standalone-event-card {
   padding: 20px 22px;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1px solid var(--border-color);
-  background-color: var(--bg-card);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  background: var(--surface-card);
+  box-shadow: var(--surface-shadow);
 }
 
 .event-section-heading {
@@ -39,8 +39,8 @@
   align-items: center;
   gap: 7px;
   padding: 8px 14px;
-  border-radius: 12px;
-  background-color: var(--bg-card);
+  border-radius: 10px;
+  background-color: var(--surface-control);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
   text-decoration: none;
@@ -50,7 +50,7 @@
 }
 
 .event-nav-pill:hover {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--pkm-yellow);
   transform: translateY(-1px);
 }
 
@@ -80,9 +80,9 @@
   justify-content: flex-end;
   overflow: hidden;
   background:
-    radial-gradient(circle at 20% 20%, rgba(170, 59, 255, 0.35), transparent 55%),
-    radial-gradient(circle at 82% 30%, rgba(56, 189, 248, 0.28), transparent 55%),
-    linear-gradient(135deg, #111420 0%, #191d2e 50%, #121524 100%);
+    radial-gradient(circle at 20% 20%, rgba(42, 117, 187, 0.42), transparent 55%),
+    radial-gradient(circle at 82% 30%, rgba(79, 195, 247, 0.26), transparent 55%),
+    linear-gradient(135deg, #17325A 0%, #0F1A2B 55%, #0B1120 100%);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -103,9 +103,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(6, 7, 9, 0.28) 0%,
-    rgba(15, 18, 28, 0.72) 55%,
-    rgba(23, 25, 33, 0.96) 100%
+    rgba(11, 17, 32, 0.30) 0%,
+    rgba(15, 26, 43, 0.72) 55%,
+    rgba(24, 37, 61, 0.96) 100%
   );
   pointer-events: none;
 }
@@ -145,13 +145,14 @@
 .event-type-pill {
   padding: 4px 12px;
   border-radius: 20px;
-  background: var(--accent-gradient);
+  background: var(--pkm-active-gradient);
+  border: 1.5px solid var(--pkm-yellow);
   color: #ffffff;
   font-size: 0.74rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  box-shadow: 0 4px 12px rgba(170, 59, 255, 0.35);
+  box-shadow: 0 4px 12px rgba(42, 117, 187, 0.35);
 }
 
 .event-hero-title {
@@ -197,11 +198,11 @@
   gap: 4px;
   padding: 8px 10px;
   border-radius: 14px;
-  background: rgba(15, 20, 34, 0.78);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: rgba(15, 26, 43, 0.84);
+  border: 1px solid rgba(79, 195, 247, 0.42);
   backdrop-filter: blur(10px);
   text-decoration: none;
-  color: #f8fafc;
+  color: #FFFFFF;
   min-width: 82px;
   max-width: 110px;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -209,8 +210,8 @@
 
 .event-hero-mon-pedestal:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.75);
-  box-shadow: 0 8px 20px rgba(168, 85, 247, 0.25);
+  border-color: var(--pkm-yellow);
+  box-shadow: 0 8px 20px rgba(42, 117, 187, 0.32);
 }
 
 .event-hero-mon-img {
@@ -279,9 +280,9 @@
 
 .event-fact-box {
   padding: 15px 16px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--border-color);
-  background-color: rgba(255, 255, 255, 0.025);
+  background-color: var(--surface-recessed);
 }
 
 .event-fact-box-title {
@@ -293,10 +294,10 @@
   gap: 6px;
 }
 
-.event-fact-box-title.green { color: #4ade80; }
-.event-fact-box-title.gold { color: #facc15; }
+.event-fact-box-title.green { color: #5FD6A0; }
+.event-fact-box-title.gold { color: #FFCB05; }
 .event-fact-box-title.cyan { color: var(--cyan-accent); }
-.event-fact-box-title.purple { color: #c084fc; }
+.event-fact-box-title.purple { color: var(--accent-color); }
 
 .event-fact-list {
   margin: 0;
@@ -319,9 +320,9 @@
 
 .event-boss-card {
   padding: 18px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--border-color);
-  background-color: rgba(255, 255, 255, 0.025);
+  background-color: var(--surface-recessed);
 }
 
 .event-boss-header {
@@ -443,16 +444,16 @@
   align-items: center;
   gap: 11px;
   padding: 11px 13px;
-  border-radius: 13px;
+  border-radius: 12px;
   border: 1px solid var(--border-color);
-  background-color: rgba(255, 255, 255, 0.025);
+  background-color: var(--surface-recessed);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .event-compact-boss-row:hover {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--pkm-yellow);
   transform: translateY(-1px);
 }
 
@@ -515,9 +516,9 @@
 }
 
 .event-trait-badge.meta {
-  background: rgba(168, 85, 247, 0.18);
-  color: #d8b4fe;
-  border-color: rgba(168, 85, 247, 0.38);
+  background: var(--tint-blue-bg);
+  color: var(--accent-color);
+  border-color: var(--tint-blue-border);
 }
 
 .event-trait-badge.extra-stardust {
@@ -557,16 +558,16 @@
 
 .event-highlight-card {
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--border-color);
-  background-color: rgba(255, 255, 255, 0.025);
+  background-color: var(--surface-recessed);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .event-highlight-card.tier-a {
-  border-color: rgba(168, 85, 247, 0.32);
+  border-color: var(--pkm-blue);
 }
 
 .event-highlight-head {
@@ -660,9 +661,9 @@
   border-radius: 999px;
   font-size: 0.76rem;
   font-weight: 700;
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.38);
-  color: #e9d5ff;
+  background: var(--tint-blue-bg);
+  border: 1px solid var(--tint-blue-border);
+  color: var(--accent-color);
 }
 
 .event-day-schedule-sub {
@@ -673,9 +674,9 @@
 
 body.light-mode .event-day-time-pill,
 [data-theme='light'] .event-day-time-pill {
-  background: #f3e8ff;
-  border-color: rgba(126, 34, 206, 0.3);
-  color: #6b21a8;
+  background: #DCF0FC;
+  border-color: #9AD3F5;
+  color: #143B7A;
 }
 
 /* ── Compact Roster Chips (Wild Spawns / Eggs / Research) ──────────────── */
@@ -792,27 +793,32 @@ body.light-mode .event-day-time-pill,
   padding: 12px 14px;
   border-radius: 12px;
   border: 1px solid var(--border-color);
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--surface-recessed);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .event-related-card:hover {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--pkm-yellow);
   transform: translateY(-1px);
 }
 
-/* ── Light Mode Overrides ──────────────────────────────────────────────── */
+/* ── Light Mode Overrides (M2 · Ranní obloha) ──────────────────────────── */
 body.light-mode .standalone-event-card,
 [data-theme='light'] .standalone-event-card,
 body.light-mode .event-hero-card,
-[data-theme='light'] .event-hero-card,
+[data-theme='light'] .event-hero-card {
+  background: var(--surface-card) !important;
+  border-color: #CBD7EA !important;
+  box-shadow: 0 8px 24px rgba(15, 26, 43, 0.06) !important;
+}
+
 body.light-mode .event-nav-pill,
 [data-theme='light'] .event-nav-pill {
-  background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07) !important;
+  background-color: #FFFFFF !important;
+  border-color: #CBD7EA !important;
+  box-shadow: 0 4px 12px rgba(15, 26, 43, 0.05) !important;
 }
 
 body.light-mode .event-fact-box,
@@ -831,8 +837,8 @@ body.light-mode .event-gbl-pick-row,
 [data-theme='light'] .event-gbl-pick-row,
 body.light-mode .event-related-card,
 [data-theme='light'] .event-related-card {
-  background-color: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  background-color: #EEF3FA !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .event-kpi-cell,
@@ -841,32 +847,35 @@ body.light-mode .event-filter-chip,
 [data-theme='light'] .event-filter-chip,
 body.light-mode .event-spotlight-verdict-none,
 [data-theme='light'] .event-spotlight-verdict-none {
-  background-color: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  color: #1e293b !important;
+  background-color: #FFFFFF !important;
+  border-color: #CBD7EA !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .event-counter-poke-cell,
 [data-theme='light'] .event-counter-poke-cell {
-  color: #0284c7 !important;
+  color: #1D56A3 !important;
 }
 
 body.light-mode .event-trait-badge.tier-boss,
 [data-theme='light'] .event-trait-badge.tier-boss {
-  color: #b91c1c !important;
-  background: rgba(239, 68, 68, 0.12) !important;
+  color: #C4354A !important;
+  background: #FCE1E5 !important;
+  border-color: #F0A3AE !important;
 }
 
 body.light-mode .event-trait-badge.tier-max,
 [data-theme='light'] .event-trait-badge.tier-max {
-  color: #be185d !important;
-  background: rgba(236, 72, 153, 0.12) !important;
+  color: #C4354A !important;
+  background: #FCE1E5 !important;
+  border-color: #F0A3AE !important;
 }
 
 body.light-mode .event-trait-badge.meta,
 [data-theme='light'] .event-trait-badge.meta {
-  color: #6b21a8 !important;
-  background: rgba(168, 85, 247, 0.12) !important;
+  color: #143B7A !important;
+  background: #DCF0FC !important;
+  border-color: #9AD3F5 !important;
 }
 
 body.light-mode .event-trait-badge.extra-stardust,
@@ -985,15 +994,15 @@ body.light-mode .event-trait-badge.special-form,
 
 body.light-mode .event-research-visual-row,
 [data-theme='light'] .event-research-visual-row {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background: #FFFFFF !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .event-research-reward-pill,
 [data-theme='light'] .event-research-reward-pill {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  color: #1e293b !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
+  color: #0F1A2B !important;
 }
 
 /* Pure-white transparent item SVG contrast on Light Mode standalone web sections (dark hero & posters stay white) */

@@ -91,7 +91,7 @@ const VIVILLON_PALETTES: Record<string, [string, string, string]> = {
  */
 export const getVivillonSpriteUrl = (patternId: string): string => {
   const clean = patternId.toLowerCase().trim();
-  const [c1, c2, c3] = VIVILLON_PALETTES[clean] || ['#a855f7', '#38bdf8', '#1e293b'];
+  const [c1, c2, c3] = VIVILLON_PALETTES[clean] || ['#2A75BB', '#4FC3F7', '#0F1A2B'];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><path d="M32 30C24 14 10 10 6 20c-3 8 4 16 14 16-8 4-10 12-4 17 6 5 14-2 16-14 2 12 10 19 16 14 6-5 4-13-4-17 10 0 17-8 14-16-4-10-18-6-26 10z" fill="${c1}" stroke="${c3}" stroke-width="2.5"/><path d="M32 30C25 19 15 16 12 22c-1.5 3.5 2 8 8 9 4-1 8-1 12-1zm0 0c7-11 17-14 20-8 1.5 3.5-2 8-8 9-4-1-8-1-12-1z" fill="${c2}" opacity="0.85"/><rect x="30" y="20" width="4" height="26" rx="2" fill="#0f172a"/><circle cx="32" cy="18" r="3.5" fill="#0f172a"/><rect x="14" y="23" width="5" height="5" rx="1" fill="#ffffff" opacity="0.75"/><rect x="45" y="23" width="5" height="5" rx="1" fill="#ffffff" opacity="0.75"/></svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 };
@@ -164,7 +164,7 @@ export const FriendFinderView: React.FC<FriendFinderViewProps> = ({ lang }) => {
           width: 240,
           margin: 2,
           color: {
-            dark: '#0f1015',
+            dark: '#0F1A2B',
             light: '#ffffff',
           },
           errorCorrectionLevel: 'M',

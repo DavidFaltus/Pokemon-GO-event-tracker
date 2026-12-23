@@ -28,6 +28,9 @@ import {
   LOCAL_POKEBALL_FALLBACK
 } from '../utils/imageResolver';
 import { getLocalizedCostumeBadge, resolveCostumeVisual } from '../utils/costumeVisualResolver';
+import { getCustomCostumeOverrides } from '../utils/imageResolver';
+import { hydrateArtworkOverrides, useArtworkOverridesVersion } from '../utils/costumeOverridesLoader';
+import { getSpecialFormsCountByDexId, hasAnySpecialForms } from '../data/specialFormsCatalog';
 import { PokemonCostumeArtwork } from './PokemonCostumeArtwork';
 import './PokedexView.css';
 
@@ -58,6 +61,12 @@ interface PokedexViewProps {
 
 export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
   const t = translations[lang] || translations.en;
+  const overridesVersion = useArtworkOverridesVersion();
+  const runtimeCostumes = useMemo(() => getCustomCostumeOverrides(), [overridesVersion]);
+
+  useEffect(() => {
+    hydrateArtworkOverrides();
+  }, []);
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState('');
@@ -173,7 +182,11 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
             }
             break;
           case 'costume':
-            if (!poke.hasCostumes && !poke.variants.some((v) => v.category === 'costume')) {
+            if (
+              !poke.hasCostumes &&
+              !poke.variants.some((v) => v.category === 'costume') &&
+              !hasAnySpecialForms(poke.dexId, runtimeCostumes)
+            ) {
               return false;
             }
             break;
@@ -200,7 +213,7 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
           return a.dexId - b.dexId;
       }
     });
-  }, [searchQuery, selectedGen, selectedType, selectedVariant, selectedStatus, sortBy]);
+  }, [searchQuery, selectedGen, selectedType, selectedVariant, selectedStatus, sortBy, runtimeCostumes]);
 
   // Display slice for virtual infinite scroll
   const displayedPokemon = useMemo(() => {
@@ -472,6 +485,19 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
           >
             {t.pokedex_filter_form_costume || '🎭 Kostýmy'}
           </button>
+          <Link
+            href={`/${lang}/guides/event-costume-pokemon-catalog`}
+            className="pokedex-pill variant-costume"
+            style={{ textDecoration: 'none' }}
+          >
+            {lang === 'cs'
+              ? '✨ Katalog 360+ forem'
+              : lang === 'ja'
+                ? '✨ 360+特別フォルム図鑑'
+                : lang === 'ru'
+                  ? '✨ Каталог 360+ форм'
+                  : '✨ 360+ Forms Catalog'}
+          </Link>
         </div>
 
         {/* 3. Elemental Types Selector with Soft Glassmorphic Badges */}
@@ -607,6 +633,7 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
             if (isShinyMaster) linkParams.set('shiny', '1');
             if (activeVariant) linkParams.set('variant', activeVariant.id);
             const linkQuery = linkParams.toString() ? `?${linkParams.toString()}` : '';
+            const specialFormCount = getSpecialFormsCountByDexId(poke.dexId, runtimeCostumes);
 
             return (
               <Link
@@ -621,6 +648,18 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
                     #{String(poke.dexId).padStart(3, '0')}
                   </span>
                   <div className="pokedex-card-header-pills">
+                    {specialFormCount > 0 && !activeVariant && (
+                      <span
+                        className="pokedex-card-form-pill costume"
+                        title={
+                          lang === 'cs'
+                            ? `${specialFormCount} speciálních & event forem`
+                            : `${specialFormCount} special & event forms`
+                        }
+                      >
+                        🎭 {specialFormCount}
+                      </span>
+                    )}
                     {activeVariant && (
                       <span className={`pokedex-card-form-pill ${activeVariant.category}`}>
                         {activeVariant.category === 'fusion'
@@ -705,48 +744,64 @@ export const PokedexView: React.FC<PokedexViewProps> = ({ lang }) => {
                       >
                         Base
                       </button>
-                      {poke.variants.map((v) => {
-                        let shortLabel = v.category.toUpperCase();
-                        if (v.category === 'mega') shortLabel = v.id.includes('MEGA_Y') ? 'MEGA Y' : (v.id.includes('MEGA_X') ? 'MEGA X' : 'MEGA');
-                        else if (v.category === 'primal') shortLabel = 'PRIMAL';
-                        else if (v.category === 'gigantamax') shortLabel = 'G-MAX';
-                        else if (v.category === 'dynamax') shortLabel = 'D-MAX';
-                        else if (v.category === 'shadow') shortLabel = 'SHADOW';
-                        else if (v.category === 'regional') shortLabel = (v.regionalRegion || 'REG').toUpperCase();
-                        else if (v.category === 'fusion') shortLabel = v.id.includes('DUSK') ? 'DUSK' : (v.id.includes('DAWN') ? 'DAWN' : (v.id.includes('BLACK') ? 'BLACK' : (v.id.includes('WHITE') ? 'WHITE' : (v.id.includes('ICE') ? 'ICE' : (v.id.includes('SHADOW') ? 'SHADOW' : 'FUSION')))));
-                        else if (v.category === 'battle_form') shortLabel = v.id.includes('CROWNED') ? 'CROWN' : (v.id.includes('ORIGIN') ? 'ORIGIN' : (v.id.includes('ATTACK') ? 'ATK' : (v.id.includes('DEFENSE') ? 'DEF' : (v.id.includes('SPEED') ? 'SPD' : (v.id.includes('THERIAN') ? 'THERIAN' : (v.id.includes('SKY') ? 'SKY' : 'FORM'))))));
-                        else if (v.category === 'alternate_form') {
-                          const parts = v.id.split('_');
-                          shortLabel = parts[parts.length - 1] || 'FORM';
-                        } else if (v.category === 'costume') {
-                          const vVisual = resolveCostumeVisual({
-                            pokemonName: v.name.en,
-                            costumeLabel: v.costumeLabel,
-                            costumeSlug: v.costumeSlug,
-                            forceCostume: true,
-                          });
-                          shortLabel =
-                            v.costumeLabel && v.costumeLabel.length <= 14
-                              ? v.costumeLabel.toUpperCase()
-                              : getLocalizedCostumeBadge(vVisual, lang, 'short') || 'COSTUME';
-                        }
-
+                      {(() => {
+                        const nonCostumeVariants = poke.variants.filter((v) => v.category !== 'costume');
+                        const costumeVariants = poke.variants.filter((v) => v.category === 'costume');
+                        const visibleCostumeVariants = costumeVariants.slice(0, 3);
+                        const hiddenCostumeCount = Math.max(0, costumeVariants.length - visibleCostumeVariants.length);
+                        const renderedVariants = [...nonCostumeVariants, ...visibleCostumeVariants];
                         return (
-                          <button
-                            key={v.id}
-                            type="button"
-                            className={`pokedex-variant-chip ${activeVariantId === v.id ? 'active' : ''}`}
-                            onClick={() =>
-                              setCardVariantOverrides((prev) => ({
-                                ...prev,
-                                [poke.dexId]: v.id
-                              }))
-                            }
-                          >
-                            {shortLabel}
-                          </button>
+                          <>
+                            {renderedVariants.map((v) => {
+                              let shortLabel = v.category.toUpperCase();
+                              if (v.category === 'mega') shortLabel = v.id.includes('MEGA_Y') ? 'MEGA Y' : (v.id.includes('MEGA_X') ? 'MEGA X' : 'MEGA');
+                              else if (v.category === 'primal') shortLabel = 'PRIMAL';
+                              else if (v.category === 'gigantamax') shortLabel = 'G-MAX';
+                              else if (v.category === 'dynamax') shortLabel = 'D-MAX';
+                              else if (v.category === 'shadow') shortLabel = 'SHADOW';
+                              else if (v.category === 'regional') shortLabel = (v.regionalRegion || 'REG').toUpperCase();
+                              else if (v.category === 'fusion') shortLabel = v.id.includes('DUSK') ? 'DUSK' : (v.id.includes('DAWN') ? 'DAWN' : (v.id.includes('BLACK') ? 'BLACK' : (v.id.includes('WHITE') ? 'WHITE' : (v.id.includes('ICE') ? 'ICE' : (v.id.includes('SHADOW') ? 'SHADOW' : 'FUSION')))));
+                              else if (v.category === 'battle_form') shortLabel = v.id.includes('CROWNED') ? 'CROWN' : (v.id.includes('ORIGIN') ? 'ORIGIN' : (v.id.includes('ATTACK') ? 'ATK' : (v.id.includes('DEFENSE') ? 'DEF' : (v.id.includes('SPEED') ? 'SPD' : (v.id.includes('THERIAN') ? 'THERIAN' : (v.id.includes('SKY') ? 'SKY' : 'FORM'))))));
+                              else if (v.category === 'alternate_form') {
+                                const parts = v.id.split('_');
+                                shortLabel = parts[parts.length - 1] || 'FORM';
+                              } else if (v.category === 'costume') {
+                                const vVisual = resolveCostumeVisual({
+                                  pokemonName: v.name.en,
+                                  costumeLabel: v.costumeLabel,
+                                  costumeSlug: v.costumeSlug,
+                                  forceCostume: true,
+                                });
+                                shortLabel =
+                                  v.costumeLabel && v.costumeLabel.length <= 14
+                                    ? v.costumeLabel.toUpperCase()
+                                    : getLocalizedCostumeBadge(vVisual, lang, 'short') || 'COSTUME';
+                              }
+
+                              return (
+                                <button
+                                  key={v.id}
+                                  type="button"
+                                  className={`pokedex-variant-chip ${activeVariantId === v.id ? 'active' : ''}`}
+                                  onClick={() =>
+                                    setCardVariantOverrides((prev) => ({
+                                      ...prev,
+                                      [poke.dexId]: v.id
+                                    }))
+                                  }
+                                >
+                                  {shortLabel}
+                                </button>
+                              );
+                            })}
+                            {hiddenCostumeCount > 0 && (
+                              <span className="pokedex-variant-chip" style={{ opacity: 0.8 }}>
+                                +{hiddenCostumeCount} 🎭
+                              </span>
+                            )}
+                          </>
                         );
-                      })}
+                      })()}
                     </div>
                   )}
                 </div>

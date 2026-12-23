@@ -19,7 +19,97 @@ interface CostumeRule {
 }
 
 const COSTUME_RULES: CostumeRule[] = [
-  // Holiday / Winter / Santa / Festive
+  // 1. Sleep / Nightcap (Pokémon Sleep Snorlax, etc.)
+  {
+    pattern: /\b(nightcap|sleep|sleeping|pajama|pyjama)\b/i,
+    defaultSlug: 'nightcap',
+    overlayIcon: `${COSTUME_ICON_BASE}/sleep-cap.svg`,
+    localizedLabel: {
+      cs: 'Spací čepice',
+      en: 'Nightcap',
+      ja: 'ナイトキャップ',
+      ru: 'Ночной колпак',
+    },
+    shortBadge: {
+      cs: 'Spací',
+      en: 'Nightcap',
+      ja: 'ナイト',
+      ru: 'Сон',
+    },
+  },
+  // 2. Scuba / Diving / Beach / Swim
+  {
+    pattern: /\b(scuba|snorkel|diving|swimmer|beach|surf|surfing)\b/i,
+    defaultSlug: 'scuba',
+    overlayIcon: `${COSTUME_ICON_BASE}/scuba-snorkel.svg`,
+    localizedLabel: {
+      cs: 'Potápěčský kostým',
+      en: 'Scuba Attire',
+      ja: 'スキューバ衣装',
+      ru: 'Костюм дайвера',
+    },
+    shortBadge: {
+      cs: 'Potápěč',
+      en: 'Scuba',
+      ja: 'ダイバー',
+      ru: 'Дайвер',
+    },
+  },
+  // 3. Detective Hat
+  {
+    pattern: /\b(detective|deerstalker|sherlock)\b/i,
+    defaultSlug: 'detective-hat',
+    overlayIcon: `${COSTUME_ICON_BASE}/detective-hat.svg`,
+    localizedLabel: {
+      cs: 'Detektivní čepice',
+      en: 'Detective Hat',
+      ja: '探偵帽',
+      ru: 'Шляпа детектива',
+    },
+    shortBadge: {
+      cs: 'Detektiv',
+      en: 'Detective',
+      ja: '探偵',
+      ru: 'Детектив',
+    },
+  },
+  // 4. Cowboy Hat
+  {
+    pattern: /\b(cowboy|western|stetson)\b/i,
+    defaultSlug: 'cowboy-hat',
+    overlayIcon: `${COSTUME_ICON_BASE}/cowboy-hat.svg`,
+    localizedLabel: {
+      cs: 'Kovbojský klobouk',
+      en: 'Cowboy Hat',
+      ja: 'カウボーイハット',
+      ru: 'Ковбойская шляпа',
+    },
+    shortBadge: {
+      cs: 'Kovboj',
+      en: 'Cowboy',
+      ja: 'カウボーイ',
+      ru: 'Ковбой',
+    },
+  },
+  // 5. Winter Beanie / Knit Cap
+  {
+    pattern: /\b(beanie|knit\s*cap|pom-?pom|winter\s*hat|bobble\s*hat)\b/i,
+    defaultSlug: 'winter-beanie',
+    overlayIcon: `${COSTUME_ICON_BASE}/beanie-winter.svg`,
+    localizedLabel: {
+      cs: 'Zimní kulich',
+      en: 'Winter Beanie',
+      ja: 'ニット帽',
+      ru: 'Зимняя шапка',
+    },
+    shortBadge: {
+      cs: 'Kulich',
+      en: 'Beanie',
+      ja: 'ニット帽',
+      ru: 'Шапка',
+    },
+  },
+  // 6. Holiday / Winter / Santa / Festive
   {
     pattern: /\b(holiday|christmas|santa|festive|winter|reindeer|bell|snowman|stantler|xmas)\b/i,
     defaultSlug: 'holiday-attire',
@@ -37,9 +127,27 @@ const COSTUME_RULES: CostumeRule[] = [
       ru: 'Праздник',
     },
   },
-  // Party Hat / Top Hat / Birthday / New Year / Anniversary / Cake
+  // 7. Anniversary Cake Hat
   {
-    pattern: /\b(party|top\s*hat|birthday|new\s*year|anniversary|cake|celebration|confetti)\b/i,
+    pattern: /\b(cake\s*hat|birthday\s*cake|anniversary\s*cake|cake)\b/i,
+    defaultSlug: 'cake-hat',
+    overlayIcon: `${COSTUME_ICON_BASE}/cake-anniversary.svg`,
+    localizedLabel: {
+      cs: 'Narozeninový dort',
+      en: 'Cake Hat',
+      ja: 'ケーキハット',
+      ru: 'Шляпа-торт',
+    },
+    shortBadge: {
+      cs: 'Dort',
+      en: 'Cake',
+      ja: 'ケーキ',
+      ru: 'Торт',
+    },
+  },
+  // 8. Party Hat / Birthday / New Year / Anniversary
+  {
+    pattern: /\b(party|birthday|new\s*year|anniversary|celebration|confetti)\b/i,
     defaultSlug: 'party-hat',
     overlayIcon: `${COSTUME_ICON_BASE}/party-hat.svg`,
     localizedLabel: {
@@ -55,9 +163,45 @@ const COSTUME_RULES: CostumeRule[] = [
       ru: 'Вечеринка',
     },
   },
-  // Flower Crown / Cherry Blossom / Floral / Spring
+  // 9. Fashion Top Hat / Bowler / Silk Hat
   {
-    pattern: /\b(flower|floral|blossom|cherry|petal|spring|sakura|bouquet|wreath|lei)\b/i,
+    pattern: /\b(top\s*hat|bowler|silk\s*hat|fedora|fashionable\s*hat|dapper)\b/i,
+    defaultSlug: 'top-hat',
+    overlayIcon: `${COSTUME_ICON_BASE}/top-hat.svg`,
+    localizedLabel: {
+      cs: 'Cylindr / Módní klobouk',
+      en: 'Top Hat',
+      ja: 'シルクハット',
+      ru: 'Цилиндр',
+    },
+    shortBadge: {
+      cs: 'Cylindr',
+      en: 'Top Hat',
+      ja: 'シルク帽',
+      ru: 'Цилиндр',
+    },
+  },
+  // 10. Straw / Summer Sun Hat
+  {
+    pattern: /\b(straw\s*hat|sun\s*hat|summer\s*style|boater|beach\s*hat)\b/i,
+    defaultSlug: 'straw-hat',
+    overlayIcon: `${COSTUME_ICON_BASE}/straw-sun-hat.svg`,
+    localizedLabel: {
+      cs: 'Slaměný klobouk',
+      en: 'Straw / Sun Hat',
+      ja: '麦わら帽子',
+      ru: 'Соломенная шляпа',
+    },
+    shortBadge: {
+      cs: 'Slamák',
+      en: 'Sun Hat',
+      ja: '麦わら',
+      ru: 'Летняя',
+    },
+  },
+  // 11. Flower Crown / Cherry Blossom / Floral / Spring
+  {
+    pattern: /\b(flower|floral|blossom|cherry|petal|spring|sakura|bouquet|wreath|lei|gracidea|shaymin)\b/i,
     defaultSlug: 'flower-crown',
     overlayIcon: `${COSTUME_ICON_BASE}/flower-crown.svg`,
     localizedLabel: {
@@ -73,9 +217,27 @@ const COSTUME_RULES: CostumeRule[] = [
       ru: 'Цветы',
     },
   },
-  // Witch / Halloween / Spooky / Pumpkin / Mischief / Ghost
+  // 12. Pumpkin / Harvest Spooky Costume
   {
-    pattern: /\b(witch|halloween|spooky|pumpkin|mischief|wizard|vampire|gengar\s*costume|mimikyu|harvester)\b/i,
+    pattern: /\b(pumpkin|jack-?o-?lantern|harvester|harvest\s*festival|trick\s*or\s*treat)\b/i,
+    defaultSlug: 'pumpkin-costume',
+    overlayIcon: `${COSTUME_ICON_BASE}/pumpkin-spooky.svg`,
+    localizedLabel: {
+      cs: 'Dýňový kostým',
+      en: 'Pumpkin Costume',
+      ja: 'パンプキン衣装',
+      ru: 'Тыквенный костюм',
+    },
+    shortBadge: {
+      cs: 'Dýně',
+      en: 'Pumpkin',
+      ja: 'かぼちゃ',
+      ru: 'Тыква',
+    },
+  },
+  // 13. Witch / Halloween / Spooky / Mischief / Ghost
+  {
+    pattern: /\b(witch|halloween|spooky|mischief|wizard|vampire|gengar\s*costume|mimikyu|banette|litwick|shedinja|cubone\s*costume|yamask)\b/i,
     defaultSlug: 'witch-hat',
     overlayIcon: `${COSTUME_ICON_BASE}/witch-hat.svg`,
     localizedLabel: {
@@ -91,7 +253,61 @@ const COSTUME_RULES: CostumeRule[] = [
       ru: 'Хэллоуин',
     },
   },
-  // Sunglasses / Shades / Visor / Glasses / Fashion
+  // 14. Sun Crown / Moon Crown (GO Fest)
+  {
+    pattern: /\b(sun\s*crown|moon\s*crown|starry\s*tiara|solgaleo\s*crown|lunala\s*crown)\b/i,
+    defaultSlug: 'sun-moon-crown',
+    overlayIcon: `${COSTUME_ICON_BASE}/sun-moon-crown.svg`,
+    localizedLabel: {
+      cs: 'Sluneční / Měsíční koruna',
+      en: 'Sun / Moon Crown',
+      ja: '太陽・月の冠',
+      ru: 'Корона Солнца / Луны',
+    },
+    shortBadge: {
+      cs: 'Koruna',
+      en: 'Sun/Moon',
+      ja: '太陽・月',
+      ru: 'Корона',
+    },
+  },
+  // 15. Crown / Tiara / Royal / Jeweled
+  {
+    pattern: /\b(crown|tiara|royal|diadem|jeweled|amethyst|aquamarine|quartz|malachite|pyrite)\b/i,
+    defaultSlug: 'crown',
+    overlayIcon: `${COSTUME_ICON_BASE}/crown.svg`,
+    localizedLabel: {
+      cs: 'Korunka',
+      en: 'Crown',
+      ja: 'クラウン',
+      ru: 'Корона',
+    },
+    shortBadge: {
+      cs: 'Korunka',
+      en: 'Crown',
+      ja: '王冠',
+      ru: 'Корона',
+    },
+  },
+  // 16. Lunar / Lantern Festival
+  {
+    pattern: /\b(lunar|lantern|chinese\s*new\s*year|red\s*envelope|festival\s*of\s*lights|diwali)\b/i,
+    defaultSlug: 'lunar-festival',
+    overlayIcon: `${COSTUME_ICON_BASE}/lantern-lunar.svg`,
+    localizedLabel: {
+      cs: 'Festivalový lampion',
+      en: 'Festival Attire',
+      ja: 'フェスティバル衣装',
+      ru: 'Фестивальный наряд',
+    },
+    shortBadge: {
+      cs: 'Festival',
+      en: 'Festival',
+      ja: '祭典',
+      ru: 'Фест',
+    },
+  },
+  // 17. Sunglasses / Shades / Visor / Glasses / Fashion
   {
     pattern: /\b(sunglass(?:es)?|shades|glasses|goggles|visor|monocle|fashion)\b/i,
     defaultSlug: 'sunglasses',
@@ -109,9 +325,9 @@ const COSTUME_RULES: CostumeRule[] = [
       ru: 'Очки',
     },
   },
-  // Scarf / Ribbon / Bow / Bowtie / Necktie / Collar
+  // 18. Scarf / Ribbon / Bow / Bowtie / Necktie / Collar
   {
-    pattern: /\b(scarf|ribbon|bow\b|bowtie|bow\s*tie|necktie|collar|shawl|muffler)\b/i,
+    pattern: /\b(scarf|ribbon|bow\b|bowtie|bow\s*tie|necktie|collar|shawl|muffler|ruff)\b/i,
     defaultSlug: 'scarf-ribbon',
     overlayIcon: `${COSTUME_ICON_BASE}/scarf-ribbon.svg`,
     localizedLabel: {
@@ -127,27 +343,81 @@ const COSTUME_RULES: CostumeRule[] = [
       ru: 'Шарф',
     },
   },
-  // Crown / Tiara / Sun Crown / Moon Crown / Royal / Jeweled
+  // 19. Music / Pop Star / Rock Star / Punk / DJ / Studded Jacket
   {
-    pattern: /\b(crown|tiara|royal|diadem|jeweled|sun\s*crown|moon\s*crown|amethyst|aquamarine|quartz|malachite|pyrite)\b/i,
-    defaultSlug: 'crown',
-    overlayIcon: `${COSTUME_ICON_BASE}/crown.svg`,
+    pattern: /\b(pop\s*star|rock\s*star|studded|punk|concert|idol|music|meloetta|belle)\b/i,
+    defaultSlug: 'music-star',
+    overlayIcon: `${COSTUME_ICON_BASE}/music-pop.svg`,
     localizedLabel: {
-      cs: 'Korunka',
-      en: 'Crown',
-      ja: 'クラウン',
-      ru: 'Корона',
+      cs: 'Hudební / Koncertní',
+      en: 'Pop / Rock Star',
+      ja: 'ライブ衣装',
+      ru: 'Музыкальный стиль',
     },
     shortBadge: {
-      cs: 'Korunka',
-      en: 'Crown',
-      ja: '王冠',
-      ru: 'Корона',
+      cs: 'Hudba',
+      en: 'Star',
+      ja: 'ライブ',
+      ru: 'Музыка',
     },
   },
-  // Explorer / Safari / Cowboy / Detective / Hat / Cap / Beret / Straw / Beanie / Sun Hat
+  // 20. Sports Jersey / Varsity / Baseball / Libre / Worlds
   {
-    pattern: /\b(explorer|safari|cowboy|detective|fedora|beret|straw\s*hat|sun\s*hat|beanie|cap\b|hat\b|captain|horizons|brendan|may|lucas|dawn|hilbert|hilda|red\s*hat|ash\s*hat|rayquaza\s*hat|lucario\s*hat|charizard\s*hat|umbreon\s*hat|mimikyu\s*hat|baseball)\b/i,
+    pattern: /\b(jersey|varsity|baseball|football|soccer|libre|wrestling|worlds|championship|letterman|tracksuit)\b/i,
+    defaultSlug: 'sports-jersey',
+    overlayIcon: `${COSTUME_ICON_BASE}/sports-jersey.svg`,
+    localizedLabel: {
+      cs: 'Sportovní dres',
+      en: 'Sports / Championship',
+      ja: 'スポーツ衣装',
+      ru: 'Спортивная форма',
+    },
+    shortBadge: {
+      cs: 'Sport',
+      en: 'Sports',
+      ja: 'スポーツ',
+      ru: 'Спорт',
+    },
+  },
+  // 21. Regional Cultural Shirts (Kariyushi, Batik, Kurta, Saree, Citrus, Okinawa, Bali, India)
+  {
+    pattern: /\b(kariyushi|batik|kurta|saree|citrus\s*shirt|okinawa|bali|surabaya|yogyakarta|jakarta|singapore\s*shirt|jeju|taipei|kimono|yukata)\b/i,
+    defaultSlug: 'regional-shirt',
+    overlayIcon: `${COSTUME_ICON_BASE}/tropical-shirt.svg`,
+    localizedLabel: {
+      cs: 'Regionální outfit',
+      en: 'Regional Cultural Outfit',
+      ja: 'ご当地衣装',
+      ru: 'Региональный наряд',
+    },
+    shortBadge: {
+      cs: 'Region',
+      en: 'Regional',
+      ja: 'ご当地',
+      ru: 'Регион',
+    },
+  },
+  // 22. Trainer / Protagonist Caps & Horizons Captain Cap
+  {
+    pattern: /\b(captain|horizons|brendan|may\s*bow|lucas|dawn|hilbert|hilda|calem|serena|red\s*hat|ash\s*hat|original\s*cap|hoenn\s*cap|sinnoh\s*cap|unova\s*cap|kalos\s*cap|alola\s*cap|partner\s*cap|world\s*cap|fragment)\b/i,
+    defaultSlug: 'trainer-cap',
+    overlayIcon: `${COSTUME_ICON_BASE}/safari-cap.svg`,
+    localizedLabel: {
+      cs: 'Trenérská kšiltovka',
+      en: 'Trainer Cap',
+      ja: 'トレーナー帽子',
+      ru: 'Кепка тренера',
+    },
+    shortBadge: {
+      cs: 'Kšiltovka',
+      en: 'Cap',
+      ja: 'キャップ',
+      ru: 'Кепка',
+    },
+  },
+  // 23. Explorer / Safari / Beret / General Hat & Pokémon-themed Hats
+  {
+    pattern: /\b(explorer|safari|beret|cap\b|hat\b|rayquaza\s*hat|lucario\s*hat|charizard\s*hat|umbreon\s*hat|mimikyu\s*hat|eevee\s*hat|pikachu\s*hat|snorlax\s*hat)\b/i,
     defaultSlug: 'explorer-hat',
     overlayIcon: `${COSTUME_ICON_BASE}/explorer-hat.svg`,
     localizedLabel: {
@@ -163,7 +433,7 @@ const COSTUME_RULES: CostumeRule[] = [
       ru: 'Шляпа',
     },
   },
-  // Balloons / Flying
+  // 24. Balloons / Flying
   {
     pattern: /\b(balloon|balloons|flying)\b/i,
     defaultSlug: 'balloons',
@@ -181,9 +451,9 @@ const COSTUME_RULES: CostumeRule[] = [
       ru: 'Шарики',
     },
   },
-  // Shirt / Cape / Jacket / Kurta / Saree / Batik / Kariyushi / Jersey / Sweater / Studded / Coat / Suit / Vest / Tee
+  // 25. Shirt / Cape / Jacket / Coat / Suit / Vest / Ph.D. / Cosplay
   {
-    pattern: /\b(shirt|cape|jacket|kurta|saree|batik|kariyushi|jersey|sweater|coat|suit|vest|tee|t-shirt|hoodie|kimono|yukata|poncho|cloak|studded|scuba|libre|pop\s*star|rock\s*star|belle|phd|ph\.d\.|cosplay)\b/i,
+    pattern: /\b(shirt|cape|jacket|sweater|coat|suit|vest|tee|t-shirt|hoodie|poncho|cloak|phd|ph\.d\.|cosplay|train\s*conductor|conductor|steward|pilot|tcg)\b/i,
     defaultSlug: 'shirt-cape',
     overlayIcon: `${COSTUME_ICON_BASE}/shirt-cape.svg`,
     localizedLabel: {
@@ -199,7 +469,7 @@ const COSTUME_RULES: CostumeRule[] = [
       ru: 'Наряд',
     },
   },
-  // Armored / Clone
+  // 26. Armored / Clone
   {
     pattern: /\b(armored|armoured|clone)\b/i,
     defaultSlug: 'armor-clone',
@@ -215,6 +485,24 @@ const COSTUME_RULES: CostumeRule[] = [
       en: 'Armored',
       ja: '特別',
       ru: 'Броня',
+    },
+  },
+  // 27. Collectible Patterns & Trims (Spinda, Unown, Vivillon, Furfrou, Flabébé)
+  {
+    pattern: /\b(spinda|pattern\s*#?\d|unown|vivillon|furfrou|trim\b|flab[eé]b[eé]|flower\s*color)\b/i,
+    defaultSlug: 'collector-form',
+    overlayIcon: `${COSTUME_ICON_BASE}/collector-form.svg`,
+    localizedLabel: {
+      cs: 'Sběratelská forma',
+      en: 'Collectible Form',
+      ja: 'コレクターフォルム',
+      ru: 'Коллекционная форма',
+    },
+    shortBadge: {
+      cs: 'Forma',
+      en: 'Form',
+      ja: 'フォルム',
+      ru: 'Форма',
     },
   },
 ];

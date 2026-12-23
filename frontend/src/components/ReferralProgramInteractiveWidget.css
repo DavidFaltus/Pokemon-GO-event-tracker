@@ -1,5 +1,5 @@
 /* ==========================================================================
-   REFERRAL PROGRAM INTERACTIVE WIDGET STYLES
+   REFERRAL PROGRAM INTERACTIVE WIDGET STYLES — L2 Dark + M2 Light + Pokémon Blue/Yellow
    ========================================================================== */
 
 .referral-interactive-container {
@@ -12,21 +12,19 @@
 
 /* 1. HERO REFERRAL CODE CARD */
 .referral-hero-card {
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.75) 0%, rgba(17, 24, 39, 0.9) 100%);
-  border: 2px solid rgba(168, 85, 247, 0.45);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 2px solid var(--pkm-blue, #2A75BB);
   border-radius: 20px;
   padding: 26px 24px;
-  box-shadow: 0 10px 30px rgba(168, 85, 247, 0.15), 0 4px 16px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .referral-hero-card:hover {
-  border-color: rgba(168, 85, 247, 0.75);
-  box-shadow: 0 12px 36px rgba(168, 85, 247, 0.25), 0 6px 20px rgba(0, 0, 0, 0.45);
+  border-color: var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 12px 36px rgba(42, 117, 187, 0.28);
 }
 
 .referral-hero-card::before {
@@ -34,9 +32,9 @@
   position: absolute;
   top: -50px;
   right: -50px;
-  width: 180px;
-  height: 180px;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, transparent 70%);
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(79, 195, 247, 0.22) 0%, transparent 70%);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -45,9 +43,9 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: rgba(168, 85, 247, 0.2);
-  border: 1px solid rgba(168, 85, 247, 0.5);
-  color: #c084fc;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.8rem;
   font-weight: 750;
   padding: 5px 12px;
@@ -57,13 +55,13 @@
 }
 
 .referral-hero-badge .sparkle-icon {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .referral-hero-heading {
   font-size: 1.45rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0 0 10px 0;
   letter-spacing: -0.02em;
   line-height: 1.3;
@@ -72,15 +70,15 @@
 .referral-hero-desc {
   font-size: 0.92rem;
   line-height: 1.55;
-  color: #cbd5e1;
+  color: var(--text-secondary, #F4F6FB);
   margin: 0 0 20px 0;
   max-width: 860px;
 }
 
 /* Big Code Value Row & Copy Button */
 .referral-code-box {
-  background: rgba(10, 14, 26, 0.85);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1.5px solid var(--border-color, #2F456B);
   border-radius: 14px;
   padding: 16px 20px;
   margin-bottom: 22px;
@@ -94,7 +92,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .referral-code-value-row {
@@ -110,7 +108,7 @@
   font-size: 2.1rem;
   font-weight: 900;
   letter-spacing: 0.16em;
-  background: linear-gradient(135deg, #f8fafc 0%, #c084fc 60%, #e879f9 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFE047 55%, #4FC3F7 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   user-select: all;
@@ -120,28 +118,28 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 12px 22px;
-  border-radius: 12px;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  color: #FFFFFF;
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  padding: 11px 22px;
+  border-radius: 10px;
   font-size: 0.95rem;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-  box-shadow: 0 4px 16px rgba(147, 51, 234, 0.4);
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 4px 16px rgba(42, 117, 187, 0.38);
 }
 
 .referral-copy-btn:hover {
   transform: translateY(-2px);
-  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
-  box-shadow: 0 6px 22px rgba(168, 85, 247, 0.55);
+  filter: brightness(1.06);
+  box-shadow: 0 6px 22px rgba(42, 117, 187, 0.48);
 }
 
 .referral-copy-btn.copied {
-  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-  box-shadow: 0 4px 16px rgba(22, 163, 74, 0.4);
-  border-color: rgba(74, 222, 128, 0.4);
+  background: linear-gradient(135deg, #178A5E 0%, #126E4B 100%);
+  box-shadow: 0 4px 16px rgba(23, 138, 94, 0.38);
+  border-color: #5FD6A0;
 }
 
 /* 4 Step Walkthrough */
@@ -155,8 +153,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 10px 14px;
 }
@@ -165,21 +163,22 @@
   width: 28px;
   height: 28px;
   min-width: 28px;
-  background: #a855f7;
-  color: #ffffff;
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
+  color: var(--pkm-blue-ink, #0B254B);
   border-radius: 50%;
-  font-weight: 850;
+  font-weight: 900;
   font-size: 0.85rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(168, 85, 247, 0.4);
+  box-shadow: 0 2px 8px rgba(255, 203, 5, 0.28);
 }
 
 .referral-step-text {
   font-size: 0.82rem;
   line-height: 1.35;
-  color: #e2e8f0;
+  color: var(--text-secondary, #F4F6FB);
   font-weight: 600;
 }
 
@@ -196,13 +195,13 @@
 }
 
 .milestones-header-icon {
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
 }
 
 .milestones-section-header h2 {
   font-size: 1.35rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
   letter-spacing: -0.01em;
 }
@@ -210,7 +209,7 @@
 .milestones-header-desc {
   font-size: 0.88rem;
   line-height: 1.5;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
   margin: 0;
 }
 
@@ -222,11 +221,11 @@
 
 /* Individual Milestone Card */
 .milestone-card {
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 18px 20px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   display: flex;
   flex-direction: column;
@@ -235,8 +234,8 @@
 
 .milestone-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(56, 189, 248, 0.4);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  border-color: var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
 }
 
 /* Card Header */
@@ -247,9 +246,9 @@
 }
 
 .milestone-index-pill {
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #38bdf8;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.76rem;
   font-weight: 800;
   padding: 3px 8px;
@@ -260,7 +259,7 @@
 .milestone-task-title {
   font-size: 1.05rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
   line-height: 1.35;
 }
@@ -287,13 +286,13 @@
 }
 
 .referee-col {
-  background: rgba(14, 165, 233, 0.08);
-  border: 1px solid rgba(14, 165, 233, 0.25);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
 }
 
 .referrer-col {
-  background: rgba(168, 85, 247, 0.08);
-  border: 1px solid rgba(168, 85, 247, 0.25);
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.20));
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
 }
 
 .reward-col-badge {
@@ -310,13 +309,13 @@
 }
 
 .referee-badge {
-  background: rgba(14, 165, 233, 0.2);
-  color: #38bdf8;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  color: #FFFFFF;
 }
 
 .referrer-badge {
-  background: rgba(168, 85, 247, 0.2);
-  color: #c084fc;
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  color: var(--pkm-blue-ink, #0B254B);
 }
 
 .reward-content-box {
@@ -329,9 +328,9 @@
   width: 58px;
   height: 58px;
   min-width: 58px;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--surface-recessed, #0F1A2B);
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color, #2F456B);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -343,7 +342,7 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
   transition: transform 0.2s ease;
 }
 
@@ -361,20 +360,20 @@
 .reward-amount {
   font-size: 0.95rem;
   font-weight: 900;
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .reward-name {
   font-size: 0.96rem;
   font-weight: 800;
-  color: #f1f5f9;
+  color: var(--text-primary, #FFFFFF);
   line-height: 1.3;
 }
 
 .reward-subtag {
   font-size: 0.72rem;
   font-weight: 750;
-  color: #4ade80;
+  color: #5FD6A0;
   letter-spacing: 0.02em;
 }
 
@@ -383,14 +382,15 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  background: rgba(15, 23, 42, 0.5);
-  border-left: 3px solid #facc15;
-  border-radius: 6px;
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
+  border-left: 3px solid var(--pkm-yellow, #FFCB05);
+  border-radius: 8px;
   padding: 8px 12px;
 }
 
 .tip-strip-icon {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
   min-width: 15px;
   margin-top: 2px;
 }
@@ -398,90 +398,159 @@
 .tip-strip-text {
   font-size: 0.78rem;
   line-height: 1.4;
-  color: #cbd5e1;
+  color: var(--text-secondary, #F4F6FB);
   font-weight: 600;
 }
 
 /* ==========================================================================
-   LIGHT MODE OVERRIDES
+   M2 LIGHT MODE OVERRIDES
    ========================================================================== */
 
-body.light-mode .referral-hero-card {
-  background: linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%);
-  border-color: rgba(147, 51, 234, 0.3);
-  box-shadow: 0 8px 24px rgba(147, 51, 234, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+body.light-mode .referral-hero-card,
+html.light-mode .referral-hero-card,
+[data-theme="light"] .referral-hero-card {
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF));
+  border-color: var(--pkm-blue, #2A75BB);
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06));
 }
 
-body.light-mode .referral-hero-heading {
-  color: #0f172a;
+body.light-mode .referral-hero-badge,
+html.light-mode .referral-hero-badge,
+[data-theme="light"] .referral-hero-badge {
+  background: #DCF0FC;
+  border-color: #9AD3F5;
+  color: #143B7A;
 }
 
-body.light-mode .referral-hero-desc {
-  color: #475569;
+body.light-mode .referral-hero-badge .sparkle-icon,
+html.light-mode .referral-hero-badge .sparkle-icon,
+[data-theme="light"] .referral-hero-badge .sparkle-icon {
+  color: #B77900;
 }
 
-body.light-mode .referral-code-box {
-  background: #f8fafc;
-  border-color: rgba(147, 51, 234, 0.25);
+body.light-mode .referral-hero-heading,
+body.light-mode .milestones-section-header h2,
+body.light-mode .milestone-task-title,
+body.light-mode .reward-name,
+html.light-mode .referral-hero-heading,
+html.light-mode .milestones-section-header h2,
+html.light-mode .milestone-task-title,
+html.light-mode .reward-name,
+[data-theme="light"] .referral-hero-heading,
+[data-theme="light"] .milestones-section-header h2,
+[data-theme="light"] .milestone-task-title,
+[data-theme="light"] .reward-name {
+  color: #0F1A2B;
 }
 
-body.light-mode .referral-code-label {
-  color: #64748b;
+body.light-mode .referral-hero-desc,
+body.light-mode .referral-step-text,
+body.light-mode .tip-strip-text,
+html.light-mode .referral-hero-desc,
+html.light-mode .referral-step-text,
+html.light-mode .tip-strip-text,
+[data-theme="light"] .referral-hero-desc,
+[data-theme="light"] .referral-step-text,
+[data-theme="light"] .tip-strip-text {
+  color: #1E2E4A;
 }
 
-body.light-mode .referral-code-text {
-  background: linear-gradient(135deg, #0f172a 0%, #7e22ce 70%);
+body.light-mode .referral-code-box,
+html.light-mode .referral-code-box,
+[data-theme="light"] .referral-code-box {
+  background: #EEF3FA;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .referral-code-label,
+body.light-mode .milestones-header-desc,
+html.light-mode .referral-code-label,
+html.light-mode .milestones-header-desc,
+[data-theme="light"] .referral-code-label,
+[data-theme="light"] .milestones-header-desc {
+  color: #4A5B78;
+}
+
+body.light-mode .referral-code-text,
+html.light-mode .referral-code-text,
+[data-theme="light"] .referral-code-text {
+  background: linear-gradient(135deg, #0F1A2B 0%, #1D56A3 65%, #2A75BB 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-body.light-mode .referral-step-item {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.1);
+body.light-mode .referral-step-item,
+html.light-mode .referral-step-item,
+[data-theme="light"] .referral-step-item {
+  background: #FFFFFF;
+  border-color: #CBD7EA;
 }
 
-body.light-mode .referral-step-text {
-  color: #1e293b;
+body.light-mode .milestone-card,
+html.light-mode .milestone-card,
+[data-theme="light"] .milestone-card {
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF)) !important;
+  border-color: #CBD7EA !important;
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06)) !important;
 }
 
-body.light-mode .milestone-card {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
+body.light-mode .milestone-card:hover,
+html.light-mode .milestone-card:hover,
+[data-theme="light"] .milestone-card:hover {
+  border-color: #2A75BB !important;
 }
 
-body.light-mode .milestone-task-title {
-  color: #0f172a;
+body.light-mode .milestone-index-pill,
+html.light-mode .milestone-index-pill,
+[data-theme="light"] .milestone-index-pill {
+  background: #DCF0FC;
+  border-color: #9AD3F5;
+  color: #143B7A;
 }
 
-body.light-mode .referee-col {
-  background: rgba(14, 165, 233, 0.05);
-  border-color: rgba(14, 165, 233, 0.2);
+body.light-mode .referee-col,
+html.light-mode .referee-col,
+[data-theme="light"] .referee-col {
+  background: #DCF0FC;
+  border-color: #9AD3F5;
 }
 
-body.light-mode .referrer-col {
-  background: rgba(168, 85, 247, 0.05);
-  border-color: rgba(168, 85, 247, 0.2);
+body.light-mode .referrer-col,
+html.light-mode .referrer-col,
+[data-theme="light"] .referrer-col {
+  background: #FEF3CC;
+  border-color: #EBD07A;
 }
 
-body.light-mode .reward-image-wrap {
-  background: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.08);
+body.light-mode .reward-image-wrap,
+html.light-mode .reward-image-wrap,
+[data-theme="light"] .reward-image-wrap {
+  background: #FFFFFF;
+  border-color: #CBD7EA;
 }
 
-body.light-mode .reward-name {
-  color: #0f172a;
+body.light-mode .reward-amount,
+html.light-mode .reward-amount,
+[data-theme="light"] .reward-amount {
+  color: #9A6400;
 }
 
-body.light-mode .reward-amount {
-  color: #b45309;
+body.light-mode .reward-subtag,
+html.light-mode .reward-subtag,
+[data-theme="light"] .reward-subtag {
+  color: #178A5E;
 }
 
-body.light-mode .milestone-tip-strip {
-  background: #f8fafc;
-  border-left-color: #eab308;
+body.light-mode .milestone-tip-strip,
+html.light-mode .milestone-tip-strip,
+[data-theme="light"] .milestone-tip-strip {
+  background: #EEF3FA;
+  border-color: #CBD7EA;
+  border-left-color: #B77900;
 }
 
-body.light-mode .tip-strip-text {
-  color: #334155;
+body.light-mode .tip-strip-icon,
+html.light-mode .tip-strip-icon,
+[data-theme="light"] .tip-strip-icon {
+  color: #B77900;
 }

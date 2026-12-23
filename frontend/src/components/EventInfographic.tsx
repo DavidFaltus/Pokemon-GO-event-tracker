@@ -76,20 +76,20 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
 
   if (type === 'community-day' || name.includes('community day')) {
     return {
-      accent: '#a855f7',
-      accentLight: 'rgba(168,85,247,0.18)',
-      accentGlow: 'rgba(168,85,247,0.32)',
-      badge: 'rgba(168,85,247,0.20)',
+      accent: '#5FD6A0',
+      accentLight: 'rgba(95,214,160,0.18)',
+      accentGlow: 'rgba(95,214,160,0.32)',
+      badge: 'rgba(95,214,160,0.20)',
       icon: <Sparkles size={13} />,
       badgeLabel: () => 'COMMUNITY DAY',
     };
   }
   if (name.includes('catch mastery') || type === 'catch-mastery') {
     return {
-      accent: '#c084fc',
-      accentLight: 'rgba(192,132,252,0.18)',
-      accentGlow: 'rgba(192,132,252,0.30)',
-      badge: 'rgba(192,132,252,0.18)',
+      accent: '#4FC3F7',
+      accentLight: 'rgba(79,195,247,0.18)',
+      accentGlow: 'rgba(79,195,247,0.30)',
+      badge: 'rgba(79,195,247,0.18)',
       icon: <Sparkles size={13} />,
       badgeLabel: () => 'CATCH MASTERY',
     };
@@ -156,10 +156,10 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
   }
   if (type === 'go-fest' || name.includes('go fest')) {
     return {
-      accent: '#c084fc',
-      accentLight: 'rgba(192,132,252,0.18)',
-      accentGlow: 'rgba(192,132,252,0.32)',
-      badge: 'rgba(192,132,252,0.18)',
+      accent: '#FFCB05',
+      accentLight: 'rgba(255,203,5,0.18)',
+      accentGlow: 'rgba(255,203,5,0.32)',
+      badge: 'rgba(255,203,5,0.18)',
       icon: <Sparkles size={13} />,
       badgeLabel: () => 'POKÉMON GO FEST',
     };

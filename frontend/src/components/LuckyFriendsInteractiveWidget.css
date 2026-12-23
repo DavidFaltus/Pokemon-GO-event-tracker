@@ -12,12 +12,11 @@
 
 /* Hero Header */
 .lf-hero-card {
-  background: linear-gradient(135deg, rgba(48, 36, 16, 0.88) 0%, rgba(22, 24, 38, 0.96) 60%, rgba(38, 22, 58, 0.92) 100%);
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
   border-radius: 16px;
   padding: 24px;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .lf-hero-top {
@@ -73,12 +72,11 @@
 
 /* Main Panels */
 .lf-panel {
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, #242836);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 22px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(10px);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .lf-panel-header {
@@ -113,7 +111,7 @@
 }
 
 .lf-icon-accent {
-  color: var(--accent-color, #aa3bff);
+  color: var(--accent-color, #4FC3F7);
   flex-shrink: 0;
 }
 
@@ -172,9 +170,9 @@
 .lf-pill-btn {
   padding: 7px 12px;
   border-radius: 999px;
-  border: 1px solid var(--border-color, #2b3042);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-secondary, #e2e8f0);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
+  color: var(--text-secondary, #F4F6FB);
   font-size: 0.8rem;
   font-weight: 750;
   cursor: pointer;
@@ -182,27 +180,27 @@
 }
 
 .lf-pill-btn:hover {
-  background: var(--bg-card-hover, rgba(255, 255, 255, 0.08));
-  border-color: rgba(250, 204, 21, 0.45);
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--pkm-yellow, #FFCB05);
   transform: translateY(-1px);
 }
 
 .lf-pill-btn.is-vintage {
-  border-color: rgba(250, 204, 21, 0.35);
-  color: #fde047;
+  border-color: var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
+  color: var(--pkm-yellow-bright, #FFE047);
 }
 
 .lf-pill-btn.is-active {
-  background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
-  border-color: transparent;
-  color: #0f172a;
-  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.38);
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
+  color: var(--pkm-blue-ink, #0B254B);
+  box-shadow: 0 4px 14px rgba(255, 203, 5, 0.32);
 }
 
 /* Slider Card */
 .lf-slider-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-color, #242836);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 14px 16px;
 }
@@ -268,9 +266,9 @@
   gap: 7px;
   padding: 9px 14px;
   border-radius: 999px;
-  border: 1px solid var(--border-color, #2b3042);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-secondary, #e2e8f0);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
+  color: var(--text-secondary, #F4F6FB);
   font-size: 0.8rem;
   font-weight: 750;
   cursor: pointer;
@@ -278,22 +276,22 @@
 }
 
 .lf-toggle-pill:hover {
-  background: var(--bg-card-hover, rgba(255, 255, 255, 0.07));
-  border-color: rgba(250, 204, 21, 0.4);
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--pkm-yellow, #FFCB05);
 }
 
 .lf-toggle-pill.is-gold-active {
-  background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
-  border-color: transparent;
-  color: #0f172a;
-  box-shadow: 0 4px 14px rgba(250, 204, 21, 0.35);
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
+  color: var(--pkm-blue-ink, #0B254B);
+  box-shadow: 0 4px 14px rgba(255, 203, 5, 0.32);
 }
 
 .lf-toggle-pill.is-accent-active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #ec4899 100%));
-  border-color: transparent;
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.35);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34);
 }
 
 .lf-toggle-full {
@@ -309,8 +307,8 @@
 }
 
 .lf-odds-hero-box {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(15, 23, 42, 0.55) 100%);
-  border: 1px solid var(--border-color, #2b3042);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 20px;
   text-align: center;
@@ -322,9 +320,9 @@
 }
 
 .lf-odds-hero-box.is-guaranteed {
-  background: linear-gradient(145deg, rgba(250, 204, 21, 0.16) 0%, rgba(245, 158, 11, 0.06) 100%);
-  border-color: rgba(250, 204, 21, 0.6);
-  box-shadow: 0 6px 24px rgba(250, 204, 21, 0.16);
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.20));
+  border-color: var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 6px 24px rgba(255, 203, 5, 0.16);
 }
 
 .lf-odds-hero-box.is-cap-warn {
@@ -392,8 +390,8 @@
 }
 
 .lf-mini-stat-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-color, #242836);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 12px 10px;
   display: flex;
@@ -450,24 +448,24 @@
   gap: 3px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--border-color, #2b3042);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-secondary, #e2e8f0);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
+  color: var(--text-secondary, #F4F6FB);
   cursor: pointer;
   transition: all 0.18s ease;
   text-align: left;
 }
 
 .lf-tier-btn:hover {
-  background: var(--bg-card-hover, rgba(255, 255, 255, 0.07));
-  border-color: rgba(170, 59, 255, 0.45);
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--pkm-yellow, #FFCB05);
 }
 
 .lf-tier-btn.is-active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #ec4899 100%));
-  border-color: transparent;
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.32);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34);
 }
 
 .lf-tier-name {
@@ -535,8 +533,8 @@
 }
 
 .lf-cost-spotlight {
-  background: linear-gradient(145deg, rgba(170, 59, 255, 0.12) 0%, rgba(15, 23, 42, 0.6) 100%);
-  border: 1px solid rgba(170, 59, 255, 0.35);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1.5px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
   border-radius: 16px;
   padding: 18px 20px;
   display: flex;
@@ -602,7 +600,7 @@
 .lf-cost-unit {
   font-size: 0.95rem;
   font-weight: 750;
-  color: #c084fc;
+  color: var(--accent-color, #4FC3F7);
 }
 
 .lf-cost-subrow {
@@ -627,8 +625,8 @@
 
 /* 4-Tier Comparison Card */
 .lf-comparison-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-color, #242836);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 14px;
   padding: 16px;
   display: flex;
@@ -745,14 +743,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: rgba(15, 23, 42, 0.55);
-  border: 1px solid var(--border-color, #2b3042);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 14px;
   padding: 14px 16px;
 }
 
 .lf-filter-card.is-gold-border {
-  border-color: rgba(250, 204, 21, 0.38);
+  border-color: var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
 }
 
 .lf-filter-info {
@@ -787,9 +785,9 @@
   gap: 6px;
   padding: 8px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(250, 204, 21, 0.4);
-  background: rgba(250, 204, 21, 0.14);
-  color: #facc15;
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  color: #FFFFFF;
   font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
@@ -799,14 +797,15 @@
 }
 
 .lf-copy-btn:hover {
-  background: rgba(250, 204, 21, 0.26);
-  color: #ffffff;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  color: #FFFFFF;
 }
 
 .lf-copy-btn.is-copied {
-  background: rgba(34, 197, 94, 0.2);
-  border-color: rgba(34, 197, 94, 0.5);
-  color: #4ade80;
+  background: linear-gradient(135deg, #178A5E 0%, #126E4B 100%);
+  border-color: #5FD6A0;
+  color: #FFFFFF;
 }
 
 /* Section 4: Bottom Speedrun Strategy Strip */
@@ -814,8 +813,8 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.13) 0%, rgba(170, 59, 255, 0.1) 100%);
-  border: 1px solid rgba(250, 204, 21, 0.4);
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.20));
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
   border-radius: 16px;
   padding: 16px 18px;
 }
@@ -872,22 +871,22 @@
 }
 
 /* ========================================================
-   FULL LIGHT MODE OVERRIDES (body.light-mode)
+   FULL M2 LIGHT MODE OVERRIDES (body.light-mode)
    ======================================================== */
 body.light-mode .lf-widget-container {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .lf-hero-card {
-  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #f5f3ff 100%);
-  border-color: rgba(217, 119, 6, 0.35);
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF));
+  border-color: #EBD07A;
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06));
 }
 
 body.light-mode .lf-badge-pill {
-  background: rgba(245, 158, 11, 0.15);
-  border-color: rgba(217, 119, 6, 0.4);
-  color: #b45309;
+  background: #FEF3CC;
+  border-color: #EBD07A;
+  color: #9A6400;
 }
 
 body.light-mode .lf-hero-title,
@@ -896,7 +895,7 @@ body.light-mode .lf-comparison-header strong,
 body.light-mode .lf-filter-title,
 body.light-mode .lf-cost-number,
 body.light-mode .lf-bar-cost {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .lf-hero-desc,
@@ -910,89 +909,89 @@ body.light-mode .lf-cost-subrow,
 body.light-mode .lf-savings-muted,
 body.light-mode .lf-filter-desc,
 body.light-mode .lf-cat-desc {
-  color: #475569;
+  color: #4A5B78;
 }
 
 body.light-mode .lf-control-label,
 body.light-mode .lf-slider-label,
 body.light-mode .lf-bar-tier-name,
 body.light-mode .lf-speedrun-body {
-  color: #1e293b;
+  color: #1E2E4A;
 }
 
 body.light-mode .lf-panel {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF));
+  border-color: #CBD7EA;
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06));
 }
 
 body.light-mode .lf-pill-btn,
 body.light-mode .lf-toggle-pill,
 body.light-mode .lf-tier-btn,
 body.light-mode .lf-category-btn {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #1e293b;
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #1E2E4A;
 }
 
 body.light-mode .lf-pill-btn:hover,
 body.light-mode .lf-toggle-pill:hover,
 body.light-mode .lf-tier-btn:hover,
 body.light-mode .lf-category-btn:hover {
-  background: #f1f5f9;
-  border-color: rgba(217, 119, 6, 0.45);
+  background: #E9F2FD;
+  border-color: #2A75BB;
 }
 
 body.light-mode .lf-pill-btn.is-vintage {
-  color: #b45309;
-  border-color: rgba(217, 119, 6, 0.4);
-  background: #fffbeb;
+  color: #9A6400;
+  border-color: #EBD07A;
+  background: #FEF3CC;
 }
 
 body.light-mode .lf-pill-btn.is-active,
 body.light-mode .lf-toggle-pill.is-gold-active {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  border-color: transparent;
-  color: #ffffff;
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 1.5px solid #2A75BB;
+  color: #0B254B;
 }
 
 body.light-mode .lf-toggle-pill.is-accent-active,
 body.light-mode .lf-tier-btn.is-active {
-  background: var(--accent-gradient, linear-gradient(135deg, #9333ea 0%, #db2777 100%));
-  border-color: transparent;
-  color: #ffffff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
 }
 
 body.light-mode .lf-category-btn.is-active {
-  background: #fffbeb;
-  border-color: #d97706;
-  color: #92400e;
+  background: #FEF3CC;
+  border-color: #B77900;
+  color: #0B254B;
 }
 
 body.light-mode .lf-category-btn.is-active .lf-cat-desc {
-  color: #b45309;
+  color: #9A6400;
 }
 
 body.light-mode .lf-slider-card,
 body.light-mode .lf-mini-stat-card,
 body.light-mode .lf-comparison-card,
 body.light-mode .lf-filter-card {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.12);
+  background: #EEF3FA;
+  border-color: #CBD7EA;
 }
 
 body.light-mode .lf-filter-card.is-gold-border {
-  border-color: rgba(217, 119, 6, 0.4);
+  border-color: #EBD07A;
 }
 
 body.light-mode .lf-odds-hero-box {
-  background: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);
-  border-color: rgba(15, 23, 42, 0.14);
+  background: #EEF3FA;
+  border-color: #CBD7EA;
 }
 
 body.light-mode .lf-odds-hero-box.is-guaranteed {
-  background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
-  border-color: rgba(217, 119, 6, 0.55);
+  background: #FEF3CC;
+  border-color: #EBD07A;
 }
 
 body.light-mode .lf-odds-big-value,
@@ -1000,93 +999,94 @@ body.light-mode .lf-text-gold,
 body.light-mode .lf-icon-gold,
 body.light-mode .lf-filter-code,
 body.light-mode .lf-speedrun-label {
-  color: #b45309;
+  color: #9A6400;
   text-shadow: none;
 }
 
 body.light-mode .lf-text-green,
 body.light-mode .lf-icon-green {
-  color: #15803d;
+  color: #116948;
 }
 
 body.light-mode .lf-status-chip.chip-guaranteed {
-  background: rgba(245, 158, 11, 0.16);
-  border-color: rgba(217, 119, 6, 0.45);
-  color: #92400e;
+  background: #FEF3CC;
+  border-color: #EBD07A;
+  color: #9A6400;
 }
 
 body.light-mode .lf-status-chip.chip-warn {
-  background: rgba(234, 88, 12, 0.12);
-  border-color: rgba(234, 88, 12, 0.35);
-  color: #c2410c;
+  background: #FEF3CC;
+  border-color: #EBD07A;
+  color: #9A6400;
 }
 
 body.light-mode .lf-status-chip.chip-regular {
-  background: rgba(2, 132, 199, 0.1);
-  border-color: rgba(2, 132, 199, 0.3);
-  color: #0369a1;
+  background: #DCF0FC;
+  border-color: #9AD3F5;
+  color: #143B7A;
 }
 
 body.light-mode .lf-cost-spotlight {
-  background: linear-gradient(145deg, #faf5ff 0%, #f3e8ff 100%);
-  border-color: rgba(147, 51, 234, 0.28);
+  background: #DCF0FC;
+  border-color: #9AD3F5;
 }
 
 body.light-mode .lf-cost-unit {
-  color: #7e22ce;
+  color: #1D56A3;
 }
 
 body.light-mode .lf-trade-type-pill.is-special {
-  background: rgba(245, 158, 11, 0.15);
-  color: #b45309;
-  border-color: rgba(217, 119, 6, 0.35);
+  background: #FEF3CC;
+  color: #9A6400;
+  border-color: #EBD07A;
 }
 
 body.light-mode .lf-trade-type-pill.is-standard {
-  background: rgba(22, 163, 74, 0.12);
-  color: #15803d;
-  border-color: rgba(22, 163, 74, 0.35);
+  background: #DAF4E8;
+  color: #116948;
+  border-color: #8CD9B8;
 }
 
 body.light-mode .lf-discount-tag,
 body.light-mode .lf-savings-pill {
-  background: rgba(22, 163, 74, 0.12);
-  color: #15803d;
-  border-color: rgba(22, 163, 74, 0.35);
+  background: #DAF4E8;
+  color: #116948;
+  border-color: #8CD9B8;
 }
 
 body.light-mode .lf-bar-row.is-selected {
-  background: #fffbeb;
-  border-color: rgba(217, 119, 6, 0.4);
+  background: #FEF3CC;
+  border-color: #EBD07A;
 }
 
 body.light-mode .lf-bar-track {
-  background: rgba(15, 23, 42, 0.1);
+  background: #CBD7EA;
 }
 
 body.light-mode .lf-copy-btn {
-  background: #fffbeb;
-  border-color: rgba(217, 119, 6, 0.45);
-  color: #b45309;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
 }
 
 body.light-mode .lf-copy-btn:hover {
-  background: #f59e0b;
-  color: #ffffff;
+  filter: brightness(1.06);
+  color: #FFFFFF;
 }
 
 body.light-mode .lf-copy-btn.is-copied {
-  background: rgba(22, 163, 74, 0.14);
-  border-color: rgba(22, 163, 74, 0.45);
-  color: #15803d;
+  background: linear-gradient(135deg, #178A5E 0%, #126E4B 100%);
+  border-color: #8CD9B8;
+  color: #FFFFFF;
 }
 
 body.light-mode .lf-speedrun-strip {
-  background: linear-gradient(135deg, #fffbeb 0%, #f5f3ff 100%);
-  border-color: rgba(217, 119, 6, 0.38);
+  background: #FEF3CC;
+  border-color: #EBD07A;
 }
 
 body.light-mode .lf-speedrun-icon-wrap {
-  background: rgba(245, 158, 11, 0.18);
-  color: #b45309;
+  background: #FFFFFF;
+  border: 1px solid #EBD07A;
+  color: #9A6400;
 }

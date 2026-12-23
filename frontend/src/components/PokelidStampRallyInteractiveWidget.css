@@ -5,76 +5,8 @@
   gap: 24px;
   width: 100%;
   margin: 0 auto;
+  color: var(--text-primary, #FFFFFF);
 }
-
-body.light-mode .guide-pokelid-widget {
-  color: #0f172a;
-}
-
-body.light-mode .pokelid-hero-banner {
-  background: #ffffff;
-  border-color: rgba(234, 179, 8, 0.3);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-}
-
-body.light-mode .pokelid-hero-banner h3 {
-  color: #0f172a;
-}
-
-body.light-mode .pokelid-hero-banner p {
-  color: #475569;
-}
-
-body.light-mode .stamp-rule-card {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.1);
-}
-
-body.light-mode .stamp-rule-card h4 {
-  color: #0f172a;
-}
-
-body.light-mode .stamp-rule-card p {
-  color: #334155;
-}
-
-body.light-mode .pokelid-reward-callout {
-  background: #fefce8;
-  border-color: #fde047;
-}
-
-body.light-mode .reward-text-content h4 {
-  color: #a16207;
-}
-
-body.light-mode .reward-text-content p {
-  color: #475569;
-}
-
-body.light-mode .pokelid-tab-btn {
-  background: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.1);
-  color: #475569;
-}
-
-body.light-mode .pokelid-prefecture-card {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.1);
-}
-
-body.light-mode .pref-name-en {
-  color: #0f172a;
-}
-
-body.light-mode .pref-meta-row {
-  color: #475569;
-}
-
-body.light-mode .pokelid-detail-modal-content {
-  background: #ffffff;
-  color: #0f172a;
-}
-
 
 /* Stylized Self-Contained Circular Poké Lid Stamp Badge & Controls */
 .pokelid-progress-strip {
@@ -91,17 +23,17 @@ body.light-mode .pokelid-detail-modal-content {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   font-size: 0.8rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .pokelid-progress-metric.highlight {
-  border-color: rgba(74, 222, 128, 0.35);
-  background: rgba(34, 197, 94, 0.12);
-  color: #86efac;
+  border-color: var(--tint-green-border, rgba(74, 222, 128, 0.42));
+  background: var(--tint-green-bg, rgba(34, 197, 94, 0.14));
+  color: #4ade80;
 }
 
 .pokelid-official-link-pill {
@@ -110,24 +42,26 @@ body.light-mode .pokelid-detail-modal-content {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(168, 85, 247, 0.18);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  color: #e9d5ff;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.18));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.42));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.78rem;
   font-weight: 700;
   text-decoration: none;
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
 .pokelid-official-link-pill:hover {
   transform: translateY(-1px);
-  background: rgba(168, 85, 247, 0.3);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
 }
 
 .pokelid-stamp-crest {
   position: relative;
   border-radius: 50%;
-  border: 3px solid #a855f7;
+  border: 3px solid var(--pkm-blue, #2A75BB);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -157,9 +91,9 @@ body.light-mode .pokelid-detail-modal-content {
   z-index: 3;
   padding: 1px 8px;
   border-radius: 999px;
-  background: #0f172a;
-  border: 1px solid rgba(250, 204, 21, 0.55);
-  color: #facc15;
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid rgba(255, 203, 5, 0.55);
+  color: var(--pkm-yellow, #FFCB05);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -175,11 +109,11 @@ body.light-mode .pokelid-detail-modal-content {
   height: 24px;
   border-radius: 50%;
   background: #22c55e;
-  color: #ffffff;
+  color: #FFFFFF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #060709;
+  border: 2px solid var(--bg-body, #0F1A2B);
   box-shadow: 0 2px 8px rgba(34, 197, 94, 0.55);
 }
 
@@ -196,9 +130,9 @@ body.light-mode .pokelid-detail-modal-content {
   gap: 4px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #cbd5e1;
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
+  color: var(--text-muted, #A9BAD6);
   font-size: 0.7rem;
   font-weight: 700;
   cursor: pointer;
@@ -206,18 +140,19 @@ body.light-mode .pokelid-detail-modal-content {
 }
 
 .lid-stamp-toggle-btn:hover {
-  border-color: rgba(74, 222, 128, 0.45);
-  color: #ffffff;
+  background: var(--surface-control-hover, #223556);
+  border-color: rgba(74, 222, 128, 0.55);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .lid-stamp-toggle-btn.collected {
-  background: rgba(34, 197, 94, 0.2);
-  border-color: rgba(74, 222, 128, 0.6);
+  background: var(--tint-green-bg, rgba(34, 197, 94, 0.2));
+  border-color: var(--tint-green-border, rgba(74, 222, 128, 0.6));
   color: #4ade80;
 }
 
 .pokelid-lid-item-card.is-stamped {
-  border-color: rgba(74, 222, 128, 0.45) !important;
+  border-color: rgba(74, 222, 128, 0.5) !important;
 }
 
 .lid-card-actions-bar {
@@ -227,7 +162,7 @@ body.light-mode .pokelid-detail-modal-content {
   gap: 6px;
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border-color, #2F456B);
   width: 100%;
 }
 
@@ -237,18 +172,20 @@ body.light-mode .pokelid-detail-modal-content {
   gap: 4px;
   padding: 4px 8px;
   border-radius: 8px;
-  background: rgba(168, 85, 247, 0.14);
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  color: #d8b4fe;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.16));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.38));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.7rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+  transition: all 0.2s ease;
 }
 
 .lid-card-official-btn:hover {
-  background: rgba(168, 85, 247, 0.28);
-  color: #ffffff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
 }
 
 .pokelid-card-footer-actions {
@@ -264,17 +201,19 @@ body.light-mode .pokelid-detail-modal-content {
   gap: 6px;
   padding: 7px 12px;
   border-radius: 10px;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #7dd3fc;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.16));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.35));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.76rem;
   font-weight: 700;
   text-decoration: none;
-  transition: background 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .pokelid-official-pref-link:hover {
-  background: rgba(56, 189, 248, 0.2);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
 }
 
 /* Stamp Detail Modal */
@@ -282,7 +221,7 @@ body.light-mode .pokelid-detail-modal-content {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(6, 7, 9, 0.78);
+  background: rgba(11, 20, 36, 0.8);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
@@ -293,11 +232,11 @@ body.light-mode .pokelid-detail-modal-content {
 .pokelid-stamp-modal {
   width: 100%;
   max-width: 440px;
-  background: #171921;
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 20px;
   padding: 20px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  box-shadow: var(--surface-shadow, 0 24px 64px rgba(0, 0, 0, 0.55));
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -314,9 +253,9 @@ body.light-mode .pokelid-detail-modal-content {
   display: inline-block;
   font-size: 0.72rem;
   font-weight: 800;
-  color: #facc15;
-  background: rgba(250, 204, 21, 0.14);
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: var(--pkm-yellow, #FFCB05);
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.14));
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.38));
   padding: 2px 9px;
   border-radius: 999px;
   margin-bottom: 6px;
@@ -325,19 +264,19 @@ body.light-mode .pokelid-detail-modal-content {
 .pokelid-stamp-modal-header h4 {
   margin: 0;
   font-size: 1.15rem;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .pokelid-stamp-modal-header p {
   margin: 3px 0 0;
   font-size: 0.85rem;
-  color: #cbd5e1;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .pokelid-modal-close {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #f8fafc;
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
+  color: var(--text-primary, #FFFFFF);
   width: 34px;
   height: 34px;
   border-radius: 10px;
@@ -345,6 +284,12 @@ body.light-mode .pokelid-detail-modal-content {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pokelid-modal-close:hover {
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--pkm-yellow, #FFCB05);
 }
 
 .pokelid-stamp-modal-body {
@@ -362,12 +307,12 @@ body.light-mode .pokelid-detail-modal-content {
 }
 
 .pokelid-modal-ambassador-meta strong {
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   font-size: 0.96rem;
 }
 
 .pokelid-modal-ambassador-meta span {
-  color: #cbd5e1;
+  color: var(--text-muted, #A9BAD6);
   font-size: 0.82rem;
 }
 
@@ -377,9 +322,9 @@ body.light-mode .pokelid-detail-modal-content {
   gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #7dd3fc;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.16));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.35));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.78rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -403,90 +348,223 @@ body.light-mode .pokelid-detail-modal-content {
   font-weight: 750;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
 .pokelid-modal-stamp-btn {
-  background: rgba(34, 197, 94, 0.16);
-  border-color: rgba(74, 222, 128, 0.4);
-  color: #86efac;
+  background: var(--tint-green-bg, rgba(34, 197, 94, 0.16));
+  border-color: var(--tint-green-border, rgba(74, 222, 128, 0.45));
+  color: #4ade80;
 }
 
 .pokelid-modal-stamp-btn.collected {
   background: #16a34a;
-  color: #ffffff;
+  border-color: #4ade80;
+  color: #FFFFFF;
 }
 
 .pokelid-modal-maps-btn {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(56, 189, 248, 0.38);
-  color: #7dd3fc;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.18));
+  border-color: var(--tint-blue-border, rgba(79, 195, 247, 0.42));
+  color: var(--accent-color, #4FC3F7);
+}
+
+.pokelid-modal-maps-btn:hover {
+  background: var(--surface-control-hover, #223556);
+  color: #FFFFFF;
 }
 
 .pokelid-modal-official-btn {
-  background: linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%);
-  color: #ffffff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.35);
 }
 
-/* Light Mode Overrides */
+.pokelid-modal-official-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(42, 117, 187, 0.45);
+}
+
+/* ==========================================================================
+   M2 LIGHT MODE OVERRIDES
+   ========================================================================== */
+body.light-mode .guide-pokelid-widget {
+  color: #0F1A2B;
+}
+
+body.light-mode .pokelid-hero-banner {
+  background: linear-gradient(160deg, #FFFFFF, #F5F9FF);
+  border-color: #CBD7EA;
+  box-shadow: 0 8px 24px rgba(15, 26, 43, 0.06);
+}
+
+body.light-mode .pokelid-hero-banner h3 {
+  color: #0F1A2B;
+}
+
+body.light-mode .pokelid-hero-banner p {
+  color: #4A5B78;
+}
+
+body.light-mode .stamp-rule-card {
+  background: #F5F9FF;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .stamp-rule-card h4 {
+  color: #0F1A2B;
+}
+
+body.light-mode .stamp-rule-card p {
+  color: #1E2E4A;
+}
+
+body.light-mode .pokelid-reward-callout {
+  background: #FFFBEB;
+  border-color: #F5C518;
+}
+
+body.light-mode .reward-text-content h4 {
+  color: #B77900;
+}
+
+body.light-mode .reward-text-content p {
+  color: #4A5B78;
+}
+
+body.light-mode .pokelid-tab-btn {
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #1E2E4A;
+}
+
+body.light-mode .pokelid-tab-btn.active {
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+}
+
+body.light-mode .pokelid-prefecture-card {
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .pref-name-en {
+  color: #0F1A2B;
+}
+
+body.light-mode .pref-meta-row {
+  color: #4A5B78;
+}
+
+body.light-mode .pokelid-detail-modal-content {
+  background: #FFFFFF;
+  color: #0F1A2B;
+}
+
 body.light-mode .pokelid-progress-metric {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #0f172a;
+  background: #EEF3FA;
+  border-color: #CBD7EA;
+  color: #0F1A2B;
 }
 
 body.light-mode .pokelid-progress-metric.highlight {
-  background: #ecfdf5;
-  border-color: #86efac;
+  background: #ECFDF5;
+  border-color: #86EFAC;
   color: #166534;
 }
 
 body.light-mode .pokelid-official-link-pill,
-body.light-mode .lid-card-official-btn {
-  background: #f3e8ff;
-  border-color: #d8b4fe;
-  color: #6b21a8;
+body.light-mode .lid-card-official-btn,
+body.light-mode .pokelid-official-pref-link {
+  background: #E9F2FD;
+  border-color: rgba(42, 117, 187, 0.35);
+  color: #1D56A3;
 }
 
-body.light-mode .pokelid-official-pref-link {
-  background: #e0f2fe;
-  border-color: #7dd3fc;
-  color: #0369a1;
+body.light-mode .pokelid-official-link-pill:hover,
+body.light-mode .lid-card-official-btn:hover,
+body.light-mode .pokelid-official-pref-link:hover {
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
 }
 
 body.light-mode .lid-stamp-toggle-btn {
-  background: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #334155;
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #1E2E4A;
+}
+
+body.light-mode .lid-stamp-toggle-btn:hover {
+  background: #E9F2FD;
+  color: #0F1A2B;
 }
 
 body.light-mode .lid-stamp-toggle-btn.collected {
-  background: #dcfce7;
-  border-color: #4ade80;
+  background: #DCFCE7;
+  border-color: #4ADE80;
   color: #166534;
 }
 
 body.light-mode .lid-card-actions-bar {
-  border-top-color: rgba(15, 23, 42, 0.1);
+  border-top-color: #CBD7EA;
+}
+
+body.light-mode .pokelid-stamp-seal-id {
+  background: #0F1A2B;
+  color: #FFCB05;
+}
+
+body.light-mode .pokelid-stamp-check-badge {
+  border-color: #FFFFFF;
 }
 
 body.light-mode .pokelid-stamp-modal {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.14);
+  background: linear-gradient(160deg, #FFFFFF, #F5F9FF);
+  border-color: #CBD7EA;
+  box-shadow: 0 18px 48px rgba(15, 26, 43, 0.18);
+}
+
+body.light-mode .pokelid-modal-id-pill {
+  background: #FEF9C3;
+  border-color: #EAB308;
+  color: #B77900;
 }
 
 body.light-mode .pokelid-stamp-modal-header h4,
 body.light-mode .pokelid-modal-ambassador-meta strong {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .pokelid-stamp-modal-header p,
 body.light-mode .pokelid-modal-ambassador-meta span {
-  color: #475569;
+  color: #4A5B78;
 }
 
 body.light-mode .pokelid-modal-close {
-  background: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #0f172a;
+  background: #EEF3FA;
+  border-color: #CBD7EA;
+  color: #0F1A2B;
+}
+
+body.light-mode .pokelid-modal-gps-chip,
+body.light-mode .pokelid-modal-maps-btn {
+  background: #E9F2FD;
+  border-color: rgba(42, 117, 187, 0.35);
+  color: #1D56A3;
+}
+
+body.light-mode .pokelid-modal-stamp-btn {
+  background: #ECFDF5;
+  border-color: #86EFAC;
+  color: #166534;
+}
+
+body.light-mode .pokelid-modal-stamp-btn.collected {
+  background: #16A34A;
+  border-color: #15803D;
+  color: #FFFFFF;
 }

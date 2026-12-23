@@ -177,7 +177,7 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
       {/* Bonus Yield Calculator Card */}
       <div className="event-card-panel">
         <div className="panel-title-bar">
-          <TrendingUp size={20} color="#aa3bff" />
+          <TrendingUp size={20} color="var(--accent-color, #4FC3F7)" />
           <h3>
             {lang === 'cs' ? 'Kalkulačka Výnosů & Multiplikátorů Předmětů' :
              lang === 'ja' ? 'アイテム重複ボーナス＆1時間あたりの獲得試算' :
@@ -300,7 +300,7 @@ export const EventMasteryInteractiveWidget: React.FC<EventMasteryInteractiveWidg
             <span>{pick({ cs: 'Běžné chytání s animací:', en: 'Standard Catch Animation:', ja: '通常の捕獲アニメーション：', ru: 'Обычная поимка с анимацией:' })}</span>
             <strong>{pick({ cs: '~16,5 s / odchyt (max 120/h)', en: '~16.5s / catch (max 120/h)', ja: '約16.5秒/匹（最大120匹/時）', ru: '~16,5 с / поимка (макс. 120/ч)' })}</strong>
           </div>
-          <ArrowRight size={20} color="#aa3bff" />
+          <ArrowRight size={20} color="var(--accent-color, #4FC3F7)" />
           <div className="speed-metric fastcatch">
             <Zap size={16} />
             <span>{pick({ cs: 'Fast Catch technika:', en: 'Fast Catch Technique:', ja: 'ファストキャッチ：', ru: 'Техника Fast Catch:' })}</span>

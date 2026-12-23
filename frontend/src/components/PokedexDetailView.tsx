@@ -41,6 +41,7 @@ import {
 import { getLocalizedCostumeBadge, resolveCostumeVisual } from '../utils/costumeVisualResolver';
 import { safeStorage } from '../utils/safeStorage';
 import { PokemonCostumeArtwork } from './PokemonCostumeArtwork';
+import { PokedexSpecialFormsSection } from './PokedexSpecialFormsSection';
 import { UnifiedTypeBadge } from '../utils/typeBadgeHelper';
 import { PokemonMetaRankingBadges } from './PokemonMetaRankingBadges';
 import './PokedexDetailView.css';
@@ -502,6 +503,14 @@ export const PokedexDetailView: React.FC<PokedexDetailViewProps> = ({
           </div>
         </div>
       </header>
+
+      {/* ─── Complete Event Costumes & Special Forms Collector Section ─────────── */}
+      <PokedexSpecialFormsSection
+        dexId={entry.dexId}
+        speciesEn={entry.names.en}
+        lang={lang}
+        isShinyPreview={isShiny}
+      />
 
       {/* ─── Fusion & Signature Form Infobox ─────────────────────────────────── */}
       {activeVariant &&

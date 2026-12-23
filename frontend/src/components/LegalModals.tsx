@@ -150,7 +150,7 @@ export const LegalModals: React.FC<LegalModalsProps> = ({ modalType, lang, onClo
       case 'privacy': return <ShieldCheck size={20} color="#10b981" />;
       case 'terms': return <FileText size={20} color="#f59e0b" />;
       case 'disclaimer': return <AlertTriangle size={20} color="#ef4444" />;
-      case 'contact': return <Mail size={20} color="#a855f7" />;
+      case 'contact': return <Mail size={20} color="#2A75BB" />;
       default: return null;
     }
   };

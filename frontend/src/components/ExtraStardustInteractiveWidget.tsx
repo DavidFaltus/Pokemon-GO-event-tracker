@@ -180,7 +180,7 @@ export const ExtraStardustInteractiveWidget: React.FC<ExtraStardustInteractiveWi
       {/* Live Grinding Calculator Card */}
       <div className="dust-card-panel">
         <div className="panel-title-bar">
-          <Calculator size={20} color="#aa3bff" />
+          <Calculator size={20} color="var(--accent-color, #4FC3F7)" />
           <h3>
             {lang === 'cs' ? 'Kalkulačka Výnosu ze Sbíraného Hnízda / Grindovací Relace' :
              lang === 'ja' ? '巣・グラインドセッション獲得すな計算機' :

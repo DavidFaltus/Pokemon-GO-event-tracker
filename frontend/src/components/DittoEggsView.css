@@ -10,7 +10,7 @@
 
 .sub-tab-bar {
   display: flex;
-  background-color: rgba(6, 7, 9, 0.4);
+  background-color: rgba(15, 26, 43, 0.4);
   padding: 4px;
   border-radius: 12px;
   border: 1px solid var(--border-color);
@@ -45,7 +45,7 @@
   background-color: var(--bg-card);
   color: var(--text-primary);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.15);
+  border: 1px solid rgba(42, 117, 187, 0.15);
 }
 
 .section-info-card {
@@ -320,15 +320,15 @@ body.light-mode .egg-pokemon-chip,
 body.light-mode .sub-tab-bar {
   background-color: #ffffff !important;
   background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  border: 1px solid #CBD7EA !important;
   color: #0f172a !important;
 }
 
 body.light-mode .egg-tier-btn.active {
   background-color: #faf5ff !important;
   background: #faf5ff !important;
-  border-color: #9333ea !important;
-  color: #7e22ce !important;
+  border-color: var(--pkm-blue-mid) !important;
+  color: var(--pkm-blue-deep) !important;
 }
 
 body.light-mode .hatch-name,

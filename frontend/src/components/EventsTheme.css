@@ -1,0 +1,1739 @@
+/* ==========================================================================
+   Global Dual-Palette Design System (Promoted from Events to ALL Routes)
+   - Dark Mode (default): L2 · Soumrak před raidem
+   - Light Mode (body.light-mode / [data-theme="light"]): M2 · Ranní obloha
+   - Holographic Pokémon-card pointer-reactive canvas shimmer (zero yellow orb)
+   - Iconic Pokémon Blue (#2A75BB) & Yellow (#FFCB05) active/selected accents
+   - Uniform full-visibility cards & events (zero fade-out / opacity dimming)
+   ========================================================================== */
+
+/* ── 1. Palette Tokens (L2 Dark Default) ─────────────────────────────────── */
+.web-app-layout,
+.web-app-layout.events-page-theme {
+  --ev-font: var(--font-figtree), 'Figtree', var(--font-sans);
+
+  /* Iconic Pokémon Card Logo Blue & Yellow */
+  --pkm-blue: #2A75BB;
+  --pkm-blue-mid: #1D56A3;
+  --pkm-blue-deep: #143B7A;
+  --pkm-blue-ink: #0B254B;
+  --pkm-yellow: #FFCB05;
+  --pkm-yellow-bright: #FFE047;
+  --pkm-yellow-deep: #B77900;
+  --pkm-active-gradient: linear-gradient(135deg, #2468AD 0%, #164488 100%);
+  --pkm-yellow-gradient: linear-gradient(135deg, #FFE047 0%, #FFCB05 100%);
+
+  /* Holographic pointer defaults (updated via rAF without React rerenders) */
+  --holo-x: 50%;
+  --holo-y: 28%;
+  --holo-angle: 118deg;
+  --holo-active: 0;
+
+  /* L2 Dark atmospheric canvas (zero yellow corner blob) */
+  --ev-bg-base: #0F1A2B;
+  --ev-bg-layers:
+    repeating-radial-gradient(circle at 100% 0, rgba(79, 195, 247, 0.065) 0 2px, transparent 2px 70px),
+    radial-gradient(circle at 86% 0%, rgba(42, 117, 187, 0.22), transparent 480px),
+    linear-gradient(165deg, #17325A, #0F1A2B 55%, #0B1120);
+  --ev-sidebar-bg: linear-gradient(180deg, #10264A, #0A1322 60%);
+  --ev-surface: linear-gradient(160deg, #1E3354, #18253D);
+  --ev-surface-solid: #18253D;
+  --ev-control-bg: #1A2942;
+  --ev-control-hover: #223556;
+  --ev-recessed-bg: #0F1A2B;
+  --ev-border: #2F456B;
+
+  --ev-text-primary: #FFFFFF;
+  --ev-text-nav: #F4F6FB;
+  --ev-text-muted: #A9BAD6;
+
+  --ev-accent: #4FC3F7;
+  --ev-accent-text: #4FC3F7;
+  --ev-active-gradient: var(--pkm-active-gradient);
+  --ev-active-ink: #FFFFFF;
+
+  --ev-today-bar: #FFCB05;
+  --ev-today-wash: linear-gradient(180deg, rgba(42, 117, 187, 0.24), transparent 85%);
+  --ev-today-text: #FFCB05;
+
+  --ev-cat-cd: #5FD6A0;
+  --ev-cat-spotlight: #4FC3F7;
+  --ev-cat-raid: #FFCB05;
+  --ev-cat-max: #FF7A85;
+  --ev-cat-rocket: #96AAFF;
+
+  --ev-badge-cd-ink: #08182B;
+  --ev-badge-spotlight-ink: #08182B;
+  --ev-badge-raid-ink: #0B254B;
+  --ev-badge-max-ink: #08182B;
+  --ev-badge-rocket-ink: #08182B;
+
+  /* Uniform full-width multi-day event bar fills (NO right-side fade-out) */
+  --ev-bar-cyan-bg: rgba(79, 195, 247, 0.24);
+  --ev-bar-cyan-border: rgba(79, 195, 247, 0.45);
+  --ev-bar-green-bg: rgba(95, 214, 160, 0.24);
+  --ev-bar-green-border: rgba(95, 214, 160, 0.45);
+  --ev-bar-periwinkle-bg: rgba(150, 170, 255, 0.24);
+  --ev-bar-periwinkle-border: rgba(150, 170, 255, 0.45);
+  --ev-bar-gold-bg: rgba(255, 203, 5, 0.22);
+  --ev-bar-gold-border: rgba(255, 203, 5, 0.48);
+  --ev-bar-coral-bg: rgba(255, 122, 133, 0.24);
+  --ev-bar-coral-border: rgba(255, 122, 133, 0.45);
+  --ev-bar-text: #FFFFFF;
+
+  --ev-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  --ev-modal-overlay: rgba(11, 17, 32, 0.78);
+  --ev-mobile-nav-bg: rgba(10, 19, 34, 0.92);
+  --ev-footer-bg: rgba(10, 19, 34, 0.88);
+  --ev-focus-ring: #FFCB05;
+
+  /* Re-bind shared CSS tokens strictly inside Events scope */
+  --bg-dark: #0F1A2B;
+  --bg-body: #0F1A2B;
+  --bg-card: #18253D;
+  --bg-card-hover: #1E3354;
+  --border-color: #2F456B;
+  --text-primary: #FFFFFF;
+  --text-secondary: #F4F6FB;
+  --text-muted: #A9BAD6;
+  --accent-color: #4FC3F7;
+  --accent-gradient: var(--pkm-active-gradient);
+  --cyan-accent: #4FC3F7;
+
+  position: relative;
+  font-family: var(--ev-font);
+  background-color: var(--ev-bg-base);
+  background-image: var(--ev-bg-layers);
+  background-attachment: fixed;
+  color: var(--ev-text-primary);
+}
+
+/* ── 2. Palette Tokens (M2 · Ranní obloha Light Mode) ────────────────────── */
+body.light-mode .web-app-layout,
+html.light-mode .web-app-layout,
+[data-theme="light"] .web-app-layout,
+body.light-mode .web-app-layout.events-page-theme,
+html.light-mode .web-app-layout.events-page-theme,
+[data-theme="light"] .web-app-layout.events-page-theme {
+  /* Pure morning-sky canvas (zero yellow corner blob or warm yellow wash) */
+  --ev-bg-base: #EEF3FA;
+  --ev-bg-layers:
+    repeating-radial-gradient(circle at 100% 0, rgba(15, 110, 180, 0.07) 0 2px, transparent 2px 70px),
+    radial-gradient(circle at 86% 0%, rgba(79, 195, 247, 0.22), transparent 460px),
+    linear-gradient(165deg, #D5EEFC, #EEF3FA 55%, #E7F0FA);
+  --ev-sidebar-bg: linear-gradient(180deg, #D9F1FC, #FFFFFF 55%);
+  --ev-surface: linear-gradient(160deg, #FFFFFF, #F5F9FF);
+  --ev-surface-solid: #FFFFFF;
+  --ev-control-bg: #FFFFFF;
+  --ev-control-hover: #E9F2FD;
+  --ev-recessed-bg: #EEF3FA;
+  --ev-border: #CBD7EA;
+
+  --ev-text-primary: #0F1A2B;
+  --ev-text-nav: #0F1A2B;
+  --ev-text-muted: #4A5B78;
+
+  --ev-accent: #2A75BB;
+  --ev-accent-text: #1D56A3;
+  --ev-active-gradient: var(--pkm-active-gradient);
+  --ev-active-ink: #FFFFFF;
+
+  --ev-today-bar: #FFCB05;
+  --ev-today-wash: linear-gradient(180deg, rgba(42, 117, 187, 0.11), transparent 85%);
+  --ev-today-text: #143B7A;
+
+  --ev-cat-cd: #178A5E;
+  --ev-cat-spotlight: #0B72B0;
+  --ev-cat-raid: #B77900;
+  --ev-cat-max: #C4354A;
+  --ev-cat-rocket: #5568C9;
+
+  --ev-badge-cd-ink: #FFFFFF;
+  --ev-badge-spotlight-ink: #FFFFFF;
+  --ev-badge-raid-ink: #FFFFFF;
+  --ev-badge-max-ink: #FFFFFF;
+  --ev-badge-rocket-ink: #FFFFFF;
+
+  /* Uniform full-width tinted multi-day bars (NO fade-out, crisp dark navy ink) */
+  --ev-bar-cyan-bg: #DCF0FC;
+  --ev-bar-cyan-border: #9AD3F5;
+  --ev-bar-green-bg: #DAF4E8;
+  --ev-bar-green-border: #8CD9B8;
+  --ev-bar-periwinkle-bg: #E4E9FC;
+  --ev-bar-periwinkle-border: #B3C0F5;
+  --ev-bar-gold-bg: #FEF3CC;
+  --ev-bar-gold-border: #EBD07A;
+  --ev-bar-coral-bg: #FCE1E5;
+  --ev-bar-coral-border: #F0A3AE;
+  --ev-bar-text: #0F1A2B;
+
+  --ev-shadow: 0 8px 24px rgba(15, 26, 43, 0.06);
+  --ev-modal-overlay: rgba(15, 26, 43, 0.40);
+  --ev-mobile-nav-bg: rgba(255, 255, 255, 0.92);
+  --ev-footer-bg: rgba(255, 255, 255, 0.90);
+  --ev-focus-ring: #2A75BB;
+
+  --bg-dark: #EEF3FA;
+  --bg-body: #EEF3FA;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F5F9FF;
+  --border-color: #CBD7EA;
+  --text-primary: #0F1A2B;
+  --text-secondary: #0F1A2B;
+  --text-muted: #4A5B78;
+  --accent-color: #1D56A3;
+  --accent-gradient: var(--pkm-active-gradient);
+  --cyan-accent: #1D56A3;
+
+  background-color: var(--ev-bg-base) !important;
+  background-image: var(--ev-bg-layers) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+/* ── 2b. Holographic Pokémon-Card Canvas Shimmer (Pointer-Reactive) ──────── */
+.events-page-theme .events-holo-shimmer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: calc(0.20 + var(--holo-active, 0) * 0.62);
+  transition: opacity 0.35s ease;
+  will-change: opacity;
+}
+
+/* Pass 1: Prismatic diagonal holo foil band shifting angle & focal highlight */
+.events-page-theme .events-holo-shimmer::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(
+      560px circle at var(--holo-x, 50%) var(--holo-y, 28%),
+      rgba(123, 231, 242, 0.20) 0%,
+      rgba(79, 195, 247, 0.14) 26%,
+      rgba(167, 139, 250, 0.12) 48%,
+      rgba(95, 214, 160, 0.09) 66%,
+      transparent 82%
+    ),
+    linear-gradient(
+      var(--holo-angle, 118deg),
+      transparent 16%,
+      rgba(79, 195, 247, 0.13) 34%,
+      rgba(167, 139, 250, 0.11) 46%,
+      rgba(255, 203, 5, 0.08) 54%,
+      rgba(95, 214, 160, 0.12) 64%,
+      transparent 82%
+    );
+  mix-blend-mode: screen;
+}
+
+/* Pass 2: Fine diagonal foil micro-grain & specular glint following cursor */
+.events-page-theme .events-holo-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      340px circle at var(--holo-x, 50%) var(--holo-y, 28%),
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(79, 195, 247, 0.07) 42%,
+      transparent 74%
+    ),
+    repeating-linear-gradient(
+      calc(var(--holo-angle, 118deg) + 28deg),
+      rgba(255, 255, 255, 0.025) 0 1px,
+      transparent 1px 7px
+    );
+  mix-blend-mode: screen;
+}
+
+/* M2 Light tuning: silky pearl-iridescent foil sheen that stays subtle & crisp */
+body.light-mode .events-page-theme .events-holo-shimmer,
+html.light-mode .events-page-theme .events-holo-shimmer,
+[data-theme="light"] .events-page-theme .events-holo-shimmer {
+  opacity: calc(0.18 + var(--holo-active, 0) * 0.56);
+}
+
+body.light-mode .events-page-theme .events-holo-shimmer::before,
+html.light-mode .events-page-theme .events-holo-shimmer::before,
+[data-theme="light"] .events-page-theme .events-holo-shimmer::before {
+  background:
+    radial-gradient(
+      540px circle at var(--holo-x, 50%) var(--holo-y, 28%),
+      rgba(42, 117, 187, 0.16) 0%,
+      rgba(79, 195, 247, 0.18) 26%,
+      rgba(139, 92, 246, 0.13) 48%,
+      rgba(52, 211, 153, 0.12) 66%,
+      transparent 82%
+    ),
+    linear-gradient(
+      var(--holo-angle, 118deg),
+      transparent 16%,
+      rgba(79, 195, 247, 0.16) 34%,
+      rgba(139, 92, 246, 0.12) 47%,
+      rgba(255, 203, 5, 0.10) 56%,
+      rgba(52, 211, 153, 0.13) 66%,
+      transparent 84%
+    );
+  mix-blend-mode: normal;
+}
+
+body.light-mode .events-page-theme .events-holo-shimmer::after,
+html.light-mode .events-page-theme .events-holo-shimmer::after,
+[data-theme="light"] .events-page-theme .events-holo-shimmer::after {
+  background:
+    radial-gradient(
+      320px circle at var(--holo-x, 50%) var(--holo-y, 28%),
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(123, 231, 242, 0.14) 44%,
+      transparent 74%
+    ),
+    repeating-linear-gradient(
+      calc(var(--holo-angle, 118deg) + 28deg),
+      rgba(42, 117, 187, 0.03) 0 1px,
+      transparent 1px 7px
+    );
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .events-page-theme .events-holo-shimmer {
+    display: none;
+  }
+}
+
+/* Focus rings inside Events page (Pokémon Blue & Yellow) */
+.events-page-theme a:focus-visible,
+.events-page-theme button:focus-visible,
+.events-page-theme input:focus-visible,
+.events-page-theme select:focus-visible,
+.events-page-theme textarea:focus-visible,
+.events-page-theme [role="button"]:focus-visible,
+.events-page-theme [tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--ev-focus-ring) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(42, 117, 187, 0.34) !important;
+}
+
+/* Keep content cleanly layered above the fixed holo shimmer */
+.events-page-theme .main-content-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+/* Make main content layers transparent so the atmospheric canvas + holo sheen show behind cards */
+.events-page-theme .main-content-wrapper,
+.events-page-theme .app-page-content-wrapper,
+.events-page-theme .content-layout-wrapper,
+.events-page-theme .app-main {
+  background: transparent !important;
+}
+
+.events-page-theme .app-main {
+  padding-top: 8px;
+  gap: 16px;
+}
+
+/* ── 3. Outer Shell (Desktop Sidebar, Mobile Header, Bottom Nav, Footer) ─── */
+.events-page-theme .desktop-sidebar {
+  background: var(--ev-sidebar-bg) !important;
+  border-right: 1px solid var(--ev-border) !important;
+}
+
+.events-page-theme .sidebar-logo {
+  border-bottom-color: var(--ev-border);
+}
+
+.events-page-theme .sidebar-logo .brand-title,
+.events-page-theme .header-brand .brand-title,
+.events-page-theme .hub-brand-badge .brand-title,
+.events-page-theme .footer-logo .brand-title {
+  font-family: var(--ev-font);
+  font-size: 22px;
+  font-weight: 800;
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  -webkit-text-fill-color: var(--ev-text-primary) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+.events-page-theme .header-brand .brand-title,
+.events-page-theme .hub-brand-badge .brand-title,
+.events-page-theme .footer-logo .brand-title {
+  font-size: 1.15rem;
+}
+
+.events-page-theme .sidebar-nav {
+  gap: 4px;
+}
+
+.events-page-theme .sidebar-nav-item {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ev-text-nav);
+  border: 2px solid transparent;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.events-page-theme .sidebar-nav-item:hover {
+  background: rgba(42, 117, 187, 0.18);
+  border-color: rgba(255, 203, 5, 0.35);
+  color: var(--ev-text-primary);
+  transform: translateX(2px);
+}
+
+body.light-mode .events-page-theme .sidebar-nav-item:hover {
+  background: rgba(42, 117, 187, 0.10);
+  border-color: rgba(42, 117, 187, 0.32);
+  color: #0F1A2B;
+}
+
+/* Iconic Pokémon Blue + Yellow active nav tab */
+.events-page-theme .sidebar-nav-item.active,
+body.light-mode .events-page-theme .sidebar-nav-item.active {
+  background: var(--pkm-active-gradient) !important;
+  border: 2px solid var(--pkm-yellow) !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34), 0 0 0 1px rgba(255, 203, 5, 0.22);
+}
+
+.events-page-theme .sidebar-nav-item.active span,
+body.light-mode .events-page-theme .sidebar-nav-item.active span {
+  color: #FFFFFF !important;
+}
+
+.events-page-theme .sidebar-nav-item.active svg,
+body.light-mode .events-page-theme .sidebar-nav-item.active svg {
+  color: var(--pkm-yellow) !important;
+}
+
+.events-page-theme .sidebar-nav-item.settings-item {
+  border-top-color: var(--ev-border);
+}
+
+.events-page-theme .sidebar-footer {
+  border-top-color: var(--ev-border) !important;
+}
+
+.events-page-theme .lang-btn {
+  border-color: var(--ev-border) !important;
+  background: var(--ev-control-bg) !important;
+  color: var(--ev-text-muted) !important;
+}
+
+.events-page-theme .lang-btn:hover {
+  border-color: var(--pkm-blue) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+.events-page-theme .lang-btn.active {
+  background: var(--pkm-active-gradient) !important;
+  border: 1.5px solid var(--pkm-yellow) !important;
+  color: #FFFFFF !important;
+}
+
+.events-page-theme .theme-toggle-btn {
+  background: var(--ev-control-bg) !important;
+  border-color: var(--ev-border) !important;
+  color: var(--pkm-yellow-deep) !important;
+}
+
+.events-page-theme .theme-toggle-btn svg {
+  color: var(--pkm-yellow);
+}
+
+body.light-mode .events-page-theme .theme-toggle-btn svg {
+  color: var(--pkm-blue);
+}
+
+.events-page-theme .theme-toggle-btn:hover {
+  border-color: var(--pkm-yellow) !important;
+}
+
+body.light-mode .events-page-theme .theme-toggle-btn:hover {
+  border-color: var(--pkm-blue) !important;
+}
+
+.events-page-theme .sidebar-download-pill-btn {
+  background: rgba(42, 117, 187, 0.16);
+  border-color: rgba(42, 117, 187, 0.45);
+  color: #93D4FF;
+}
+
+.events-page-theme .sidebar-download-pill-btn:hover {
+  background: var(--pkm-active-gradient);
+  border-color: var(--pkm-yellow);
+  color: #FFFFFF;
+}
+
+body.light-mode .events-page-theme .sidebar-download-pill-btn {
+  background: rgba(42, 117, 187, 0.09);
+  border-color: rgba(42, 117, 187, 0.35);
+  color: var(--pkm-blue-deep);
+}
+
+body.light-mode .events-page-theme .sidebar-download-pill-btn:hover {
+  background: var(--pkm-active-gradient);
+  border-color: var(--pkm-yellow);
+  color: #FFFFFF;
+}
+
+/* Mobile Header & Bottom Nav when on Events */
+.events-page-theme .app-header {
+  background: var(--ev-mobile-nav-bg) !important;
+  border-bottom: 1px solid var(--ev-border) !important;
+}
+
+.events-page-theme .bottom-nav,
+body.light-mode .events-page-theme .bottom-nav {
+  background: var(--ev-mobile-nav-bg) !important;
+  border-top: 1px solid var(--ev-border) !important;
+}
+
+.events-page-theme .bottom-nav .nav-item,
+body.light-mode .events-page-theme .bottom-nav .nav-item {
+  color: var(--ev-text-muted) !important;
+}
+
+.events-page-theme .bottom-nav .nav-item.active {
+  color: var(--pkm-yellow) !important;
+}
+
+body.light-mode .events-page-theme .bottom-nav .nav-item.active {
+  color: var(--pkm-blue) !important;
+}
+
+.events-page-theme .bottom-nav .nav-item.active::after {
+  background: linear-gradient(90deg, var(--pkm-blue), var(--pkm-yellow));
+}
+
+.events-page-theme .mobile-hub-sheet,
+body.light-mode .events-page-theme .mobile-hub-sheet {
+  background: var(--ev-surface-solid) !important;
+  border-top: 1px solid var(--ev-border) !important;
+}
+
+/* Footer harmonized on Events route */
+.events-page-theme .site-footer,
+body.light-mode .events-page-theme .site-footer {
+  background: var(--ev-footer-bg) !important;
+  border-top: 1px solid var(--ev-border) !important;
+  color: var(--ev-text-muted) !important;
+}
+
+.events-page-theme .footer-column h4,
+body.light-mode .events-page-theme .footer-column h4 {
+  color: var(--ev-text-primary) !important;
+}
+
+.events-page-theme .footer-column a,
+.events-page-theme .footer-brand p,
+.events-page-theme .social-tab-link,
+.events-page-theme .footer-bottom,
+body.light-mode .events-page-theme .footer-column a,
+body.light-mode .events-page-theme .footer-brand p,
+body.light-mode .events-page-theme .social-tab-link,
+body.light-mode .events-page-theme .footer-bottom {
+  color: var(--ev-text-muted) !important;
+}
+
+.events-page-theme .footer-column a:hover,
+.events-page-theme .social-tab-link:hover {
+  color: var(--pkm-yellow) !important;
+}
+
+body.light-mode .events-page-theme .footer-column a:hover,
+body.light-mode .events-page-theme .social-tab-link:hover {
+  color: var(--pkm-blue) !important;
+}
+
+.events-page-theme .footer-bottom {
+  border-top-color: var(--ev-border) !important;
+}
+
+/* ── 4. Events Page Header & View Switcher ───────────────────────────────── */
+.events-page-theme .events-header-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  margin-bottom: 14px;
+  gap: 8px;
+  overflow: visible;
+}
+
+.events-page-theme .events-header-card::before {
+  display: none !important;
+}
+
+.events-page-theme .events-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.events-page-theme .events-header-text .tab-seo-title,
+.events-page-theme .events-header-card h1 {
+  font-family: var(--ev-font);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ev-text-primary) !important;
+  margin: 0;
+  padding: 0;
+}
+
+.events-page-theme .events-header-card .tab-seo-description,
+body.light-mode .events-page-theme .events-header-card .tab-seo-description {
+  background: transparent !important;
+  border: none !important;
+  border-left: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ev-text-muted) !important;
+  max-width: 78ch;
+  opacity: 1;
+}
+
+/* View Switcher (Seznam / Časová osa) — 44px buttons with Pokémon Blue + Yellow active state */
+.events-page-theme .events-view-switcher,
+body.light-mode .events-page-theme .events-view-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  backdrop-filter: none;
+}
+
+.events-page-theme .view-switch-btn,
+body.light-mode .events-page-theme .view-switch-btn {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ev-border) !important;
+  background: var(--ev-control-bg) !important;
+  color: var(--ev-text-primary) !important;
+  font-family: var(--ev-font);
+  font-size: 14px;
+  font-weight: 600;
+  gap: 7px;
+  box-shadow: none !important;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.events-page-theme .view-switch-btn:hover {
+  background: var(--ev-control-hover) !important;
+  border-color: var(--pkm-yellow) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+body.light-mode .events-page-theme .view-switch-btn:hover {
+  background: var(--ev-control-hover) !important;
+  border-color: var(--pkm-blue) !important;
+  color: var(--pkm-blue-deep) !important;
+}
+
+.events-page-theme .view-switch-btn.active,
+body.light-mode .events-page-theme .view-switch-btn.active {
+  background: var(--pkm-active-gradient) !important;
+  border: 2px solid var(--pkm-yellow) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34) !important;
+}
+
+.events-page-theme .view-switch-btn.active svg,
+body.light-mode .events-page-theme .view-switch-btn.active svg {
+  color: var(--pkm-yellow) !important;
+}
+
+/* ── 5. Calendar / Timeline View ─────────────────────────────────────────── */
+.events-page-theme .calendar-month-wrapper,
+body.light-mode .events-page-theme .calendar-month-wrapper {
+  background: var(--ev-surface) !important;
+  border: 1px solid var(--ev-border) !important;
+  border-radius: 12px;
+  padding: 16px;
+  gap: 8px;
+  box-shadow: var(--ev-shadow) !important;
+  margin-bottom: 20px;
+}
+
+.events-page-theme .calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.events-page-theme .calendar-title-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.events-page-theme .calendar-title-nav h2,
+body.light-mode .events-page-theme .calendar-title-nav h2 {
+  font-family: var(--ev-font);
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 4px;
+  color: var(--ev-text-primary) !important;
+  letter-spacing: -0.01em;
+}
+
+.events-page-theme .calendar-nav-btn,
+body.light-mode .events-page-theme .calendar-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--ev-control-bg) !important;
+  border: 1.5px solid var(--ev-border) !important;
+  color: var(--ev-text-primary) !important;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.events-page-theme .calendar-nav-btn:hover,
+body.light-mode .events-page-theme .calendar-nav-btn:hover {
+  background: var(--pkm-active-gradient) !important;
+  border-color: var(--pkm-yellow) !important;
+  color: #FFFFFF !important;
+}
+
+/* Today button: iconic Pokémon Yellow + Blue border & deep-blue ink */
+.events-page-theme .calendar-today-btn,
+body.light-mode .events-page-theme .calendar-today-btn {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 1.5px solid var(--pkm-blue) !important;
+  background: var(--pkm-yellow-gradient) !important;
+  color: var(--pkm-blue-ink) !important;
+  font-family: var(--ev-font);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(255, 203, 5, 0.24);
+  transition: transform 0.15s ease, box-shadow 0.18s ease, filter 0.15s ease;
+}
+
+.events-page-theme .calendar-today-btn:hover,
+body.light-mode .events-page-theme .calendar-today-btn:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(42, 117, 187, 0.28);
+}
+
+/* Legend with 10x10px rounded-3px swatches */
+.events-page-theme .calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ev-text-primary);
+}
+
+.events-page-theme .calendar-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ev-text-primary);
+  white-space: nowrap;
+}
+
+.events-page-theme .calendar-legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.events-page-theme .calendar-legend-swatch.cd { background: var(--ev-cat-cd); }
+.events-page-theme .calendar-legend-swatch.spotlight { background: var(--ev-cat-spotlight); }
+.events-page-theme .calendar-legend-swatch.raids { background: var(--ev-cat-raid); }
+.events-page-theme .calendar-legend-swatch.rocket { background: var(--ev-cat-rocket); }
+.events-page-theme .calendar-legend-swatch.max-monday { background: var(--ev-cat-max); }
+
+/* Weekday Header Row */
+.events-page-theme .calendar-grid-header {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  border-bottom: none;
+  padding: 4px 0 2px 0;
+  text-align: left;
+}
+
+.events-page-theme .calendar-header-day {
+  font-family: var(--ev-font);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ev-text-muted);
+  padding: 0 4px;
+}
+
+/* Weeks Stack */
+.events-page-theme .calendar-weeks-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.events-page-theme .calendar-week-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* Multi-Day Spanning Bars — Uniform Full-Width Fills (NO Fade-Out) & Crisp Contrast */
+.events-page-theme .calendar-multi-overlay {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px 8px;
+  padding: 0;
+  margin-bottom: 2px;
+}
+
+.events-page-theme .calendar-multi-bar {
+  border-radius: 6px;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  padding: 5px 10px;
+  font-family: var(--ev-font);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ev-bar-text) !important;
+  opacity: 1 !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  transition: border-color 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
+}
+
+.events-page-theme .calendar-multi-bar:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1.5px var(--pkm-yellow), 0 4px 12px rgba(42, 117, 187, 0.22) !important;
+}
+
+.events-page-theme .calendar-multi-bar.season,
+.events-page-theme .calendar-multi-bar.spotlight-hour {
+  background: var(--ev-bar-cyan-bg) !important;
+  border: 1px solid var(--ev-bar-cyan-border) !important;
+  border-left: 3px solid var(--ev-cat-spotlight) !important;
+}
+
+.events-page-theme .calendar-multi-bar.community-day,
+.events-page-theme .calendar-multi-bar.go-pass {
+  background: var(--ev-bar-green-bg) !important;
+  border: 1px solid var(--ev-bar-green-border) !important;
+  border-left: 3px solid var(--ev-cat-cd) !important;
+}
+
+.events-page-theme .calendar-multi-bar.raid-battles,
+.events-page-theme .calendar-multi-bar.raid-hour {
+  background: var(--ev-bar-gold-bg) !important;
+  border: 1px solid var(--ev-bar-gold-border) !important;
+  border-left: 3px solid var(--ev-cat-raid) !important;
+}
+
+.events-page-theme .calendar-multi-bar.shadow-raid,
+.events-page-theme .calendar-multi-bar.max-monday,
+.events-page-theme .calendar-multi-bar.max-mondays,
+.events-page-theme .calendar-multi-bar.rocket-takeover {
+  background: var(--ev-bar-coral-bg) !important;
+  border: 1px solid var(--ev-bar-coral-border) !important;
+  border-left: 3px solid var(--ev-cat-max) !important;
+}
+
+.events-page-theme .calendar-multi-bar.other-event {
+  background: var(--ev-bar-periwinkle-bg) !important;
+  border: 1px solid var(--ev-bar-periwinkle-border) !important;
+  border-left: 3px solid var(--ev-cat-rocket) !important;
+}
+
+.events-page-theme .calendar-multi-bar .short-event-icon {
+  width: 16px;
+  height: 16px;
+  filter: none;
+}
+
+/* 7-Column Clean Top-Bordered Day Cells (Zero Opacity Dimming on Events) */
+.events-page-theme .calendar-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.events-page-theme .calendar-day-cell {
+  border-top: 1px solid var(--ev-border);
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 112px;
+  box-sizing: border-box;
+  border-radius: 0;
+  background: transparent;
+  opacity: 1 !important;
+  transition: background 0.18s ease;
+}
+
+.events-page-theme .calendar-day-cell.other-month {
+  opacity: 1 !important;
+}
+
+.events-page-theme .calendar-day-cell.other-month .calendar-day-number {
+  color: var(--ev-text-muted);
+}
+
+/* Today cell: Pokémon Yellow 4px top bar + Blue/Yellow highlight */
+.events-page-theme .calendar-day-cell.today {
+  border-top: 4px solid var(--ev-today-bar);
+  padding-top: 5px;
+  background: var(--ev-today-wash);
+  opacity: 1 !important;
+}
+
+.events-page-theme .calendar-day-number {
+  font-family: var(--ev-font);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ev-text-primary);
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  display: block;
+  background: none !important;
+  box-shadow: none !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.events-page-theme .calendar-day-cell.today .calendar-day-number {
+  color: var(--ev-today-text) !important;
+  font-weight: 800;
+}
+
+/* Single-Day Event Tiles Inside Day Cells — Equally Crisp & Visible Everywhere */
+.events-page-theme .calendar-day-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.events-page-theme .calendar-short-event {
+  background: var(--ev-recessed-bg) !important;
+  border: 1px solid var(--ev-border) !important;
+  border-radius: 6px;
+  padding: 8px;
+  font-family: var(--ev-font);
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--ev-text-primary) !important;
+  opacity: 1 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  white-space: normal;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.15s ease;
+}
+
+.events-page-theme .calendar-short-event:hover {
+  border-color: var(--pkm-yellow) !important;
+  box-shadow: 0 0 0 1px var(--pkm-blue), 0 4px 12px rgba(42, 117, 187, 0.24) !important;
+  transform: translateY(-1px);
+  filter: none;
+}
+
+body.light-mode .events-page-theme .calendar-short-event:hover {
+  border-color: var(--pkm-blue) !important;
+  box-shadow: 0 0 0 1.5px var(--pkm-yellow), 0 4px 12px rgba(42, 117, 187, 0.16) !important;
+}
+
+.events-page-theme .short-event-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.events-page-theme .short-event-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.events-page-theme .calendar-short-event.community-day .short-event-dot,
+.events-page-theme .calendar-short-event.go-pass .short-event-dot {
+  background-color: var(--ev-cat-cd);
+}
+.events-page-theme .calendar-short-event.spotlight-hour .short-event-dot,
+.events-page-theme .calendar-short-event.season .short-event-dot {
+  background-color: var(--ev-cat-spotlight);
+}
+.events-page-theme .calendar-short-event.raid-hour .short-event-dot,
+.events-page-theme .calendar-short-event.raid-battles .short-event-dot {
+  background-color: var(--ev-cat-raid);
+}
+.events-page-theme .calendar-short-event.max-monday .short-event-dot,
+.events-page-theme .calendar-short-event.max-mondays .short-event-dot,
+.events-page-theme .calendar-short-event.shadow-raid .short-event-dot {
+  background-color: var(--ev-cat-max);
+}
+.events-page-theme .calendar-short-event.rocket-takeover .short-event-dot,
+.events-page-theme .calendar-short-event.other-event .short-event-dot {
+  background-color: var(--ev-cat-rocket);
+}
+
+.events-page-theme .short-event-time {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ev-text-primary) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.events-page-theme .calendar-short-event .short-event-icon {
+  width: 16px !important;
+  height: 16px !important;
+  margin-left: auto;
+  filter: none;
+}
+
+.events-page-theme .calendar-short-event .short-event-name {
+  color: var(--ev-text-primary) !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  width: 100%;
+}
+
+.events-page-theme .timeline-tip {
+  color: var(--ev-text-muted) !important;
+  font-size: 12.5px !important;
+  padding-top: 6px !important;
+}
+
+/* ── 6. List View: Status Tabs & Category Filter Pills (Pokémon Blue+Yellow) */
+.events-page-theme .status-tabs-container,
+body.light-mode .events-page-theme .status-tabs-container {
+  background: var(--ev-surface) !important;
+  border: 1px solid var(--ev-border) !important;
+  border-radius: 12px;
+  padding: 5px;
+  gap: 6px;
+  margin-bottom: 14px;
+  box-shadow: var(--ev-shadow);
+}
+
+.events-page-theme .status-tab-btn,
+body.light-mode .events-page-theme .status-tab-btn {
+  border: 2px solid transparent !important;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: var(--ev-font);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ev-text-muted) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+.events-page-theme .status-tab-btn:hover,
+body.light-mode .events-page-theme .status-tab-btn:hover {
+  color: var(--ev-text-primary) !important;
+  background: var(--ev-control-hover) !important;
+}
+
+.events-page-theme .status-tab-btn.active,
+body.light-mode .events-page-theme .status-tab-btn.active {
+  background: var(--pkm-active-gradient) !important;
+  border: 2px solid var(--pkm-yellow) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  font-size: 14px;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34) !important;
+  transform: none;
+}
+
+.events-page-theme .status-tab-btn.active svg,
+body.light-mode .events-page-theme .status-tab-btn.active svg {
+  color: var(--pkm-yellow) !important;
+  filter: none;
+}
+
+/* Category Filter Pills */
+.events-page-theme .filter-pill-container {
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.events-page-theme .filter-pill,
+body.light-mode .events-page-theme .filter-pill {
+  background: var(--ev-control-bg) !important;
+  border: 1.5px solid var(--ev-border) !important;
+  color: var(--ev-text-nav) !important;
+  border-radius: 8px;
+  font-family: var(--ev-font);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  min-height: 36px;
+}
+
+.events-page-theme .filter-pill:hover {
+  background: var(--ev-control-hover) !important;
+  border-color: var(--pkm-yellow) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+body.light-mode .events-page-theme .filter-pill:hover {
+  background: var(--ev-control-hover) !important;
+  border-color: var(--pkm-blue) !important;
+  color: var(--pkm-blue-deep) !important;
+}
+
+.events-page-theme .filter-pill.active,
+body.light-mode .events-page-theme .filter-pill.active {
+  background: var(--pkm-active-gradient) !important;
+  border: 2px solid var(--pkm-yellow) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 12px rgba(42, 117, 187, 0.30);
+}
+
+/* ── 7. Event Cards, Badges, Countdowns, Modals ──────────────────────────── */
+.events-page-theme .event-card,
+body.light-mode .events-page-theme .event-card {
+  background: var(--ev-surface) !important;
+  border: 1px solid var(--ev-border) !important;
+  border-radius: 12px;
+  box-shadow: var(--ev-shadow) !important;
+  opacity: 1 !important;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Active live event cards get crisp Pokémon Blue accent edge */
+.events-page-theme .event-card.status-active,
+body.light-mode .events-page-theme .event-card.status-active {
+  border-left: 4px solid var(--pkm-blue) !important;
+}
+
+.events-page-theme .event-card:hover {
+  border-color: var(--pkm-yellow) !important;
+  box-shadow: 0 0 0 1px var(--pkm-blue), var(--ev-shadow) !important;
+  transform: translateY(-2px);
+}
+
+body.light-mode .events-page-theme .event-card:hover {
+  border-color: var(--pkm-blue) !important;
+  box-shadow: 0 0 0 2px rgba(255, 203, 5, 0.55), var(--ev-shadow) !important;
+  transform: translateY(-2px);
+}
+
+/* Selected / expanded card gets iconic Pokémon Blue + Yellow frame */
+.events-page-theme .event-card.expanded-inline,
+body.light-mode .events-page-theme .event-card.expanded-inline {
+  border: 2px solid var(--pkm-blue) !important;
+  box-shadow: 0 0 0 2px var(--pkm-yellow), var(--ev-shadow) !important;
+}
+
+.events-page-theme .event-img-wrapper,
+body.light-mode .events-page-theme .event-img-wrapper {
+  background: var(--ev-recessed-bg) !important;
+  border: 1px solid var(--ev-border);
+  border-radius: 10px;
+}
+
+.events-page-theme .event-preview-mon,
+body.light-mode .events-page-theme .event-preview-mon {
+  background: var(--ev-surface-solid) !important;
+  border: 1px solid var(--ev-border) !important;
+}
+
+.events-page-theme .event-title,
+body.light-mode .events-page-theme .event-title {
+  font-family: var(--ev-font);
+  color: var(--ev-text-primary) !important;
+  font-weight: 700;
+}
+
+.events-page-theme .time-date,
+body.light-mode .events-page-theme .time-date {
+  color: var(--ev-text-muted) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.events-page-theme .time-countdown {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ev-cat-cd) !important;
+}
+
+.events-page-theme .event-card.status-upcoming .time-countdown {
+  color: var(--ev-cat-spotlight) !important;
+}
+
+.events-page-theme .event-card.status-ended .time-countdown {
+  color: var(--ev-text-muted) !important;
+}
+
+/* Status Pills on EventCard thumbnail */
+.events-page-theme .status-pill.active {
+  background-color: var(--ev-cat-cd);
+  color: var(--ev-badge-cd-ink);
+}
+
+.events-page-theme .status-pill.upcoming {
+  background-color: var(--ev-cat-spotlight);
+  color: var(--ev-badge-spotlight-ink);
+}
+
+.events-page-theme .status-pill.ended {
+  background-color: #4A5B78;
+  color: #FFFFFF;
+}
+
+/* Event Type Badges — WCAG AA contrast on both L2 bright & M2 saturated hues */
+.events-page-theme .event-type-badge {
+  border-radius: 5px;
+  font-family: var(--ev-font);
+  font-weight: 700;
+  background-color: var(--ev-cat-rocket);
+  color: var(--ev-badge-rocket-ink);
+}
+
+.events-page-theme .event-type-badge.community-day {
+  background-color: var(--ev-cat-cd);
+  color: var(--ev-badge-cd-ink);
+}
+
+.events-page-theme .event-type-badge.pokemon-spotlight-hour,
+.events-page-theme .event-type-badge.season {
+  background-color: var(--ev-cat-spotlight);
+  color: var(--ev-badge-spotlight-ink);
+}
+
+.events-page-theme .event-type-badge.raid-hour,
+.events-page-theme .event-type-badge.raid-battles {
+  background-color: var(--ev-cat-raid);
+  color: var(--ev-badge-raid-ink);
+}
+
+.events-page-theme .event-type-badge.max-mondays,
+.events-page-theme .event-type-badge.max-monday,
+.events-page-theme .event-type-badge.go-battle-league {
+  background-color: var(--ev-cat-max);
+  color: var(--ev-badge-max-ink);
+}
+
+.events-page-theme .event-type-badge.rocket-takeover {
+  background-color: var(--ev-cat-rocket);
+  color: var(--ev-badge-rocket-ink);
+}
+
+/* Day schedule pills & Scope pills on collapsed EventCards */
+.events-page-theme .event-card-day-pill,
+body.light-mode .events-page-theme .event-card-day-pill {
+  background: var(--ev-recessed-bg) !important;
+  border: 1px solid var(--ev-border) !important;
+  color: var(--ev-text-primary) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.events-page-theme .event-scope-mini-pill,
+body.light-mode .events-page-theme .event-scope-mini-pill {
+  background: rgba(255, 203, 5, 0.22) !important;
+  border: 1px solid var(--pkm-blue) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+/* Compact BonusIconPill harmonized inside Events cards */
+.events-page-theme .bip-pill.bip-theme-web,
+body.light-mode .events-page-theme .bip-pill.bip-theme-web {
+  background: var(--ev-recessed-bg) !important;
+  border: 1px solid var(--ev-border) !important;
+}
+
+.events-page-theme .bip-pill.bip-theme-web:hover {
+  border-color: var(--pkm-blue) !important;
+}
+
+.events-page-theme .bip-pill.bip-theme-web .bip-label,
+body.light-mode .events-page-theme .bip-pill.bip-theme-web .bip-label {
+  color: var(--ev-text-primary) !important;
+}
+
+.events-page-theme .bip-pill.bip-theme-web .bip-value-badge {
+  color: var(--pkm-yellow) !important;
+}
+
+body.light-mode .events-page-theme .bip-pill.bip-theme-web .bip-value-badge {
+  color: var(--pkm-blue-deep) !important;
+}
+
+.events-page-theme .expand-indicator {
+  color: var(--ev-text-muted);
+}
+
+/* Expanded Card Action Buttons — Pokémon Yellow + Blue primary CTA */
+.events-page-theme .event-standalone-guide-btn,
+body.light-mode .events-page-theme .event-standalone-guide-btn {
+  background: var(--pkm-yellow-gradient) !important;
+  color: var(--pkm-blue-ink) !important;
+  border: 2px solid var(--pkm-blue) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 3px 12px rgba(42, 117, 187, 0.24) !important;
+}
+
+.events-page-theme .event-standalone-guide-btn:hover,
+body.light-mode .events-page-theme .event-standalone-guide-btn:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.events-page-theme .google-calendar-btn {
+  background: var(--pkm-active-gradient) !important;
+  border: 1.5px solid var(--pkm-yellow) !important;
+  color: #FFFFFF !important;
+}
+
+.events-page-theme .share-event-link-btn,
+body.light-mode .events-page-theme .share-event-link-btn {
+  background: var(--ev-control-bg) !important;
+  border: 1.5px solid var(--ev-border) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+.events-page-theme .share-event-link-btn:hover,
+body.light-mode .events-page-theme .share-event-link-btn:hover {
+  background: var(--ev-control-hover) !important;
+  border-color: var(--pkm-blue) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+.events-page-theme .event-inline-close-btn {
+  background: var(--ev-control-bg) !important;
+  border-color: var(--ev-border) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+/* Event & Calendar Modals */
+.events-page-theme .event-modal-overlay,
+.events-page-theme .calendar-modal-overlay,
+body.light-mode .events-page-theme .event-modal-overlay,
+body.light-mode .events-page-theme .calendar-modal-overlay {
+  background: var(--ev-modal-overlay) !important;
+}
+
+.events-page-theme .event-modal-content,
+.events-page-theme .calendar-modal-content,
+body.light-mode .events-page-theme .event-modal-content,
+body.light-mode .events-page-theme .calendar-modal-content {
+  background: var(--ev-surface-solid) !important;
+  border: 2px solid var(--pkm-blue) !important;
+  color: var(--ev-text-primary) !important;
+  box-shadow: 0 0 0 1px rgba(255, 203, 5, 0.35), var(--ev-shadow) !important;
+}
+
+.events-page-theme .calendar-modal-content .event-card,
+body.light-mode .events-page-theme .calendar-modal-content .event-card {
+  background: transparent !important;
+  border: none !important;
+  border-left: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.events-page-theme .modal-close-btn,
+.events-page-theme .calendar-modal-close,
+body.light-mode .events-page-theme .modal-close-btn,
+body.light-mode .events-page-theme .calendar-modal-close {
+  background: var(--ev-control-bg) !important;
+  border: 1.5px solid var(--ev-border) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+.events-page-theme .modal-close-btn:hover,
+.events-page-theme .calendar-modal-close:hover,
+body.light-mode .events-page-theme .modal-close-btn:hover,
+body.light-mode .events-page-theme .calendar-modal-close:hover {
+  background: var(--pkm-yellow-gradient) !important;
+  border-color: var(--pkm-blue) !important;
+  color: var(--pkm-blue-ink) !important;
+}
+
+.events-page-theme .empty-feed {
+  background: var(--ev-surface);
+  border: 1px solid var(--ev-border);
+  border-radius: 12px;
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--ev-text-muted);
+}
+
+/* ── 8. Home Editorial Hub (on /[lang] Events Landing) ───────────────────── */
+.events-page-theme .home-editorial-hub,
+body.light-mode .events-page-theme .home-editorial-hub {
+  background: var(--ev-surface) !important;
+  border: 1px solid var(--ev-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--ev-shadow) !important;
+}
+
+.events-page-theme .home-editorial-title,
+body.light-mode .events-page-theme .home-editorial-title {
+  color: var(--ev-text-primary) !important;
+  font-family: var(--ev-font);
+}
+
+.events-page-theme .home-editorial-link,
+body.light-mode .events-page-theme .home-editorial-link {
+  color: var(--pkm-yellow) !important;
+}
+
+body.light-mode .events-page-theme .home-editorial-link {
+  color: var(--pkm-blue) !important;
+}
+
+.events-page-theme .home-editorial-link:hover {
+  text-decoration: underline !important;
+}
+
+.events-page-theme .home-editorial-desc,
+body.light-mode .events-page-theme .home-editorial-desc {
+  color: var(--ev-text-muted) !important;
+}
+
+.events-page-theme .home-editorial-card,
+body.light-mode .events-page-theme .home-editorial-card {
+  background: var(--ev-recessed-bg) !important;
+  border: 1px solid var(--ev-border) !important;
+  border-radius: 10px !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.events-page-theme .home-editorial-card:hover {
+  border-color: var(--pkm-yellow) !important;
+  box-shadow: 0 0 0 1px var(--pkm-blue);
+  transform: translateY(-2px);
+}
+
+body.light-mode .events-page-theme .home-editorial-card:hover {
+  border-color: var(--pkm-blue) !important;
+  box-shadow: 0 0 0 1.5px rgba(255, 203, 5, 0.55);
+  transform: translateY(-2px);
+}
+
+.events-page-theme .home-editorial-meta,
+body.light-mode .events-page-theme .home-editorial-meta {
+  color: var(--ev-accent-text) !important;
+}
+
+.events-page-theme .home-editorial-card-title,
+body.light-mode .events-page-theme .home-editorial-card-title {
+  color: var(--ev-text-primary) !important;
+}
+
+.events-page-theme .home-editorial-card-desc,
+body.light-mode .events-page-theme .home-editorial-card-desc {
+  color: var(--ev-text-muted) !important;
+}
+
+/* ── 9. Standalone Event Detail Route (/[lang]/events/[slug]) ────────────── */
+.events-page-theme .standalone-event-card,
+.events-page-theme .event-hero-card,
+body.light-mode .events-page-theme .standalone-event-card,
+body.light-mode .events-page-theme .event-hero-card {
+  background: var(--ev-surface) !important;
+  border-color: var(--ev-border) !important;
+  box-shadow: var(--ev-shadow) !important;
+}
+
+.events-page-theme .event-nav-pill,
+body.light-mode .events-page-theme .event-nav-pill {
+  background: var(--ev-control-bg) !important;
+  border-color: var(--ev-border) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+.events-page-theme .event-nav-pill:hover {
+  border-color: var(--pkm-yellow) !important;
+}
+
+body.light-mode .events-page-theme .event-nav-pill:hover {
+  border-color: var(--pkm-blue) !important;
+}
+
+.events-page-theme .event-nav-pill.cyan,
+.events-page-theme .event-nav-pill.accent {
+  color: var(--ev-accent-text) !important;
+}
+
+.events-page-theme .event-type-pill {
+  background: var(--pkm-active-gradient) !important;
+  border: 1.5px solid var(--pkm-yellow) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(42, 117, 187, 0.30) !important;
+}
+
+/* ── 9b. Global Core Route Harmonization (Pokémon Blue + Yellow Active States) */
+.events-page-theme .rocket-tab-btn.active,
+.events-page-theme .mode-btn.active,
+.events-page-theme .sub-tab-item.active,
+.events-page-theme .egg-tier-btn.active,
+.events-page-theme .research-pill.active,
+.events-page-theme .purpose-tab-btn.active,
+.events-page-theme .legal-nav-pill.active,
+.events-page-theme .not-found-lang-pill.active,
+.events-page-theme .filter-pill.max-pill.active,
+body.light-mode .events-page-theme .rocket-tab-btn.active,
+body.light-mode .events-page-theme .mode-btn.active,
+body.light-mode .events-page-theme .sub-tab-item.active,
+body.light-mode .events-page-theme .egg-tier-btn.active,
+body.light-mode .events-page-theme .research-pill.active,
+body.light-mode .events-page-theme .purpose-tab-btn.active,
+body.light-mode .events-page-theme .legal-nav-pill.active,
+body.light-mode .events-page-theme .not-found-lang-pill.active,
+body.light-mode .events-page-theme .filter-pill.max-pill.active {
+  background: var(--pkm-active-gradient) !important;
+  border: 2px solid var(--pkm-yellow) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34) !important;
+}
+
+.events-page-theme .raid-boss-card,
+.events-page-theme .raid-tier-section,
+.events-page-theme .rocket-guide-container,
+.events-page-theme .rocket-grunt-card,
+.events-page-theme .ditto-disguises-card,
+.events-page-theme .egg-pool-card,
+.events-page-theme .research-task-card,
+.events-page-theme .friend-card,
+.events-page-theme .settings-card,
+.events-page-theme .download-hero-card,
+.events-page-theme .legal-page-card,
+.events-page-theme .not-found-card {
+  background: var(--ev-surface) !important;
+  border-color: var(--ev-border) !important;
+  box-shadow: var(--ev-shadow) !important;
+  opacity: 1 !important;
+}
+
+/* ── 10. Responsive Adjustments (Tablet & Mobile) ────────────────────────── */
+@media (max-width: 1023px) {
+  .events-page-theme .events-header-text .tab-seo-title,
+  .events-page-theme .events-header-card h1 {
+    font-size: 26px;
+  }
+
+  .events-page-theme .calendar-day-cell {
+    min-height: 92px;
+  }
+}
+
+@media (max-width: 768px) {
+  .events-page-theme .app-main {
+    padding: 8px 0 calc(76px + var(--safe-bottom)) 0;
+  }
+
+  .events-page-theme .events-tab {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .events-page-theme .events-header-text .tab-seo-title,
+  .events-page-theme .events-header-card h1 {
+    font-size: 24px;
+  }
+
+  .events-page-theme .view-switch-btn,
+  body.light-mode .events-page-theme .view-switch-btn {
+    height: 38px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  .events-page-theme .status-tabs-container,
+  body.light-mode .events-page-theme .status-tabs-container {
+    border-radius: 10px;
+    border: 1px solid var(--ev-border) !important;
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    padding: 4px;
+  }
+
+  .events-page-theme .filter-pill-container {
+    margin-left: 0 !important;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .events-page-theme .events-feed-list {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .events-page-theme .calendar-month-wrapper,
+  body.light-mode .events-page-theme .calendar-month-wrapper {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: 12px;
+    border: 1px solid var(--ev-border) !important;
+    padding: 12px 8px;
+  }
+
+  .events-page-theme .calendar-header {
+    padding: 0 4px;
+    gap: 8px;
+  }
+
+  .events-page-theme .calendar-title-nav h2,
+  body.light-mode .events-page-theme .calendar-title-nav h2 {
+    font-size: 18px;
+  }
+
+  .events-page-theme .calendar-legend {
+    gap: 10px;
+    font-size: 11.5px;
+    padding: 0 4px;
+  }
+
+  .events-page-theme .calendar-grid-header {
+    gap: 3px;
+    padding: 4px 2px 2px 2px;
+  }
+
+  .events-page-theme .calendar-header-day {
+    font-size: 11.5px;
+    padding: 0 2px;
+  }
+
+  .events-page-theme .calendar-multi-overlay {
+    gap: 3px;
+    padding: 0 2px;
+  }
+
+  .events-page-theme .calendar-multi-bar {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+
+  .events-page-theme .calendar-days-grid {
+    gap: 3px;
+  }
+
+  .events-page-theme .calendar-day-cell {
+    padding: 6px 2px;
+    gap: 4px;
+    min-height: 76px;
+  }
+
+  .events-page-theme .calendar-day-cell.today {
+    padding-top: 3px;
+  }
+
+  .events-page-theme .calendar-day-number {
+    font-size: 12px;
+  }
+
+  .events-page-theme .calendar-short-event {
+    padding: 4px 4px;
+    border-radius: 5px;
+    gap: 2px;
+  }
+
+  .events-page-theme .short-event-meta {
+    gap: 3px;
+  }
+
+  .events-page-theme .short-event-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+  }
+
+  .events-page-theme .short-event-time {
+    font-size: 10px;
+  }
+
+  .events-page-theme .calendar-short-event .short-event-icon {
+    display: none;
+  }
+
+  .events-page-theme .calendar-short-event .short-event-name {
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 480px) {
+  .events-page-theme .calendar-day-cell {
+    min-height: 64px;
+  }
+
+  .events-page-theme .calendar-day-number {
+    font-size: 11px;
+  }
+
+  .events-page-theme .short-event-time {
+    font-size: 9.5px;
+  }
+
+  .events-page-theme .calendar-short-event .short-event-name {
+    font-size: 9.5px;
+    -webkit-line-clamp: 2;
+  }
+}

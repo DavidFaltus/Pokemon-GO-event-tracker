@@ -4303,4 +4303,170 @@ export const GUIDES_DATA: GuideArticle[] = [
 ,
   ...EDITORIAL_GUIDES_PART_1,
   ...EDITORIAL_GUIDES_PART_2,
+  {
+    id: 'event-costume-pokemon-catalog',
+    slug: 'event-costume-pokemon-catalog',
+    iconName: 'Sparkles',
+    imageUrl: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10084.png',
+    featured: true,
+    author: 'David Faltus',
+    readTime: '7 min',
+    updatedAt: '2026-12-21',
+    category: {
+      cs: 'Sběratelství & Form Dex',
+      en: 'Collecting & Form Dex',
+      ja: 'コレクション＆特別図鑑',
+      ru: 'Коллекция и Особые формы',
+    },
+    title: {
+      cs: 'Event & Kostýmoví Pokémoni + Speciální formy (Kompletní katalog)',
+      en: 'Event Costume Pokémon & Special Forms — Complete Collector Catalog',
+      ja: 'イベント衣装ポケモン＆特別フォルム完全図鑑・チェッカー',
+      ru: 'Ивент-покемоны в костюмах и особые формы — Полный каталог',
+    },
+    subtitle: {
+      cs: 'Interaktivní katalog 360+ kostýmových a sběratelských forem Pokémon GO (Pikachu, Eevee, Klony, Armored Mewtwo, Furfrou, Unown, Spinda, Vivillon, Flabébé) se sběratelským checklistem.',
+      en: 'Interactive collector checklist for 360+ Pokémon GO Event Costumes, Regional Outfits, Clones, Armored Mewtwo, Furfrou trims, 28 Unown letters, Spinda, Vivillon, and Flabébé.',
+      ja: 'ピカチュウ・イーブイのイベント衣装、ご当地シャツ、アーマードミュウツー、トリミアン、アンノーン全28種、パッチール、ビビヨン、フラベベを網羅したチェッカー。',
+      ru: 'Интерактивный каталог и чек-лист 360+ костюмов и особых форм Pokémon GO: Пикачу, Иви, Клоны, Бронированный Мьюту, Фурфру, Аноун, Спинда, Вивильон и Флабебе.',
+    },
+    sections: [
+      {
+        id: 'how-event-costumes-work',
+        pokemon: ['Pikachu', 'Eevee', 'Snorlax', 'Gengar'],
+        heading: {
+          cs: '1. Jak fungují Event & Kostýmoví Pokémoni v Pokémon GO',
+          en: '1. How Event & Costume Pokémon Work in Pokémon GO',
+          ja: '1. イベント衣装ポケモンの基本と仕組み',
+          ru: '1. Как работают ивент-покемоны в костюмах в Pokémon GO',
+        },
+        content: {
+          cs: 'Kostýmoví (Event) Pokémoni se v Pokémon GO objevují od prvního vánočního Pikachu v prosinci 2016 a dnes jejich počet přesahuje 300 variant napříč více než 120 druhy. Většina kostýmů je časově omezená na konkrétní svátek (Halloween, Vánoce, Fashion Week, GO Fest, GO Tour nebo výročí hry) a po skončení akce je lze získat jen výměnou (Trade) s jiným trenérem. Část kostýmů lze vyvinout (například Kanto startéry v párty kloboucích nebo Eevee rodinu), zatímco jiné zůstávají uzamčené na základním stádiu. V interaktivním katalogu výše si můžete každý kousek i jeho Shiny verzi odškrtávat — pokrok se synchronizuje přímo s kartami jednotlivých Pokémonů v našem Pokédexu.',
+          en: 'Event (Costume) Pokémon have been a signature part of Pokémon GO since Santa Hat Pikachu debuted in December 2016, growing to 300+ variants across over 120 species. Most costumes appear strictly during limited seasonal celebrations—Halloween, Winter Holiday, Fashion Week, GO Fest, GO Tour, or Anniversaries—and become trade-only once the event ends. Some lines can evolve while keeping their accessory (such as Flower Crown Eevee or Party Hat Kanto starters), whereas others remain locked to their base stage. Use the interactive catalog above to filter by year, category, or shiny eligibility and check off both Normal and Shiny catches—your checklist stays synced across every Pokédex detail page.',
+          ja: 'イベント衣装（コスチューム）ポケモンは2016年12月のサンタ帽ピカチュウから始まり、現在では120種以上・300フォルム超にまで拡大しています。多くはハロウィン、ホリデー、ファッションウィーク、GO Fest、GO Tourなどの期間限定で出現し、終了後はフレンド交換でのみ入手可能です。進化できる個体（花飾りイーブイやパーティー帽御三家など）と進化不可の個体があるため、上のカタログで進化可否や色違い実装状況を確認しながら管理しましょう。',
+          ru: 'Покемоны в костюмах (Event Pokémon) появились в Pokémon GO в декабре 2016 года с Пикачу в шапке Санты и сегодня насчитывают более 300 вариантов. Большинство из них доступны только во время ограниченных праздников (Хэллоуин, Новый год, Fashion Week, GO Fest, GO Tour), а после окончания события их можно получить только через обмен. В интерактивном каталоге выше вы можете отмечать обычные и Шайни-версии — прогресс синхронизирован со страницами Покедекса.',
+        },
+        tips: {
+          cs: [
+            'Do herního vyhledávání v Pokémon GO zadejte "costume" pro zobrazení všech kostýmů, nebo "costume&!shiny&!4*" pro bezpečný úklid duplikátů.',
+            'Výměna neregistrovaného kostýmu nebo jeho Shiny verze se počítá jako Special Trade (limit 1 denně, mimo sezónní bonusy).',
+          ],
+          en: [
+            'Type "costume" in Pokémon GO storage search to isolate all event Pokémon, or "costume&!shiny&!4*" before cleaning duplicates.',
+            'Trading an unregistered costume form or Shiny costume counts as a Special Trade (1 per day unless an event increases the limit).',
+          ],
+          ja: [
+            'ボックス検索で「とくべつ」（英語：costume）を使うと衣装ポケモンだけを抽出できます。整理には「とくべつ&!色違い&!4*」が便利です。',
+            '未登録の衣装や色違い衣装の交換は「特別な交換」扱いになります。',
+          ],
+          ru: [
+            'Используйте в поиске игры строку "costume", чтобы увидеть всех покемонов в костюмах, или "costume&!shiny&!4*" для чистки дублей.',
+            'Обмен незарегистрированного костюма считается особым обменом (Special Trade).',
+          ],
+        },
+      },
+      {
+        id: 'regional-outfits-and-clones',
+        pokemon: ['Mewtwo', 'Venusaur', 'Charizard', 'Blastoise'],
+        heading: {
+          cs: '2. Nejvzácnější kusy: Armored Mewtwo, Klony a regionální trička Pikachu',
+          en: '2. Rarest Collectibles: Armored Mewtwo, Clones & Regional Pikachu Outfits',
+          ja: '2. 超レア個体：アーマードミュウツー・コピー御三家・ご当地ピカチュウ',
+          ru: '2. Самые редкие формы: Бронированный Мьюту, Клоны и региональные Пикачу',
+        },
+        content: {
+          cs: 'Mezi nejcennější sběratelské poklady v celé historii Pokémon GO patří Armored Mewtwo (jediný kostým s odlišnými bojovými statistikami — vyšší obrana ideální pro Ultra League) a čtveřice Clone Pokémonů (Venusaur, Charizard, Blastoise, Pikachu) z roku 2020 k filmu Mewtwo Strikes Back: Evolution. Mimořádnou sběratelskou hodnotu mají i regionální edice Pikachu: košile Kariyushi (Okinawa), Batikované košile (Bali, Surabaya, Yogyakarta, Jakarta), indické Sárí a Kurta, nebo limitované balónkové edice z Air Adventures a Safari Zone (Tchaj-pej, Singapur, Čedžu).',
+          en: 'At the pinnacle of Pokémon GO trade value stand Armored Mewtwo (unique among event forms for having altered defensive base stats tailored for Ultra League PvP) and the 2020 Clone Quartet (Clone Venusaur, Charizard, Blastoise, and Pikachu) from the Mewtwo Strikes Back: Evolution tie-in. Regional cultural Pikachu outfits—Okinawa Kariyushi Shirt, Indonesian Batik Shirts, Indian Saree & Kurta, and city-exclusive Air Adventures Balloon variants (Taipei, Singapore, Jeju)—are equally prized among Lucky Trade hunters.',
+          ja: 'コレクター間で別格の価値を誇るのが、専用ステータスを持つ「アーマードミュウツー」（ハイパーリーグ向け高耐久）と、2020年映画コラボの「コピー御三家＆ピカチュウ」です。さらに、沖縄のかりゆしウェア、インドネシア各地のバティックシャツ、インドのサリー・クルタ、台北・シンガポール・済州島限定のそらをとぶ風船ピカチュウなど、ご当地衣装もキラ交換の定番ターゲットとなっています。',
+          ru: 'На вершине редкости стоят Бронированный Мьюту (единственная ивент-форма с изменёнными базовыми статами, популярная в Ultra League) и четвёрка Клонов 2020 года (Венузавр, Чаризард, Бластойз и Пикачу). Не менее ценны региональные наряды Пикачу: рубашка Кариюси (Окинава), батик-рубашки Индонезии, индийские Сари и Курта, а также городские Пикачу с шариками (Тайбэй, Сингапур, Чеджу).',
+        },
+        tips: {
+          cs: [
+            'Všechny Clone formy i Armored Mewtwo mají zatím Shiny verzi zamčenou — ušetříte si místo v seznamu přání na Lucky Trade.',
+            'Pikachu Libre (odměna za Legend rank v GO Battle League) a Pikachu Ph.D. (100 vyhraných PokéStop Showcase) jsou nejobtížnější skill-based kostýmy ve hře.',
+          ],
+          en: [
+            'Armored Mewtwo and all four Clone Pokémon remain Shiny-locked, making standard Lucky Trades the main collector goal.',
+            'Pikachu Libre (GO Battle League Legend Rank) and Pikachu Ph.D. (100 PokéStop Showcase wins) are the premier skill-gated costumes.',
+          ],
+          ja: [
+            'アーマードミュウツーとコピー個体は色違い未実装です。通常個体のキラ交換を狙いましょう。',
+            'マスクド・ピカチュウ（GBLレジェンド）とドクター・ピカチュウ（おひろめ100勝）は実力限定の最高難度衣装です。',
+          ],
+          ru: [
+            'Бронированный Мьюту и все Клоны пока не имеют Шайни-версий.',
+            'Пикачу Либре (ранг Legend в GBL) и Пикачу Ph.D. (100 побед в Showcase) — главные трофейные костюмы за достижения.',
+          ],
+        },
+      },
+      {
+        id: 'collectible-non-costume-forms',
+        pokemon: ['Furfrou', 'Unown', 'Spinda', 'Vivillon', 'Flabebe'],
+        heading: {
+          cs: '3. Sběratelské formy: Furfrou, 28 Unown, Spinda, Vivillon a Flabébé',
+          en: '3. Collectible Form Dex: Furfrou, 28 Unown, Spinda, Vivillon & Flabébé',
+          ja: '3. 定番コレクター図鑑：トリミアン・アンノーン・パッチール・ビビヨン・フラベベ',
+          ru: '3. Коллекционные формы: Фурфру, 28 Аноунов, Спинда, Вивильон и Флабебе',
+        },
+        content: {
+          cs: 'Kromě samotných kostýmů zahrnuje tento katalog i 5 hlavních sběratelských sérií, které tvoří páteř „Living Form Dexu“ v Pokémon GO:\n• **Furfrou (10 střihů):** Kromě globálních střihů (Natural, Matron, Dandy) existují regionálně uzamčené střihy podle GPS polohy při změně formy (Diamond v Evropě, Debutante v Americe, Star v Asii, La Reine ve Francii, Kabuki v Japonsku, Pharaoh v Egyptě) a sezónní Heart Trim na Valentýna.\n• **Unown (28 písmen A–Z, !, ?):** Písmena ! a ? vycházejí výhradně na velkých živých akcích (GO Fest / Safari Zone).\n• **Spinda (9 vzorů):** Rotují v úkolu „Make 5 Great Curveball Throws in a row“, přičemž vzor #9 se zlomeným srdcem vychází jen na Valentýna.\n• **Vivillon (18 regionálních vzorů):** Získávají se ukládáním pohlednic (Postcards) od přátel ze všech koutů světa.\n• **Flabébé / Floette / Florges (5 barev):** Červená (Evropa/Afrika), Žlutá (Amerika), Modrá (Asie-Pacifik) a vzácná Bílá a Oranžová globálně.',
+          en: 'Beyond event costumes, this catalog tracks the five cornerstone non-costume collectible families in Pokémon GO:\n• **Furfrou (10 Trims):** Alongside global trims (Natural, Matron, Dandy), regional trims require changing form while physically in Europe (Diamond), Americas (Debutante), Asia-Pacific (Star), France (La Reine), Japan (Kabuki), or Egypt (Pharaoh), plus Valentine-only Heart Trim.\n• **Unown (28 Letters A–Z, !, ?):** Standard letters rotate across GO Fest & GO Tour events, while ! and ? remain live-event exclusives.\n• **Spinda (9 Patterns):** Found via the "Make 5 Great Curveball Throws in a row" Field Research; Pattern #9 (Heart) returns strictly for Valentine events.\n• **Vivillon (18 Regional Patterns):** Unlocked by pinning Postcards from global friends (pair with our Friend Finder!).\n• **Flabébé Family (5 Flower Colors):** Red (EMEA), Yellow (Americas), Blue (Asia-Pacific), plus rare global White and Orange flowers.',
+          ja: '衣装以外にも、Pokémon GOのフォーム図鑑コンプリートに欠かせない5大コレクションを収録しています：\n• **トリミアン（全10カット）：** 日本限定の「カブキカット」やフランス限定「クイーン」、エジプト限定「キングダム」、バレンタイン限定「ハート」など地域・期間限定カットを網羅。\n• **アンノーン（全28種 A〜Z・!・?）：** 特に「!」「?」はリアルイベント限定の超希少文字です。\n• **パッチール（全9種）：** フィールドリサーチ「カーブボールのグレートスローを5回連続」で出現。ハート柄の#9はバレンタイン限定。\n• **ビビヨン（全18地域模様）：** 世界中のフレンドから届くポストカードをピン留めして集めます。\n• **フラベベ系統（花の色5種）：** 青（アジア太平洋）、赤（欧州・中東・アフリカ）、黄（米州）に加え、白・オレンジが世界中でレア出現します。',
+          ru: 'Помимо костюмов, каталог включает пять ключевых коллекционных серий Pokémon GO:\n• **Фурфру (10 стрижек):** Региональные стрижки доступны при смене формы в Европе (Ромб), Америке (Дебютантка), Азии (Звезда), Франции (Ла Рейн), Японии (Кабуки), Египте (Фараон), а Сердце — на День святого Валентина.\n• **Аноун (28 букв A–Z, !, ?):** Символы ! и ? встречаются только на офлайн-фестивалях.\n• **Спинда (9 узоров):** Выдаётся за квест на 5 бросков Great Curveball подряд; узор #9 с сердцем — валентиновский.\n• **Вивильон (18 узоров):** Собирается через открытки (Postcards) от друзей со всего мира.\n• **Флабебе (5 цветов):** Красный (Европа/Африка), Жёлтый (Америка), Синий (Азия), редкие Белый и Оранжевый — глобально.',
+        },
+        tips: {
+          cs: [
+            'Pro chybějící vzory Vivillon využijte náš nástroj Kódy přátel (/friends) s filtrem podle všech 18 regionů.',
+            'Změna střihu Furfrou stojí 25 Candy + 10 000 Stardust a zůstává zachována i po přesunu nebo výměně.',
+          ],
+          en: [
+            'Missing Vivillon regions? Use our Friend Finder (/friends) filtered by all 18 Postcard regions to add global trainers.',
+            'Furfrou trim changes cost 25 Candy + 10,000 Stardust and persist permanently after trading.',
+          ],
+          ja: [
+            '足りないビビヨンの地域は、当サイトの「フレンドコード掲示板（/friends）」の18地域フィルターで探すのが最短です。',
+            'トリミアンのカット変更にはアメ25個＋ほしのすな10,000が必要ですが、交換後もカットは維持されます。',
+          ],
+          ru: [
+            'Для недостающих узоров Вивильона используйте наш раздел «Коды друзей» (/friends) с фильтром по всем 18 регионам.',
+            'Смена стрижки Фурфру стоит 25 конфет и 10 000 пыли и сохраняется навсегда при обмене.',
+          ],
+        },
+      },
+      {
+        id: 'storage-and-shiny-strategy',
+        pokemon: ['Pichu', 'Togepi', 'Delibird', 'Sudowoodo'],
+        heading: {
+          cs: '4. Strategie pro sběratele: Shiny šance, vajíčka a správa boxu',
+          en: '4. Collector Strategy: Permaboosted Shiny Odds, Egg Costumes & Box Hygiene',
+          ja: '4. 効率的な集め方：色違い確率・タマゴ限定衣装・ボックス管理術',
+          ru: '4. Стратегия коллекционера: шансы Шайни, костюмы из яиц и чистка хранилища',
+        },
+        content: {
+          cs: 'Ne všechny kostýmy mají stejnou Shiny pravděpodobnost. Běžné divoké eventové kostýmy mají zpravidla standardní šanci 1/512, ale kostýmové **Baby Pokémony z 2km/7km vajec** (Pichu, Togepi, Smoochum, Elekid) a **raid-exkluzivní kostýmy** (např. Fashion Dragonite, Studded Jacket Snorlax, Halloween Gengar) mívají zvýšenou šanci **1/64**. U každé větší události se proto vyplatí zkontrolovat v naší sekci Události a Raidy, které kostýmy jsou v raidech či Field Research (kde mají navíc podlahu IV 10/10/10).',
+          en: 'Not every costume shares the same Shiny rate. Common wild event spawns typically carry the base ~1/512 odds, whereas costumed **Baby Pokémon in eggs** (Pichu, Togepi, Elekid) and **Raid/Research-exclusive costumes** (such as Bowtie Dragonite, Studded Jacket Snorlax, or Halloween Gengar) frequently receive permaboosted **~1/64** odds. Always check our live Events and Raids trackers during seasonal rotations to prioritize 1/64 encounters with a 10/10/10 IV floor.',
+          ja: '衣装ポケモンの色違い確率は入手経路で大きく異なります。野生の通常イベント湧きは基本約1/512ですが、**タマゴ限定のベイビィ衣装**（ピチュー・トゲピー等）や**レイド・リサーチ限定衣装**（蝶ネクタイカイリュー、スタッズカビゴン、仮装ゲンガーなど）は**約1/64**に優遇されるケースが多いため、イベント開催中はレイドやフィールドリサーチを優先的に狙うのが効率的です。',
+          ru: 'Шанс Шайни у костюмов зависит от источника. Обычные дикие спавны обычно имеют базовый шанс ~1/512, тогда как **малыши из яиц** (Пичу, Тогепи, Элекид) и **эксклюзивы рейдов/квестов** (Драгонайт с бабочкой, Снорлакс в куртке, Хэллоуин Генгар) часто получают повышенный шанс **~1/64** и минимальные IV 10/10/10.',
+        },
+        tips: {
+          cs: [
+            'Nové kostýmy z nadcházejících eventů doplňujeme průběžně přímo přes náš živý registr — katalog zůstává aktuální i mezi velkými aktualizacemi.',
+            'Použijte tlačítko „Shiny náhled“ v hlavičce katalogu pro rychlé vizuální porovnání Shiny barev u ověřených forem.',
+          ],
+          en: [
+            'Newly announced event costumes are merged live via our backend costume registry so your catalog stays fresh between builds.',
+            'Toggle "Shiny Preview" at the top of the catalog to inspect verified Shiny sprites across Pikachu Caps, Furfrou Trims, and Unown.',
+          ],
+          ja: [
+            '新規イベントで追加された衣装もライブ登録システムから随時カタログへ反映されます。',
+            '上部の「色違い表示」をオンにすると、キャップピカチュウやトリミアン、アンノーンの色違いをまとめて確認できます。',
+          ],
+          ru: [
+            'Новые ивент-костюмы автоматически добавляются в каталог через наш живой реестр сразу после анонса.',
+            'Включите «Шайни превью» вверху каталога, чтобы сравнить проверенные Шайни-спрайты Пикачу, Фурфру и Аноуна.',
+          ],
+        },
+      },
+    ],
+  },
 ];

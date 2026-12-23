@@ -2,6 +2,7 @@ import './loadEnv';
 import express from 'express';
 import cors from 'cors';
 import fs from 'fs';
+import net from 'net';
 import path from 'path';
 import cron from 'node-cron';
 import axios from 'axios';
@@ -110,11 +111,53 @@ export function resetRateLimitStore(): void {
   rateLimitMap.clear();
 }
 
+function timingSafeHeaderMatch(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length || a.length === 0) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+/**
+ * Safely resolves the client IP for rate limiting across:
+ *   1. Direct / Firebase Hosting -> Cloud Run (default: Express req.ip with trust proxy = 1)
+ *   2. Cloudflare Orange Cloud -> Firebase Hosting -> Cloud Run:
+ *      - Preferred (cryptographically unspoofable): set CF_ORIGIN_SECRET in Cloud Run and
+ *        inject matching `X-CF-Origin-Secret` via a Cloudflare Transform Rule.
+ *      - Fallback opt-in: set TRUST_CLOUDFLARE_PROXY=true (requires valid `cf-connecting-ip` + `cf-ray`).
+ * Never trusts spoofable leftmost X-Forwarded-For or unverified cf-connecting-ip headers.
+ */
+export function resolveClientIp(req: express.Request): string {
+  const rawCfIp = typeof req.headers?.['cf-connecting-ip'] === 'string'
+    ? req.headers['cf-connecting-ip'].trim()
+    : '';
+  const validCfIp = rawCfIp && net.isIP(rawCfIp) !== 0 ? rawCfIp : '';
+
+  if (validCfIp) {
+    const originSecret = (process.env.CF_ORIGIN_SECRET || '').trim();
+    if (originSecret) {
+      const providedSecret = typeof req.headers?.['x-cf-origin-secret'] === 'string'
+        ? req.headers['x-cf-origin-secret'].trim()
+        : '';
+      if (timingSafeHeaderMatch(providedSecret, originSecret)) {
+        return validCfIp;
+      }
+    } else if (
+      process.env.TRUST_CLOUDFLARE_PROXY === 'true' &&
+      typeof req.headers?.['cf-ray'] === 'string' &&
+      req.headers['cf-ray'].trim().length > 0
+    ) {
+      return validCfIp;
+    }
+  }
+
+  return req.ip || req.socket?.remoteAddress || 'unknown';
+}
+
 export function rateLimit(windowMs: number, maxRequests: number, scope?: string) {
   const scopePrefix = scope || `rl_${++autoLimiterScopeSeq}`;
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    // Use Express req.ip (respecting `trust proxy = 1`) instead of raw spoofable leftmost X-Forwarded-For
-    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const clientIp = resolveClientIp(req);
     const key = `${scopePrefix}:${clientIp}`;
     const now = Date.now();
     const entry = rateLimitMap.get(key);

@@ -227,6 +227,9 @@ export const translations = {
     filter_other: "Ostatní",
 
     // Status
+    status_active_tab: "Probíhá",
+    status_upcoming_tab: "Připravuje se",
+    calendar_today_short: "dnes",
     status_starts_in: "Začíná za: ",
     status_ends_in: "Končí za: ",
     status_ended_label: "Skončilo",
@@ -542,6 +545,9 @@ export const translations = {
     filter_other: "Others",
 
     // Status
+    status_active_tab: "Active",
+    status_upcoming_tab: "Upcoming",
+    calendar_today_short: "today",
     status_starts_in: "Starts in: ",
     status_ends_in: "Ends in: ",
     status_ended_label: "Ended",
@@ -858,6 +864,9 @@ export const translations = {
     filter_other: "その他",
 
     // Status
+    status_active_tab: "開催中",
+    status_upcoming_tab: "開催予定",
+    calendar_today_short: "今日",
     status_starts_in: "開始まで: ",
     status_ends_in: "終了まで: ",
     status_ended_label: "終了",
@@ -1174,6 +1183,9 @@ export const translations = {
     filter_other: "Другие",
 
     // Status
+    status_active_tab: "Активно",
+    status_upcoming_tab: "Скоро",
+    calendar_today_short: "сегодня",
     status_starts_in: "Начало через: ",
     status_ends_in: "Конец через: ",
     status_ended_label: "Завершено",

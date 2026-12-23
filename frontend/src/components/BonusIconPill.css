@@ -7,7 +7,7 @@
   min-height: 34px;
   padding: 5px 8px;
   border-radius: 10px;
-  background: rgba(22, 27, 44, 0.78);
+  background: rgba(24, 37, 61, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-sizing: border-box;
   min-width: 0;
@@ -17,7 +17,7 @@
 .bip-pill.bip-tier-ticket,
 .bip-pill.bip-tier-deluxe {
   border-color: rgba(250, 204, 21, 0.36);
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(22, 27, 44, 0.85));
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(24, 37, 61, 0.85));
 }
 
 .bip-pill.bip-compact {
@@ -115,7 +115,7 @@
 }
 
 .bip-pill.bip-theme-web:hover {
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: rgba(42, 117, 187, 0.4);
   transform: translateY(-1px);
 }
 
@@ -142,7 +142,7 @@
 body.light-mode .bip-pill.bip-theme-web,
 [data-theme='light'] .bip-pill.bip-theme-web {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .bip-pill.bip-theme-web.bip-tier-ticket,

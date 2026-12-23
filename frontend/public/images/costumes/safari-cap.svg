@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Trainer / Safari Cap -->
+  <path d="M12 42 C13 23 23 15 35 15 C46 15 53 23 54 42 Z" fill="#ef4444" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 41 C23 26 28 19 35 19 C42 19 47 26 48 41 Z" fill="#f8fafc" stroke="#0b1020" stroke-width="2.4"/>
+  <path d="M29 31 C32 27 38 27 41 31" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M8 42 C18 39 44 39 58 44 C50 49 20 50 8 42 Z" fill="#b91c1c" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+</svg>

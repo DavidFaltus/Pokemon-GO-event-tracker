@@ -162,7 +162,7 @@ export const TrainerLevelsInteractiveWidget: React.FC<TrainerLevelsInteractiveWi
           <div className="trainer-levels-hero-banner">
             <div className="trainer-hero-left">
               <div className="trainer-hero-badge">
-                <Trophy size={20} color="#facc15" />
+                <Trophy size={20} color="var(--pkm-yellow, #FFCB05)" />
                 <span>{lang === 'cs' ? 'Oficiální systém úrovní 1–80' : lang === 'ja' ? '公式トレーナーレベル1〜80データ' : lang === 'ru' ? 'Официальная система уровней 1–80' : 'Official Level 1–80 Progression'}</span>
               </div>
               <h3 className="trainer-hero-title">
@@ -221,7 +221,7 @@ export const TrainerLevelsInteractiveWidget: React.FC<TrainerLevelsInteractiveWi
             <div className="platinum-card-header" onClick={() => setShowPlatinumGuide(!showPlatinumGuide)}>
               <div className="platinum-header-left">
                 <div className="platinum-icon-badge">
-                  <Award size={22} color="#a855f7" />
+                  <Award size={22} color="var(--accent-color, #4FC3F7)" />
                 </div>
                 <div>
                   <h4 className="platinum-title">
@@ -318,7 +318,7 @@ export const TrainerLevelsInteractiveWidget: React.FC<TrainerLevelsInteractiveWi
             </div>
 
             <div className="trainer-search-wrapper">
-              <Search size={15} color="#94a3b8" />
+              <Search size={15} color="var(--text-muted, #A9BAD6)" />
               <input
                 type="text"
                 placeholder={lang === 'cs' ? 'Hledat úroveň, odměnu, Master Ball, úkol...' : lang === 'ja' ? 'レベル、報酬、マスターボール、タスクを検索...' : lang === 'ru' ? 'Поиск уровня, награды, Master Ball, квеста...' : 'Search level, reward, Master Ball, task...'}
@@ -391,7 +391,7 @@ export const TrainerLevelsInteractiveWidget: React.FC<TrainerLevelsInteractiveWi
                   {lvl.unlocks && lvl.unlocks.length > 0 && (
                     <div className="level-section level-unlocks-section">
                       <div className="section-label-row">
-                        <Sparkles size={14} color="#38bdf8" />
+                        <Sparkles size={14} color="var(--accent-color, #4FC3F7)" />
                         <span className="section-title-label">
                           {lang === 'cs' ? 'Odemčené herní funkce a předměty' : lang === 'ja' ? '解放される機能・新アイテム' : lang === 'ru' ? 'Открываемые возможности и предметы' : 'Unlocked Features & Items'}
                         </span>
@@ -416,7 +416,7 @@ export const TrainerLevelsInteractiveWidget: React.FC<TrainerLevelsInteractiveWi
                   {lvl.tasks && lvl.tasks.length > 0 && (
                     <div className="level-section level-tasks-section">
                       <div className="section-label-row">
-                        <Target size={14} color="#f59e0b" />
+                        <Target size={14} color="var(--pkm-yellow, #FFCB05)" />
                         <span className="section-title-label highlight-tasks-title">
                           {lang === 'cs' ? 'Level-Up úkoly pro postup (Interaktivní checklist)' : lang === 'ja' ? '昇格タスク（タップしてチェック可能）' : lang === 'ru' ? 'Квесты для повышения уровня (Чек-лист)' : 'Level-Up Tasks (Interactive Checklist)'}
                         </span>
@@ -435,7 +435,7 @@ export const TrainerLevelsInteractiveWidget: React.FC<TrainerLevelsInteractiveWi
                                 tabIndex={0}
                               >
                                 <span className={`task-checkbox-icon ${isDone ? 'checked' : ''}`}>
-                                  {isDone ? <CheckSquare size={18} color="#22c55e" /> : <Square size={18} color="#94a3b8" />}
+                                  {isDone ? <CheckSquare size={18} color="#22c55e" /> : <Square size={18} color="var(--text-muted, #A9BAD6)" />}
                                 </span>
                                 <span className={`task-text-body ${isDone ? 'done-text' : ''}`}>
                                   {task.text[lang] || task.text.en}
@@ -444,7 +444,7 @@ export const TrainerLevelsInteractiveWidget: React.FC<TrainerLevelsInteractiveWi
 
                               {task.tip && (
                                 <div className="task-tip-box">
-                                  <Lightbulb size={13} color="#f59e0b" />
+                                  <Lightbulb size={13} color="var(--pkm-yellow, #FFCB05)" />
                                   <span>{task.tip[lang] || task.tip.en}</span>
                                 </div>
                               )}
@@ -459,7 +459,7 @@ export const TrainerLevelsInteractiveWidget: React.FC<TrainerLevelsInteractiveWi
                   {lvl.rewards && lvl.rewards.length > 0 && (
                     <div className="level-section level-rewards-section">
                       <div className="section-label-row">
-                        <Gift size={14} color="#aa3bff" />
+                        <Gift size={14} color="var(--accent-color, #4FC3F7)" />
                         <span className="section-title-label">
                           {lang === 'cs' ? 'Odměny za dosažení úrovně' : lang === 'ja' ? 'レベル到達報酬' : lang === 'ru' ? 'Награды за уровень' : 'Level-Up Rewards'}
                         </span>
@@ -486,7 +486,7 @@ export const TrainerLevelsInteractiveWidget: React.FC<TrainerLevelsInteractiveWi
           {/* 1-Click Search Operators Panel */}
           <div className="trainer-search-panel">
             <div className="panel-title-row">
-              <Copy size={18} color="#facc15" />
+              <Copy size={18} color="var(--pkm-yellow, #FFCB05)" />
               <h3>
                 {lang === 'cs' ? '1-Click Vyhledávací Filtry pro Level-Up Úkoly a Platinové Medaile' :
                  lang === 'ja' ? 'レベルアップタスク・メダル達成用ワンタップ検索' :

@@ -496,7 +496,7 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
       {/* Raid Counter Filter Generator Card */}
       <div className="filter-generator-card">
         <div className="filter-group-header">
-          <Search size={16} style={{ color: 'var(--accent-purple, #a855f7)' }} />
+          <Search size={16} style={{ color: 'var(--accent-color, #4FC3F7)' }} />
           <span>{getText('select_prompt')}</span>
         </div>
         
@@ -539,7 +539,7 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
 
         {/* Current Active Events Raid Bosses Section (STRICTLY Live API & 5-Star & Megas Only) */}
         <div className="filter-boss-section-header">
-          <Sparkles size={14} style={{ color: 'var(--accent-purple, #a855f7)' }} />
+          <Sparkles size={14} style={{ color: 'var(--pkm-yellow, #FFCB05)' }} />
           <span>{getText('current_bosses_header')}</span>
         </div>
         
@@ -565,7 +565,7 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
         {/* Tier Mode Selector (Universal vs Budget vs Weather boosted) */}
         <div className="filter-tier-section">
           <div className="filter-tier-header">
-            <Sliders size={14} style={{ color: 'var(--accent-purple, #a855f7)' }} />
+            <Sliders size={14} style={{ color: 'var(--accent-color, #4FC3F7)' }} />
             <span>{getText('tier_select_title')}</span>
           </div>
           <div className="filter-tier-pills-grid">
@@ -667,7 +667,7 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
                 onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, selectedBoss)}
               />
             ) : (
-              <Zap size={18} style={{ color: 'var(--accent-purple, #a855f7)', filter: 'drop-shadow(0 0 6px rgba(168,85,247,0.5))' }} />
+              <Zap size={18} style={{ color: 'var(--pkm-yellow, #FFCB05)', filter: 'drop-shadow(0 0 6px rgba(255, 203, 5, 0.45))' }} />
             )}
             <span className="filter-output-title">
               {getText('filter_output')}
@@ -693,7 +693,7 @@ export const FilterGeneratorView: React.FC<FilterGeneratorViewProps> = ({
         <div className="filter-counters-card">
           <div className="counters-showcase-header">
             <div className="counters-showcase-title-group">
-              <ShieldCheck size={16} style={{ color: 'var(--accent-purple, #a855f7)' }} />
+              <ShieldCheck size={16} style={{ color: 'var(--accent-color, #4FC3F7)' }} />
               <span>{getText('counters_showcase_header')}</span>
             </div>
             <div className="counters-active-filter-indicators">

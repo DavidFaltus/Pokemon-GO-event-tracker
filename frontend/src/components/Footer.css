@@ -39,7 +39,7 @@
   gap: 4px;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: #FFFFFF;
 }
 
 .footer-brand p {
@@ -57,7 +57,7 @@
 }
 
 .footer-column h4 {
-  color: #f8fafc;
+  color: #FFFFFF;
   font-size: 0.85rem;
   font-weight: 600;
   margin: 0;
@@ -155,7 +155,7 @@
 /* ── LIGHT MODE OVERRIDES FOR FOOTER ── */
 body.light-mode .site-footer {
   background: #ffffff !important;
-  border-top: 1px solid rgba(15, 23, 42, 0.12) !important;
+  border-top: 1px solid #CBD7EA !important;
   color: #475569 !important;
 }
 

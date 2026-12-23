@@ -1,4 +1,4 @@
-/* Candy XL & Rare Candy XL Interactive Widget Styles */
+/* Candy XL & Rare Candy XL Interactive Widget Styles — L2 Dark + M2 Light + Pokémon Blue/Yellow */
 
 .candyxl-widget-container {
   display: flex;
@@ -17,13 +17,11 @@
 
 /* Hero Header */
 .candyxl-hero-header {
-  background: linear-gradient(135deg, rgba(36, 22, 58, 0.92) 0%, rgba(15, 23, 42, 0.95) 100%);
-  border: 1px solid rgba(170, 59, 255, 0.35);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
   border-radius: 16px;
   padding: 22px 24px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -36,9 +34,9 @@
   width: fit-content;
   padding: 5px 12px;
   border-radius: 9999px;
-  background: rgba(170, 59, 255, 0.18);
-  border: 1px solid rgba(170, 59, 255, 0.42);
-  color: #d8b4fe;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -49,23 +47,23 @@
   font-size: 1.38rem;
   font-weight: 850;
   line-height: 1.28;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .candyxl-hero-header p {
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.5;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted, #A9BAD6);
 }
 
 /* Panels */
 .candyxl-panel {
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, #242836);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 20px 22px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -78,7 +76,7 @@
 }
 
 .candyxl-header-icon {
-  color: var(--accent-color, #aa3bff);
+  color: var(--accent-color, #4FC3F7);
   flex-shrink: 0;
 }
 
@@ -86,7 +84,7 @@
   margin: 0;
   font-size: 1.06rem;
   font-weight: 800;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .candyxl-field-block {
@@ -100,7 +98,7 @@
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted, #A9BAD6);
 }
 
 /* Variant Pills */
@@ -118,9 +116,9 @@
   gap: 4px;
   padding: 10px 14px;
   border-radius: 14px;
-  background: var(--bg-card-hover, #1e212b);
-  border: 1px solid var(--border-color, #242836);
-  color: var(--text-secondary, #e2e8f0);
+  background: var(--surface-control, #1A2942);
+  border: 1.5px solid var(--border-color, #2F456B);
+  color: var(--text-secondary, #F4F6FB);
   cursor: pointer;
   text-align: left;
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
@@ -128,7 +126,8 @@
 
 .candyxl-variant-pill:hover {
   transform: translateY(-1px);
-  border-color: rgba(170, 59, 255, 0.5);
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--pkm-yellow, #FFCB05);
 }
 
 .candyxl-variant-top {
@@ -136,40 +135,48 @@
   align-items: center;
   gap: 6px;
   font-size: 0.88rem;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .candyxl-variant-note {
   font-size: 0.72rem;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted, #A9BAD6);
   font-weight: 600;
 }
 
 .candyxl-variant-pill.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
-  border-color: transparent;
-  color: #ffffff;
-  box-shadow: 0 4px 16px rgba(170, 59, 255, 0.35);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34);
 }
 
 .candyxl-variant-pill.variant-lucky.active {
-  background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
-  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 2px solid var(--pkm-blue, #2A75BB);
+  box-shadow: 0 4px 14px rgba(255, 203, 5, 0.32);
+}
+
+.candyxl-variant-pill.variant-lucky.active .candyxl-variant-top,
+.candyxl-variant-pill.variant-lucky.active .candyxl-variant-note {
+  color: var(--pkm-blue-ink, #0B254B);
 }
 
 .candyxl-variant-pill.variant-purified.active {
-  background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
-  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+  background: linear-gradient(135deg, #0284c7 0%, #2A75BB 100%);
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34);
 }
 
 .candyxl-variant-pill.variant-shadow.active {
-  background: linear-gradient(135deg, #7e22ce 0%, #db2777 100%);
-  box-shadow: 0 4px 16px rgba(219, 39, 119, 0.35);
+  background: linear-gradient(135deg, #3730a3 0%, #be185d 100%);
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 4px 14px rgba(190, 24, 93, 0.32);
 }
 
-.candyxl-variant-pill.active .candyxl-variant-top,
-.candyxl-variant-pill.active .candyxl-variant-note {
-  color: #ffffff;
+.candyxl-variant-pill.active:not(.variant-lucky) .candyxl-variant-top,
+.candyxl-variant-pill.active:not(.variant-lucky) .candyxl-variant-note {
+  color: #FFFFFF;
 }
 
 /* Controls Grid */
@@ -181,8 +188,8 @@
 }
 
 .candyxl-control-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-color, #242836);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 14px;
   padding: 14px 16px;
   display: flex;
@@ -200,34 +207,34 @@
 .candyxl-control-header label {
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--text-secondary, #e2e8f0);
+  color: var(--text-secondary, #F4F6FB);
 }
 
 .candyxl-level-badge {
   padding: 2px 10px;
   border-radius: 9999px;
-  background: rgba(170, 59, 255, 0.18);
-  border: 1px solid rgba(170, 59, 255, 0.4);
-  color: #e9d5ff;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.8rem;
   font-weight: 800;
 }
 
 .candyxl-level-badge.target {
-  background: rgba(250, 204, 21, 0.16);
-  border-color: rgba(250, 204, 21, 0.45);
-  color: #fde047;
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.20));
+  border-color: var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .candyxl-progress-chip {
   font-size: 0.74rem;
   font-weight: 750;
-  color: #34d399;
+  color: #5FD6A0;
 }
 
 .candyxl-range-input {
   width: 100%;
-  accent-color: var(--accent-color, #aa3bff);
+  accent-color: var(--pkm-blue, #2A75BB);
   height: 6px;
   cursor: pointer;
 }
@@ -236,7 +243,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.72rem;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted, #A9BAD6);
   font-weight: 600;
 }
 
@@ -251,17 +258,17 @@
   width: 92px;
   padding: 7px 10px;
   border-radius: 10px;
-  border: 1px solid var(--border-color, #242836);
-  background: rgba(15, 23, 42, 0.75);
-  color: var(--text-primary, #f8fafc);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--bg-card, #18253D);
+  color: var(--text-primary, #FFFFFF);
   font-size: 0.92rem;
   font-weight: 800;
   outline: none;
 }
 
 .candyxl-number-input:focus {
-  border-color: var(--accent-color, #aa3bff);
-  box-shadow: 0 0 0 2px rgba(170, 59, 255, 0.25);
+  border-color: var(--focus-ring, #FFCB05);
+  box-shadow: 0 0 0 3px rgba(42, 117, 187, 0.28);
 }
 
 .candyxl-quick-presets {
@@ -273,9 +280,9 @@
 .candyxl-preset-chip {
   padding: 5px 10px;
   border-radius: 9999px;
-  border: 1px solid var(--border-color, #242836);
-  background: var(--bg-card-hover, #1e212b);
-  color: var(--text-secondary, #e2e8f0);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
+  color: var(--text-secondary, #F4F6FB);
   font-size: 0.74rem;
   font-weight: 750;
   cursor: pointer;
@@ -283,27 +290,28 @@
 }
 
 .candyxl-preset-chip:hover {
-  border-color: var(--accent-color, #aa3bff);
+  border-color: var(--pkm-yellow, #FFCB05);
+  background: var(--surface-control-hover, #223556);
 }
 
 .candyxl-preset-chip.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
-  border-color: transparent;
-  color: #ffffff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
 }
 
 .candyxl-progress-track {
   width: 100%;
   height: 6px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(79, 195, 247, 0.16);
   overflow: hidden;
 }
 
 .candyxl-progress-fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #aa3bff 0%, #34d399 100%);
+  background: linear-gradient(90deg, #2A75BB 0%, #4FC3F7 55%, #5FD6A0 100%);
   transition: width 0.25s ease;
 }
 
@@ -316,8 +324,8 @@
 }
 
 .candyxl-stat-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-color, #242836);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 14px;
   padding: 16px;
   display: flex;
@@ -326,18 +334,18 @@
 }
 
 .candyxl-stat-card.accent-xl {
-  border-color: rgba(170, 59, 255, 0.38);
-  background: linear-gradient(135deg, rgba(170, 59, 255, 0.1) 0%, rgba(23, 25, 33, 0.7) 100%);
+  border-color: var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
 }
 
 .candyxl-stat-card.accent-dust {
-  border-color: rgba(56, 189, 248, 0.35);
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(23, 25, 33, 0.7) 100%);
+  border-color: var(--tint-green-border, rgba(95, 214, 160, 0.45));
+  background: var(--tint-green-bg, rgba(95, 214, 160, 0.22));
 }
 
 .candyxl-stat-card.accent-conv {
-  border-color: rgba(250, 204, 21, 0.3);
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.08) 0%, rgba(23, 25, 33, 0.7) 100%);
+  border-color: var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.20));
 }
 
 .candyxl-stat-top {
@@ -352,14 +360,14 @@
 }
 
 .candyxl-conv-icon {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
   flex-shrink: 0;
 }
 
 .candyxl-stat-label {
   font-size: 0.76rem;
   font-weight: 750;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-secondary, #F4F6FB);
 }
 
 .candyxl-stat-value {
@@ -370,20 +378,20 @@
 }
 
 .candyxl-stat-value.xl-val {
-  color: #d8b4fe;
+  color: #4FC3F7;
 }
 
 .candyxl-stat-value.dust-val {
-  color: #38bdf8;
+  color: #5FD6A0;
 }
 
 .candyxl-stat-value.conv-val {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .candyxl-stat-sub {
   font-size: 0.74rem;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted, #A9BAD6);
   font-weight: 600;
 }
 
@@ -401,16 +409,17 @@
   gap: 4px;
   padding: 10px 13px;
   border-radius: 14px;
-  background: var(--bg-card-hover, #1e212b);
-  border: 1px solid var(--border-color, #242836);
-  color: var(--text-secondary, #e2e8f0);
+  background: var(--surface-control, #1A2942);
+  border: 1.5px solid var(--border-color, #2F456B);
+  color: var(--text-secondary, #F4F6FB);
   text-align: left;
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .candyxl-mega-pill:hover {
-  border-color: rgba(170, 59, 255, 0.5);
+  border-color: var(--pkm-yellow, #FFCB05);
+  background: var(--surface-control-hover, #223556);
   transform: translateY(-1px);
 }
 
@@ -420,7 +429,7 @@
   justify-content: space-between;
   gap: 6px;
   font-size: 0.85rem;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .candyxl-mega-badge {
@@ -428,35 +437,38 @@
   font-weight: 850;
   padding: 2px 7px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
+  color: var(--text-secondary, #F4F6FB);
 }
 
 .candyxl-mega-sub {
   font-size: 0.72rem;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted, #A9BAD6);
   font-weight: 600;
 }
 
 .candyxl-mega-pill.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
-  border-color: transparent;
-  box-shadow: 0 4px 16px rgba(170, 59, 255, 0.35);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34);
 }
 
 .candyxl-mega-pill.mega-max.active {
-  background: linear-gradient(135deg, #aa3bff 0%, #ec4899 100%);
-  box-shadow: 0 4px 18px rgba(236, 72, 153, 0.38);
+  background: linear-gradient(135deg, #1D56A3 0%, #C4354A 100%);
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 4px 16px rgba(196, 53, 74, 0.34);
 }
 
 .candyxl-mega-pill.active .candyxl-mega-pill-top,
 .candyxl-mega-pill.active .candyxl-mega-sub,
 .candyxl-mega-pill.active .candyxl-mega-badge {
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .candyxl-mega-pill.active .candyxl-mega-badge {
   background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 /* Simulator Layout */
@@ -479,30 +491,31 @@
   gap: 10px;
   padding: 11px 14px;
   border-radius: 14px;
-  background: var(--bg-card-hover, #1e212b);
-  border: 1px solid var(--border-color, #242836);
-  color: var(--text-secondary, #e2e8f0);
+  background: var(--surface-control, #1A2942);
+  border: 1.5px solid var(--border-color, #2F456B);
+  color: var(--text-secondary, #F4F6FB);
   text-align: left;
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .candyxl-source-btn:hover {
-  border-color: rgba(170, 59, 255, 0.45);
+  border-color: var(--pkm-yellow, #FFCB05);
+  background: var(--surface-control-hover, #223556);
 }
 
 .candyxl-source-btn.active {
-  background: rgba(170, 59, 255, 0.16);
-  border-color: var(--accent-color, #aa3bff);
-  box-shadow: 0 2px 12px rgba(170, 59, 255, 0.2);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  box-shadow: 0 4px 12px rgba(42, 117, 187, 0.24);
 }
 
 .candyxl-source-icon {
   width: 30px;
   height: 30px;
   border-radius: 10px;
-  background: rgba(170, 59, 255, 0.15);
-  color: #c084fc;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  color: var(--accent-color, #4FC3F7);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -511,8 +524,8 @@
 }
 
 .candyxl-source-btn.active .candyxl-source-icon {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
-  color: #ffffff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .candyxl-source-text {
@@ -524,19 +537,19 @@
 .candyxl-source-text strong {
   font-size: 0.86rem;
   font-weight: 800;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .candyxl-source-text span {
   font-size: 0.74rem;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted, #A9BAD6);
   line-height: 1.35;
 }
 
 /* Estimate Output Card */
 .candyxl-estimate-card {
-  background: linear-gradient(150deg, rgba(30, 22, 52, 0.85) 0%, rgba(15, 23, 42, 0.92) 100%);
-  border: 1px solid rgba(170, 59, 255, 0.35);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -549,7 +562,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #c084fc;
+  color: var(--accent-color, #4FC3F7);
 }
 
 .candyxl-buddy-controls {
@@ -557,7 +570,7 @@
   flex-direction: column;
   gap: 8px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-color, #2F456B);
 }
 
 .candyxl-buddy-pills {
@@ -569,19 +582,23 @@
 .candyxl-buddy-pill {
   padding: 6px 12px;
   border-radius: 9999px;
-  border: 1px solid var(--border-color, #242836);
-  background: var(--bg-card-hover, #1e212b);
-  color: var(--text-secondary, #e2e8f0);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
+  color: var(--text-secondary, #F4F6FB);
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
   transition: all 0.16s ease;
 }
 
+.candyxl-buddy-pill:hover {
+  border-color: var(--pkm-yellow, #FFCB05);
+}
+
 .candyxl-buddy-pill.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
-  border-color: transparent;
-  color: #ffffff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
 }
 
 .candyxl-excited-toggle {
@@ -590,12 +607,12 @@
   gap: 8px;
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--text-secondary, #e2e8f0);
+  color: var(--text-secondary, #F4F6FB);
   cursor: pointer;
 }
 
 .candyxl-excited-toggle input {
-  accent-color: var(--accent-color, #aa3bff);
+  accent-color: var(--pkm-blue, #2A75BB);
   width: 15px;
   height: 15px;
   cursor: pointer;
@@ -613,13 +630,13 @@
   font-weight: 900;
   line-height: 1.05;
   letter-spacing: -0.03em;
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .candyxl-estimate-unit {
   font-size: 1rem;
   font-weight: 800;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .candyxl-estimate-rate-pill {
@@ -627,9 +644,9 @@
   align-items: center;
   padding: 5px 12px;
   border-radius: 9999px;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #7dd3fc;
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  color: var(--accent-color, #4FC3F7);
   font-size: 0.78rem;
   font-weight: 750;
 }
@@ -638,7 +655,7 @@
   margin: 4px 0 0 0;
   font-size: 0.78rem;
   line-height: 1.45;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted, #A9BAD6);
 }
 
 .candyxl-ready-banner {
@@ -647,9 +664,9 @@
   gap: 10px;
   padding: 14px;
   border-radius: 12px;
-  background: rgba(16, 185, 129, 0.14);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #34d399;
+  background: var(--tint-green-bg, rgba(95, 214, 160, 0.22));
+  border: 1px solid var(--tint-green-border, rgba(95, 214, 160, 0.45));
+  color: #5FD6A0;
   font-size: 0.88rem;
   font-weight: 750;
 }
@@ -682,7 +699,7 @@
 }
 
 .candyxl-copy-accent {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
   flex-shrink: 0;
 }
 
@@ -690,13 +707,13 @@
   margin: 0;
   font-size: 0.98rem;
   font-weight: 800;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .candyxl-search-info p {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted, #A9BAD6);
 }
 
 .candyxl-search-code {
@@ -706,9 +723,9 @@
   overflow-x: auto;
   padding: 7px 12px;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(250, 204, 21, 0.35);
-  color: #fde047;
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
+  color: var(--pkm-yellow-bright, #FFE047);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.86rem;
   font-weight: 700;
@@ -720,30 +737,32 @@
   gap: 8px;
   padding: 10px 18px;
   border-radius: 9999px;
-  border: none;
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
-  color: #ffffff;
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  color: #FFFFFF;
   font-size: 0.84rem;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.35);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34);
 }
 
 .candyxl-copy-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(170, 59, 255, 0.45);
+  filter: brightness(1.06);
+  box-shadow: 0 6px 18px rgba(42, 117, 187, 0.44);
 }
 
 .candyxl-copy-btn.copied {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+  background: linear-gradient(135deg, #178A5E 0%, #126E4B 100%);
+  border-color: #5FD6A0;
+  box-shadow: 0 4px 14px rgba(23, 138, 94, 0.35);
 }
 
 .candyxl-tip-strip {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-color, #242836);
-  border-left: 3px solid var(--accent-color, #aa3bff);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
+  border-left: 3px solid var(--pkm-yellow, #FFCB05);
   border-radius: 12px;
   padding: 12px 16px;
   display: flex;
@@ -755,7 +774,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #d8b4fe;
+  color: var(--pkm-yellow, #FFCB05);
   font-size: 0.82rem;
 }
 
@@ -767,7 +786,7 @@
   gap: 4px;
   font-size: 0.8rem;
   line-height: 1.45;
-  color: var(--text-secondary, #e2e8f0);
+  color: var(--text-secondary, #F4F6FB);
 }
 
 /* Responsive */
@@ -786,17 +805,24 @@
   }
 }
 
-/* Full Light Mode Overrides */
-body.light-mode .candyxl-hero-header {
-  background: linear-gradient(135deg, #faf5ff 0%, #eef2ff 100%) !important;
-  border-color: rgba(126, 34, 206, 0.25) !important;
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06) !important;
+/* Full M2 Light Mode Overrides */
+body.light-mode .candyxl-hero-header,
+body.light-mode .candyxl-panel {
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF)) !important;
+  border-color: #CBD7EA !important;
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06)) !important;
 }
 
-body.light-mode .candyxl-badge-pill {
-  background: rgba(126, 34, 206, 0.1) !important;
-  border-color: rgba(126, 34, 206, 0.28) !important;
-  color: #6b21a8 !important;
+body.light-mode .candyxl-hero-header {
+  border-color: #2A75BB !important;
+}
+
+body.light-mode .candyxl-badge-pill,
+body.light-mode .candyxl-level-badge,
+body.light-mode .candyxl-estimate-rate-pill {
+  background: #DCF0FC !important;
+  border-color: #9AD3F5 !important;
+  color: #143B7A !important;
 }
 
 body.light-mode .candyxl-hero-header h2,
@@ -806,7 +832,7 @@ body.light-mode .candyxl-source-text strong,
 body.light-mode .candyxl-estimate-unit,
 body.light-mode .candyxl-variant-top,
 body.light-mode .candyxl-mega-pill-top {
-  color: #0f172a !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .candyxl-hero-header p,
@@ -819,122 +845,124 @@ body.light-mode .candyxl-stat-label,
 body.light-mode .candyxl-stat-sub,
 body.light-mode .candyxl-search-info p,
 body.light-mode .candyxl-estimate-footnote {
-  color: #475569 !important;
-}
-
-body.light-mode .candyxl-panel {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05) !important;
+  color: #4A5B78 !important;
 }
 
 body.light-mode .candyxl-control-card,
+body.light-mode .candyxl-tip-strip,
+body.light-mode .candyxl-estimate-card {
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
+  color: #1E2E4A !important;
+}
+
 body.light-mode .candyxl-variant-pill,
 body.light-mode .candyxl-mega-pill,
 body.light-mode .candyxl-source-btn,
 body.light-mode .candyxl-preset-chip,
-body.light-mode .candyxl-buddy-pill,
-body.light-mode .candyxl-tip-strip {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  color: #1e293b !important;
+body.light-mode .candyxl-buddy-pill {
+  background: #FFFFFF !important;
+  border-color: #CBD7EA !important;
+  color: #1E2E4A !important;
 }
 
 body.light-mode .candyxl-control-header label,
 body.light-mode .candyxl-excited-toggle,
 body.light-mode .candyxl-tip-list {
-  color: #1e293b !important;
+  color: #1E2E4A !important;
 }
 
 body.light-mode .candyxl-number-input {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.2) !important;
-  color: #0f172a !important;
+  background: #FFFFFF !important;
+  border-color: #CBD7EA !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .candyxl-progress-track {
-  background: rgba(15, 23, 42, 0.1) !important;
-}
-
-body.light-mode .candyxl-level-badge {
-  background: rgba(126, 34, 206, 0.12) !important;
-  border-color: rgba(126, 34, 206, 0.3) !important;
-  color: #6b21a8 !important;
+  background: #CBD7EA !important;
 }
 
 body.light-mode .candyxl-level-badge.target {
-  background: rgba(217, 119, 6, 0.12) !important;
-  border-color: rgba(217, 119, 6, 0.35) !important;
-  color: #b45309 !important;
+  background: #FEF3CC !important;
+  border-color: #EBD07A !important;
+  color: #9A6400 !important;
 }
 
 body.light-mode .candyxl-progress-chip {
-  color: #059669 !important;
+  color: #178A5E !important;
 }
 
 body.light-mode .candyxl-stat-card.accent-xl {
-  background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%) !important;
-  border-color: rgba(126, 34, 206, 0.25) !important;
+  background: #DCF0FC !important;
+  border-color: #9AD3F5 !important;
 }
 
 body.light-mode .candyxl-stat-card.accent-dust {
-  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
-  border-color: rgba(2, 132, 199, 0.25) !important;
+  background: #DAF4E8 !important;
+  border-color: #8CD9B8 !important;
 }
 
 body.light-mode .candyxl-stat-card.accent-conv {
-  background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%) !important;
-  border-color: rgba(202, 138, 4, 0.28) !important;
+  background: #FEF3CC !important;
+  border-color: #EBD07A !important;
 }
 
 body.light-mode .candyxl-stat-value.xl-val {
-  color: #7e22ce !important;
+  color: #143B7A !important;
 }
 
 body.light-mode .candyxl-stat-value.dust-val {
-  color: #0369a1 !important;
+  color: #116948 !important;
 }
 
-body.light-mode .candyxl-stat-value.conv-val {
-  color: #b45309 !important;
+body.light-mode .candyxl-stat-value.conv-val,
+body.light-mode .candyxl-estimate-figure {
+  color: #9A6400 !important;
 }
 
 body.light-mode .candyxl-mega-badge {
-  background: rgba(15, 23, 42, 0.08) !important;
-  color: #334155 !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
+  color: #1E2E4A !important;
 }
 
 body.light-mode .candyxl-variant-pill.active,
 body.light-mode .candyxl-mega-pill.active,
 body.light-mode .candyxl-preset-chip.active,
 body.light-mode .candyxl-buddy-pill.active {
-  background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%) !important;
-  border-color: transparent !important;
-  color: #ffffff !important;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%)) !important;
+  border: 2px solid var(--pkm-yellow, #FFCB05) !important;
+  color: #FFFFFF !important;
 }
 
 body.light-mode .candyxl-variant-pill.variant-lucky.active {
-  background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%)) !important;
+  border: 2px solid var(--pkm-blue, #2A75BB) !important;
+}
+
+body.light-mode .candyxl-variant-pill.variant-lucky.active .candyxl-variant-top,
+body.light-mode .candyxl-variant-pill.variant-lucky.active .candyxl-variant-note {
+  color: #0B254B !important;
 }
 
 body.light-mode .candyxl-variant-pill.variant-purified.active {
-  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
+  background: linear-gradient(135deg, #0284c7 0%, #2A75BB 100%) !important;
 }
 
 body.light-mode .candyxl-variant-pill.variant-shadow.active {
-  background: linear-gradient(135deg, #7e22ce 0%, #db2777 100%) !important;
+  background: linear-gradient(135deg, #3730a3 0%, #be185d 100%) !important;
 }
 
 body.light-mode .candyxl-mega-pill.mega-max.active {
-  background: linear-gradient(135deg, #9333ea 0%, #db2777 100%) !important;
+  background: linear-gradient(135deg, #1D56A3 0%, #C4354A 100%) !important;
 }
 
-body.light-mode .candyxl-variant-pill.active .candyxl-variant-top,
-body.light-mode .candyxl-variant-pill.active .candyxl-variant-note,
+body.light-mode .candyxl-variant-pill.active:not(.variant-lucky) .candyxl-variant-top,
+body.light-mode .candyxl-variant-pill.active:not(.variant-lucky) .candyxl-variant-note,
 body.light-mode .candyxl-mega-pill.active .candyxl-mega-pill-top,
 body.light-mode .candyxl-mega-pill.active .candyxl-mega-sub,
 body.light-mode .candyxl-mega-pill.active .candyxl-mega-badge {
-  color: #ffffff !important;
+  color: #FFFFFF !important;
 }
 
 body.light-mode .candyxl-mega-pill.active .candyxl-mega-badge {
@@ -942,46 +970,40 @@ body.light-mode .candyxl-mega-pill.active .candyxl-mega-badge {
 }
 
 body.light-mode .candyxl-source-btn.active {
-  background: rgba(147, 51, 234, 0.1) !important;
-  border-color: #9333ea !important;
+  background: #DCF0FC !important;
+  border: 2px solid #2A75BB !important;
 }
 
-body.light-mode .candyxl-estimate-card {
-  background: linear-gradient(150deg, #faf5ff 0%, #f8fafc 100%) !important;
-  border-color: rgba(126, 34, 206, 0.28) !important;
+body.light-mode .candyxl-source-icon {
+  background: #DCF0FC !important;
+  color: #1D56A3 !important;
 }
 
-body.light-mode .candyxl-estimate-eyebrow,
-body.light-mode .candyxl-tip-title {
-  color: #7e22ce !important;
+body.light-mode .candyxl-estimate-eyebrow {
+  color: #1D56A3 !important;
 }
 
-body.light-mode .candyxl-estimate-figure {
-  color: #b45309 !important;
-}
-
-body.light-mode .candyxl-estimate-rate-pill {
-  background: rgba(2, 132, 199, 0.1) !important;
-  border-color: rgba(2, 132, 199, 0.28) !important;
-  color: #0369a1 !important;
+body.light-mode .candyxl-tip-title,
+body.light-mode .candyxl-copy-accent {
+  color: #9A6400 !important;
 }
 
 body.light-mode .candyxl-buddy-controls {
-  border-bottom-color: rgba(15, 23, 42, 0.1) !important;
+  border-bottom-color: #CBD7EA !important;
 }
 
 body.light-mode .candyxl-ready-banner {
-  background: rgba(16, 185, 129, 0.12) !important;
-  border-color: rgba(5, 150, 105, 0.35) !important;
-  color: #047857 !important;
+  background: #DAF4E8 !important;
+  border-color: #8CD9B8 !important;
+  color: #116948 !important;
 }
 
 body.light-mode .candyxl-search-code {
-  background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.16) !important;
-  color: #0f172a !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
+  color: #0F1A2B !important;
 }
 
 body.light-mode .candyxl-tip-strip {
-  border-left-color: #9333ea !important;
+  border-left-color: #B77900 !important;
 }

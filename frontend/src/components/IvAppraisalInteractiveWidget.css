@@ -1,5 +1,5 @@
 /* ==========================================================================
-   IV APPRAISAL INTERACTIVE WIDGET STYLES
+   IV APPRAISAL INTERACTIVE WIDGET STYLES — L2 Dark + M2 Light + Pokémon Blue/Yellow
    ========================================================================== */
 
 .appraise-interactive-widget {
@@ -12,11 +12,11 @@
 
 /* 1. MAIN APPRAISAL CARD */
 .appraise-main-card {
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 20px;
   padding: 24px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -29,7 +29,7 @@
 }
 
 .header-icon-sparkle {
-  color: #c084fc;
+  color: var(--accent-color, #4FC3F7);
   min-width: 22px;
   margin-top: 3px;
 }
@@ -37,14 +37,14 @@
 .appraise-card-header h3 {
   font-size: 1.25rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0 0 4px 0;
   line-height: 1.3;
 }
 
 .header-desc {
   font-size: 0.86rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted, #A9BAD6);
   margin: 0;
   line-height: 1.45;
 }
@@ -57,9 +57,9 @@
 }
 
 .preset-btn {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
+  color: var(--text-secondary, #F4F6FB);
   padding: 6px 14px;
   border-radius: 100px;
   font-size: 0.78rem;
@@ -69,28 +69,24 @@
 }
 
 .preset-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--accent-color, #4FC3F7);
+  color: var(--text-primary, #FFFFFF);
 }
 
-.preset-btn.active {
-  background: rgba(56, 189, 248, 0.2);
-  border-color: #38bdf8;
-  color: #38bdf8;
+.preset-btn.active,
+.preset-btn.active-pvp {
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  box-shadow: 0 3px 12px rgba(20, 59, 122, 0.35);
 }
 
 .preset-btn.active-hundo {
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.2) 0%, rgba(202, 138, 4, 0.3) 100%);
-  border-color: #facc15;
-  color: #facc15;
-  box-shadow: 0 0 12px rgba(250, 204, 21, 0.3);
-}
-
-.preset-btn.active-pvp {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(14, 165, 233, 0.3) 100%);
-  border-color: #38bdf8;
-  color: #38bdf8;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
+  color: var(--pkm-blue-ink, #0B254B);
+  box-shadow: 0 3px 12px rgba(255, 203, 5, 0.3);
 }
 
 /* Appraisal Visual Deck */
@@ -98,10 +94,11 @@
   display: grid;
   grid-template-columns: 220px 1fr;
   gap: 20px;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 20px;
+  align-items: start;
 }
 
 @media (max-width: 720px) {
@@ -116,8 +113,8 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-card, #18253D);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 14px;
   padding: 16px;
   text-align: center;
@@ -131,18 +128,18 @@
 }
 
 .appraise-star {
-  color: rgba(255, 255, 255, 0.15);
+  color: var(--border-color, #2F456B);
   transition: all 0.2s ease;
 }
 
 .appraise-star.star-lit {
-  color: #facc15;
-  text-shadow: 0 0 10px rgba(250, 204, 21, 0.6);
+  color: var(--pkm-yellow, #FFCB05);
+  text-shadow: 0 0 10px rgba(255, 203, 5, 0.55);
 }
 
 .appraise-star.star-hundo {
   color: #f43f5e;
-  text-shadow: 0 0 12px rgba(244, 63, 94, 0.8);
+  text-shadow: 0 0 12px rgba(244, 63, 94, 0.75);
 }
 
 .star-badge-pill {
@@ -164,13 +161,13 @@
   font-family: ui-monospace, SFMono-Regular, monospace;
   font-size: 2.2rem;
   font-weight: 900;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   letter-spacing: 0.02em;
 }
 
 .points-ratio {
   font-size: 0.76rem;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
   font-weight: 700;
 }
 
@@ -197,14 +194,14 @@
 .bar-title {
   font-size: 0.84rem;
   font-weight: 800;
-  color: #cbd5e1;
+  color: var(--text-secondary, #F4F6FB);
 }
 
 .bar-val-badge {
   font-family: ui-monospace, monospace;
   font-size: 0.82rem;
   font-weight: 850;
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .gauge-slider-wrap {
@@ -216,7 +213,7 @@
 
 .iv-range-slider {
   width: 100%;
-  accent-color: #facc15;
+  accent-color: var(--pkm-blue, #2A75BB);
   cursor: pointer;
   z-index: 2;
   margin: 0;
@@ -226,22 +223,22 @@
   position: relative;
   width: 100%;
   height: 12px;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-card, #18253D);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 6px;
   overflow: hidden;
 }
 
 .gauge-fill {
   height: 100%;
-  background: linear-gradient(90deg, #f97316 0%, #eab308 100%);
+  background: linear-gradient(90deg, #f97316 0%, #FFCB05 100%);
   border-radius: 6px;
   transition: width 0.1s ease;
 }
 
 .gauge-fill.max-pink {
   background: linear-gradient(90deg, #f43f5e 0%, #ec4899 100%) !important;
-  box-shadow: 0 0 10px rgba(244, 63, 94, 0.6);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.55);
 }
 
 .segment-mark {
@@ -249,7 +246,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .mark-5 { left: 33.33%; }
@@ -260,6 +257,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
+  align-items: start;
 }
 
 @media (max-width: 680px) {
@@ -269,8 +267,8 @@
 }
 
 .verdict-card {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 12px 14px;
   display: flex;
@@ -279,13 +277,13 @@
 }
 
 .verdict-highlight-gold {
-  background: rgba(250, 204, 21, 0.08);
-  border-color: rgba(250, 204, 21, 0.35);
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.1));
+  border-color: var(--tint-yellow-border, rgba(255, 203, 5, 0.4));
 }
 
 .verdict-highlight-cyan {
-  background: rgba(56, 189, 248, 0.08);
-  border-color: rgba(56, 189, 248, 0.35);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.16));
+  border-color: var(--tint-blue-border, rgba(79, 195, 247, 0.4));
 }
 
 .verdict-header {
@@ -294,31 +292,31 @@
   gap: 6px;
   font-size: 0.8rem;
   font-weight: 850;
-  color: #cbd5e1;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .verdict-card p {
   font-size: 0.8rem;
   line-height: 1.4;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
   margin: 0;
 }
 
 .verdict-good {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .verdict-good-cyan {
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
 }
 
 /* 2. PVP MATH EXPLAINER CARD */
 .pvp-math-explainer-card {
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 20px;
   padding: 24px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -331,13 +329,13 @@
 }
 
 .math-icon {
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
 }
 
 .math-explainer-header h3 {
   font-size: 1.15rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
 }
 
@@ -345,6 +343,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
+  align-items: start;
 }
 
 @media (max-width: 720px) {
@@ -357,8 +356,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 14px;
 }
@@ -366,8 +365,9 @@
 .step-badge {
   width: 26px;
   height: 26px;
-  background: #0284c7;
-  color: #ffffff;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
   border-radius: 50%;
   font-size: 0.8rem;
   font-weight: 900;
@@ -378,25 +378,26 @@
 
 .math-step-item strong {
   font-size: 0.88rem;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .math-step-item p {
   font-size: 0.78rem;
   line-height: 1.4;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
   margin: 0;
 }
 
 /* 3. ESSENTIAL SEARCH FILTERS */
 .appraise-filters-box {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .filters-title {
@@ -405,7 +406,7 @@
   gap: 8px;
   font-size: 0.84rem;
   font-weight: 800;
-  color: #cbd5e1;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .filters-grid {
@@ -415,8 +416,8 @@
 }
 
 .filter-item {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 10px;
   padding: 10px 12px;
   display: flex;
@@ -435,13 +436,13 @@
 .filter-name {
   font-size: 0.72rem;
   font-weight: 750;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .filter-item code {
   font-family: ui-monospace, monospace;
   font-size: 0.82rem;
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
   font-weight: 750;
 }
 
@@ -449,11 +450,11 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
-  padding: 4px 8px;
-  border-radius: 6px;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  padding: 5px 10px;
+  border-radius: 8px;
   font-size: 0.72rem;
   font-weight: 750;
   cursor: pointer;
@@ -462,62 +463,124 @@
 }
 
 .filter-copy-btn:hover {
-  background: rgba(56, 189, 248, 0.3);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(20, 59, 122, 0.35);
 }
 
 .filter-copy-btn.copied {
-  background: rgba(34, 197, 94, 0.2);
+  background: var(--tint-green-bg, rgba(34, 197, 94, 0.2));
   border-color: #22c55e;
   color: #4ade80;
 }
 
 /* ==========================================================================
-   LIGHT MODE OVERRIDES
+   M2 LIGHT MODE OVERRIDES
    ========================================================================== */
 
 body.light-mode .appraise-main-card,
-body.light-mode .pvp-math-explainer-card {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
+body.light-mode .pvp-math-explainer-card,
+body.light-mode .appraise-filters-box {
+  background: #FFFFFF !important;
+  border-color: #CBD7EA !important;
+  box-shadow: 0 8px 24px rgba(15, 26, 43, 0.06) !important;
+}
+
+body.light-mode .header-icon-sparkle,
+body.light-mode .math-icon,
+body.light-mode .verdict-good-cyan,
+body.light-mode .filter-item code {
+  color: #1D56A3;
 }
 
 body.light-mode .appraise-card-header h3,
 body.light-mode .math-explainer-header h3,
 body.light-mode .percent-number,
-body.light-mode .math-step-item strong {
-  color: #0f172a;
+body.light-mode .math-step-item strong,
+body.light-mode .verdict-header,
+body.light-mode .filters-title {
+  color: #0F1A2B;
+}
+
+body.light-mode .header-desc,
+body.light-mode .points-ratio,
+body.light-mode .filter-name,
+body.light-mode .math-step-item p,
+body.light-mode .verdict-card p {
+  color: #4A5B78;
 }
 
 body.light-mode .appraisal-visual-deck,
 body.light-mode .verdict-card,
 body.light-mode .math-step-item,
-body.light-mode .appraise-filters-box {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.08);
+body.light-mode .filter-item {
+  background: #F5F9FF;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .verdict-highlight-gold {
+  background: #FFFBEB;
+  border-color: #E5B800;
+}
+
+body.light-mode .verdict-highlight-cyan {
+  background: #E9F2FD;
+  border-color: #2A75BB;
 }
 
 body.light-mode .appraisal-stamp-col {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.08);
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .appraise-star {
+  color: #CBD7EA;
 }
 
 body.light-mode .gauge-segments {
-  background: #e2e8f0;
+  background: #EEF3FA;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .segment-mark {
+  background: rgba(15, 26, 43, 0.2);
 }
 
 body.light-mode .bar-title {
-  color: #1e293b;
+  color: #1E2E4A;
 }
 
-body.light-mode .preset-btn,
-body.light-mode .filter-item {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.1);
-  color: #1e293b;
+body.light-mode .bar-val-badge,
+body.light-mode .verdict-good {
+  color: #B77900;
 }
 
-body.light-mode .math-step-item p,
-body.light-mode .verdict-card p {
-  color: #475569;
+body.light-mode .preset-btn {
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #1E2E4A;
+}
+
+body.light-mode .preset-btn:hover {
+  background: #E9F2FD;
+  border-color: #2A75BB;
+  color: #0F1A2B;
+}
+
+body.light-mode .preset-btn.active,
+body.light-mode .preset-btn.active-pvp {
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border-color: #FFCB05;
+  color: #FFFFFF;
+}
+
+body.light-mode .preset-btn.active-hundo {
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border-color: #2A75BB;
+  color: #0B254B;
+}
+
+body.light-mode .filter-copy-btn.copied {
+  background: #DCFCE7;
+  border-color: #16A34A;
+  color: #15803D;
 }

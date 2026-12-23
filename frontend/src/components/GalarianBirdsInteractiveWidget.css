@@ -1,12 +1,12 @@
-/* Galarian Birds Interactive Widget Styles */
+/* Galarian Birds Interactive Widget Styles — L2 Dark + M2 Light + Pokémon Blue/Yellow */
 
 .galarian-interactive-showroom {
-  background: linear-gradient(135deg, rgba(23, 25, 33, 0.95) 0%, rgba(15, 16, 22, 0.98) 100%);
-  border: 1px solid rgba(170, 59, 255, 0.3);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 20px;
   padding: 24px 22px;
   margin-bottom: 28px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   position: relative;
   overflow: hidden;
 }
@@ -21,8 +21,9 @@
   transition: all 0.5s ease;
 }
 
+/* Subtle bird-specific semantic aura */
 .galarian-ambient-glow.is-articuno {
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.18) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(79, 195, 247, 0.18) 0%, transparent 70%);
 }
 
 .galarian-ambient-glow.is-zapdos {
@@ -30,11 +31,11 @@
 }
 
 .galarian-ambient-glow.is-moltres {
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.18) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 122, 133, 0.18) 0%, transparent 70%);
 }
 
 .galarian-ambient-glow.is-shiny {
-  background: radial-gradient(circle, rgba(250, 204, 21, 0.15) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 203, 5, 0.16) 0%, transparent 70%);
 }
 
 .galarian-header-deck {
@@ -44,6 +45,8 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
 }
 
 .galarian-bird-tabs {
@@ -57,22 +60,29 @@
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 0.86rem;
-  font-weight: 750;
+  font-weight: 700;
   cursor: pointer;
-  border: 1px solid var(--border-color);
-  background-color: var(--bg-card);
-  color: var(--text-secondary);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background-color: var(--surface-control, #1A2942);
+  color: var(--text-secondary, #F4F6FB);
   box-shadow: none;
-  transition: all 0.2s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.galarian-bird-tab-btn:hover {
+  background-color: var(--surface-control-hover, #223556);
+  border-color: var(--pkm-yellow, #FFCB05);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .galarian-bird-tab-btn.is-active {
-  border: 1px solid var(--accent-color);
-  background-color: rgba(170, 59, 255, 0.25);
-  color: #ffffff;
-  box-shadow: 0 0 14px rgba(170, 59, 255, 0.3);
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  color: #FFFFFF;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34);
 }
 
 .galarian-shiny-toggle-btn {
@@ -84,18 +94,23 @@
   font-size: 0.84rem;
   font-weight: 800;
   cursor: pointer;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-muted);
+  border: 1.5px solid var(--border-color, #2F456B);
+  background: var(--surface-control, #1A2942);
+  color: var(--text-secondary, #F4F6FB);
   box-shadow: none;
-  transition: all 0.25s ease;
+  transition: all 0.2s ease;
+}
+
+.galarian-shiny-toggle-btn:hover {
+  border-color: var(--pkm-yellow, #FFCB05);
+  background: var(--surface-control-hover, #223556);
 }
 
 .galarian-shiny-toggle-btn.is-shiny {
-  border: 1px solid #facc15;
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.25) 0%, rgba(217, 119, 6, 0.35) 100%);
-  color: #fef08a;
-  box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  color: var(--pkm-blue-ink, #0B254B);
+  box-shadow: 0 4px 14px rgba(255, 203, 5, 0.32);
 }
 
 .galarian-main-grid {
@@ -103,19 +118,21 @@
   grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
   gap: 24px;
   align-items: start;
+  position: relative;
+  z-index: 1;
 }
 
 .galarian-artwork-card {
-  background-color: rgba(23, 27, 44, 0.7);
-  border: 1px solid var(--border-color);
+  background: var(--bg-card, #18253D);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 20px;
   text-align: center;
-  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
 }
 
 .galarian-artwork-card.is-shiny {
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-color: var(--pkm-yellow, #FFCB05);
 }
 
 .galarian-artwork-stage {
@@ -129,37 +146,38 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 0 16px rgba(170, 59, 255, 0.35));
-  transition: all 0.35s ease;
+  filter: drop-shadow(0 6px 18px rgba(42, 117, 187, 0.42));
+  transition: transform 0.35s ease, filter 0.35s ease;
 }
 
 .galarian-artwork-img.is-shiny {
-  filter: drop-shadow(0 0 20px rgba(250, 204, 21, 0.5));
+  filter: drop-shadow(0 6px 20px rgba(255, 203, 5, 0.5));
 }
 
 .galarian-shiny-badge {
   position: absolute;
   top: 4px;
   right: 4px;
-  background-color: rgba(245, 158, 11, 0.95);
-  color: #000000;
-  padding: 3px 8px;
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
+  color: var(--pkm-blue-ink, #0B254B);
+  padding: 3px 9px;
   border-radius: 8px;
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.5px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .galarian-bird-title {
   font-size: 1.28rem;
   font-weight: 850;
   margin: 0 0 6px 0;
-  color: var(--text-primary);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .galarian-bird-title.is-shiny {
-  color: #fef08a;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .galarian-types-row {
@@ -174,21 +192,21 @@
   font-weight: 750;
   padding: 3px 10px;
   border-radius: 6px;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
+  background-color: var(--tint-blue-bg, rgba(42, 117, 187, 0.22));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.45));
+  color: var(--text-primary, #FFFFFF);
 }
 
 .galarian-bird-lore {
   font-size: 0.84rem;
-  color: var(--text-secondary);
+  color: var(--text-secondary, #F4F6FB);
   line-height: 1.5;
   margin: 0 0 14px 0;
   font-style: italic;
 }
 
 .galarian-bird-lore.is-shiny {
-  color: #fef08a;
+  color: var(--pkm-yellow-bright, #FFE047);
 }
 
 .galarian-specs-grid {
@@ -197,39 +215,39 @@
   gap: 8px;
   text-align: left;
   font-size: 0.78rem;
-  background-color: rgba(0, 0, 0, 0.25);
+  background-color: var(--surface-recessed, #0F1A2B);
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color, #2F456B);
 }
 
 .galarian-spec-label {
-  color: var(--text-muted);
+  color: var(--text-muted, #A9BAD6);
   display: block;
 }
 
 .galarian-spec-value-hundo {
-  color: var(--gold-hundo);
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .galarian-spec-value-distance {
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
 }
 
 .galarian-spec-value-l30 {
-  color: #4ade80;
+  color: #5FD6A0;
 }
 
 .galarian-spec-value-l35 {
-  color: #f59e0b;
+  color: #FFCB05;
 }
 
 .galarian-analyzer-card {
-  background-color: rgba(23, 27, 44, 0.7);
-  border: 1px solid var(--border-color);
+  background: var(--bg-card, #18253D);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 20px;
-  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
 }
 
 .galarian-analyzer-header {
@@ -243,13 +261,13 @@
   margin: 0;
   font-size: 1.08rem;
   font-weight: 800;
-  color: var(--text-primary);
+  color: var(--text-primary, #FFFFFF);
 }
 
 .galarian-analyzer-desc {
   margin: 0 0 14px 0;
   font-size: 0.84rem;
-  color: var(--text-secondary);
+  color: var(--text-secondary, #F4F6FB);
   line-height: 1.5;
 }
 
@@ -258,6 +276,7 @@
   gap: 10px;
   align-items: center;
   margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
 .galarian-cp-input-wrap {
@@ -268,22 +287,29 @@
 .galarian-cp-input {
   width: 100%;
   box-sizing: border-box;
-  padding: 10px 14px;
-  background-color: var(--bg-body);
-  border: 1px solid var(--border-color);
+  padding: 10px 42px 10px 14px;
+  background-color: var(--surface-recessed, #0F1A2B);
+  border: 1.5px solid var(--border-color, #2F456B);
   border-radius: 10px;
-  color: var(--text-primary);
+  color: var(--text-primary, #FFFFFF);
   font-size: 1.05rem;
   font-weight: 800;
   outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.galarian-cp-input:focus {
+  border-color: var(--focus-ring, #FFCB05);
+  box-shadow: 0 0 0 3px rgba(42, 117, 187, 0.28);
 }
 
 .galarian-cp-unit {
   position: absolute;
   right: 12px;
-  top: 12px;
+  top: 50%;
+  transform: translateY(-50%);
   font-size: 0.8rem;
-  color: var(--text-muted);
+  color: var(--text-muted, #A9BAD6);
   font-weight: 700;
 }
 
@@ -291,15 +317,16 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary, #F4F6FB);
   cursor: pointer;
   user-select: none;
 }
 
 .galarian-wb-checkbox {
   cursor: pointer;
-  accent-color: var(--accent-color);
+  accent-color: var(--pkm-blue, #2A75BB);
 }
 
 .galarian-preset-row {
@@ -310,36 +337,43 @@
 }
 
 .galarian-preset-btn {
-  padding: 4px 8px;
-  font-size: 0.74rem;
-  border-radius: 6px;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-color);
-  color: var(--text-muted);
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 8px;
+  background-color: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
+  color: var(--text-secondary, #F4F6FB);
   cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.galarian-preset-btn:hover {
+  border-color: var(--pkm-yellow, #FFCB05);
+  background-color: var(--surface-control-hover, #223556);
 }
 
 .galarian-preset-btn.is-l30 {
-  background-color: rgba(34, 197, 94, 0.15);
-  border: 1px solid rgba(34, 197, 94, 0.4);
-  color: #4ade80;
+  background-color: var(--tint-green-bg, rgba(95, 214, 160, 0.22));
+  border: 1px solid var(--tint-green-border, rgba(95, 214, 160, 0.45));
+  color: #5FD6A0;
 }
 
 .galarian-preset-btn.is-l35 {
-  background-color: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #fbbf24;
+  background-color: var(--tint-yellow-bg, rgba(255, 203, 5, 0.20));
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.48));
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .galarian-result-box {
-  background-color: rgba(10, 12, 18, 0.65);
-  border: 1px solid var(--border-color);
+  background-color: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 14px;
 }
 
 .galarian-result-box.is-hundo {
-  border: 1px solid #facc15;
+  border: 2px solid var(--pkm-yellow, #FFCB05);
 }
 
 .galarian-alert-banner {
@@ -352,24 +386,24 @@
 }
 
 .galarian-alert-banner.is-shiny {
-  color: #fef08a;
+  color: var(--pkm-yellow-bright, #FFE047);
 }
 
 .galarian-alert-banner.is-hundo {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
   font-weight: 850;
 }
 
 .galarian-alert-banner.is-level1 {
-  color: #4ade80;
+  color: #5FD6A0;
 }
 
 .galarian-alert-banner.is-gl {
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
 }
 
 .galarian-alert-banner.is-standard {
-  color: var(--text-secondary);
+  color: var(--text-secondary, #F4F6FB);
   font-weight: 700;
 }
 
@@ -382,48 +416,56 @@
 }
 
 .galarian-metric-tile {
-  background-color: rgba(255, 255, 255, 0.04);
-  padding: 8px 4px;
+  background-color: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
+  padding: 8px 6px;
   border-radius: 8px;
 }
 
 .galarian-metric-label {
   font-size: 0.72rem;
-  color: var(--text-muted);
+  color: var(--text-muted, #A9BAD6);
   display: block;
 }
 
 .galarian-metric-value {
   font-size: 0.95rem;
-  color: var(--text-primary);
+  font-weight: 800;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .galarian-metric-value.is-high-iv {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .galarian-metric-value.is-level {
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
 }
 
 .galarian-metric-value.is-odds {
-  color: #4ade80;
+  color: #5FD6A0;
 }
 
 .galarian-combos-toggle-btn {
   width: 100%;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background-color: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  font-size: 0.76rem;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background-color: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
+  color: var(--text-primary, #FFFFFF);
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.galarian-combos-toggle-btn:hover {
+  background-color: var(--surface-control-hover, #223556);
+  border-color: var(--pkm-yellow, #FFCB05);
 }
 
 .galarian-combos-list {
@@ -431,8 +473,9 @@
   overflow-y: auto;
   margin-top: 8px;
   padding: 6px;
-  background-color: var(--bg-body);
-  border-radius: 6px;
+  background-color: var(--bg-card, #18253D);
+  border: 1px solid var(--border-color, #2F456B);
+  border-radius: 8px;
   font-size: 0.74rem;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -440,33 +483,322 @@
 }
 
 .galarian-combo-item {
-  padding: 3px 6px;
-  border-radius: 4px;
-  background-color: rgba(255, 255, 255, 0.04);
-  border: none;
-  color: var(--text-secondary);
+  padding: 4px 6px;
+  border-radius: 5px;
+  background-color: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
+  color: var(--text-secondary, #F4F6FB);
 }
 
 .galarian-combo-item.is-hundo {
-  background-color: rgba(250, 204, 21, 0.2);
-  border: 1px solid #facc15;
-  color: #facc15;
+  background-color: var(--tint-yellow-bg, rgba(255, 203, 5, 0.20));
+  border: 1px solid var(--pkm-yellow, #FFCB05);
+  color: var(--pkm-yellow, #FFCB05);
+  font-weight: 700;
 }
 
 .galarian-combos-more {
-  color: var(--text-muted);
+  color: var(--text-muted, #A9BAD6);
   padding: 3px 6px;
   grid-column: 1 / -1;
 }
 
 .galarian-invalid-box {
-  background-color: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background-color: var(--tint-coral-bg, rgba(255, 122, 133, 0.22));
+  border: 1px solid var(--tint-coral-border, rgba(255, 122, 133, 0.45));
   border-radius: 10px;
   padding: 12px;
-  font-size: 0.8rem;
-  color: #fca5a5;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #FFCDD2;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* ==========================================================================
+   M2 LIGHT MODE OVERRIDES (Ranní obloha — WCAG AA+ contrast)
+   ========================================================================== */
+
+body.light-mode .galarian-interactive-showroom,
+html.light-mode .galarian-interactive-showroom,
+[data-theme="light"] .galarian-interactive-showroom {
+  background: var(--surface-card, linear-gradient(160deg, #FFFFFF, #F5F9FF));
+  border-color: var(--border-color, #CBD7EA);
+  box-shadow: var(--surface-shadow, 0 8px 24px rgba(15, 26, 43, 0.06));
+}
+
+body.light-mode .galarian-ambient-glow.is-articuno,
+html.light-mode .galarian-ambient-glow.is-articuno,
+[data-theme="light"] .galarian-ambient-glow.is-articuno {
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.11) 0%, transparent 70%);
+}
+
+body.light-mode .galarian-ambient-glow.is-zapdos,
+html.light-mode .galarian-ambient-glow.is-zapdos,
+[data-theme="light"] .galarian-ambient-glow.is-zapdos {
+  background: radial-gradient(circle, rgba(234, 88, 12, 0.10) 0%, transparent 70%);
+}
+
+body.light-mode .galarian-ambient-glow.is-moltres,
+html.light-mode .galarian-ambient-glow.is-moltres,
+[data-theme="light"] .galarian-ambient-glow.is-moltres {
+  background: radial-gradient(circle, rgba(196, 53, 74, 0.10) 0%, transparent 70%);
+}
+
+body.light-mode .galarian-ambient-glow.is-shiny,
+html.light-mode .galarian-ambient-glow.is-shiny,
+[data-theme="light"] .galarian-ambient-glow.is-shiny {
+  background: radial-gradient(circle, rgba(255, 203, 5, 0.14) 0%, transparent 70%);
+}
+
+body.light-mode .galarian-bird-tab-btn,
+html.light-mode .galarian-bird-tab-btn,
+[data-theme="light"] .galarian-bird-tab-btn {
+  background-color: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #0F1A2B;
+}
+
+body.light-mode .galarian-bird-tab-btn:hover,
+html.light-mode .galarian-bird-tab-btn:hover,
+[data-theme="light"] .galarian-bird-tab-btn:hover {
+  background-color: #E9F2FD;
+  border-color: #2A75BB;
+  color: #143B7A;
+}
+
+body.light-mode .galarian-bird-tab-btn.is-active,
+html.light-mode .galarian-bird-tab-btn.is-active,
+[data-theme="light"] .galarian-bird-tab-btn.is-active {
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 2px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+}
+
+body.light-mode .galarian-shiny-toggle-btn,
+html.light-mode .galarian-shiny-toggle-btn,
+[data-theme="light"] .galarian-shiny-toggle-btn {
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #1E2E4A;
+}
+
+body.light-mode .galarian-shiny-toggle-btn:hover,
+html.light-mode .galarian-shiny-toggle-btn:hover,
+[data-theme="light"] .galarian-shiny-toggle-btn:hover {
+  background: #E9F2FD;
+  border-color: #2A75BB;
+}
+
+body.light-mode .galarian-shiny-toggle-btn.is-shiny,
+html.light-mode .galarian-shiny-toggle-btn.is-shiny,
+[data-theme="light"] .galarian-shiny-toggle-btn.is-shiny {
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
+  color: #0B254B;
+}
+
+body.light-mode .galarian-artwork-card,
+body.light-mode .galarian-analyzer-card,
+html.light-mode .galarian-artwork-card,
+html.light-mode .galarian-analyzer-card,
+[data-theme="light"] .galarian-artwork-card,
+[data-theme="light"] .galarian-analyzer-card {
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  box-shadow: 0 4px 14px rgba(15, 26, 43, 0.05);
+}
+
+body.light-mode .galarian-artwork-card.is-shiny,
+html.light-mode .galarian-artwork-card.is-shiny,
+[data-theme="light"] .galarian-artwork-card.is-shiny {
+  border-color: #EBD07A;
+}
+
+body.light-mode .galarian-bird-title,
+body.light-mode .galarian-analyzer-title,
+html.light-mode .galarian-bird-title,
+html.light-mode .galarian-analyzer-title,
+[data-theme="light"] .galarian-bird-title,
+[data-theme="light"] .galarian-analyzer-title {
+  color: #0F1A2B;
+}
+
+body.light-mode .galarian-bird-title.is-shiny,
+body.light-mode .galarian-bird-lore.is-shiny,
+html.light-mode .galarian-bird-title.is-shiny,
+html.light-mode .galarian-bird-lore.is-shiny,
+[data-theme="light"] .galarian-bird-title.is-shiny,
+[data-theme="light"] .galarian-bird-lore.is-shiny {
+  color: #9A6400;
+}
+
+body.light-mode .galarian-type-pill,
+html.light-mode .galarian-type-pill,
+[data-theme="light"] .galarian-type-pill {
+  background-color: #DCF0FC;
+  border-color: #9AD3F5;
+  color: #143B7A;
+}
+
+body.light-mode .galarian-bird-lore,
+body.light-mode .galarian-analyzer-desc,
+body.light-mode .galarian-wb-label,
+html.light-mode .galarian-bird-lore,
+html.light-mode .galarian-analyzer-desc,
+html.light-mode .galarian-wb-label,
+[data-theme="light"] .galarian-bird-lore,
+[data-theme="light"] .galarian-analyzer-desc,
+[data-theme="light"] .galarian-wb-label {
+  color: #1E2E4A;
+}
+
+body.light-mode .galarian-specs-grid,
+body.light-mode .galarian-result-box,
+html.light-mode .galarian-specs-grid,
+html.light-mode .galarian-result-box,
+[data-theme="light"] .galarian-specs-grid,
+[data-theme="light"] .galarian-result-box {
+  background-color: #EEF3FA;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .galarian-result-box.is-hundo,
+html.light-mode .galarian-result-box.is-hundo,
+[data-theme="light"] .galarian-result-box.is-hundo {
+  border-color: #B77900;
+}
+
+body.light-mode .galarian-spec-label,
+body.light-mode .galarian-metric-label,
+body.light-mode .galarian-cp-unit,
+body.light-mode .galarian-combos-more,
+html.light-mode .galarian-spec-label,
+html.light-mode .galarian-metric-label,
+html.light-mode .galarian-cp-unit,
+html.light-mode .galarian-combos-more,
+[data-theme="light"] .galarian-spec-label,
+[data-theme="light"] .galarian-metric-label,
+[data-theme="light"] .galarian-cp-unit,
+[data-theme="light"] .galarian-combos-more {
+  color: #4A5B78;
+}
+
+body.light-mode .galarian-spec-value-hundo,
+body.light-mode .galarian-spec-value-l35,
+body.light-mode .galarian-metric-value.is-high-iv,
+body.light-mode .galarian-alert-banner.is-shiny,
+body.light-mode .galarian-alert-banner.is-hundo,
+html.light-mode .galarian-spec-value-hundo,
+html.light-mode .galarian-spec-value-l35,
+html.light-mode .galarian-metric-value.is-high-iv,
+html.light-mode .galarian-alert-banner.is-shiny,
+html.light-mode .galarian-alert-banner.is-hundo,
+[data-theme="light"] .galarian-spec-value-hundo,
+[data-theme="light"] .galarian-spec-value-l35,
+[data-theme="light"] .galarian-metric-value.is-high-iv,
+[data-theme="light"] .galarian-alert-banner.is-shiny,
+[data-theme="light"] .galarian-alert-banner.is-hundo {
+  color: #9A6400;
+}
+
+body.light-mode .galarian-spec-value-distance,
+body.light-mode .galarian-metric-value.is-level,
+body.light-mode .galarian-alert-banner.is-gl,
+html.light-mode .galarian-spec-value-distance,
+html.light-mode .galarian-metric-value.is-level,
+html.light-mode .galarian-alert-banner.is-gl,
+[data-theme="light"] .galarian-spec-value-distance,
+[data-theme="light"] .galarian-metric-value.is-level,
+[data-theme="light"] .galarian-alert-banner.is-gl {
+  color: #1D56A3;
+}
+
+body.light-mode .galarian-spec-value-l30,
+body.light-mode .galarian-metric-value.is-odds,
+body.light-mode .galarian-alert-banner.is-level1,
+html.light-mode .galarian-spec-value-l30,
+html.light-mode .galarian-metric-value.is-odds,
+html.light-mode .galarian-alert-banner.is-level1,
+[data-theme="light"] .galarian-spec-value-l30,
+[data-theme="light"] .galarian-metric-value.is-odds,
+[data-theme="light"] .galarian-alert-banner.is-level1 {
+  color: #178A5E;
+}
+
+body.light-mode .galarian-cp-input,
+body.light-mode .galarian-metric-tile,
+body.light-mode .galarian-combos-toggle-btn,
+body.light-mode .galarian-combos-list,
+html.light-mode .galarian-cp-input,
+html.light-mode .galarian-metric-tile,
+html.light-mode .galarian-combos-toggle-btn,
+html.light-mode .galarian-combos-list,
+[data-theme="light"] .galarian-cp-input,
+[data-theme="light"] .galarian-metric-tile,
+[data-theme="light"] .galarian-combos-toggle-btn,
+[data-theme="light"] .galarian-combos-list {
+  background-color: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #0F1A2B;
+}
+
+body.light-mode .galarian-preset-btn,
+html.light-mode .galarian-preset-btn,
+[data-theme="light"] .galarian-preset-btn {
+  background-color: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #1E2E4A;
+}
+
+body.light-mode .galarian-preset-btn:hover,
+body.light-mode .galarian-combos-toggle-btn:hover,
+html.light-mode .galarian-preset-btn:hover,
+html.light-mode .galarian-combos-toggle-btn:hover,
+[data-theme="light"] .galarian-preset-btn:hover,
+[data-theme="light"] .galarian-combos-toggle-btn:hover {
+  background-color: #E9F2FD;
+  border-color: #2A75BB;
+  color: #143B7A;
+}
+
+body.light-mode .galarian-preset-btn.is-l30,
+html.light-mode .galarian-preset-btn.is-l30,
+[data-theme="light"] .galarian-preset-btn.is-l30 {
+  background-color: #DAF4E8;
+  border-color: #8CD9B8;
+  color: #116948;
+}
+
+body.light-mode .galarian-preset-btn.is-l35,
+html.light-mode .galarian-preset-btn.is-l35,
+[data-theme="light"] .galarian-preset-btn.is-l35 {
+  background-color: #FEF3CC;
+  border-color: #EBD07A;
+  color: #9A6400;
+}
+
+body.light-mode .galarian-combo-item,
+html.light-mode .galarian-combo-item,
+[data-theme="light"] .galarian-combo-item {
+  background-color: #F5F9FF;
+  border-color: #CBD7EA;
+  color: #1E2E4A;
+}
+
+body.light-mode .galarian-combo-item.is-hundo,
+html.light-mode .galarian-combo-item.is-hundo,
+[data-theme="light"] .galarian-combo-item.is-hundo {
+  background-color: #FEF3CC;
+  border-color: #EBD07A;
+  color: #9A6400;
+}
+
+body.light-mode .galarian-invalid-box,
+html.light-mode .galarian-invalid-box,
+[data-theme="light"] .galarian-invalid-box {
+  background-color: #FCE1E5;
+  border-color: #F0A3AE;
+  color: #9F1D32;
 }

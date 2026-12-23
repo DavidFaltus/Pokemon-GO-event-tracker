@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Summer Straw Sun Hat -->
+  <ellipse cx="32" cy="44" rx="26" ry="9" fill="#fde047" stroke="#0b1020" stroke-width="3"/>
+  <path d="M16 42 C17 24 23 16 32 16 C41 16 47 24 48 42 Z" fill="#facc15" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M16 36 C22 39 42 39 48 36 L48 42 C42 45 22 45 16 42 Z" fill="#ef4444" stroke="#0b1020" stroke-width="2.5"/>
+  <path d="M22 25 C28 24 36 24 42 25" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/>
+  <path d="M19 31 C27 30 37 30 45 31" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/>
+</svg>

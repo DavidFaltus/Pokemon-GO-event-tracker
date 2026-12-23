@@ -249,7 +249,7 @@ export const MegaDynamaxInteractiveWidget: React.FC<MegaDynamaxInteractiveWidget
           {/* Level Progression Card */}
           <div className="mega-card-panel">
             <div className="panel-title-bar">
-              <TrendingUp size={20} color="#aa3bff" />
+              <TrendingUp size={20} color="var(--accent-color, #4FC3F7)" />
               <h3>{lang === 'cs' ? 'Kalkulačka Mega Úrovní & Candy XL Bonusů' : lang === 'ja' ? 'メガレベル別ボーナス＆アメXL計算機' : lang === 'ru' ? 'Калькулятор Mega Level и Candy XL бонусов' : 'Mega Level Progression & Candy XL Calculator'}</h3>
             </div>
 
@@ -484,7 +484,7 @@ export const MegaDynamaxInteractiveWidget: React.FC<MegaDynamaxInteractiveWidget
           {/* Max Moves Breakdown */}
           <div className="mega-card-panel">
             <div className="panel-title-bar">
-              <Layers size={20} color="#aa3bff" />
+              <Layers size={20} color="var(--accent-color, #4FC3F7)" />
               <h3>{lang === 'cs' ? '3 Klíčové Max Moves a Náklady na vylepšení' : lang === 'ja' ? '3つのマックス技と強化コスト' : lang === 'ru' ? '3 Ключевых Max Moves и стоимость улучшения' : '3 Core Max Moves & Upgrade Costs'}</h3>
             </div>
 

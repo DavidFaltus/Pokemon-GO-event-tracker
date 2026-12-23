@@ -1163,7 +1163,15 @@ async function main() {
         canonId.includes('PALDEA');
       const isFusion = FUSION_KEYS.has(canonId);
       const isBattleForm = BATTLE_FORM_KEYS.has(canonId);
-      const isCostume = COSTUME_POKEAPI_IDS[canonId] !== undefined;
+      const EXTRA_COSTUME_VARIANT_IDS = new Set([
+        'PIKACHU_FLYING',
+        'PIKACHU_KARIYUSHI',
+        'PIKACHU_5TH_ANNIVERSARY',
+        'PIKACHU_HORIZONS',
+        'PIKACHU_SHAYMIN',
+        'MEWTWO_ARMORED',
+      ]);
+      const isCostume = COSTUME_POKEAPI_IDS[canonId] !== undefined || EXTRA_COSTUME_VARIANT_IDS.has(canonId);
 
       let category: 'regional' | 'fusion' | 'battle_form' | 'alternate_form' | 'costume' = 'alternate_form';
       if (isRegional) {

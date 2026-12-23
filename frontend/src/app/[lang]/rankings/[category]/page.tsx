@@ -449,10 +449,11 @@ export default async function CategoryRankingsPage({ params }: PageProps) {
           padding: '20px 24px',
           borderRadius: '16px',
           border: '1px solid var(--border-color)',
-          backgroundColor: 'var(--bg-card)',
+          background: 'var(--surface-card, var(--bg-card))',
+          boxShadow: 'var(--surface-shadow)',
         }}
       >
-        <h2 style={{ fontSize: '1.35rem', fontWeight: 850, margin: '0 0 8px 0' }}>{info.title}</h2>
+        <h2 style={{ fontSize: '1.35rem', fontWeight: 850, margin: '0 0 8px 0', color: 'var(--text-primary)' }}>{info.title}</h2>
         <EditorialByline lang={lang} updatedAt="2026-11-28" />
         <p style={{ margin: '0 0 12px 0', fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{info.desc}</p>
         <p style={{ margin: '0 0 14px 0', fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
@@ -480,14 +481,14 @@ export default async function CategoryRankingsPage({ params }: PageProps) {
                 {topPokemon.map((p, i) => {
                   const slug = getPokedexEntryById(p.pokedexId)?.slug || String(p.pokedexId);
                   return (
-                    <tr key={`${p.pokedexId}-${p.name}-${i}`} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                      <td style={{ padding: '7px 10px', fontWeight: 800, color: i < 3 ? '#facc15' : 'var(--text-muted)' }}>
+                    <tr key={`${p.pokedexId}-${p.name}-${i}`} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                      <td style={{ padding: '7px 10px', fontWeight: 800, color: i < 3 ? 'var(--accent-color)' : 'var(--text-muted)' }}>
                         #{i + 1}
                       </td>
                       <td style={{ padding: '7px 10px', fontWeight: 750 }}>
                         <Link
                           href={`/${lang}/pokedex/${slug}`}
-                          style={{ color: 'var(--cyan-accent)', textDecoration: 'none' }}
+                          style={{ color: 'var(--accent-color)', textDecoration: 'none' }}
                         >
                           {getPokemonName(p.name, lang)}
                         </Link>

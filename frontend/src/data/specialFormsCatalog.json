@@ -1,0 +1,6329 @@
+[
+  {
+    "id": "1:shedinja-costume",
+    "dexId": 1,
+    "speciesEn": "Bulbasaur",
+    "costumeSlug": "shedinja-costume",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Halloween 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Shedinja Costume",
+      "cs": "Kostým Shedinja",
+      "ja": "ヌケニン仮装",
+      "ru": "Костюм Шединжи"
+    }
+  },
+  {
+    "id": "1:party-hat",
+    "dexId": 1,
+    "speciesEn": "Bulbasaur",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020 / Anniversary",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "1:visor-hat",
+    "dexId": 1,
+    "speciesEn": "Bulbasaur",
+    "costumeSlug": "visor-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon GO Fest 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pokémon Visor",
+      "cs": "Kšilt",
+      "ja": "サンバイザー",
+      "ru": "Козырёк"
+    }
+  },
+  {
+    "id": "2:party-hat",
+    "dexId": 2,
+    "speciesEn": "Ivysaur",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020 / Anniversary",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "3:clone",
+    "dexId": 3,
+    "speciesEn": "Venusaur",
+    "costumeSlug": "clone",
+    "category": "clone_armored",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Clone",
+      "cs": "Klon (Clone)",
+      "ja": "コピー（クローン）",
+      "ru": "Клон"
+    }
+  },
+  {
+    "id": "3:party-hat",
+    "dexId": 3,
+    "speciesEn": "Venusaur",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020 / Anniversary",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "4:cubone-costume",
+    "dexId": 4,
+    "speciesEn": "Charmander",
+    "costumeSlug": "cubone-costume",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Halloween 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cubone Costume",
+      "cs": "Kostým Cubone",
+      "ja": "カラカラ仮装",
+      "ru": "Костюм Кубона"
+    }
+  },
+  {
+    "id": "4:party-hat",
+    "dexId": 4,
+    "speciesEn": "Charmander",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020 / Anniversary",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "4:visor-hat",
+    "dexId": 4,
+    "speciesEn": "Charmander",
+    "costumeSlug": "visor-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon GO Fest 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pokémon Visor",
+      "cs": "Kšilt",
+      "ja": "サンバイザー",
+      "ru": "Козырёк"
+    }
+  },
+  {
+    "id": "5:party-hat",
+    "dexId": 5,
+    "speciesEn": "Charmeleon",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020 / Anniversary",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "6:clone",
+    "dexId": 6,
+    "speciesEn": "Charizard",
+    "costumeSlug": "clone",
+    "category": "clone_armored",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Clone",
+      "cs": "Klon (Clone)",
+      "ja": "コピー（クローン）",
+      "ru": "Клон"
+    }
+  },
+  {
+    "id": "6:party-hat",
+    "dexId": 6,
+    "speciesEn": "Charizard",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020 / Anniversary",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "7:sunglasses",
+    "dexId": 7,
+    "speciesEn": "Squirtle",
+    "costumeSlug": "sunglasses",
+    "category": "event_costume",
+    "debutYear": 2018,
+    "debutEvent": "Squirtle Community Day 2018",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Sunglasses",
+      "cs": "Sluneční brýle",
+      "ja": "サングラス",
+      "ru": "Солнцезащитные очки"
+    }
+  },
+  {
+    "id": "7:yamask-costume",
+    "dexId": 7,
+    "speciesEn": "Squirtle",
+    "costumeSlug": "yamask-costume",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Halloween 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Yamask Costume",
+      "cs": "Kostým Yamask",
+      "ja": "デスマス仮装",
+      "ru": "Костюм Ямаска"
+    }
+  },
+  {
+    "id": "7:party-hat",
+    "dexId": 7,
+    "speciesEn": "Squirtle",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020 / Anniversary",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "7:visor-hat",
+    "dexId": 7,
+    "speciesEn": "Squirtle",
+    "costumeSlug": "visor-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon GO Fest 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pokémon Visor",
+      "cs": "Kšilt",
+      "ja": "サンバイザー",
+      "ru": "Козырёк"
+    }
+  },
+  {
+    "id": "8:sunglasses",
+    "dexId": 8,
+    "speciesEn": "Wartortle",
+    "costumeSlug": "sunglasses",
+    "category": "event_costume",
+    "debutYear": 2018,
+    "debutEvent": "Squirtle Community Day 2018",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Sunglasses",
+      "cs": "Sluneční brýle",
+      "ja": "サングラス",
+      "ru": "Солнцезащитные очки"
+    }
+  },
+  {
+    "id": "8:party-hat",
+    "dexId": 8,
+    "speciesEn": "Wartortle",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020 / Anniversary",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "9:sunglasses",
+    "dexId": 9,
+    "speciesEn": "Blastoise",
+    "costumeSlug": "sunglasses",
+    "category": "event_costume",
+    "debutYear": 2018,
+    "debutEvent": "Squirtle Community Day 2018",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Sunglasses",
+      "cs": "Sluneční brýle",
+      "ja": "サングラス",
+      "ru": "Солнцезащитные очки"
+    }
+  },
+  {
+    "id": "9:clone",
+    "dexId": 9,
+    "speciesEn": "Blastoise",
+    "costumeSlug": "clone",
+    "category": "clone_armored",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Clone",
+      "cs": "Klon (Clone)",
+      "ja": "コピー（クローン）",
+      "ru": "Клон"
+    }
+  },
+  {
+    "id": "9:party-hat",
+    "dexId": 9,
+    "speciesEn": "Blastoise",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020 / Anniversary",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "10:cowboy-hat",
+    "dexId": 10,
+    "speciesEn": "Caterpie",
+    "costumeSlug": "cowboy-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Fashion Week / Adventure Event",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cowboy Hat",
+      "cs": "Kovbojský klobouk",
+      "ja": "カウボーイハット",
+      "ru": "Ковбойская шляпа"
+    }
+  },
+  {
+    "id": "12:fashion-bow",
+    "dexId": 12,
+    "speciesEn": "Butterfree",
+    "costumeSlug": "fashion-bow",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Fashion Bow",
+      "cs": "Módní mašle",
+      "ja": "ファッションリボン",
+      "ru": "Модный бант"
+    }
+  },
+  {
+    "id": "20:party-hat",
+    "dexId": 20,
+    "speciesEn": "Raticate",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "25:santa-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "santa-hat",
+    "category": "event_costume",
+    "debutYear": 2016,
+    "debutEvent": "Holiday 2016",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Santa Hat",
+      "cs": "Vánoční čepice",
+      "ja": "サンタ帽",
+      "ru": "Шапка Санты"
+    }
+  },
+  {
+    "id": "25:ash-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "ash-hat",
+    "category": "event_costume",
+    "debutYear": 2017,
+    "debutEvent": "1st Anniversary 2017",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Ash Hat",
+      "cs": "Ashova kšiltovka",
+      "ja": "サトシ帽",
+      "ru": "Кепка Эша"
+    }
+  },
+  {
+    "id": "25:original-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "original-cap",
+    "category": "event_costume",
+    "debutYear": 2017,
+    "debutEvent": "1st Anniversary (Ash Hat)",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Original Cap",
+      "cs": "Kšiltovka Kanto",
+      "ja": "オリジナルキャップ",
+      "ru": "Оригинальная кепка"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10094.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10094.png"
+  },
+  {
+    "id": "25:party-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2017,
+    "debutEvent": "Pokémon Day 2017",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "25:witch-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2017,
+    "debutEvent": "Halloween 2017",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "25:fragment-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "fragment-cap",
+    "category": "event_costume",
+    "debutYear": 2018,
+    "debutEvent": "Fragment Design Collab 2018",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Fragment Cap",
+      "cs": "Fragment kšiltovka",
+      "ja": "フラグメント帽",
+      "ru": "Кепка Fragment"
+    }
+  },
+  {
+    "id": "25:summer-style",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "summer-style",
+    "category": "event_costume",
+    "debutYear": 2018,
+    "debutEvent": "2nd Anniversary 2018",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Summer Style",
+      "cs": "Letní klobouk & brýle",
+      "ja": "サマースタイル",
+      "ru": "Летний стиль"
+    }
+  },
+  {
+    "id": "25:detective-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "detective-hat",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Detective Pikachu Celebration",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Detective Hat",
+      "cs": "Detektivní čepice",
+      "ja": "探偵帽",
+      "ru": "Шляпа детектива"
+    }
+  },
+  {
+    "id": "25:flower-crown",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "25:mimikyu-costume",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "mimikyu-costume",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Halloween 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Mimikyu Costume",
+      "cs": "Kostým Mimikyu",
+      "ja": "ミミッキュ仮装",
+      "ru": "Костюм Мимикью"
+    }
+  },
+  {
+    "id": "25:straw-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "straw-hat",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "One Piece Collab 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Straw Hat",
+      "cs": "Slaměný klobouk",
+      "ja": "麦わら帽子",
+      "ru": "Соломенная шляпа"
+    }
+  },
+  {
+    "id": "25:winter-beanie",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "winter-beanie",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Holiday 2019",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Winter Beanie",
+      "cs": "Zimní kulich",
+      "ja": "ニット帽",
+      "ru": "Зимняя шапка"
+    }
+  },
+  {
+    "id": "25:alola-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "alola-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Spotlight Hour Cap Series",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Alola Cap",
+      "cs": "Kšiltovka Alola",
+      "ja": "アローラキャップ",
+      "ru": "Кепка Алолы"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10099.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10099.png"
+  },
+  {
+    "id": "25:clone",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "clone",
+    "category": "clone_armored",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Clone",
+      "cs": "Klon (Clone)",
+      "ja": "コピー（クローン）",
+      "ru": "Клон"
+    }
+  },
+  {
+    "id": "25:explorer-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "explorer-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Secrets of the Jungle 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Explorer Hat",
+      "cs": "Průzkumnický klobouk",
+      "ja": "探検帽",
+      "ru": "Шляпа исследователя"
+    }
+  },
+  {
+    "id": "25:flying-balloons",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "flying-balloons",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "4th Anniversary 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flying Balloons",
+      "cs": "Létající balónky",
+      "ja": "そらをとぶ風船",
+      "ru": "Воздушные шарики"
+    }
+  },
+  {
+    "id": "25:hoenn-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "hoenn-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Spotlight Hour Cap Series",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Hoenn Cap",
+      "cs": "Kšiltovka Hoenn",
+      "ja": "ホウエンキャップ",
+      "ru": "Кепка Хоэнна"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10095.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10095.png"
+  },
+  {
+    "id": "25:holiday-winter-coat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "holiday-winter-coat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Holiday 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Winter Coat",
+      "cs": "Zimní vánoční kabátek",
+      "ja": "ホリデー冬コート",
+      "ru": "Зимнее праздничное пальто"
+    }
+  },
+  {
+    "id": "25:charizard-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "charizard-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Throwback Challenge: Kanto",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Charizard Cap",
+      "cs": "Čepice Charizard",
+      "ja": "リザードン帽",
+      "ru": "Шапка Чаризарда"
+    }
+  },
+  {
+    "id": "25:kalos-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "kalos-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Spotlight Hour Cap Series",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Kalos Cap",
+      "cs": "Kšiltovka Kalos",
+      "ja": "カロスキャップ",
+      "ru": "Кепка Калоса"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10098.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10098.png"
+  },
+  {
+    "id": "25:libre",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "libre",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "GO Battle League Legend Rank",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Libre",
+      "cs": "Libre (GBL Legend)",
+      "ja": "マスクド",
+      "ru": "Либре (GBL)"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10084.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10084.png"
+  },
+  {
+    "id": "25:lucario-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "lucario-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Throwback Challenge: Sinnoh",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Lucario Cap",
+      "cs": "Čepice Lucario",
+      "ja": "ルカリオ帽",
+      "ru": "Шапка Лукарио"
+    }
+  },
+  {
+    "id": "25:partner-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "partner-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Animation Week",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Partner Cap",
+      "cs": "Kšiltovka Partner",
+      "ja": "キミにきめたキャップ",
+      "ru": "Кепка Партнёра"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10148.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10148.png"
+  },
+  {
+    "id": "25:party-top-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "party-top-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Top Hat",
+      "cs": "Párty cylindr",
+      "ja": "パーティーシルクハット",
+      "ru": "Праздничный цилиндр"
+    }
+  },
+  {
+    "id": "25:rayquaza-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "rayquaza-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Throwback Challenge: Hoenn",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Rayquaza Cap",
+      "cs": "Čepice Rayquaza",
+      "ja": "レックウザ帽",
+      "ru": "Шапка Рейквазы"
+    }
+  },
+  {
+    "id": "25:sinnoh-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "sinnoh-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Spotlight Hour Cap Series",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Sinnoh Cap",
+      "cs": "Kšiltovka Sinnoh",
+      "ja": "シンオウキャップ",
+      "ru": "Кепка Синно"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10096.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10096.png"
+  },
+  {
+    "id": "25:umbreon-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "umbreon-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Throwback Challenge: Johto",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Umbreon Cap",
+      "cs": "Čepice Umbreon",
+      "ja": "ブラッキー帽",
+      "ru": "Шапка Амбреона"
+    }
+  },
+  {
+    "id": "25:unova-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "unova-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Spotlight Hour Cap Series",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Unova Cap",
+      "cs": "Kšiltovka Unova",
+      "ja": "イッシュキャップ",
+      "ru": "Кепка Юновы"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10097.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10097.png"
+  },
+  {
+    "id": "25:world-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "world-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Journeys Celebration",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "World Cap",
+      "cs": "Kšiltovka World",
+      "ja": "ワールドキャップ",
+      "ru": "Мировая кепка"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10160.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10160.png"
+  },
+  {
+    "id": "25:5th-anniversary-balloons",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "5th-anniversary-balloons",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "5th Anniversary 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "5th Anniversary Balloons",
+      "cs": "Balónky k 5. výročí",
+      "ja": "5周年風船",
+      "ru": "Шарики 5-летия"
+    }
+  },
+  {
+    "id": "25:cosplay",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "cosplay",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Cosplay Series",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Cosplay",
+      "cs": "Cosplay",
+      "ja": "おきがえ",
+      "ru": "Косплей"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10085.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10085.png"
+  },
+  {
+    "id": "25:halloween-mischief",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "halloween-mischief",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Halloween Mischief 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Halloween Mischief Hat",
+      "cs": "Halloweenský klobouk",
+      "ja": "ハロウィンいたずら帽",
+      "ru": "Хэллоуинская шляпа"
+    }
+  },
+  {
+    "id": "25:meloetta-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "meloetta-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Pokémon GO Fest 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Meloetta Hat",
+      "cs": "Klobouk Meloetta",
+      "ja": "メロエッタ帽",
+      "ru": "Шляпа Мелоэтты"
+    }
+  },
+  {
+    "id": "25:new-years-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "new-years-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "New Year's 2021",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "New Year's Hat",
+      "cs": "Novoroční klobouk",
+      "ja": "お正月ハット",
+      "ru": "Новогодняя шляпа"
+    }
+  },
+  {
+    "id": "25:pop-star",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "pop-star",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Pokémon GO Fest 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pop Star",
+      "cs": "Pop Star",
+      "ja": "アイドル",
+      "ru": "Поп-звезда"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10082.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10082.png"
+  },
+  {
+    "id": "25:rock-star",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "rock-star",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Pokémon GO Fest 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Rock Star",
+      "cs": "Rock Star",
+      "ja": "ハードロック",
+      "ru": "Рок-звезда"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10080.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10080.png"
+  },
+  {
+    "id": "25:cake-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "cake-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "6th Anniversary 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cake Hat",
+      "cs": "Narozeninový dort",
+      "ja": "ケーキハット",
+      "ru": "Шляпа-торт"
+    }
+  },
+  {
+    "id": "25:dawn-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "dawn-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Sinnoh Celebration / GO Tour",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Dawn's Hat",
+      "cs": "Dawnina čepice",
+      "ja": "ヒカリの帽子",
+      "ru": "Шапка Доун"
+    }
+  },
+  {
+    "id": "25:green-balloons",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "green-balloons",
+    "category": "regional_outfit",
+    "debutYear": 2022,
+    "debutEvent": "Safari Zone: Taipei",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Green Balloons (Taipei)",
+      "cs": "Zelené balónky (Tchaj-pej)",
+      "ja": "緑の風船（台北）",
+      "ru": "Зелёные шарики (Тайбэй)"
+    }
+  },
+  {
+    "id": "25:green-shirt-taipei",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "green-shirt-taipei",
+    "category": "regional_outfit",
+    "debutYear": 2022,
+    "debutEvent": "Safari Zone: Taipei",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Green Shirt (Taipei)",
+      "cs": "Zelená košile (Tchaj-pej)",
+      "ja": "緑Tシャツ（台北）",
+      "ru": "Зелёная рубашка (Тайбэй)"
+    }
+  },
+  {
+    "id": "25:kariyushi-shirt",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "kariyushi-shirt",
+    "category": "regional_outfit",
+    "debutYear": 2022,
+    "debutEvent": "Pokémon Air Adventures: Okinawa",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Kariyushi Shirt (Okinawa)",
+      "cs": "Košile Kariyushi (Okinawa)",
+      "ja": "かりゆしウェア（沖縄）",
+      "ru": "Рубашка Кариюси (Окинава)"
+    }
+  },
+  {
+    "id": "25:lucas-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "lucas-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Sinnoh Celebration / GO Tour",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Lucas's Hat",
+      "cs": "Lucasova čepice",
+      "ja": "コウキの帽子",
+      "ru": "Берет Лукаса"
+    }
+  },
+  {
+    "id": "25:pink-balloons",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "pink-balloons",
+    "category": "regional_outfit",
+    "debutYear": 2022,
+    "debutEvent": "Pokémon Air Adventures: Okinawa",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pink Balloons (Okinawa)",
+      "cs": "Růžové balónky (Okinawa)",
+      "ja": "ピンク風船（沖縄）",
+      "ru": "Розовые шарики (Окинава)"
+    }
+  },
+  {
+    "id": "25:purple-balloons",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "purple-balloons",
+    "category": "regional_outfit",
+    "debutYear": 2022,
+    "debutEvent": "Safari Zone: Singapore",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Purple Balloons (Singapore)",
+      "cs": "Fialové balónky (Singapur)",
+      "ja": "紫の風船（シンガポール）",
+      "ru": "Фиолетовые шарики (Сингапур)"
+    }
+  },
+  {
+    "id": "25:purple-shirt-singapore",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "purple-shirt-singapore",
+    "category": "regional_outfit",
+    "debutYear": 2022,
+    "debutEvent": "Safari Zone: Singapore",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Purple Shirt (Singapore)",
+      "cs": "Fialová košile (Singapur)",
+      "ja": "紫Tシャツ（シンガポール）",
+      "ru": "Фиолетовая рубашка (Сингапур)"
+    }
+  },
+  {
+    "id": "25:shaymin-scarf",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "shaymin-scarf",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Pokémon GO Fest 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Gracidea Scarf",
+      "cs": "Šála Shaymin",
+      "ja": "グラシデアマフラー",
+      "ru": "Шарф Шеймин"
+    }
+  },
+  {
+    "id": "25:spooky-festival",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "spooky-festival",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Halloween 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Spooky Festival Costume",
+      "cs": "Strašidelný kostým",
+      "ja": "スプーキー仮装",
+      "ru": "Жуткий фестивальный костюм"
+    }
+  },
+  {
+    "id": "25:tcg-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "tcg-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Pokémon TCG Crossover 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pokémon TCG Hat",
+      "cs": "Kšiltovka Pokémon TCG",
+      "ja": "ポケカ帽",
+      "ru": "Кепка Pokémon TCG"
+    }
+  },
+  {
+    "id": "25:worlds-2022",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "worlds-2022",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Pokémon World Championships 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Worlds 2022 Championship",
+      "cs": "Kostým Worlds 2022",
+      "ja": "WCS2022衣装",
+      "ru": "Костюм Worlds 2022"
+    }
+  },
+  {
+    "id": "25:amethyst-crown",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "amethyst-crown",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Pokémon GO Fest 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Amethyst Crown",
+      "cs": "Ametystová korunka",
+      "ja": "アメジストの王冠",
+      "ru": "Аметистовая корона"
+    }
+  },
+  {
+    "id": "25:aquamarine-crown",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "aquamarine-crown",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Pokémon GO Fest 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Aquamarine Crown",
+      "cs": "Akvamarínová korunka",
+      "ja": "アクアマリンの王冠",
+      "ru": "Аквамариновая корона"
+    }
+  },
+  {
+    "id": "25:blue-balloons",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "blue-balloons",
+    "category": "regional_outfit",
+    "debutYear": 2023,
+    "debutEvent": "Pokémon Air Adventures: Jeju Island",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Blue Balloons (Jeju)",
+      "cs": "Modré balónky (Čedžu)",
+      "ja": "青い風船（済州）",
+      "ru": "Синие шарики (Чеджу)"
+    }
+  },
+  {
+    "id": "25:brendan-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "brendan-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Pokémon GO Tour: Hoenn",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Brendan's Hat",
+      "cs": "Brendanova čepice",
+      "ja": "ユウキの帽子",
+      "ru": "Шапка Брендана"
+    }
+  },
+  {
+    "id": "25:citrus-shirt-jeju",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "citrus-shirt-jeju",
+    "category": "regional_outfit",
+    "debutYear": 2023,
+    "debutEvent": "Pokémon Air Adventures: Jeju Island",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Citrus Shirt (Jeju)",
+      "cs": "Citrusová košile (Čedžu)",
+      "ja": "みかんシャツ（済州）",
+      "ru": "Цитрусовая рубашка (Чеджу)"
+    }
+  },
+  {
+    "id": "25:holiday-attire",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Winter Holiday 2023",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "25:cherry-blossom",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "25:malachite-crown",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "malachite-crown",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Pokémon GO Fest 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Malachite Crown",
+      "cs": "Malachitová korunka",
+      "ja": "マラカイトの王冠",
+      "ru": "Малахитовая корона"
+    }
+  },
+  {
+    "id": "25:may-bow",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "may-bow",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Pokémon GO Tour: Hoenn",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "May's Bow",
+      "cs": "Mayina stuha",
+      "ja": "ハルカのリボン",
+      "ru": "Бант Мэй"
+    }
+  },
+  {
+    "id": "25:pyrite-crown",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "pyrite-crown",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Pokémon GO Fest 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pyrite Crown",
+      "cs": "Pyritová korunka",
+      "ja": "パイライトの王冠",
+      "ru": "Пиритовая корона"
+    }
+  },
+  {
+    "id": "25:quartz-crown",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "quartz-crown",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Pokémon GO Fest 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Quartz Crown",
+      "cs": "Křemenná korunka",
+      "ja": "クォーツの王冠",
+      "ru": "Кварцевая корона"
+    }
+  },
+  {
+    "id": "25:tricks-and-treats",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "tricks-and-treats",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Halloween 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Tricks & Treats Costume",
+      "cs": "Kolednický kostým",
+      "ja": "トリックオアトリート衣装",
+      "ru": "Костюм сладостей"
+    }
+  },
+  {
+    "id": "25:worlds-2023",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "worlds-2023",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Pokémon World Championships 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Worlds 2023 Tee",
+      "cs": "Tričko Worlds 2023",
+      "ja": "WCS2023シャツ",
+      "ru": "Футболка Worlds 2023"
+    }
+  },
+  {
+    "id": "25:batik-shirt-bali",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "batik-shirt-bali",
+    "category": "regional_outfit",
+    "debutYear": 2024,
+    "debutEvent": "Pikachu's Indonesia Journey: Bali",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Batik Shirt (Bali)",
+      "cs": "Batikovaná košile (Bali)",
+      "ja": "バティックシャツ（バリ）",
+      "ru": "Рубашка батик (Бали)"
+    }
+  },
+  {
+    "id": "25:batik-shirt-jakarta",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "batik-shirt-jakarta",
+    "category": "regional_outfit",
+    "debutYear": 2024,
+    "debutEvent": "Pikachu's Indonesia Journey: Jakarta",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Batik Shirt (Jakarta)",
+      "cs": "Batikovaná košile (Jakarta)",
+      "ja": "バティックシャツ（ジャカルタ）",
+      "ru": "Рубашка батик (Джакарта)"
+    }
+  },
+  {
+    "id": "25:batik-shirt-surabaya",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "batik-shirt-surabaya",
+    "category": "regional_outfit",
+    "debutYear": 2024,
+    "debutEvent": "Pikachu's Indonesia Journey: Surabaya",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Batik Shirt (Surabaya)",
+      "cs": "Batikovaná košile (Surabaja)",
+      "ja": "バティックシャツ（スラバヤ）",
+      "ru": "Рубашка батик (Сурабая)"
+    }
+  },
+  {
+    "id": "25:batik-shirt-yogyakarta",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "batik-shirt-yogyakarta",
+    "category": "regional_outfit",
+    "debutYear": 2024,
+    "debutEvent": "Pikachu's Indonesia Journey: Yogyakarta",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Batik Shirt (Yogyakarta)",
+      "cs": "Batikovaná košile (Yogyakarta)",
+      "ja": "バティックシャツ（ジョグジャカルタ）",
+      "ru": "Рубашка батик (Джокьякарта)"
+    }
+  },
+  {
+    "id": "25:belle",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "belle",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Wild Area / Cosplay Special",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Belle",
+      "cs": "Belle",
+      "ja": "マダム",
+      "ru": "Белль"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10081.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10081.png"
+  },
+  {
+    "id": "25:captain-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "captain-hat",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Pokémon Horizons Celebration",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Captain's Hat (Horizons)",
+      "cs": "Kapitánská čepice (Horizons)",
+      "ja": "キャプテン帽",
+      "ru": "Капитанская фуражка"
+    }
+  },
+  {
+    "id": "25:harvest-witch",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "harvest-witch",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Halloween 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Witch & Pumpkin Costume",
+      "cs": "Dýňový čarodějnický kostým",
+      "ja": "パンプキン魔女衣装",
+      "ru": "Тыквенно-ведьминский костюм"
+    }
+  },
+  {
+    "id": "25:moon-crown",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "moon-crown",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Pokémon GO Fest 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Moon Crown",
+      "cs": "Měsíční koruna",
+      "ja": "月の冠",
+      "ru": "Корона Луны"
+    }
+  },
+  {
+    "id": "25:orange-balloons",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "orange-balloons",
+    "category": "regional_outfit",
+    "debutYear": 2024,
+    "debutEvent": "Pikachu's Indonesia Journey: Bali",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Orange Balloons (Indonesia)",
+      "cs": "Oranžové balónky (Indonésie)",
+      "ja": "オレンジ風船（インドネシア）",
+      "ru": "Оранжевые шарики (Индонезия)"
+    }
+  },
+  {
+    "id": "25:phd",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "phd",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "PokéStop Showcase Platinum Medal",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Ph.D.",
+      "cs": "Ph.D. (Profesor)",
+      "ja": "ドクター",
+      "ru": "Доктор наук"
+    },
+    "pokeApiSpritePath": "other/official-artwork/10083.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/10083.png"
+  },
+  {
+    "id": "25:safari-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "safari-hat",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "City Safari Series",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Safari Hat",
+      "cs": "Safari klobouk",
+      "ja": "サファリハット",
+      "ru": "Шляпа сафари"
+    }
+  },
+  {
+    "id": "25:saree-india",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "saree-india",
+    "category": "regional_outfit",
+    "debutYear": 2024,
+    "debutEvent": "Festival of Lights: India",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Saree (Festival of Lights)",
+      "cs": "Sárí (Indie)",
+      "ja": "サリー衣装（インド）",
+      "ru": "Сари (Индия)"
+    }
+  },
+  {
+    "id": "25:scuba",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "scuba",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Pokémon World Championships 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Scuba Attire (Worlds 2024)",
+      "cs": "Potápěčský kostým (Worlds 2024)",
+      "ja": "スキューバ衣装",
+      "ru": "Костюм дайвера (Worlds 2024)"
+    }
+  },
+  {
+    "id": "25:sun-crown",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "sun-crown",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Pokémon GO Fest 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Sun Crown",
+      "cs": "Sluneční koruna",
+      "ja": "太陽の冠",
+      "ru": "Корона Солнца"
+    }
+  },
+  {
+    "id": "25:baseball-cap",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "baseball-cap",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "MLB / Sports Stadium Event",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Baseball Cap",
+      "cs": "Baseballová kšiltovka",
+      "ja": "ベースボールキャップ",
+      "ru": "Бейсбольная кепка"
+    }
+  },
+  {
+    "id": "25:dapper-blue",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "dapper-blue",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon GO Fest 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Dapper Hat (Blue)",
+      "cs": "Elegantní klobouk (modrý)",
+      "ja": "モノクル青帽",
+      "ru": "Элегантная шляпа (синяя)"
+    }
+  },
+  {
+    "id": "25:dapper-red",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "dapper-red",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon GO Fest 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Dapper Hat (Red)",
+      "cs": "Elegantní klobouk (červený)",
+      "ja": "モノクル赤帽",
+      "ru": "Элегантная шляпа (красная)"
+    }
+  },
+  {
+    "id": "25:dapper-yellow",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "dapper-yellow",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon GO Fest 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Dapper Hat (Yellow)",
+      "cs": "Elegantní klobouk (žlutý)",
+      "ja": "モノクル黄帽",
+      "ru": "Элегантная шляпа (жёлтая)"
+    }
+  },
+  {
+    "id": "25:hilbert-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "hilbert-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon GO Tour: Unova",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Hilbert's Hat",
+      "cs": "Hilbertova kšiltovka",
+      "ja": "トウヤの帽子",
+      "ru": "Кепка Хильберта"
+    }
+  },
+  {
+    "id": "25:hilda-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "hilda-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon GO Tour: Unova",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Hilda's Hat",
+      "cs": "Hildina kšiltovka",
+      "ja": "トウコの帽子",
+      "ru": "Кепка Хильды"
+    }
+  },
+  {
+    "id": "25:kurta-india",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "kurta-india",
+    "category": "regional_outfit",
+    "debutYear": 2025,
+    "debutEvent": "Festival of Colors: India",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Kurta (Festival of Colors)",
+      "cs": "Kurta (Indie)",
+      "ja": "クルタ衣装（インド）",
+      "ru": "Курта (Индия)"
+    }
+  },
+  {
+    "id": "25:nate-visor",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "nate-visor",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon GO Tour: Unova",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Nate's Visor",
+      "cs": "Natův kšilt",
+      "ja": "キョウヘイのサンバイザー",
+      "ru": "Козырёк Нейта"
+    }
+  },
+  {
+    "id": "25:rosa-visor",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "rosa-visor",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon GO Tour: Unova",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Rosa's Visor",
+      "cs": "Rosina čepice",
+      "ja": "メイの帽子",
+      "ru": "Козырёк Розы"
+    }
+  },
+  {
+    "id": "25:train-conductor",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "train-conductor",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "GO Wild Area / Stamp Rally",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Train Conductor",
+      "cs": "Průvodčí vlaku",
+      "ja": "車掌衣装",
+      "ru": "Костюм кондуктора"
+    }
+  },
+  {
+    "id": "25:worlds-2025-varsity",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "worlds-2025-varsity",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon World Championships 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Worlds 2025 Varsity Jacket",
+      "cs": "Bunda Worlds 2025",
+      "ja": "WCS2025スタジャン",
+      "ru": "Куртка Worlds 2025"
+    }
+  },
+  {
+    "id": "25:calem-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "calem-hat",
+    "category": "event_costume",
+    "debutYear": 2026,
+    "debutEvent": "Pokémon GO Tour: Kalos",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Calem's Hat",
+      "cs": "Calemova kšiltovka",
+      "ja": "カルムの帽子",
+      "ru": "Кепка Калема"
+    }
+  },
+  {
+    "id": "25:leaf-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "leaf-hat",
+    "category": "event_costume",
+    "debutYear": 2026,
+    "debutEvent": "30th Anniversary Celebration",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Leaf's Hat",
+      "cs": "Leafin klobouk",
+      "ja": "リーフの帽子",
+      "ru": "Шляпа Лиф"
+    }
+  },
+  {
+    "id": "25:red-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "red-hat",
+    "category": "event_costume",
+    "debutYear": 2026,
+    "debutEvent": "30th Anniversary Celebration",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Red's Hat",
+      "cs": "Redova kšiltovka",
+      "ja": "レッドの帽子",
+      "ru": "Кепка Реда"
+    }
+  },
+  {
+    "id": "25:serena-hat",
+    "dexId": 25,
+    "speciesEn": "Pikachu",
+    "costumeSlug": "serena-hat",
+    "category": "event_costume",
+    "debutYear": 2026,
+    "debutEvent": "Pokémon GO Tour: Kalos",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Serena's Hat",
+      "cs": "Serenin klobouk",
+      "ja": "セレナの帽子",
+      "ru": "Шляпа Серены"
+    }
+  },
+  {
+    "id": "26:santa-hat",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "santa-hat",
+    "category": "event_costume",
+    "debutYear": 2016,
+    "debutEvent": "Holiday 2016",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Santa Hat",
+      "cs": "Vánoční čepice",
+      "ja": "サンタ帽",
+      "ru": "Шапка Санты"
+    }
+  },
+  {
+    "id": "26:ash-hat",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "ash-hat",
+    "category": "event_costume",
+    "debutYear": 2017,
+    "debutEvent": "1st Anniversary 2017",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Ash Hat",
+      "cs": "Ashova kšiltovka",
+      "ja": "サトシ帽",
+      "ru": "Кепка Эша"
+    }
+  },
+  {
+    "id": "26:party-hat",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2017,
+    "debutEvent": "Pokémon Day 2017",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "26:witch-hat",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2017,
+    "debutEvent": "Halloween 2017",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "26:fragment-cap",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "fragment-cap",
+    "category": "event_costume",
+    "debutYear": 2018,
+    "debutEvent": "Fragment Design Collab 2018",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Fragment Cap",
+      "cs": "Fragment kšiltovka",
+      "ja": "フラグメント帽",
+      "ru": "Кепка Fragment"
+    }
+  },
+  {
+    "id": "26:summer-style",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "summer-style",
+    "category": "event_costume",
+    "debutYear": 2018,
+    "debutEvent": "2nd Anniversary 2018",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Summer Style",
+      "cs": "Letní klobouk & brýle",
+      "ja": "サマースタイル",
+      "ru": "Летний стиль"
+    }
+  },
+  {
+    "id": "26:detective-hat",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "detective-hat",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Detective Pikachu Celebration",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Detective Hat",
+      "cs": "Detektivní čepice",
+      "ja": "探偵帽",
+      "ru": "Шляпа детектива"
+    }
+  },
+  {
+    "id": "26:flower-crown",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "26:winter-beanie",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "winter-beanie",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Holiday 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Winter Beanie",
+      "cs": "Zimní kulich",
+      "ja": "ニット帽",
+      "ru": "Зимняя шапка"
+    }
+  },
+  {
+    "id": "26:new-years-hat",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "new-years-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "New Year's 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "New Year's Hat",
+      "cs": "Novoroční klobouk",
+      "ja": "お正月ハット",
+      "ru": "Новогодняя шляпа"
+    }
+  },
+  {
+    "id": "26:holiday-attire",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Winter Holiday 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "26:cherry-blossom",
+    "dexId": 26,
+    "speciesEn": "Raichu",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "33:party-hat",
+    "dexId": 33,
+    "speciesEn": "Nidorino",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "37:spooky-festival",
+    "dexId": 37,
+    "speciesEn": "Vulpix",
+    "costumeSlug": "spooky-festival",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Halloween 2022",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Spooky Festival Costume",
+      "cs": "Strašidelný kostým",
+      "ja": "スプーキー仮装",
+      "ru": "Жуткий фестивальный костюм"
+    }
+  },
+  {
+    "id": "38:spooky-festival",
+    "dexId": 38,
+    "speciesEn": "Ninetales",
+    "costumeSlug": "spooky-festival",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Halloween 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Spooky Festival Costume",
+      "cs": "Strašidelný kostým",
+      "ja": "スプーキー仮装",
+      "ru": "Жуткий фестивальный костюм"
+    }
+  },
+  {
+    "id": "39:new-years-bow",
+    "dexId": 39,
+    "speciesEn": "Jigglypuff",
+    "costumeSlug": "new-years-bow",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "New Year's 2024",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "New Year's Bow",
+      "cs": "Novoroční mašle",
+      "ja": "お正月リボン",
+      "ru": "Новогодний бант"
+    }
+  },
+  {
+    "id": "40:new-years-bow",
+    "dexId": 40,
+    "speciesEn": "Wigglytuff",
+    "costumeSlug": "new-years-bow",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "New Year's 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "New Year's Bow",
+      "cs": "Novoroční mašle",
+      "ja": "お正月リボン",
+      "ru": "Новогодний бант"
+    }
+  },
+  {
+    "id": "50:fashion-top-hat",
+    "dexId": 50,
+    "speciesEn": "Diglett",
+    "costumeSlug": "fashion-top-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Fashion Week 2022",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Fashion Top Hat",
+      "cs": "Módní cylindr",
+      "ja": "ファッションシルクハット",
+      "ru": "Модный цилиндр"
+    }
+  },
+  {
+    "id": "51:fashion-top-hat",
+    "dexId": 51,
+    "speciesEn": "Dugtrio",
+    "costumeSlug": "fashion-top-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Fashion Week 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Fashion Top Hat",
+      "cs": "Módní cylindr",
+      "ja": "ファッションシルクハット",
+      "ru": "Модный цилиндр"
+    }
+  },
+  {
+    "id": "54:holiday-attire",
+    "dexId": 54,
+    "speciesEn": "Psyduck",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Winter Holiday 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "54:swim-ring",
+    "dexId": 54,
+    "speciesEn": "Psyduck",
+    "costumeSlug": "swim-ring",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon Concierge Celebration",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Swim Ring",
+      "cs": "Plavací kruh",
+      "ja": "浮き輪",
+      "ru": "Спасательный круг"
+    }
+  },
+  {
+    "id": "77:meloetta-hat",
+    "dexId": 77,
+    "speciesEn": "Ponyta",
+    "costumeSlug": "meloetta-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Pokémon GO Fest 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Meloetta Hat",
+      "cs": "Klobouk Meloetta",
+      "ja": "メロエッタ帽",
+      "ru": "Шляпа Мелоэтты"
+    }
+  },
+  {
+    "id": "77:candela-motif",
+    "dexId": 77,
+    "speciesEn": "Ponyta",
+    "costumeSlug": "candela-motif",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "A Valorous Hero 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Scarf",
+      "cs": "Šála",
+      "ja": "マフラー",
+      "ru": "Шарф"
+    }
+  },
+  {
+    "id": "79:new-years-glasses",
+    "dexId": 79,
+    "speciesEn": "Slowpoke",
+    "costumeSlug": "new-years-glasses",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "New Year's 2021",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "New Year's Glasses",
+      "cs": "Novoroční brýle",
+      "ja": "お正月メガネ",
+      "ru": "Новогодние очки"
+    }
+  },
+  {
+    "id": "79:detective-hat",
+    "dexId": 79,
+    "speciesEn": "Slowpoke",
+    "costumeSlug": "detective-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Detective Pikachu Returns 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Detective Hat",
+      "cs": "Detektivní čepice",
+      "ja": "探偵帽",
+      "ru": "Шляпа детектива"
+    }
+  },
+  {
+    "id": "80:new-years-glasses",
+    "dexId": 80,
+    "speciesEn": "Slowbro",
+    "costumeSlug": "new-years-glasses",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "New Year's 2021",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "New Year's Glasses",
+      "cs": "Novoroční brýle",
+      "ja": "お正月メガネ",
+      "ru": "Новогодние очки"
+    }
+  },
+  {
+    "id": "94:banette-costume",
+    "dexId": 94,
+    "speciesEn": "Gengar",
+    "costumeSlug": "banette-costume",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Halloween 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Banette Costume",
+      "cs": "Kostým Banette",
+      "ja": "ジュペッタ仮装",
+      "ru": "Костюм Банетта"
+    }
+  },
+  {
+    "id": "94:party-hat",
+    "dexId": 94,
+    "speciesEn": "Gengar",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "94:tricks-and-treats",
+    "dexId": 94,
+    "speciesEn": "Gengar",
+    "costumeSlug": "tricks-and-treats",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Halloween 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Tricks & Treats Costume",
+      "cs": "Kolednický kostým",
+      "ja": "トリックオアトリート衣装",
+      "ru": "Костюм сладостей"
+    }
+  },
+  {
+    "id": "104:cempasuchil-crown",
+    "dexId": 104,
+    "speciesEn": "Cubone",
+    "costumeSlug": "cempasuchil-crown",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Día de Muertos 2023",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "105:cempasuchil-crown",
+    "dexId": 105,
+    "speciesEn": "Marowak",
+    "costumeSlug": "cempasuchil-crown",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Día de Muertos 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "113:flower-crown",
+    "dexId": 113,
+    "speciesEn": "Chansey",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Spring into Spring 2021",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "131:bow-ribbon",
+    "dexId": 131,
+    "speciesEn": "Lapras",
+    "costumeSlug": "bow-ribbon",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Water Festival 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Bow / Ribbon",
+      "cs": "Mašle",
+      "ja": "リボン",
+      "ru": "Бант"
+    }
+  },
+  {
+    "id": "131:blanche-motif",
+    "dexId": 131,
+    "speciesEn": "Lapras",
+    "costumeSlug": "blanche-motif",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "A Mystic Hero 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Scarf",
+      "cs": "Vánoční šála",
+      "ja": "ホリデーマフラー",
+      "ru": "Праздничный шарф"
+    }
+  },
+  {
+    "id": "133:flower-crown",
+    "dexId": 133,
+    "speciesEn": "Eevee",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "133:party-hat",
+    "dexId": 133,
+    "speciesEn": "Eevee",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "133:holiday-hat",
+    "dexId": 133,
+    "speciesEn": "Eevee",
+    "costumeSlug": "holiday-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Winter Holiday 2022",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Holiday Hat",
+      "cs": "Vánoční čepice",
+      "ja": "ホリデー帽",
+      "ru": "Праздничная шапка"
+    }
+  },
+  {
+    "id": "133:explorer-hat",
+    "dexId": 133,
+    "speciesEn": "Eevee",
+    "costumeSlug": "explorer-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "City Safari 2023",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Explorer Hat",
+      "cs": "Průzkumnický klobouk",
+      "ja": "探検帽",
+      "ru": "Шляпа исследователя"
+    }
+  },
+  {
+    "id": "133:cherry-blossom",
+    "dexId": 133,
+    "speciesEn": "Eevee",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "134:flower-crown",
+    "dexId": 134,
+    "speciesEn": "Vaporeon",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "134:holiday-hat",
+    "dexId": 134,
+    "speciesEn": "Vaporeon",
+    "costumeSlug": "holiday-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Winter Holiday 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Hat",
+      "cs": "Vánoční čepice",
+      "ja": "ホリデー帽",
+      "ru": "Праздничная шапка"
+    }
+  },
+  {
+    "id": "134:explorer-hat",
+    "dexId": 134,
+    "speciesEn": "Vaporeon",
+    "costumeSlug": "explorer-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "City Safari 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Explorer Hat",
+      "cs": "Průzkumnický klobouk",
+      "ja": "探検帽",
+      "ru": "Шляпа исследователя"
+    }
+  },
+  {
+    "id": "134:cherry-blossom",
+    "dexId": 134,
+    "speciesEn": "Vaporeon",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "135:flower-crown",
+    "dexId": 135,
+    "speciesEn": "Jolteon",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "135:holiday-hat",
+    "dexId": 135,
+    "speciesEn": "Jolteon",
+    "costumeSlug": "holiday-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Winter Holiday 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Hat",
+      "cs": "Vánoční čepice",
+      "ja": "ホリデー帽",
+      "ru": "Праздничная шапка"
+    }
+  },
+  {
+    "id": "135:explorer-hat",
+    "dexId": 135,
+    "speciesEn": "Jolteon",
+    "costumeSlug": "explorer-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "City Safari 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Explorer Hat",
+      "cs": "Průzkumnický klobouk",
+      "ja": "探検帽",
+      "ru": "Шляпа исследователя"
+    }
+  },
+  {
+    "id": "135:cherry-blossom",
+    "dexId": 135,
+    "speciesEn": "Jolteon",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "136:flower-crown",
+    "dexId": 136,
+    "speciesEn": "Flareon",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "136:holiday-hat",
+    "dexId": 136,
+    "speciesEn": "Flareon",
+    "costumeSlug": "holiday-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Winter Holiday 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Hat",
+      "cs": "Vánoční čepice",
+      "ja": "ホリデー帽",
+      "ru": "Праздничная шапка"
+    }
+  },
+  {
+    "id": "136:explorer-hat",
+    "dexId": 136,
+    "speciesEn": "Flareon",
+    "costumeSlug": "explorer-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "City Safari 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Explorer Hat",
+      "cs": "Průzkumnický klobouk",
+      "ja": "探検帽",
+      "ru": "Шляпа исследователя"
+    }
+  },
+  {
+    "id": "136:cherry-blossom",
+    "dexId": 136,
+    "speciesEn": "Flareon",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "143:cowboy-hat",
+    "dexId": 143,
+    "speciesEn": "Snorlax",
+    "costumeSlug": "cowboy-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Pokémon GO Fest 2022: Berlin",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cowboy Hat",
+      "cs": "Kovbojský klobouk",
+      "ja": "カウボーイハット",
+      "ru": "Ковбойская шляпа"
+    }
+  },
+  {
+    "id": "143:nightcap",
+    "dexId": 143,
+    "speciesEn": "Snorlax",
+    "costumeSlug": "nightcap",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Catching Some Zs (Pokémon GO Plus+)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Nightcap (Pokémon Sleep)",
+      "cs": "Spací čepice (Pokémon Sleep)",
+      "ja": "ナイトキャップ",
+      "ru": "Ночной колпак (Sleep)"
+    }
+  },
+  {
+    "id": "143:studded-jacket",
+    "dexId": 143,
+    "speciesEn": "Snorlax",
+    "costumeSlug": "studded-jacket",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Pokémon GO Wild Area 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Studded Jacket",
+      "cs": "Rockerská bunda s cvočky",
+      "ja": "スタッズジャケット",
+      "ru": "Куртка с шипами"
+    }
+  },
+  {
+    "id": "149:fashion-bowtie",
+    "dexId": 149,
+    "speciesEn": "Dragonite",
+    "costumeSlug": "fashion-bowtie",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Fashion Week 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Fashion Bowtie",
+      "cs": "Módní motýlek",
+      "ja": "蝶ネクタイ",
+      "ru": "Модная бабочка"
+    }
+  },
+  {
+    "id": "150:armored",
+    "dexId": 150,
+    "speciesEn": "Mewtwo",
+    "costumeSlug": "armored",
+    "category": "clone_armored",
+    "debutYear": 2019,
+    "debutEvent": "Mewtwo Strikes Back: Evolution",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Armored",
+      "cs": "Obrněný (Armored)",
+      "ja": "アーマード",
+      "ru": "Бронированный"
+    }
+  },
+  {
+    "id": "163:new-years-hat",
+    "dexId": 163,
+    "speciesEn": "Hoothoot",
+    "costumeSlug": "new-years-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "New Year's 2022",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "New Year's Hat",
+      "cs": "Novoroční klobouk",
+      "ja": "お正月ハット",
+      "ru": "Новогодняя шляпа"
+    }
+  },
+  {
+    "id": "164:new-years-hat",
+    "dexId": 164,
+    "speciesEn": "Noctowl",
+    "costumeSlug": "new-years-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "New Year's 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "New Year's Hat",
+      "cs": "Novoroční klobouk",
+      "ja": "お正月ハット",
+      "ru": "Новогодняя шляпа"
+    }
+  },
+  {
+    "id": "172:santa-hat",
+    "dexId": 172,
+    "speciesEn": "Pichu",
+    "costumeSlug": "santa-hat",
+    "category": "event_costume",
+    "debutYear": 2016,
+    "debutEvent": "Holiday 2016",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Santa Hat",
+      "cs": "Vánoční čepice",
+      "ja": "サンタ帽",
+      "ru": "Шапка Санты"
+    }
+  },
+  {
+    "id": "172:ash-hat",
+    "dexId": 172,
+    "speciesEn": "Pichu",
+    "costumeSlug": "ash-hat",
+    "category": "event_costume",
+    "debutYear": 2017,
+    "debutEvent": "1st Anniversary 2017",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Ash Hat",
+      "cs": "Ashova kšiltovka",
+      "ja": "サトシ帽",
+      "ru": "Кепка Эша"
+    }
+  },
+  {
+    "id": "172:party-hat",
+    "dexId": 172,
+    "speciesEn": "Pichu",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2017,
+    "debutEvent": "Pokémon Day 2017",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "172:witch-hat",
+    "dexId": 172,
+    "speciesEn": "Pichu",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2017,
+    "debutEvent": "Halloween 2017",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "172:summer-style",
+    "dexId": 172,
+    "speciesEn": "Pichu",
+    "costumeSlug": "summer-style",
+    "category": "event_costume",
+    "debutYear": 2018,
+    "debutEvent": "2nd Anniversary 2018",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Summer Style",
+      "cs": "Letní klobouk & brýle",
+      "ja": "サマースタイル",
+      "ru": "Летний стиль"
+    }
+  },
+  {
+    "id": "172:flower-crown",
+    "dexId": 172,
+    "speciesEn": "Pichu",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "172:winter-beanie",
+    "dexId": 172,
+    "speciesEn": "Pichu",
+    "costumeSlug": "winter-beanie",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Holiday 2019",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Winter Beanie",
+      "cs": "Zimní kulich",
+      "ja": "ニット帽",
+      "ru": "Зимняя шапка"
+    }
+  },
+  {
+    "id": "172:new-years-hat",
+    "dexId": 172,
+    "speciesEn": "Pichu",
+    "costumeSlug": "new-years-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "New Year's 2021",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "New Year's Hat",
+      "cs": "Novoroční klobouk",
+      "ja": "お正月ハット",
+      "ru": "Новогодняя шляпа"
+    }
+  },
+  {
+    "id": "172:cherry-blossom",
+    "dexId": 172,
+    "speciesEn": "Pichu",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "175:flower-crown",
+    "dexId": 175,
+    "speciesEn": "Togepi",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Spring into Spring 2020",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "176:flower-crown",
+    "dexId": 176,
+    "speciesEn": "Togetic",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Spring into Spring 2020",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "185:holiday-attire",
+    "dexId": 185,
+    "speciesEn": "Sudowoodo",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Winter Holiday 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "194:fashion-beanie",
+    "dexId": 194,
+    "speciesEn": "Wooper",
+    "costumeSlug": "fashion-beanie",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Fashion Week 2023",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Winter Beanie",
+      "cs": "Zimní kulich",
+      "ja": "ニット帽",
+      "ru": "Зимняя шапка"
+    }
+  },
+  {
+    "id": "195:fashion-beanie",
+    "dexId": 195,
+    "speciesEn": "Quagsire",
+    "costumeSlug": "fashion-beanie",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Fashion Week 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Winter Beanie",
+      "cs": "Zimní kulich",
+      "ja": "ニット帽",
+      "ru": "Зимняя шапка"
+    }
+  },
+  {
+    "id": "196:flower-crown",
+    "dexId": 196,
+    "speciesEn": "Espeon",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "196:holiday-hat",
+    "dexId": 196,
+    "speciesEn": "Espeon",
+    "costumeSlug": "holiday-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Winter Holiday 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Hat",
+      "cs": "Vánoční čepice",
+      "ja": "ホリデー帽",
+      "ru": "Праздничная шапка"
+    }
+  },
+  {
+    "id": "196:explorer-hat",
+    "dexId": 196,
+    "speciesEn": "Espeon",
+    "costumeSlug": "explorer-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "City Safari 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Explorer Hat",
+      "cs": "Průzkumnický klobouk",
+      "ja": "探検帽",
+      "ru": "Шляпа исследователя"
+    }
+  },
+  {
+    "id": "196:cherry-blossom",
+    "dexId": 196,
+    "speciesEn": "Espeon",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "196:day-scarf",
+    "dexId": 196,
+    "speciesEn": "Espeon",
+    "costumeSlug": "day-scarf",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Pokémon GO Fest 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Scarf",
+      "cs": "Šála",
+      "ja": "マフラー",
+      "ru": "Шарф"
+    }
+  },
+  {
+    "id": "197:flower-crown",
+    "dexId": 197,
+    "speciesEn": "Umbreon",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "197:holiday-hat",
+    "dexId": 197,
+    "speciesEn": "Umbreon",
+    "costumeSlug": "holiday-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Winter Holiday 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Hat",
+      "cs": "Vánoční čepice",
+      "ja": "ホリデー帽",
+      "ru": "Праздничная шапка"
+    }
+  },
+  {
+    "id": "197:explorer-hat",
+    "dexId": 197,
+    "speciesEn": "Umbreon",
+    "costumeSlug": "explorer-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "City Safari 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Explorer Hat",
+      "cs": "Průzkumnický klobouk",
+      "ja": "探検帽",
+      "ru": "Шляпа исследователя"
+    }
+  },
+  {
+    "id": "197:cherry-blossom",
+    "dexId": 197,
+    "speciesEn": "Umbreon",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "197:night-scarf",
+    "dexId": 197,
+    "speciesEn": "Umbreon",
+    "costumeSlug": "night-scarf",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Pokémon GO Fest 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Scarf",
+      "cs": "Šála",
+      "ja": "マフラー",
+      "ru": "Шарф"
+    }
+  },
+  {
+    "id": "199:new-years-glasses",
+    "dexId": 199,
+    "speciesEn": "Slowking",
+    "costumeSlug": "new-years-glasses",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "New Year's 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "New Year's Glasses",
+      "cs": "Novoroční brýle",
+      "ja": "お正月メガネ",
+      "ru": "Новогодние очки"
+    }
+  },
+  {
+    "id": "201:unown-a",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-a",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter A",
+      "cs": "Písmeno A",
+      "ja": "アンノーン A",
+      "ru": "Буква A"
+    },
+    "pokeApiSpritePath": "other/home/201-a.png",
+    "pokeApiShinyPath": "other/home/shiny/201-a.png"
+  },
+  {
+    "id": "201:unown-b",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-b",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter B",
+      "cs": "Písmeno B",
+      "ja": "アンノーン B",
+      "ru": "Буква B"
+    },
+    "pokeApiSpritePath": "other/home/201-b.png",
+    "pokeApiShinyPath": "other/home/shiny/201-b.png"
+  },
+  {
+    "id": "201:unown-c",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-c",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter C",
+      "cs": "Písmeno C",
+      "ja": "アンノーン C",
+      "ru": "Буква C"
+    },
+    "pokeApiSpritePath": "other/home/201-c.png",
+    "pokeApiShinyPath": "other/home/shiny/201-c.png"
+  },
+  {
+    "id": "201:unown-d",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-d",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter D",
+      "cs": "Písmeno D",
+      "ja": "アンノーン D",
+      "ru": "Буква D"
+    },
+    "pokeApiSpritePath": "other/home/201-d.png",
+    "pokeApiShinyPath": "other/home/shiny/201-d.png"
+  },
+  {
+    "id": "201:unown-e",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-e",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter E",
+      "cs": "Písmeno E",
+      "ja": "アンノーン E",
+      "ru": "Буква E"
+    },
+    "pokeApiSpritePath": "other/home/201-e.png",
+    "pokeApiShinyPath": "other/home/shiny/201-e.png"
+  },
+  {
+    "id": "201:unown-f",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-f",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter F",
+      "cs": "Písmeno F",
+      "ja": "アンノーン F",
+      "ru": "Буква F"
+    },
+    "pokeApiSpritePath": "other/home/201-f.png",
+    "pokeApiShinyPath": "other/home/shiny/201-f.png"
+  },
+  {
+    "id": "201:unown-g",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-g",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter G",
+      "cs": "Písmeno G",
+      "ja": "アンノーン G",
+      "ru": "Буква G"
+    },
+    "pokeApiSpritePath": "other/home/201-g.png",
+    "pokeApiShinyPath": "other/home/shiny/201-g.png"
+  },
+  {
+    "id": "201:unown-h",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-h",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter H",
+      "cs": "Písmeno H",
+      "ja": "アンノーン H",
+      "ru": "Буква H"
+    },
+    "pokeApiSpritePath": "other/home/201-h.png",
+    "pokeApiShinyPath": "other/home/shiny/201-h.png"
+  },
+  {
+    "id": "201:unown-i",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-i",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter I",
+      "cs": "Písmeno I",
+      "ja": "アンノーン I",
+      "ru": "Буква I"
+    },
+    "pokeApiSpritePath": "other/home/201-i.png",
+    "pokeApiShinyPath": "other/home/shiny/201-i.png"
+  },
+  {
+    "id": "201:unown-j",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-j",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter J",
+      "cs": "Písmeno J",
+      "ja": "アンノーン J",
+      "ru": "Буква J"
+    },
+    "pokeApiSpritePath": "other/home/201-j.png",
+    "pokeApiShinyPath": "other/home/shiny/201-j.png"
+  },
+  {
+    "id": "201:unown-k",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-k",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter K",
+      "cs": "Písmeno K",
+      "ja": "アンノーン K",
+      "ru": "Буква K"
+    },
+    "pokeApiSpritePath": "other/home/201-k.png",
+    "pokeApiShinyPath": "other/home/shiny/201-k.png"
+  },
+  {
+    "id": "201:unown-l",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-l",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter L",
+      "cs": "Písmeno L",
+      "ja": "アンノーン L",
+      "ru": "Буква L"
+    },
+    "pokeApiSpritePath": "other/home/201-l.png",
+    "pokeApiShinyPath": "other/home/shiny/201-l.png"
+  },
+  {
+    "id": "201:unown-m",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-m",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter M",
+      "cs": "Písmeno M",
+      "ja": "アンノーン M",
+      "ru": "Буква M"
+    },
+    "pokeApiSpritePath": "other/home/201-m.png",
+    "pokeApiShinyPath": "other/home/shiny/201-m.png"
+  },
+  {
+    "id": "201:unown-n",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-n",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter N",
+      "cs": "Písmeno N",
+      "ja": "アンノーン N",
+      "ru": "Буква N"
+    },
+    "pokeApiSpritePath": "other/home/201-n.png",
+    "pokeApiShinyPath": "other/home/shiny/201-n.png"
+  },
+  {
+    "id": "201:unown-o",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-o",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter O",
+      "cs": "Písmeno O",
+      "ja": "アンノーン O",
+      "ru": "Буква O"
+    },
+    "pokeApiSpritePath": "other/home/201-o.png",
+    "pokeApiShinyPath": "other/home/shiny/201-o.png"
+  },
+  {
+    "id": "201:unown-p",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-p",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter P",
+      "cs": "Písmeno P",
+      "ja": "アンノーン P",
+      "ru": "Буква P"
+    },
+    "pokeApiSpritePath": "other/home/201-p.png",
+    "pokeApiShinyPath": "other/home/shiny/201-p.png"
+  },
+  {
+    "id": "201:unown-q",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-q",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter Q",
+      "cs": "Písmeno Q",
+      "ja": "アンノーン Q",
+      "ru": "Буква Q"
+    },
+    "pokeApiSpritePath": "other/home/201-q.png",
+    "pokeApiShinyPath": "other/home/shiny/201-q.png"
+  },
+  {
+    "id": "201:unown-r",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-r",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter R",
+      "cs": "Písmeno R",
+      "ja": "アンノーン R",
+      "ru": "Буква R"
+    },
+    "pokeApiSpritePath": "other/home/201-r.png",
+    "pokeApiShinyPath": "other/home/shiny/201-r.png"
+  },
+  {
+    "id": "201:unown-s",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-s",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter S",
+      "cs": "Písmeno S",
+      "ja": "アンノーン S",
+      "ru": "Буква S"
+    },
+    "pokeApiSpritePath": "other/home/201-s.png",
+    "pokeApiShinyPath": "other/home/shiny/201-s.png"
+  },
+  {
+    "id": "201:unown-t",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-t",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter T",
+      "cs": "Písmeno T",
+      "ja": "アンノーン T",
+      "ru": "Буква T"
+    },
+    "pokeApiSpritePath": "other/home/201-t.png",
+    "pokeApiShinyPath": "other/home/shiny/201-t.png"
+  },
+  {
+    "id": "201:unown-u",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-u",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter U",
+      "cs": "Písmeno U",
+      "ja": "アンノーン U",
+      "ru": "Буква U"
+    },
+    "pokeApiSpritePath": "other/home/201-u.png",
+    "pokeApiShinyPath": "other/home/shiny/201-u.png"
+  },
+  {
+    "id": "201:unown-v",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-v",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter V",
+      "cs": "Písmeno V",
+      "ja": "アンノーン V",
+      "ru": "Буква V"
+    },
+    "pokeApiSpritePath": "other/home/201-v.png",
+    "pokeApiShinyPath": "other/home/shiny/201-v.png"
+  },
+  {
+    "id": "201:unown-w",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-w",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter W",
+      "cs": "Písmeno W",
+      "ja": "アンノーン W",
+      "ru": "Буква W"
+    },
+    "pokeApiSpritePath": "other/home/201-w.png",
+    "pokeApiShinyPath": "other/home/shiny/201-w.png"
+  },
+  {
+    "id": "201:unown-x",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-x",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter X",
+      "cs": "Písmeno X",
+      "ja": "アンノーン X",
+      "ru": "Буква X"
+    },
+    "pokeApiSpritePath": "other/home/201-x.png",
+    "pokeApiShinyPath": "other/home/shiny/201-x.png"
+  },
+  {
+    "id": "201:unown-y",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-y",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter Y",
+      "cs": "Písmeno Y",
+      "ja": "アンノーン Y",
+      "ru": "Буква Y"
+    },
+    "pokeApiSpritePath": "other/home/201-y.png",
+    "pokeApiShinyPath": "other/home/shiny/201-y.png"
+  },
+  {
+    "id": "201:unown-z",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-z",
+    "category": "unown_letter",
+    "debutYear": 2017,
+    "debutEvent": "Johto Release (2017)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter Z",
+      "cs": "Písmeno Z",
+      "ja": "アンノーン Z",
+      "ru": "Буква Z"
+    },
+    "pokeApiSpritePath": "other/home/201-z.png",
+    "pokeApiShinyPath": "other/home/shiny/201-z.png"
+  },
+  {
+    "id": "201:unown-exclamation",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-exclamation",
+    "category": "unown_letter",
+    "debutYear": 2018,
+    "debutEvent": "GO Fest / Safari Zone",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter !",
+      "cs": "Písmeno !",
+      "ja": "アンノーン !",
+      "ru": "Буква !"
+    },
+    "pokeApiSpritePath": "other/home/201-exclamation.png",
+    "pokeApiShinyPath": "other/home/shiny/201-exclamation.png"
+  },
+  {
+    "id": "201:unown-question",
+    "dexId": 201,
+    "speciesEn": "Unown",
+    "costumeSlug": "unown-question",
+    "category": "unown_letter",
+    "debutYear": 2018,
+    "debutEvent": "GO Fest / Safari Zone",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Letter ?",
+      "cs": "Písmeno ?",
+      "ja": "アンノーン ?",
+      "ru": "Буква ?"
+    },
+    "pokeApiSpritePath": "other/home/201-question.png",
+    "pokeApiShinyPath": "other/home/shiny/201-question.png"
+  },
+  {
+    "id": "202:party-hat",
+    "dexId": 202,
+    "speciesEn": "Wobbuffet",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Pokémon Day 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "215:fashion-beanie",
+    "dexId": 215,
+    "speciesEn": "Sneasel",
+    "costumeSlug": "fashion-beanie",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Winter Beanie",
+      "cs": "Zimní kulich",
+      "ja": "ニット帽",
+      "ru": "Зимняя шапка"
+    }
+  },
+  {
+    "id": "216:witch-hat",
+    "dexId": 216,
+    "speciesEn": "Teddiursa",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Halloween 2025",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "217:witch-hat",
+    "dexId": 217,
+    "speciesEn": "Ursaring",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Halloween 2025",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "225:holiday-ribbon",
+    "dexId": 225,
+    "speciesEn": "Delibird",
+    "costumeSlug": "holiday-ribbon",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Holiday 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Ribbon",
+      "cs": "Vánoční mašle",
+      "ja": "ホリデーリボン",
+      "ru": "Праздничный бант"
+    }
+  },
+  {
+    "id": "234:holiday-bells",
+    "dexId": 234,
+    "speciesEn": "Stantler",
+    "costumeSlug": "holiday-bells",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Holiday 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Bells",
+      "cs": "Vánoční rolničky",
+      "ja": "ホリデーベル",
+      "ru": "Праздничные бубенцы"
+    }
+  },
+  {
+    "id": "239:spark-motif",
+    "dexId": 239,
+    "speciesEn": "Elekid",
+    "costumeSlug": "spark-motif",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "An Instinctive Hero 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Bandana",
+      "cs": "Šátek",
+      "ja": "バンダナ",
+      "ru": "Бандана"
+    }
+  },
+  {
+    "id": "242:flower-crown",
+    "dexId": 242,
+    "speciesEn": "Blissey",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Spring into Spring 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "263:meloetta-hat",
+    "dexId": 263,
+    "speciesEn": "Zigzagoon",
+    "costumeSlug": "meloetta-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Pokémon GO Fest 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Meloetta Hat",
+      "cs": "Klobouk Meloetta",
+      "ja": "メロエッタ帽",
+      "ru": "Шляпа Мелоэтты"
+    }
+  },
+  {
+    "id": "265:party-hat",
+    "dexId": 265,
+    "speciesEn": "Wurmple",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "New Year's 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "281:fashion-top-hat",
+    "dexId": 281,
+    "speciesEn": "Kirlia",
+    "costumeSlug": "fashion-top-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Fashion Week 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Fashion Top Hat",
+      "cs": "Módní cylindr",
+      "ja": "ファッションシルクハット",
+      "ru": "Модный цилиндр"
+    }
+  },
+  {
+    "id": "282:meloetta-hat",
+    "dexId": 282,
+    "speciesEn": "Gardevoir",
+    "costumeSlug": "meloetta-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Pokémon GO Fest 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Meloetta Hat",
+      "cs": "Klobouk Meloetta",
+      "ja": "メロエッタ帽",
+      "ru": "Шляпа Мелоэтты"
+    }
+  },
+  {
+    "id": "287:visor-hat",
+    "dexId": 287,
+    "speciesEn": "Slakoth",
+    "costumeSlug": "visor-hat",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Slumbering Sands 2024",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Pokémon Visor",
+      "cs": "Kšilt",
+      "ja": "サンバイザー",
+      "ru": "Козырёк"
+    }
+  },
+  {
+    "id": "288:visor-hat",
+    "dexId": 288,
+    "speciesEn": "Vigoroth",
+    "costumeSlug": "visor-hat",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Slumbering Sands 2024",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Pokémon Visor",
+      "cs": "Kšilt",
+      "ja": "サンバイザー",
+      "ru": "Козырёк"
+    }
+  },
+  {
+    "id": "289:visor-hat",
+    "dexId": 289,
+    "speciesEn": "Slaking",
+    "costumeSlug": "visor-hat",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Slumbering Sands 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pokémon Visor",
+      "cs": "Kšilt",
+      "ja": "サンバイザー",
+      "ru": "Козырёк"
+    }
+  },
+  {
+    "id": "302:litwick-hat",
+    "dexId": 302,
+    "speciesEn": "Sableye",
+    "costumeSlug": "litwick-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Halloween 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Litwick Hat",
+      "cs": "Klobouk Litwick",
+      "ja": "ヒトモシ帽",
+      "ru": "Шляпа Литвика"
+    }
+  },
+  {
+    "id": "327:spinda-pattern-1",
+    "dexId": 327,
+    "speciesEn": "Spinda",
+    "costumeSlug": "spinda-pattern-1",
+    "category": "spinda_pattern",
+    "debutYear": 2018,
+    "debutEvent": "Field Research Rotation",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pattern #1",
+      "cs": "Vzor #1",
+      "ja": "模様 #1",
+      "ru": "Узор #1"
+    }
+  },
+  {
+    "id": "327:spinda-pattern-2",
+    "dexId": 327,
+    "speciesEn": "Spinda",
+    "costumeSlug": "spinda-pattern-2",
+    "category": "spinda_pattern",
+    "debutYear": 2018,
+    "debutEvent": "Field Research Rotation",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pattern #2",
+      "cs": "Vzor #2",
+      "ja": "模様 #2",
+      "ru": "Узор #2"
+    }
+  },
+  {
+    "id": "327:spinda-pattern-3",
+    "dexId": 327,
+    "speciesEn": "Spinda",
+    "costumeSlug": "spinda-pattern-3",
+    "category": "spinda_pattern",
+    "debutYear": 2018,
+    "debutEvent": "Field Research Rotation",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pattern #3",
+      "cs": "Vzor #3",
+      "ja": "模様 #3",
+      "ru": "Узор #3"
+    }
+  },
+  {
+    "id": "327:spinda-pattern-4",
+    "dexId": 327,
+    "speciesEn": "Spinda",
+    "costumeSlug": "spinda-pattern-4",
+    "category": "spinda_pattern",
+    "debutYear": 2018,
+    "debutEvent": "Field Research Rotation",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pattern #4",
+      "cs": "Vzor #4",
+      "ja": "模様 #4",
+      "ru": "Узор #4"
+    }
+  },
+  {
+    "id": "327:spinda-pattern-5",
+    "dexId": 327,
+    "speciesEn": "Spinda",
+    "costumeSlug": "spinda-pattern-5",
+    "category": "spinda_pattern",
+    "debutYear": 2018,
+    "debutEvent": "Field Research Rotation",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pattern #5",
+      "cs": "Vzor #5",
+      "ja": "模様 #5",
+      "ru": "Узор #5"
+    }
+  },
+  {
+    "id": "327:spinda-pattern-6",
+    "dexId": 327,
+    "speciesEn": "Spinda",
+    "costumeSlug": "spinda-pattern-6",
+    "category": "spinda_pattern",
+    "debutYear": 2018,
+    "debutEvent": "Field Research Rotation",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pattern #6",
+      "cs": "Vzor #6",
+      "ja": "模様 #6",
+      "ru": "Узор #6"
+    }
+  },
+  {
+    "id": "327:spinda-pattern-7",
+    "dexId": 327,
+    "speciesEn": "Spinda",
+    "costumeSlug": "spinda-pattern-7",
+    "category": "spinda_pattern",
+    "debutYear": 2018,
+    "debutEvent": "Field Research Rotation",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pattern #7",
+      "cs": "Vzor #7",
+      "ja": "模様 #7",
+      "ru": "Узор #7"
+    }
+  },
+  {
+    "id": "327:spinda-pattern-8",
+    "dexId": 327,
+    "speciesEn": "Spinda",
+    "costumeSlug": "spinda-pattern-8",
+    "category": "spinda_pattern",
+    "debutYear": 2018,
+    "debutEvent": "Field Research Rotation",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pattern #8",
+      "cs": "Vzor #8",
+      "ja": "模様 #8",
+      "ru": "Узор #8"
+    }
+  },
+  {
+    "id": "327:spinda-pattern-9-heart",
+    "dexId": 327,
+    "speciesEn": "Spinda",
+    "costumeSlug": "spinda-pattern-9-heart",
+    "category": "spinda_pattern",
+    "debutYear": 2019,
+    "debutEvent": "Valentine's Day Field Research",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pattern #9 (Valentine's Heart)",
+      "cs": "Vzor #9 (Valentýnské srdce)",
+      "ja": "模様 #9（バレンタインハート）",
+      "ru": "Узор #9 (Валентиново сердце)"
+    }
+  },
+  {
+    "id": "330:meloetta-hat",
+    "dexId": 330,
+    "speciesEn": "Flygon",
+    "costumeSlug": "meloetta-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Pokémon GO Fest 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Meloetta Hat",
+      "cs": "Klobouk Meloetta",
+      "ja": "メロエッタ帽",
+      "ru": "Шляпа Мелоэтты"
+    }
+  },
+  {
+    "id": "355:cempasuchil-crown",
+    "dexId": 355,
+    "speciesEn": "Duskull",
+    "costumeSlug": "cempasuchil-crown",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Día de Muertos 2022",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "356:cempasuchil-crown",
+    "dexId": 356,
+    "speciesEn": "Dusclops",
+    "costumeSlug": "cempasuchil-crown",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Día de Muertos 2022",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "359:sunglasses",
+    "dexId": 359,
+    "speciesEn": "Absol",
+    "costumeSlug": "sunglasses",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Fashion Week 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Sunglasses",
+      "cs": "Sluneční brýle",
+      "ja": "サングラス",
+      "ru": "Солнцезащитные очки"
+    }
+  },
+  {
+    "id": "363:holiday-scarf",
+    "dexId": 363,
+    "speciesEn": "Spheal",
+    "costumeSlug": "holiday-scarf",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Winter Holiday 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Scarf",
+      "cs": "Vánoční šála",
+      "ja": "ホリデーマフラー",
+      "ru": "Праздничный шарф"
+    }
+  },
+  {
+    "id": "387:dawn-hat",
+    "dexId": 387,
+    "speciesEn": "Turtwig",
+    "costumeSlug": "dawn-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "BDSP Celebration 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Dawn's Hat",
+      "cs": "Dawnina čepice",
+      "ja": "ヒカリの帽子",
+      "ru": "Шапка Доун"
+    }
+  },
+  {
+    "id": "387:lucas-hat",
+    "dexId": 387,
+    "speciesEn": "Turtwig",
+    "costumeSlug": "lucas-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "BDSP Celebration 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Lucas's Hat",
+      "cs": "Lucasova čepice",
+      "ja": "コウキの帽子",
+      "ru": "Берет Лукаса"
+    }
+  },
+  {
+    "id": "390:dawn-hat",
+    "dexId": 390,
+    "speciesEn": "Chimchar",
+    "costumeSlug": "dawn-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "BDSP Celebration 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Dawn's Hat",
+      "cs": "Dawnina čepice",
+      "ja": "ヒカリの帽子",
+      "ru": "Шапка Доун"
+    }
+  },
+  {
+    "id": "390:lucas-hat",
+    "dexId": 390,
+    "speciesEn": "Chimchar",
+    "costumeSlug": "lucas-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "BDSP Celebration 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Lucas's Hat",
+      "cs": "Lucasova čepice",
+      "ja": "コウキの帽子",
+      "ru": "Берет Лукаса"
+    }
+  },
+  {
+    "id": "393:dawn-hat",
+    "dexId": 393,
+    "speciesEn": "Piplup",
+    "costumeSlug": "dawn-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "BDSP Celebration 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Dawn's Hat",
+      "cs": "Dawnina čepice",
+      "ja": "ヒカリの帽子",
+      "ru": "Шапка Доун"
+    }
+  },
+  {
+    "id": "393:halloween-mischief",
+    "dexId": 393,
+    "speciesEn": "Piplup",
+    "costumeSlug": "halloween-mischief",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Halloween Mischief 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Halloween Mischief Hat",
+      "cs": "Halloweenský klobouk",
+      "ja": "ハロウィンいたずら帽",
+      "ru": "Хэллоуинская шляпа"
+    }
+  },
+  {
+    "id": "393:lucas-hat",
+    "dexId": 393,
+    "speciesEn": "Piplup",
+    "costumeSlug": "lucas-hat",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "BDSP Celebration 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Lucas's Hat",
+      "cs": "Lucasova čepice",
+      "ja": "コウキの帽子",
+      "ru": "Берет Лукаса"
+    }
+  },
+  {
+    "id": "393:pumpkin-costume",
+    "dexId": 393,
+    "speciesEn": "Piplup",
+    "costumeSlug": "pumpkin-costume",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Halloween 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pumpkin Costume",
+      "cs": "Dýňový kostým",
+      "ja": "パンプキン衣装",
+      "ru": "Тыквенный костюм"
+    }
+  },
+  {
+    "id": "403:fashion-top-hat",
+    "dexId": 403,
+    "speciesEn": "Shinx",
+    "costumeSlug": "fashion-top-hat",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Fashion Week 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Fashion Top Hat",
+      "cs": "Módní cylindr",
+      "ja": "ファッションシルクハット",
+      "ru": "Модный цилиндр"
+    }
+  },
+  {
+    "id": "425:halloween-mischief",
+    "dexId": 425,
+    "speciesEn": "Drifloon",
+    "costumeSlug": "halloween-mischief",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Halloween Mischief 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Halloween Mischief Hat",
+      "cs": "Halloweenský klobouk",
+      "ja": "ハロウィンいたずら帽",
+      "ru": "Хэллоуинская шляпа"
+    }
+  },
+  {
+    "id": "427:flower-crown",
+    "dexId": 427,
+    "speciesEn": "Buneary",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Spring into Spring 2020",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "428:flower-crown",
+    "dexId": 428,
+    "speciesEn": "Lopunny",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Spring into Spring 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "440:flower-crown",
+    "dexId": 440,
+    "speciesEn": "Happiny",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Spring into Spring 2021",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "453:fashion-cap",
+    "dexId": 453,
+    "speciesEn": "Croagunk",
+    "costumeSlug": "fashion-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Fashion Week 2020",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Backward Cap",
+      "cs": "Kšiltovka kšiltem dozadu",
+      "ja": "後ろ被りキャップ",
+      "ru": "Кепка козырьком назад"
+    }
+  },
+  {
+    "id": "454:fashion-cap",
+    "dexId": 454,
+    "speciesEn": "Toxicroak",
+    "costumeSlug": "fashion-cap",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Fashion Week 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Backward Cap",
+      "cs": "Kšiltovka kšiltem dozadu",
+      "ja": "後ろ被りキャップ",
+      "ru": "Кепка козырьком назад"
+    }
+  },
+  {
+    "id": "468:flower-crown",
+    "dexId": 468,
+    "speciesEn": "Togekiss",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Spring into Spring 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "470:flower-crown",
+    "dexId": 470,
+    "speciesEn": "Leafeon",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "470:holiday-hat",
+    "dexId": 470,
+    "speciesEn": "Leafeon",
+    "costumeSlug": "holiday-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Winter Holiday 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Hat",
+      "cs": "Vánoční čepice",
+      "ja": "ホリデー帽",
+      "ru": "Праздничная шапка"
+    }
+  },
+  {
+    "id": "470:explorer-hat",
+    "dexId": 470,
+    "speciesEn": "Leafeon",
+    "costumeSlug": "explorer-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "City Safari 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Explorer Hat",
+      "cs": "Průzkumnický klobouk",
+      "ja": "探検帽",
+      "ru": "Шляпа исследователя"
+    }
+  },
+  {
+    "id": "470:cherry-blossom",
+    "dexId": 470,
+    "speciesEn": "Leafeon",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "471:flower-crown",
+    "dexId": 471,
+    "speciesEn": "Glaceon",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "471:holiday-cape",
+    "dexId": 471,
+    "speciesEn": "Glaceon",
+    "costumeSlug": "holiday-cape",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Winter Holiday 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "471:holiday-hat",
+    "dexId": 471,
+    "speciesEn": "Glaceon",
+    "costumeSlug": "holiday-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Winter Holiday 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Hat",
+      "cs": "Vánoční čepice",
+      "ja": "ホリデー帽",
+      "ru": "Праздничная шапка"
+    }
+  },
+  {
+    "id": "471:explorer-hat",
+    "dexId": 471,
+    "speciesEn": "Glaceon",
+    "costumeSlug": "explorer-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "City Safari 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Explorer Hat",
+      "cs": "Průzkumnický klobouk",
+      "ja": "探検帽",
+      "ru": "Шляпа исследователя"
+    }
+  },
+  {
+    "id": "471:cherry-blossom",
+    "dexId": 471,
+    "speciesEn": "Glaceon",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "477:cempasuchil-crown",
+    "dexId": 477,
+    "speciesEn": "Dusknoir",
+    "costumeSlug": "cempasuchil-crown",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Día de Muertos 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "522:fashion-collar",
+    "dexId": 522,
+    "speciesEn": "Blitzle",
+    "costumeSlug": "fashion-collar",
+    "category": "event_costume",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Fashion Collar",
+      "cs": "Módní límec",
+      "ja": "ファッションカラー",
+      "ru": "Модный воротник"
+    }
+  },
+  {
+    "id": "546:flower-crown",
+    "dexId": 546,
+    "speciesEn": "Cottonee",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Spring into Spring 2022",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "547:flower-crown",
+    "dexId": 547,
+    "speciesEn": "Whimsicott",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Spring into Spring 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "572:fashion-hat",
+    "dexId": 572,
+    "speciesEn": "Minccino",
+    "costumeSlug": "fashion-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Fashion Week 2025",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Fashionable Hat",
+      "cs": "Módní klobouk",
+      "ja": "おしゃれ帽",
+      "ru": "Модная шляпа"
+    }
+  },
+  {
+    "id": "573:fashion-hat",
+    "dexId": 573,
+    "speciesEn": "Cinccino",
+    "costumeSlug": "fashion-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Fashion Week 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Fashionable Hat",
+      "cs": "Módní klobouk",
+      "ja": "おしゃれ帽",
+      "ru": "Модная шляпа"
+    }
+  },
+  {
+    "id": "613:holiday-ribbon",
+    "dexId": 613,
+    "speciesEn": "Cubchoo",
+    "costumeSlug": "holiday-ribbon",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Holiday 2020",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Holiday Ribbon",
+      "cs": "Vánoční mašle",
+      "ja": "ホリデーリボン",
+      "ru": "Праздничный бант"
+    }
+  },
+  {
+    "id": "614:holiday-ribbon",
+    "dexId": 614,
+    "speciesEn": "Beartic",
+    "costumeSlug": "holiday-ribbon",
+    "category": "event_costume",
+    "debutYear": 2020,
+    "debutEvent": "Holiday 2020",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Ribbon",
+      "cs": "Vánoční mašle",
+      "ja": "ホリデーリボン",
+      "ru": "Праздничный бант"
+    }
+  },
+  {
+    "id": "615:holiday-attire",
+    "dexId": 615,
+    "speciesEn": "Cryogonal",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Winter Holiday 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "656:witch-hat",
+    "dexId": 656,
+    "speciesEn": "Froakie",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Halloween 2024",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "657:witch-hat",
+    "dexId": 657,
+    "speciesEn": "Frogadier",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Halloween 2024",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "658:witch-hat",
+    "dexId": 658,
+    "speciesEn": "Greninja",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Halloween 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "666:vivillon-archipelago",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-archipelago",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Caribbean / South Africa)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Archipelago",
+      "cs": "Archipelago",
+      "ja": "スコール",
+      "ru": "Архипелаг"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-archipelago.png"
+  },
+  {
+    "id": "666:vivillon-continental",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-continental",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Central Europe / Korea)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Continental",
+      "cs": "Continental",
+      "ja": "たいりく",
+      "ru": "Континентальный"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-continental.png"
+  },
+  {
+    "id": "666:vivillon-elegant",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-elegant",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Japan)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Elegant",
+      "cs": "Elegant",
+      "ja": "みやび",
+      "ru": "Элегантный"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-elegant.png"
+  },
+  {
+    "id": "666:vivillon-fancy",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-fancy",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Special Event (Unreleased in GO))",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Fancy Pattern",
+      "cs": "Fancy vzor",
+      "ja": "ファンシーなもよう",
+      "ru": "Узор Фэнси"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-fancy.png"
+  },
+  {
+    "id": "666:vivillon-garden",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-garden",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (UK / Ireland / New Zealand)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Garden",
+      "cs": "Garden",
+      "ja": "ていえん",
+      "ru": "Садовый"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-garden.png"
+  },
+  {
+    "id": "666:vivillon-high-plains",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-high-plains",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Western North America)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "High Plains",
+      "cs": "High Plains",
+      "ja": "こうや",
+      "ru": "Высокогорный"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-high-plains.png"
+  },
+  {
+    "id": "666:vivillon-icy-snow",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-icy-snow",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Nordics / Northern Canada)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Icy Snow",
+      "cs": "Icy Snow",
+      "ja": "ひょうせつ",
+      "ru": "Ледяной снег"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-icy-snow.png"
+  },
+  {
+    "id": "666:vivillon-jungle",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-jungle",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Equatorial Regions / Singapore)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Jungle",
+      "cs": "Jungle",
+      "ja": "ジャングル",
+      "ru": "Джунгли"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-jungle.png"
+  },
+  {
+    "id": "666:vivillon-marine",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-marine",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Southern Europe / Chile)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Marine",
+      "cs": "Marine",
+      "ja": "マリン",
+      "ru": "Морской"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-marine.png"
+  },
+  {
+    "id": "666:vivillon-meadow",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-meadow",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (France / Italy / Central-West EU)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Meadow",
+      "cs": "Meadow",
+      "ja": "はなぞの",
+      "ru": "Луговой"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666.png"
+  },
+  {
+    "id": "666:vivillon-modern",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-modern",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Eastern & Central USA)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Modern",
+      "cs": "Modern",
+      "ja": "モダン",
+      "ru": "Современный"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-modern.png"
+  },
+  {
+    "id": "666:vivillon-monsoon",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-monsoon",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Southeast Asia / Taiwan / Hong Kong)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Monsoon",
+      "cs": "Monsoon",
+      "ja": "スコール（モンスーン）",
+      "ru": "Муссонный"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-monsoon.png"
+  },
+  {
+    "id": "666:vivillon-ocean",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-ocean",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Hawaii / Réunion / Guam)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Ocean",
+      "cs": "Ocean",
+      "ja": "オーシャン",
+      "ru": "Океанский"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-ocean.png"
+  },
+  {
+    "id": "666:vivillon-poke-ball",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-poke-ball",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Special Event (Unreleased in GO))",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Poké Ball Pattern",
+      "cs": "Poké Ball vzor",
+      "ja": "ボールのもよう",
+      "ru": "Узор Покебол"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-poke-ball.png"
+  },
+  {
+    "id": "666:vivillon-polar",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-polar",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Northern USA / Eastern Canada / Norway)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Polar",
+      "cs": "Polar",
+      "ja": "ゆきぐに",
+      "ru": "Полярный"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-polar.png"
+  },
+  {
+    "id": "666:vivillon-river",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-river",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Australia / North Africa)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "River",
+      "cs": "River",
+      "ja": "たいが",
+      "ru": "Речной"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-river.png"
+  },
+  {
+    "id": "666:vivillon-sandstorm",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-sandstorm",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Middle East)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Sandstorm",
+      "cs": "Sandstorm",
+      "ja": "さじん",
+      "ru": "Песчаная буря"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-sandstorm.png"
+  },
+  {
+    "id": "666:vivillon-savanna",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-savanna",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Brazil / Peru)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Savanna",
+      "cs": "Savanna",
+      "ja": "サバンナ",
+      "ru": "Саванна"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-savanna.png"
+  },
+  {
+    "id": "666:vivillon-sun",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-sun",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Mexico / Northern Australia)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Sun",
+      "cs": "Sun",
+      "ja": "たいよう",
+      "ru": "Солнечный"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-sun.png"
+  },
+  {
+    "id": "666:vivillon-tundra",
+    "dexId": 666,
+    "speciesEn": "Vivillon",
+    "costumeSlug": "vivillon-tundra",
+    "category": "vivillon_pattern",
+    "debutYear": 2022,
+    "debutEvent": "Postcard Book (Iceland / Hokkaido / Northern Norway)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Tundra",
+      "cs": "Tundra",
+      "ja": "せつげん",
+      "ru": "Тундровый"
+    },
+    "pokeApiSpritePath": "other/official-artwork/666-tundra.png"
+  },
+  {
+    "id": "669:flabebe-blue-flower",
+    "dexId": 669,
+    "speciesEn": "Flabébé",
+    "costumeSlug": "flabebe-blue-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Asia-Pacific)",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Blue Flower",
+      "cs": "Modrý květ",
+      "ja": "あおいはな",
+      "ru": "Синий цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/669-blue.png"
+  },
+  {
+    "id": "669:flabebe-orange-flower",
+    "dexId": 669,
+    "speciesEn": "Flabébé",
+    "costumeSlug": "flabebe-orange-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Global (Rare))",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Orange Flower",
+      "cs": "Oranžový květ",
+      "ja": "オレンジのはな",
+      "ru": "Оранжевый цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/669-orange.png"
+  },
+  {
+    "id": "669:flabebe-red-flower",
+    "dexId": 669,
+    "speciesEn": "Flabébé",
+    "costumeSlug": "flabebe-red-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Europe / Middle East / Africa)",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Red Flower",
+      "cs": "Červený květ",
+      "ja": "あかいはな",
+      "ru": "Красный цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/669.png"
+  },
+  {
+    "id": "669:flabebe-white-flower",
+    "dexId": 669,
+    "speciesEn": "Flabébé",
+    "costumeSlug": "flabebe-white-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Global (Rare))",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "White Flower",
+      "cs": "Bílý květ",
+      "ja": "しろいはな",
+      "ru": "Белый цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/669-white.png"
+  },
+  {
+    "id": "669:flabebe-yellow-flower",
+    "dexId": 669,
+    "speciesEn": "Flabébé",
+    "costumeSlug": "flabebe-yellow-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Americas)",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Yellow Flower",
+      "cs": "Žlutý květ",
+      "ja": "きいろのはな",
+      "ru": "Жёлтый цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/669-yellow.png"
+  },
+  {
+    "id": "670:floette-blue-flower",
+    "dexId": 670,
+    "speciesEn": "Floette",
+    "costumeSlug": "floette-blue-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Asia-Pacific)",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Blue Flower",
+      "cs": "Modrý květ",
+      "ja": "あおいはな",
+      "ru": "Синий цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/670-blue.png"
+  },
+  {
+    "id": "670:floette-orange-flower",
+    "dexId": 670,
+    "speciesEn": "Floette",
+    "costumeSlug": "floette-orange-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Global (Rare))",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Orange Flower",
+      "cs": "Oranžový květ",
+      "ja": "オレンジのはな",
+      "ru": "Оранжевый цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/670-orange.png"
+  },
+  {
+    "id": "670:floette-red-flower",
+    "dexId": 670,
+    "speciesEn": "Floette",
+    "costumeSlug": "floette-red-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Europe / Middle East / Africa)",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Red Flower",
+      "cs": "Červený květ",
+      "ja": "あかいはな",
+      "ru": "Красный цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/670.png"
+  },
+  {
+    "id": "670:floette-white-flower",
+    "dexId": 670,
+    "speciesEn": "Floette",
+    "costumeSlug": "floette-white-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Global (Rare))",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "White Flower",
+      "cs": "Bílý květ",
+      "ja": "しろいはな",
+      "ru": "Белый цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/670-white.png"
+  },
+  {
+    "id": "670:floette-yellow-flower",
+    "dexId": 670,
+    "speciesEn": "Floette",
+    "costumeSlug": "floette-yellow-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Americas)",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Yellow Flower",
+      "cs": "Žlutý květ",
+      "ja": "きいろのはな",
+      "ru": "Жёлтый цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/670-yellow.png"
+  },
+  {
+    "id": "671:florges-blue-flower",
+    "dexId": 671,
+    "speciesEn": "Florges",
+    "costumeSlug": "florges-blue-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Asia-Pacific)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Blue Flower",
+      "cs": "Modrý květ",
+      "ja": "あおいはな",
+      "ru": "Синий цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/671-blue.png"
+  },
+  {
+    "id": "671:florges-orange-flower",
+    "dexId": 671,
+    "speciesEn": "Florges",
+    "costumeSlug": "florges-orange-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Global (Rare))",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Orange Flower",
+      "cs": "Oranžový květ",
+      "ja": "オレンジのはな",
+      "ru": "Оранжевый цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/671-orange.png"
+  },
+  {
+    "id": "671:florges-red-flower",
+    "dexId": 671,
+    "speciesEn": "Florges",
+    "costumeSlug": "florges-red-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Europe / Middle East / Africa)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Red Flower",
+      "cs": "Červený květ",
+      "ja": "あかいはな",
+      "ru": "Красный цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/671.png"
+  },
+  {
+    "id": "671:florges-white-flower",
+    "dexId": 671,
+    "speciesEn": "Florges",
+    "costumeSlug": "florges-white-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Global (Rare))",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "White Flower",
+      "cs": "Bílý květ",
+      "ja": "しろいはな",
+      "ru": "Белый цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/671-white.png"
+  },
+  {
+    "id": "671:florges-yellow-flower",
+    "dexId": 671,
+    "speciesEn": "Florges",
+    "costumeSlug": "florges-yellow-flower",
+    "category": "flabebe_color",
+    "debutYear": 2022,
+    "debutEvent": "Valentine's 2022 (Americas)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Yellow Flower",
+      "cs": "Žlutý květ",
+      "ja": "きいろのはな",
+      "ru": "Жёлтый цветок"
+    },
+    "pokeApiSpritePath": "other/official-artwork/671-yellow.png"
+  },
+  {
+    "id": "676:dandy-trim",
+    "dexId": 676,
+    "speciesEn": "Furfrou",
+    "costumeSlug": "dandy-trim",
+    "category": "furfrou_trim",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021 (Global)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Dandy Trim",
+      "cs": "Švihácký střih (Dandy)",
+      "ja": "ジェントルカット",
+      "ru": "Стрижка Денди"
+    },
+    "pokeApiSpritePath": "other/official-artwork/676-dandy.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/676-dandy.png"
+  },
+  {
+    "id": "676:debutante-trim",
+    "dexId": 676,
+    "speciesEn": "Furfrou",
+    "costumeSlug": "debutante-trim",
+    "category": "furfrou_trim",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021 (Americas)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Debutante Trim",
+      "cs": "Debutantský střih",
+      "ja": "レディカット",
+      "ru": "Стрижка Дебютантка"
+    },
+    "pokeApiSpritePath": "other/official-artwork/676-debutante.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/676-debutante.png"
+  },
+  {
+    "id": "676:diamond-trim",
+    "dexId": 676,
+    "speciesEn": "Furfrou",
+    "costumeSlug": "diamond-trim",
+    "category": "furfrou_trim",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021 (Europe / Middle East / Africa)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Diamond Trim",
+      "cs": "Diamantový střih",
+      "ja": "ダイヤカット",
+      "ru": "Стрижка Ромб"
+    },
+    "pokeApiSpritePath": "other/official-artwork/676-diamond.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/676-diamond.png"
+  },
+  {
+    "id": "676:heart-trim",
+    "dexId": 676,
+    "speciesEn": "Furfrou",
+    "costumeSlug": "heart-trim",
+    "category": "furfrou_trim",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021 (Valentine's Event)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Heart Trim",
+      "cs": "Srdíčkový střih",
+      "ja": "ハートカット",
+      "ru": "Стрижка Сердце"
+    },
+    "pokeApiSpritePath": "other/official-artwork/676-heart.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/676-heart.png"
+  },
+  {
+    "id": "676:kabuki-trim",
+    "dexId": 676,
+    "speciesEn": "Furfrou",
+    "costumeSlug": "kabuki-trim",
+    "category": "furfrou_trim",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021 (Japan)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Kabuki Trim",
+      "cs": "Střih Kabuki",
+      "ja": "カブキカット",
+      "ru": "Стрижка Кабуки"
+    },
+    "pokeApiSpritePath": "other/official-artwork/676-kabuki.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/676-kabuki.png"
+  },
+  {
+    "id": "676:la-reine-trim",
+    "dexId": 676,
+    "speciesEn": "Furfrou",
+    "costumeSlug": "la-reine-trim",
+    "category": "furfrou_trim",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021 (France)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "La Reine Trim",
+      "cs": "Střih La Reine",
+      "ja": "クイーンカット",
+      "ru": "Стрижка Ла Рейн"
+    },
+    "pokeApiSpritePath": "other/official-artwork/676-la-reine.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/676-la-reine.png"
+  },
+  {
+    "id": "676:matron-trim",
+    "dexId": 676,
+    "speciesEn": "Furfrou",
+    "costumeSlug": "matron-trim",
+    "category": "furfrou_trim",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021 (Global)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Matron Trim",
+      "cs": "Dámský střih (Matron)",
+      "ja": "マダムカット",
+      "ru": "Стрижка Матрона"
+    },
+    "pokeApiSpritePath": "other/official-artwork/676-matron.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/676-matron.png"
+  },
+  {
+    "id": "676:natural-trim",
+    "dexId": 676,
+    "speciesEn": "Furfrou",
+    "costumeSlug": "natural-trim",
+    "category": "furfrou_trim",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021 (Global)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Natural Form",
+      "cs": "Přírodní forma",
+      "ja": "やせいのすがた",
+      "ru": "Природная форма"
+    },
+    "pokeApiSpritePath": "other/official-artwork/676.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/676.png"
+  },
+  {
+    "id": "676:pharaoh-trim",
+    "dexId": 676,
+    "speciesEn": "Furfrou",
+    "costumeSlug": "pharaoh-trim",
+    "category": "furfrou_trim",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021 (Egypt)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Pharaoh Trim",
+      "cs": "Faraonský střih",
+      "ja": "キングダムカット",
+      "ru": "Стрижка Фараон"
+    },
+    "pokeApiSpritePath": "other/official-artwork/676-pharaoh.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/676-pharaoh.png"
+  },
+  {
+    "id": "676:star-trim",
+    "dexId": 676,
+    "speciesEn": "Furfrou",
+    "costumeSlug": "star-trim",
+    "category": "furfrou_trim",
+    "debutYear": 2021,
+    "debutEvent": "Fashion Week 2021 (Asia-Pacific)",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Star Trim",
+      "cs": "Hvězdný střih",
+      "ja": "スターカット",
+      "ru": "Стрижка Звезда"
+    },
+    "pokeApiSpritePath": "other/official-artwork/676-star.png",
+    "pokeApiShinyPath": "other/official-artwork/shiny/676-star.png"
+  },
+  {
+    "id": "677:fashion-bowtie",
+    "dexId": 677,
+    "speciesEn": "Espurr",
+    "costumeSlug": "fashion-bowtie",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Fashion Week 2025",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Fashion Bowtie",
+      "cs": "Módní motýlek",
+      "ja": "蝶ネクタイ",
+      "ru": "Модная бабочка"
+    }
+  },
+  {
+    "id": "678:fashion-bowtie",
+    "dexId": 678,
+    "speciesEn": "Meowstic",
+    "costumeSlug": "fashion-bowtie",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Fashion Week 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Fashion Bowtie",
+      "cs": "Módní motýlek",
+      "ja": "蝶ネクタイ",
+      "ru": "Модная бабочка"
+    }
+  },
+  {
+    "id": "700:flower-crown",
+    "dexId": 700,
+    "speciesEn": "Sylveon",
+    "costumeSlug": "flower-crown",
+    "category": "event_costume",
+    "debutYear": 2019,
+    "debutEvent": "Pokémon Day 2019",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Flower Crown",
+      "cs": "Květinový věnec",
+      "ja": "花飾り",
+      "ru": "Цветочный венок"
+    }
+  },
+  {
+    "id": "700:holiday-hat",
+    "dexId": 700,
+    "speciesEn": "Sylveon",
+    "costumeSlug": "holiday-hat",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Winter Holiday 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Hat",
+      "cs": "Vánoční čepice",
+      "ja": "ホリデー帽",
+      "ru": "Праздничная шапка"
+    }
+  },
+  {
+    "id": "700:explorer-hat",
+    "dexId": 700,
+    "speciesEn": "Sylveon",
+    "costumeSlug": "explorer-hat",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "City Safari 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Explorer Hat",
+      "cs": "Průzkumnický klobouk",
+      "ja": "探検帽",
+      "ru": "Шляпа исследователя"
+    }
+  },
+  {
+    "id": "700:cherry-blossom",
+    "dexId": 700,
+    "speciesEn": "Sylveon",
+    "costumeSlug": "cherry-blossom",
+    "category": "event_costume",
+    "debutYear": 2023,
+    "debutEvent": "Spring into Spring 2023",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Cherry Blossom",
+      "cs": "Třešňový květ",
+      "ja": "桜飾り",
+      "ru": "Цветок сакуры"
+    }
+  },
+  {
+    "id": "702:holiday-attire",
+    "dexId": 702,
+    "speciesEn": "Dedenne",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Winter Holiday 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "710:spooky-festival",
+    "dexId": 710,
+    "speciesEn": "Pumpkaboo",
+    "costumeSlug": "spooky-festival",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Halloween 2022",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Spooky Festival Costume",
+      "cs": "Strašidelný kostým",
+      "ja": "スプーキー仮装",
+      "ru": "Жуткий фестивальный костюм"
+    }
+  },
+  {
+    "id": "711:spooky-festival",
+    "dexId": 711,
+    "speciesEn": "Gourgeist",
+    "costumeSlug": "spooky-festival",
+    "category": "event_costume",
+    "debutYear": 2022,
+    "debutEvent": "Halloween 2022",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Spooky Festival Costume",
+      "cs": "Strašidelný kostým",
+      "ja": "スプーキー仮装",
+      "ru": "Жуткий фестивальный костюм"
+    }
+  },
+  {
+    "id": "714:witch-hat",
+    "dexId": 714,
+    "speciesEn": "Noibat",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Halloween 2025",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "715:witch-hat",
+    "dexId": 715,
+    "speciesEn": "Noivern",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Halloween 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "722:harvest-witch",
+    "dexId": 722,
+    "speciesEn": "Rowlet",
+    "costumeSlug": "harvest-witch",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Halloween 2024",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Witch & Pumpkin Costume",
+      "cs": "Dýňový čarodějnický kostým",
+      "ja": "パンプキン魔女衣装",
+      "ru": "Тыквенно-ведьминский костюм"
+    }
+  },
+  {
+    "id": "723:harvest-witch",
+    "dexId": 723,
+    "speciesEn": "Dartrix",
+    "costumeSlug": "harvest-witch",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Halloween 2024",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Witch & Pumpkin Costume",
+      "cs": "Dýňový čarodějnický kostým",
+      "ja": "パンプキン魔女衣装",
+      "ru": "Тыквенно-ведьминский костюм"
+    }
+  },
+  {
+    "id": "724:harvest-witch",
+    "dexId": 724,
+    "speciesEn": "Decidueye",
+    "costumeSlug": "harvest-witch",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Halloween 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Witch & Pumpkin Costume",
+      "cs": "Dýňový čarodějnický kostým",
+      "ja": "パンプキン魔女衣装",
+      "ru": "Тыквенно-ведьминский костюм"
+    }
+  },
+  {
+    "id": "737:holiday-attire",
+    "dexId": 737,
+    "speciesEn": "Charjabug",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Winter Holiday 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "778:holiday-attire",
+    "dexId": 778,
+    "speciesEn": "Mimikyu",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Winter Holiday 2025",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "831:holiday-attire",
+    "dexId": 831,
+    "speciesEn": "Wooloo",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Winter Holiday 2024",
+    "canBeShiny": true,
+    "canEvolve": true,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "832:holiday-attire",
+    "dexId": 832,
+    "speciesEn": "Dubwool",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2024,
+    "debutEvent": "Winter Holiday 2024",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "870:train-conductor",
+    "dexId": 870,
+    "speciesEn": "Falinks",
+    "costumeSlug": "train-conductor",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon GO Fest 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Train Conductor",
+      "cs": "Průvodčí vlaku",
+      "ja": "車掌衣装",
+      "ru": "Костюм кондуктора"
+    }
+  },
+  {
+    "id": "877:holiday-attire",
+    "dexId": 877,
+    "speciesEn": "Morpeko",
+    "costumeSlug": "holiday-attire",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Winter Holiday 2025",
+    "canBeShiny": false,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Attire",
+      "cs": "Vánoční kostým",
+      "ja": "ホリデー衣装",
+      "ru": "Праздничный костюм"
+    }
+  },
+  {
+    "id": "901:witch-hat",
+    "dexId": 901,
+    "speciesEn": "Ursaluna",
+    "costumeSlug": "witch-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Halloween 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Witch Hat",
+      "cs": "Čarodějnický klobouk",
+      "ja": "魔女帽",
+      "ru": "Шляпа ведьмы"
+    }
+  },
+  {
+    "id": "906:party-hat",
+    "dexId": 906,
+    "speciesEn": "Sprigatito",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "9th Anniversary 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "907:fashion-hat",
+    "dexId": 907,
+    "speciesEn": "Floragato",
+    "costumeSlug": "fashion-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Pokémon Horizons Celebration 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Fashionable Hat",
+      "cs": "Módní klobouk",
+      "ja": "おしゃれ帽",
+      "ru": "Модная шляпа"
+    }
+  },
+  {
+    "id": "909:party-hat",
+    "dexId": 909,
+    "speciesEn": "Fuecoco",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "9th Anniversary 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "912:party-hat",
+    "dexId": 912,
+    "speciesEn": "Quaxly",
+    "costumeSlug": "party-hat",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "9th Anniversary 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Party Hat",
+      "cs": "Párty klobouk",
+      "ja": "パーティーハット",
+      "ru": "Праздничный колпак"
+    }
+  },
+  {
+    "id": "921:holiday-scarf",
+    "dexId": 921,
+    "speciesEn": "Pawmi",
+    "costumeSlug": "holiday-scarf",
+    "category": "event_costume",
+    "debutYear": 2025,
+    "debutEvent": "Winter Holiday 2025",
+    "canBeShiny": true,
+    "canEvolve": false,
+    "label": {
+      "en": "Holiday Scarf",
+      "cs": "Vánoční šála",
+      "ja": "ホリデーマフラー",
+      "ru": "Праздничный шарф"
+    }
+  }
+]

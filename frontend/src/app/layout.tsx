@@ -1,6 +1,6 @@
 import React from 'react';
 import Script from 'next/script';
-import { Outfit } from 'next/font/google';
+import { Outfit, Figtree } from 'next/font/google';
 import { NavigatorProvider } from '@/hooks/useAppNavigate';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AdSenseScript } from '@/components/AdSenseScript';
@@ -13,6 +13,13 @@ const outfit = Outfit({
   weight: ['400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-outfit',
+});
+
+const figtree = Figtree({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-figtree',
 });
 
 export const metadata: Metadata = {
@@ -34,7 +41,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0f1015',
+  themeColor: '#0F1A2B',
 };
 
 export default function RootLayout({
@@ -43,7 +50,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="dark" className={outfit.variable} suppressHydrationWarning>
+    <html lang="en" data-theme="dark" className={`${outfit.variable} ${figtree.variable}`} suppressHydrationWarning>
       <head suppressHydrationWarning>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="shortcut icon" href="/favicon.ico" />
@@ -108,7 +115,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={outfit.className} suppressHydrationWarning>
+      <body className={figtree.className} suppressHydrationWarning>
         {/* Google Tag (gtag.js) - loads G-MKGYZSS7GK only for non-admin, non-localhost, non-excluded browsers */}
         <Script id="google-analytics" strategy="lazyOnload">
           {`
@@ -119,6 +126,12 @@ export default function RootLayout({
                 var host = (window.location.hostname || '').toLowerCase();
                 var isAdminPath = /(^|\\/)admin(\\/|$)/.test(path);
                 var isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0';
+                var isAllowedProdHost = host === 'pogoevents.app' || host === 'www.pogoevents.app';
+                var ua = (navigator.userAgent || '').toLowerCase();
+                var isAutomatedBrowser =
+                  Boolean(navigator.webdriver) ||
+                  /headlesschrome|phantomjs|playwright|puppeteer|selenium|webdriver|bytespider|petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|blexbot|dataforseobot|diffbot|ccbot|meta-externalagent/.test(ua) ||
+                  (window.outerWidth === 0 && window.outerHeight === 0);
                 var isBrowserExcluded = false;
                 try {
                   isBrowserExcluded =
@@ -126,7 +139,7 @@ export default function RootLayout({
                     Boolean(localStorage.getItem('pogo_admin_token'));
                 } catch (e) {}
 
-                if (isAdminPath || isLocalHost || isBrowserExcluded) {
+                if (isAdminPath || isLocalHost || !isAllowedProdHost || isAutomatedBrowser || isBrowserExcluded) {
                   window['ga-disable-' + GA_ID] = true;
                   return;
                 }

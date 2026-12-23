@@ -37,7 +37,7 @@
 
 .legal-nav-pill:hover {
   background-color: var(--bg-card-hover);
-  border-color: rgba(168, 85, 247, 0.35);
+  border-color: rgba(42, 117, 187, 0.35);
   color: var(--text-primary);
   transform: translateY(-1px);
 }
@@ -46,7 +46,7 @@
   background: var(--accent-gradient);
   border-color: var(--accent-color);
   color: #ffffff;
-  box-shadow: 0 0 12px rgba(170, 59, 255, 0.3);
+  box-shadow: 0 0 12px rgba(42, 117, 187, 0.3);
 }
 
 /* Main Card */
@@ -166,8 +166,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(170, 59, 255, 0.08);
-  border: 1px solid rgba(170, 59, 255, 0.25);
+  background: rgba(42, 117, 187, 0.08);
+  border: 1px solid rgba(42, 117, 187, 0.25);
   border-radius: 12px;
   padding: 16px 20px;
   color: var(--text-primary);
@@ -217,12 +217,12 @@
 /* Light Mode Overrides */
 body.light-mode .legal-page-card {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 
 body.light-mode .legal-nav-pill {
-  background-color: #f1f5f9;
+  background-color: #EEF3FA;
   border-color: #e2e8f0;
   color: #334155;
 }
@@ -259,14 +259,14 @@ body.light-mode .legal-card-footer {
 }
 
 body.light-mode .legal-contact-box {
-  background: rgba(170, 59, 255, 0.05);
-  border-color: rgba(170, 59, 255, 0.2);
+  background: rgba(42, 117, 187, 0.05);
+  border-color: rgba(42, 117, 187, 0.2);
   color: #0f172a;
 }
 
 body.light-mode .legal-back-btn {
-  background-color: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background-color: #EEF3FA !important;
+  border-color: #CBD7EA !important;
   color: #1e293b !important;
 }
 

@@ -10,8 +10,8 @@
 
 .download-hero-card {
   position: relative;
-  background: linear-gradient(135deg, rgba(23, 25, 33, 0.95) 0%, rgba(30, 27, 75, 0.4) 100%);
-  border: 1px solid rgba(170, 59, 255, 0.35);
+  background: linear-gradient(135deg, rgba(24, 37, 61, 0.95) 0%, rgba(30, 27, 75, 0.4) 100%);
+  border: 1px solid rgba(42, 117, 187, 0.35);
   border-radius: 20px;
   padding: 32px 28px;
   overflow: hidden;
@@ -29,7 +29,7 @@
   transform: translateX(-50%);
   width: 380px;
   height: 200px;
-  background: radial-gradient(circle, rgba(170, 59, 255, 0.35) 0%, rgba(170, 59, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.35) 0%, rgba(42, 117, 187, 0) 70%);
   pointer-events: none;
 }
 
@@ -113,7 +113,7 @@
   justify-content: center;
   gap: 10px;
   background: rgba(30, 41, 59, 0.9);
-  color: #f8fafc;
+  color: #FFFFFF;
   font-weight: 700;
   font-size: 0.95rem;
   padding: 14px 24px;
@@ -136,21 +136,21 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: rgba(170, 59, 255, 0.15);
-  color: #c084fc;
+  background: rgba(42, 117, 187, 0.15);
+  color: var(--accent-color);
   font-weight: 700;
   font-size: 0.95rem;
   padding: 14px 24px;
   border-radius: 14px;
   text-decoration: none;
-  border: 1px solid rgba(170, 59, 255, 0.4);
+  border: 1px solid rgba(42, 117, 187, 0.4);
   cursor: pointer;
   transition: all 0.2s ease;
   min-width: 220px;
 }
 
 .download-pwa-btn:hover {
-  background: rgba(170, 59, 255, 0.25);
+  background: rgba(42, 117, 187, 0.25);
   transform: translateY(-2px);
 }
 
@@ -184,7 +184,7 @@
 }
 
 .download-card-header svg {
-  color: var(--accent-color, #aa3bff);
+  color: var(--accent-color);
 }
 
 .download-features-list {
@@ -222,7 +222,7 @@
 
 .download-github-box {
   grid-column: span 2;
-  background: linear-gradient(135deg, rgba(23, 25, 33, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%);
+  background: linear-gradient(135deg, rgba(24, 37, 61, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%);
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 22px;
@@ -279,7 +279,7 @@
 /* ── LIGHT MODE OVERRIDES FOR DOWNLOAD APP VIEW ── */
 body.light-mode .download-hero-card {
   background: linear-gradient(135deg, #ffffff 0%, #faf5ff 100%) !important;
-  border-color: rgba(170, 59, 255, 0.3) !important;
+  border-color: rgba(42, 117, 187, 0.3) !important;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
 }
 
@@ -300,18 +300,18 @@ body.light-mode .download-github-btn {
 }
 
 body.light-mode .download-github-btn:hover {
-  background: #f1f5f9 !important;
+  background: #EEF3FA !important;
 }
 
 body.light-mode .download-pwa-btn {
-  background: rgba(170, 59, 255, 0.1) !important;
-  color: #7e22ce !important;
-  border-color: rgba(170, 59, 255, 0.3) !important;
+  background: rgba(42, 117, 187, 0.1) !important;
+  color: var(--pkm-blue-deep) !important;
+  border-color: rgba(42, 117, 187, 0.3) !important;
 }
 
 body.light-mode .download-card {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
 }
 
@@ -325,13 +325,13 @@ body.light-mode .download-feature-item {
 }
 
 body.light-mode .download-step-item {
-  background: #f8fafc !important;
+  background: #EEF3FA !important;
   color: #1e293b !important;
 }
 
 body.light-mode .download-github-box {
   background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .download-github-left h3 {

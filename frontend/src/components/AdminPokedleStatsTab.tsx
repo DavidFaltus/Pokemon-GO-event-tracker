@@ -156,7 +156,7 @@ export const AdminPokedleStatsTab: React.FC<AdminPokedleStatsTabProps> = ({ toke
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 850, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Gamepad2 size={20} style={{ color: '#a855f7' }} />
+            <Gamepad2 size={20} style={{ color: 'var(--pkm-yellow)' }} />
             <span>{isCs ? 'PoGoDle – Analytika & Úspěšnost hráčů' : 'PoGoDle – Player Analytics & Win Rates'}</span>
           </h2>
           {stats && (
@@ -313,7 +313,7 @@ export const AdminPokedleStatsTab: React.FC<AdminPokedleStatsTabProps> = ({ toke
                                 width: `${val > 0 ? Math.max(6, pct) : 0}%`,
                                 height: '100%',
                                 borderRadius: '6px',
-                                background: 'linear-gradient(90deg, #a855f7, #38bdf8)',
+                                background: 'linear-gradient(90deg, #2A75BB, #FFCB05)',
                               }}
                             />
                           </div>

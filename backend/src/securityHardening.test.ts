@@ -12,6 +12,7 @@ import {
   validateProxyImageUrl,
   rateLimit,
   resetRateLimitStore,
+  resolveClientIp,
 } from './index';
 import { extractOfficialNewsEventWithGemini } from './ai/aiFallbackIngest';
 import {
@@ -68,6 +69,8 @@ describe('Bucket B1 Security & B2 Cloud Run Stability Hardening', () => {
       'CONTEST_ADMIN_PASSWORD',
       'CONTEST_ADMIN_USERNAME',
       'CONTEST_TOKEN_SECRET',
+      'CF_ORIGIN_SECRET',
+      'TRUST_CLOUDFLARE_PROXY',
     ]) {
       if (origEnv[key] !== undefined) {
         process.env[key] = origEnv[key];
@@ -481,6 +484,33 @@ describe('Bucket B1 Security & B2 Cloud Run Stability Hardening', () => {
 
       // Distinct scope B with same baseUrl & req.ip must NOT collide with exhausted scope A
       expect(invoke(limiterB, '3.3.3.3, 198.51.100.10')).toBe(200);
+    });
+
+    it('resolves CF-Connecting-IP only when verified via CF_ORIGIN_SECRET or TRUST_CLOUDFLARE_PROXY', () => {
+      delete process.env.CF_ORIGIN_SECRET;
+      delete process.env.TRUST_CLOUDFLARE_PROXY;
+
+      const makeReq = (headers: Record<string, string>) => ({
+        ip: '198.51.100.10',
+        headers,
+        socket: { remoteAddress: '198.51.100.10' },
+      }) as any;
+
+      // Default: spoofed cf-connecting-ip is ignored
+      expect(resolveClientIp(makeReq({ 'cf-connecting-ip': '203.0.113.7', 'cf-ray': 'abc123-SIN' }))).toBe('198.51.100.10');
+
+      // With CF_ORIGIN_SECRET: only matching secret trusts cf-connecting-ip
+      process.env.CF_ORIGIN_SECRET = 'super-secret-cf-header-value';
+      expect(resolveClientIp(makeReq({ 'cf-connecting-ip': '203.0.113.7', 'x-cf-origin-secret': 'wrong' }))).toBe('198.51.100.10');
+      expect(resolveClientIp(makeReq({ 'cf-connecting-ip': '203.0.113.7', 'x-cf-origin-secret': 'super-secret-cf-header-value' }))).toBe('203.0.113.7');
+      // Invalid IP string is rejected even with valid secret
+      expect(resolveClientIp(makeReq({ 'cf-connecting-ip': 'not-an-ip', 'x-cf-origin-secret': 'super-secret-cf-header-value' }))).toBe('198.51.100.10');
+
+      // With TRUST_CLOUDFLARE_PROXY=true and no CF_ORIGIN_SECRET: requires cf-ray + valid IP
+      delete process.env.CF_ORIGIN_SECRET;
+      process.env.TRUST_CLOUDFLARE_PROXY = 'true';
+      expect(resolveClientIp(makeReq({ 'cf-connecting-ip': '203.0.113.8' }))).toBe('198.51.100.10');
+      expect(resolveClientIp(makeReq({ 'cf-connecting-ip': '203.0.113.8', 'cf-ray': '9f12a34-PRG' }))).toBe('203.0.113.8');
     });
   });
 

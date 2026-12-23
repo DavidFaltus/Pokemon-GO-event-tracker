@@ -105,15 +105,16 @@ export default async function LegacyPokemonRedirectPage({ params }: PokemonLegac
       >
         <div
           style={{
-            background: 'var(--bg-card)',
+            background: 'var(--surface-card, var(--bg-card))',
             border: '1px solid var(--border-color)',
             borderRadius: '16px',
             padding: '32px',
             maxWidth: '460px',
             textAlign: 'center',
+            boxShadow: 'var(--surface-shadow)',
           }}
         >
-          <h2 style={{ fontSize: '1.25rem', marginBottom: '12px' }}>
+          <h2 style={{ fontSize: '1.25rem', marginBottom: '12px', color: 'var(--text-primary)' }}>
             {labels.heading}
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '20px' }}>
@@ -125,13 +126,14 @@ export default async function LegacyPokemonRedirectPage({ params }: PokemonLegac
             href={targetPath}
             style={{
               display: 'inline-block',
-              background: 'var(--accent-gradient)',
-              color: '#ffffff',
+              background: 'var(--pkm-active-gradient, var(--accent-gradient))',
+              border: '2px solid var(--pkm-yellow, #FFCB05)',
+              color: '#FFFFFF',
               padding: '10px 22px',
               borderRadius: '24px',
               fontWeight: 700,
               textDecoration: 'none',
-              boxShadow: '0 4px 16px rgba(170, 59, 255, 0.35)',
+              boxShadow: '0 4px 14px rgba(42, 117, 187, 0.34)',
             }}
           >
             {labels.cta}

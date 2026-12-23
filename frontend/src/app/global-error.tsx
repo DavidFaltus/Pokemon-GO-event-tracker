@@ -76,11 +76,11 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
         style={{
           margin: 0,
           minHeight: '100vh',
-          backgroundColor: '#060709',
+          backgroundColor: '#0F1A2B',
           backgroundImage:
-            'radial-gradient(circle at top, rgba(170, 59, 255, 0.16) 0%, transparent 55%)',
-          color: '#f8fafc',
-          fontFamily: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+            'radial-gradient(circle at 86% 0%, rgba(42, 117, 187, 0.22), transparent 480px), linear-gradient(165deg, #17325A, #0F1A2B 55%, #0B1120)',
+          color: '#FFFFFF',
+          fontFamily: "'Figtree', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -93,8 +93,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           style={{
             width: '100%',
             maxWidth: '520px',
-            background: 'rgba(23, 25, 33, 0.92)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
+            background: 'linear-gradient(160deg, #1E3354, #18253D)',
+            border: '1px solid #2F456B',
             borderRadius: '20px',
             padding: '32px 28px',
             boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5)',
@@ -154,13 +154,13 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               style={{
                 padding: '11px 22px',
                 borderRadius: '12px',
-                border: 'none',
-                background: 'linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%)',
+                border: '2px solid #FFCB05',
+                background: 'linear-gradient(135deg, #2468AD 0%, #164488 100%)',
                 color: '#ffffff',
                 fontSize: '0.92rem',
                 fontWeight: 700,
                 cursor: 'pointer',
-                boxShadow: '0 8px 20px rgba(170, 59, 255, 0.35)',
+                boxShadow: '0 8px 20px rgba(42, 117, 187, 0.35)',
               }}
             >
               {copy.retry}
@@ -171,9 +171,9 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               style={{
                 padding: '11px 22px',
                 borderRadius: '12px',
-                border: '1px solid rgba(255, 255, 255, 0.14)',
-                background: 'rgba(255, 255, 255, 0.04)',
-                color: '#f8fafc',
+                border: '1px solid #2F456B',
+                background: '#1A2942',
+                color: '#FFFFFF',
                 fontSize: '0.92rem',
                 fontWeight: 700,
                 textDecoration: 'none',
@@ -202,11 +202,11 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                   borderRadius: '8px',
                   border:
                     lang === code
-                      ? '1px solid #aa3bff'
-                      : '1px solid rgba(255, 255, 255, 0.12)',
+                      ? '1.5px solid #FFCB05'
+                      : '1px solid #2F456B',
                   background:
-                    lang === code ? 'rgba(170, 59, 255, 0.22)' : 'transparent',
-                  color: '#e2e8f0',
+                    lang === code ? 'linear-gradient(135deg, #2468AD 0%, #164488 100%)' : '#1A2942',
+                  color: '#FFFFFF',
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   cursor: 'pointer',

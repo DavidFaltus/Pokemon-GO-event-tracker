@@ -91,7 +91,7 @@ const ROUTINE_EVENTS: RoutineEvent[] = [
       ru: 'Накопите 960 MP до 18:00, затем заберите 300 MP за ходьбу для переполнения до 1 080 MP.'
     },
     iconName: 'flame',
-    color: '#a855f7'
+    color: '#e11d48'
   },
   {
     id: 'spotlight-hour',
@@ -347,7 +347,7 @@ export const WeeklyMiniEventsInteractiveWidget: React.FC<WeeklyMiniEventsInterac
 
         {/* Current Day Context Banner */}
         <div className="today-context-banner">
-          <Clock size={18} color="#38bdf8" />
+          <Clock size={18} color="var(--accent-color, #4FC3F7)" />
           <div className="banner-content">
             <strong>
               {lang === 'cs' ? `Dnes je ${currentDayOfWeek === 'monday' ? 'Pondělí' : currentDayOfWeek === 'tuesday' ? 'Úterý' : currentDayOfWeek === 'wednesday' ? 'Středa' : currentDayOfWeek === 'thursday' ? 'Čtvrtek' : currentDayOfWeek === 'friday' ? 'Pátek' : 'Víkend'}!` :
@@ -491,7 +491,7 @@ export const WeeklyMiniEventsInteractiveWidget: React.FC<WeeklyMiniEventsInterac
             <p className="routine-desc">{evt.desc[lang] || evt.desc.en}</p>
 
             <div className="routine-protip-box">
-              <Zap size={14} color="#facc15" />
+              <Zap size={14} color="var(--pkm-yellow, #FFCB05)" />
               <div className="protip-text">
                 <strong className="protip-label">{lang === 'cs' ? 'PRO-TIP:' : 'PRO-TIP:'}</strong>
                 <span>{evt.proTip[lang] || evt.proTip.en}</span>
@@ -504,7 +504,7 @@ export const WeeklyMiniEventsInteractiveWidget: React.FC<WeeklyMiniEventsInterac
       {/* 1-Click Pro Search Strings Card */}
       <div className="pro-search-strings-panel">
         <div className="panel-title-row">
-          <Copy size={18} color="#facc15" />
+          <Copy size={18} color="var(--pkm-yellow, #FFCB05)" />
           <h3>
             {lang === 'cs' ? '1-Click Vyhledávací Filtry pro Týdenní Rutiny' :
              lang === 'ja' ? '週間ルーティン用ワンタップ検索コマンド' :

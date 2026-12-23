@@ -940,45 +940,45 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
                 <div className="ranking-row-top-main">
                   <div className="ranking-rank-col">
                     {currentLeague === 'great-league' ? (
-                      <div className="rank-badge rank-overall" title="Great League Rank" style={{ background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(14, 165, 233, 0.15))', borderColor: 'rgba(56, 189, 248, 0.6)' }}>
+                      <div className="rank-badge rank-overall" title="Great League Rank" style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', borderColor: '#38BDF8' }}>
                         <div className="rank-num-row">
                           <span className="rank-hash">#</span>
                           <span className="rank-num">{pvpRank}</span>
                         </div>
-                        <span className="rank-lbl" style={{ color: '#38bdf8' }}>GREAT</span>
+                        <span className="rank-lbl" style={{ color: '#E0F2FE' }}>GREAT</span>
                       </div>
                     ) : currentLeague === 'ultra-league' ? (
-                      <div className="rank-badge rank-overall" title="Ultra League Rank" style={{ background: 'linear-gradient(135deg, rgba(250, 204, 21, 0.35), rgba(234, 179, 8, 0.15))', borderColor: 'rgba(250, 204, 21, 0.6)' }}>
+                      <div className="rank-badge rank-overall" title="Ultra League Rank" style={{ background: 'linear-gradient(135deg, #CA8A04, #A16207)', borderColor: '#FFCB05' }}>
                         <div className="rank-num-row">
                           <span className="rank-hash">#</span>
                           <span className="rank-num">{pvpRank}</span>
                         </div>
-                        <span className="rank-lbl" style={{ color: '#facc15' }}>ULTRA</span>
+                        <span className="rank-lbl" style={{ color: '#FEF3CC' }}>ULTRA</span>
                       </div>
                     ) : currentLeague === 'master-league' ? (
-                      <div className="rank-badge rank-overall" title="Master League Rank" style={{ background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(147, 51, 234, 0.15))', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
+                      <div className="rank-badge rank-overall" title="Master League Rank" style={{ background: 'linear-gradient(135deg, #4338CA, #312E81)', borderColor: '#818CF8' }}>
                         <div className="rank-num-row">
                           <span className="rank-hash">#</span>
                           <span className="rank-num">{pvpRank}</span>
                         </div>
-                        <span className="rank-lbl" style={{ color: '#c084fc' }}>MASTER</span>
+                        <span className="rank-lbl" style={{ color: '#E0E7FF' }}>MASTER</span>
                       </div>
                     ) : currentLeague === 'little-cup' ? (
-                      <div className="rank-badge rank-overall" title="Little Cup Rank" style={{ background: 'linear-gradient(135deg, rgba(251, 113, 133, 0.35), rgba(244, 63, 94, 0.15))', borderColor: 'rgba(251, 113, 133, 0.6)' }}>
+                      <div className="rank-badge rank-overall" title="Little Cup Rank" style={{ background: 'linear-gradient(135deg, #E11D48, #9F1239)', borderColor: '#FB7185' }}>
                         <div className="rank-num-row">
                           <span className="rank-hash">#</span>
                           <span className="rank-num">{pvpRank}</span>
                         </div>
-                        <span className="rank-lbl" style={{ color: '#fb7185' }}>LITTLE</span>
+                        <span className="rank-lbl" style={{ color: '#FFE4E6' }}>LITTLE</span>
                       </div>
                     ) : currentLeague === 'max-battles' ? (
                       <>
-                        <div className="rank-badge rank-overall" title="Max Battle Rank" style={{ background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.35), rgba(168, 85, 247, 0.15))', borderColor: 'rgba(192, 132, 252, 0.6)' }}>
+                        <div className="rank-badge rank-overall" title="Max Battle Rank" style={{ background: 'linear-gradient(135deg, #DB2777, #9D174D)', borderColor: '#F472B6' }}>
                           <div className="rank-num-row">
                             <span className="rank-hash">#</span>
                             <span className="rank-num">{maxRank}</span>
                           </div>
-                          <span className="rank-lbl" style={{ color: '#c084fc' }}>{isTank ? 'TANK' : 'MAX'}</span>
+                          <span className="rank-lbl" style={{ color: '#FCE7F3' }}>{isTank ? 'TANK' : 'MAX'}</span>
                         </div>
                         {!isTank && maxAtkType && (
                           <div className="rank-badge rank-type" title={`Max Move: ${maxAtkType}`} style={{ background: `linear-gradient(135deg, ${getMoveTypeColor(maxAtkType)}cc, ${getMoveTypeColor(maxAtkType)}66)` }}>
@@ -1013,10 +1013,10 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
                   {['great-league', 'ultra-league', 'master-league', 'little-cup'].includes(currentLeague) ? (
                     <div className="ranking-score-badge" style={{
                       background: pvpScore >= 90
-                        ? 'linear-gradient(135deg, #eab308, #ca8a04)'
+                        ? 'linear-gradient(135deg, #D97706, #B45309)'
                         : pvpScore >= 80
-                        ? 'linear-gradient(135deg, #a855f7, #7e22ce)'
-                        : 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
+                        ? 'linear-gradient(135deg, #2468AD, #164488)'
+                        : 'linear-gradient(135deg, #0284C7, #0369A1)'
                     }}>
                       <span className="score-val">{pvpScore.toFixed(1)}</span>
                       <span className="score-lbl">PVP</span>
@@ -1024,10 +1024,10 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
                   ) : currentLeague === 'max-battles' ? (
                     <div className="ranking-score-badge" style={{
                       background: maxScore >= 85
-                        ? 'linear-gradient(135deg, #eab308, #ca8a04)'
+                        ? 'linear-gradient(135deg, #D97706, #B45309)'
                         : maxScore >= 70
-                        ? 'linear-gradient(135deg, #a855f7, #7e22ce)'
-                        : 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
+                        ? 'linear-gradient(135deg, #2468AD, #164488)'
+                        : 'linear-gradient(135deg, #0284C7, #0369A1)'
                     }}>
                       <span className="score-val">{maxScore.toFixed(1)}</span>
                       <span className="score-lbl">MAX</span>
@@ -1035,10 +1035,10 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
                   ) : (
                     <div className="ranking-score-badge" style={{
                       background: (rankingMode === 'er' ? dialgaDex.rawEr : poke.pveScore) >= 75
-                        ? 'linear-gradient(135deg, #eab308, #ca8a04)'
+                        ? 'linear-gradient(135deg, #D97706, #B45309)'
                         : (rankingMode === 'er' ? dialgaDex.rawEr : poke.pveScore) >= 60
-                        ? 'linear-gradient(135deg, #a855f7, #7e22ce)'
-                        : 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
+                        ? 'linear-gradient(135deg, #2468AD, #164488)'
+                        : 'linear-gradient(135deg, #0284C7, #0369A1)'
                     }}>
                       <span className="score-val">
                         {rankingMode === 'er' ? dialgaDex.rawEr.toFixed(1) : poke.pveScore}
@@ -1169,7 +1169,7 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
                         </span>
                         <span className="move-divider">+</span>
                         <span className="charged-move" title="Charged Moves">
-                          <Swords size={12} style={{ color: '#c084fc', marginRight: '4px', verticalAlign: 'middle' }} />
+                          <Swords size={12} style={{ color: 'var(--accent-color, #4FC3F7)', marginRight: '4px', verticalAlign: 'middle' }} />
                           <span>{pvpData.moveset.slice(1).map(formatPvpMoveName).join(' / ')}</span>
                         </span>
                       </div>
@@ -1248,7 +1248,7 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
                       {/* Top 5 Moveset Combinations */}
                       <div className="movesets-top5-card">
                         <h4 className="expanded-card-title">
-                          <Zap size={15} style={{ color: '#c084fc' }} />
+                          <Zap size={15} style={{ color: 'var(--accent-color, #4FC3F7)' }} />
                           {lang === 'cs' ? 'Top 5 Kombinací Movesetů' : 'Top 5 Moveset Combinations'}
                         </h4>
                         <div className="movesets-table">
@@ -1351,7 +1351,7 @@ export const PokemonRankingsView: React.FC<PokemonRankingsViewProps> = ({
                       <div className="dd-metrics-grid">
                         <div className="dd-stat-box">
                           <span className="dd-stat-label">{t.ranking_edps_label}</span>
-                          <strong className="dd-stat-value" style={{ color: '#c084fc' }}>{dialgaDex.eDps}</strong>
+                          <strong className="dd-stat-value" style={{ color: 'var(--accent-color, #4FC3F7)' }}>{dialgaDex.eDps}</strong>
                         </div>
                         <div className="dd-stat-box">
                           <span className="dd-stat-label">{t.ranking_er_label}</span>

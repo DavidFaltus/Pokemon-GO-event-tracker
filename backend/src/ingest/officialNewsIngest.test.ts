@@ -113,17 +113,18 @@ describe('Official Pokémon GO News + Gemini 2.5 Hybrid Ingest', () => {
   });
 
   it('uses Gemini 2.5 Flash once and skips re-calling Gemini on unchanged SHA-256 content hash or HTTP 304', async () => {
+    const futureYear = new Date().getUTCFullYear() + 1;
     const articleHtml = `
       <main>
-        <h1>December Community Day 2026</h1>
-        <p>December 19, 2026, from 2:00 p.m. to 5:00 p.m. local time.</p>
+        <h1>December Community Day ${futureYear}</h1>
+        <p>December 19, ${futureYear}, from 2:00 p.m. to 5:00 p.m. local time.</p>
         <p>Enjoy 2x Catch Stardust and Beldum spawns.</p>
       </main>
     `;
 
     const axiosSpy = vi.spyOn(axios, 'get').mockResolvedValueOnce({
       status: 200,
-      headers: { etag: '"v1-abc"', 'last-modified': 'Sat, 28 Nov 2026 10:00:00 GMT' },
+      headers: { etag: '"v1-abc"', 'last-modified': `Sat, 28 Nov ${futureYear} 10:00:00 GMT` },
       data: articleHtml
     } as any);
 
@@ -137,16 +138,16 @@ describe('Official Pokémon GO News + Gemini 2.5 Hybrid Ingest', () => {
               parts: [
                 {
                   text: JSON.stringify({
-                    name: 'December Community Day 2026',
+                    name: `December Community Day ${futureYear}`,
                     eventType: 'community-day',
                     heading: 'Community Day',
-                    start: '2026-12-19T14:00:00.000',
-                    end: '2026-12-19T17:00:00.000',
+                    start: `${futureYear}-12-19T14:00:00.000`,
+                    end: `${futureYear}-12-19T17:00:00.000`,
                     localizedName: {
-                      cs: 'Prosinový Community Day 2026',
-                      en: 'December Community Day 2026',
-                      ja: '2026年12月コミュニティ・デイ',
-                      ru: 'День сообщества — декабрь 2026'
+                      cs: `Prosinový Community Day ${futureYear}`,
+                      en: `December Community Day ${futureYear}`,
+                      ja: `${futureYear}年12月コミュニティ・デイ`,
+                      ru: `День сообщества — декабрь ${futureYear}`
                     },
                     editorialSummary: {
                       cs: 'Originální české shrnutí události.',
@@ -170,14 +171,17 @@ describe('Official Pokémon GO News + Gemini 2.5 Hybrid Ingest', () => {
       })
     } as any);
 
+    const articleUrl = `https://pokemongo.com/en/news/december-community-day-${futureYear}`;
+    const articleSlug = `december-community-day-${futureYear}`;
+
     // 1st call -> calls Gemini 2.5 Flash
     const first = await ingestSingleOfficialArticle(
-      'https://pokemongo.com/en/news/december-community-day-2026',
-      'december-community-day-2026',
+      articleUrl,
+      articleSlug,
       { apiKey: 'test-gemini-key' }
     );
     expect(first?.cacheHit).toBe('gemini');
-    expect(first?.event.localizedName?.cs).toBe('Prosinový Community Day 2026');
+    expect(first?.event.localizedName?.cs).toBe(`Prosinový Community Day ${futureYear}`);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(String(fetchSpy.mock.calls[0][0])).toContain(GEMINI_PRIMARY_MODEL);
 
@@ -189,8 +193,8 @@ describe('Official Pokémon GO News + Gemini 2.5 Hybrid Ingest', () => {
     } as any);
 
     const second = await ingestSingleOfficialArticle(
-      'https://pokemongo.com/en/news/december-community-day-2026',
-      'december-community-day-2026',
+      articleUrl,
+      articleSlug,
       { apiKey: 'test-gemini-key' }
     );
     expect(second?.cacheHit).toBe('hash-hit');
@@ -204,8 +208,8 @@ describe('Official Pokémon GO News + Gemini 2.5 Hybrid Ingest', () => {
     } as any);
 
     const third = await ingestSingleOfficialArticle(
-      'https://pokemongo.com/en/news/december-community-day-2026',
-      'december-community-day-2026',
+      articleUrl,
+      articleSlug,
       { apiKey: 'test-gemini-key' }
     );
     expect(third?.cacheHit).toBe('not-modified');

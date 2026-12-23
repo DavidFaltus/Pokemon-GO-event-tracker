@@ -493,13 +493,13 @@ export const ContestAdminView: React.FC = () => {
           QRCode.toDataURL(effectiveQrUrl, {
             width: 1024,
             margin: 2,
-            color: { dark: '#0f1015', light: '#ffffff' },
+            color: { dark: '#0F1A2B', light: '#ffffff' },
             errorCorrectionLevel: 'H',
           }),
           QRCode.toString(effectiveQrUrl, {
             type: 'svg',
             margin: 2,
-            color: { dark: '#0f1015', light: '#ffffff' },
+            color: { dark: '#0F1A2B', light: '#ffffff' },
             errorCorrectionLevel: 'H',
           }),
         ]);

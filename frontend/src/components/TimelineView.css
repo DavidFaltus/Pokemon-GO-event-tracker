@@ -49,7 +49,7 @@
 }
 
 .timeline-row.event-row.expanded {
-  background-color: rgba(168, 85, 247, 0.03);
+  background-color: rgba(42, 117, 187, 0.03);
 }
 
 /* Columns */
@@ -98,7 +98,7 @@
 }
 
 .day-header-cell.today {
-  background-color: rgba(168, 85, 247, 0.08);
+  background-color: rgba(42, 117, 187, 0.08);
   color: var(--accent-color);
   font-weight: 900;
 }
@@ -133,8 +133,8 @@
 }
 
 .grid-line-cell.today {
-  background-color: rgba(168, 85, 247, 0.02);
-  border-right-color: rgba(168, 85, 247, 0.1);
+  background-color: rgba(42, 117, 187, 0.02);
+  border-right-color: rgba(42, 117, 187, 0.1);
 }
 
 /* Event Labels text */
@@ -166,7 +166,7 @@
 .event-type-dot.pokemon-spotlight-hour { background-color: var(--spotlight-yellow); }
 .event-type-dot.raid-hour { background-color: var(--spotlight-blue); }
 .event-type-dot.raid-battles { background-color: #ef4444; }
-.event-type-dot.rocket-takeover { background-color: #a855f7; }
+.event-type-dot.rocket-takeover { background-color: var(--pkm-blue); }
 .event-type-dot.max-monday, .event-type-dot.max-mondays { background-color: #ef4444; }
 .event-type-dot.other-event { background-color: var(--text-muted); }
 
@@ -240,7 +240,7 @@
 
 /* Expanded Card styling in Timeline */
 .timeline-expanded-card-wrapper {
-  background-color: rgba(6, 7, 9, 0.35);
+  background-color: rgba(15, 26, 43, 0.35);
   border-bottom: 1px solid var(--border-color);
   padding: 16px 12px;
   box-sizing: border-box;
@@ -261,13 +261,13 @@
 /* ── LIGHT MODE OVERRIDES FOR TIMELINE VIEW ── */
 body.light-mode .timeline-view-wrapper {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
 }
 
 body.light-mode .timeline-row.header-row,
 body.light-mode .timeline-row.header-row .timeline-label-col {
-  background-color: #f1f5f9 !important;
+  background-color: #EEF3FA !important;
   color: #0f172a !important;
 }
 
@@ -286,8 +286,8 @@ body.light-mode .day-header-cell {
 }
 
 body.light-mode .day-header-cell.today {
-  background-color: rgba(168, 85, 247, 0.1) !important;
-  color: #7e22ce !important;
+  background-color: rgba(42, 117, 187, 0.1) !important;
+  color: var(--pkm-blue-deep) !important;
   font-weight: 800 !important;
 }
 
@@ -296,7 +296,7 @@ body.light-mode .timeline-bar-text {
 }
 
 body.light-mode .timeline-expanded-card-wrapper {
-  background-color: #f8fafc !important;
+  background-color: #EEF3FA !important;
   border-bottom: 1px solid rgba(15, 23, 42, 0.1) !important;
 }
 

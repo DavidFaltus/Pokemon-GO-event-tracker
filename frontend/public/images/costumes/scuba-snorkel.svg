@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Scuba Goggles & Snorkel -->
+  <path d="M51 14 V38 C51 45 45 48 39 48" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+  <path d="M51 14 V38 C51 45 45 48 39 48" stroke="#0b1020" stroke-width="2" stroke-linecap="round"/>
+  <rect x="10" y="23" width="36" height="20" rx="9" fill="#0ea5e9" stroke="#0b1020" stroke-width="3"/>
+  <rect x="14" y="27" width="12" height="12" rx="4" fill="#bae6fd" stroke="#0b1020" stroke-width="2.2"/>
+  <rect x="30" y="27" width="12" height="12" rx="4" fill="#bae6fd" stroke="#0b1020" stroke-width="2.2"/>
+</svg>

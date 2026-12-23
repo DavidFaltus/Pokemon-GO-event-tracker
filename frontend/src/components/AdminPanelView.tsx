@@ -157,8 +157,8 @@ const PokemonIconPicker: React.FC<{
               fontSize: '0.72rem',
               borderRadius: '6px',
               border: '1px solid var(--border-color)',
-              background: 'rgba(168, 85, 247, 0.15)',
-              color: '#c084fc',
+              background: 'rgba(42, 117, 187, 0.15)',
+              color: '#4FC3F7',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
@@ -3347,7 +3347,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '14px', background: 'rgba(255,255,255,0.03)', padding: '16px 20px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
             <div>
               <h2 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <BookOpen size={22} style={{ color: '#aa3bff' }} />
+                <BookOpen size={22} style={{ color: '#4FC3F7' }} />
                 {lang === 'cs' ? 'Správa článků & Průvodců' : 'Articles & Guides Manager'}
               </h2>
               <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -3447,7 +3447,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
               <div className="admin-events-scroller">
                 {guidesLoading ? (
                   <div className="no-events-found" style={{ padding: '30px 10px', textAlign: 'center' }}>
-                    <RefreshCw size={24} className="spin" style={{ color: '#aa3bff', margin: '0 auto 10px auto' }} />
+                    <RefreshCw size={24} className="spin" style={{ color: '#4FC3F7', margin: '0 auto 10px auto' }} />
                     <p>{lang === 'cs' ? 'Načítám články...' : 'Loading articles...'}</p>
                   </div>
                 ) : filteredGuides.length === 0 ? (
@@ -3518,7 +3518,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                   <div className="admin-guide-editor-header">
                     <div>
                       <h3 style={{ margin: 0, fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Edit size={18} style={{ color: '#aa3bff' }} />
+                        <Edit size={18} style={{ color: '#4FC3F7' }} />
                         {selectedGuide.isCustom
                           ? (lang === 'cs' ? 'Editace vlastního článku' : 'Edit Custom Guide')
                           : (lang === 'cs' ? 'Úprava výchozího článku' : 'Override Default Guide')}
@@ -4215,7 +4215,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.03)', padding: '16px 20px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
             <div>
               <h2 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Swords size={20} style={{ color: '#a855f7' }} />
+                <Swords size={20} style={{ color: '#4FC3F7' }} />
                 {lang === 'cs' ? 'Správa Raid Bossů & Rotací' : 'Raid Boss & Rotation Management'}
               </h2>
               <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -4263,7 +4263,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                   <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                     {lang === 'cs' ? 'Live JSON Sync & Časovače:' : 'Live JSON Sync & Timers:'}
                   </span>
-                  <span style={{ padding: '2px 8px', borderRadius: '999px', background: 'rgba(168,85,247,0.18)', color: '#d8b4fe', fontWeight: 700, fontSize: '0.72rem' }}>
+                  <span style={{ padding: '2px 8px', borderRadius: '999px', background: 'rgba(42, 117, 187, 0.18)', color: '#93D4FF', fontWeight: 700, fontSize: '0.72rem' }}>
                     {String(raidReconciliation.upstreamSource || 'none').toUpperCase()} ({raidReconciliation.upstreamCount ?? 0})
                   </span>
                   <span style={{ padding: '2px 8px', borderRadius: '999px', background: 'rgba(34,197,94,0.16)', color: '#4ade80', fontWeight: 700, fontSize: '0.72rem' }}>
@@ -4326,7 +4326,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                 <h3 style={{ fontSize: '1rem', margin: '0 0 12px 0', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Zap size={16} style={{ color: '#facc15' }} />
                   {lang === 'cs' ? 'Aktuálně Zobrazovaní Raid Bossové' : 'Currently Active Raid Bosses'}
-                  <span style={{ fontSize: '0.75rem', background: 'rgba(168,85,247,0.2)', color: '#c084fc', padding: '2px 8px', borderRadius: '12px' }}>
+                  <span style={{ fontSize: '0.75rem', background: 'rgba(42, 117, 187, 0.2)', color: '#4FC3F7', padding: '2px 8px', borderRadius: '12px' }}>
                     {liveRaidBosses.length}
                   </span>
                 </h3>
@@ -4415,8 +4415,8 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                       <div
                         key={`override-${override.name}-${override.tier}-${idx}`}
                         style={{
-                          background: override.isDeleted ? 'rgba(239, 68, 68, 0.08)' : 'rgba(168, 85, 247, 0.08)',
-                          border: override.isDeleted ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(168, 85, 247, 0.3)',
+                          background: override.isDeleted ? 'rgba(239, 68, 68, 0.08)' : 'rgba(42, 117, 187, 0.08)',
+                          border: override.isDeleted ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(42, 117, 187, 0.3)',
                           borderRadius: '16px',
                           padding: '14px',
                           display: 'flex',
@@ -4463,7 +4463,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
               <div style={{ background: 'var(--bg-card, #0f172a)', border: '1px solid var(--border-color)', borderRadius: '20px', padding: '24px', width: '100%', maxWidth: '460px', boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                   <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Plus size={18} style={{ color: '#a855f7' }} />
+                    <Plus size={18} style={{ color: '#4FC3F7' }} />
                     {lang === 'cs' ? 'Přidat Vlastního Raid Bosse' : 'Add Custom Raid Boss'}
                   </h3>
                   <button onClick={() => setShowRaidModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
@@ -4925,7 +4925,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                   <div className="form-field full-width-field icon-management-box" style={{ background: 'rgba(255,255,255,0.03)', padding: '14px', borderRadius: '12px', border: '1px solid var(--border-color)', marginTop: '4px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <label style={{ fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Sparkles size={14} style={{ color: '#a855f7' }} />
+                        <Sparkles size={14} style={{ color: '#4FC3F7' }} />
                         {lang === 'cs' ? 'Správa ikony události (Event Icon)' : 'Event Icon Management'}
                       </label>
                       {formIconUrl && (
@@ -5483,9 +5483,9 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       {/* ===== TAB: POKEMON ICONS MANAGER ===== */}
       {adminTab === 'icons' && (
         <div className="admin-icons-panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div className="admin-card-glass" style={{ padding: '24px', borderRadius: '16px', border: '1px solid rgba(168, 85, 247, 0.25)', background: 'linear-gradient(135deg, rgba(20, 15, 35, 0.9), rgba(10, 10, 20, 0.9))' }}>
+          <div className="admin-card-glass" style={{ padding: '24px', borderRadius: '16px', border: '1px solid rgba(42, 117, 187, 0.25)', background: 'linear-gradient(135deg, rgba(30, 51, 84, 0.92), rgba(15, 26, 43, 0.94))' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-              <Sparkles size={24} style={{ color: '#a855f7' }} />
+              <Sparkles size={24} style={{ color: '#4FC3F7' }} />
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>
                   {lang === 'cs' ? 'Globální správa ikonek Pokémonů' : 'Global Pokémon Icons Manager'}
@@ -6332,8 +6332,8 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                       borderRadius: '999px',
                       fontSize: '0.7rem',
                       fontWeight: 600,
-                      background: 'rgba(168, 85, 247, 0.12)',
-                      border: '1px solid rgba(168, 85, 247, 0.25)',
+                      background: 'rgba(42, 117, 187, 0.12)',
+                      border: '1px solid rgba(42, 117, 187, 0.25)',
                       color: 'var(--text-secondary)',
                     }}
                   >
@@ -6483,7 +6483,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: '720px' }}>
                     <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <Calendar size={18} style={{ color: '#a855f7' }} />
+                      <Calendar size={18} style={{ color: '#4FC3F7' }} />
                       {msText.title}
                       {monthlyScheduleDirty && (
                         <span
@@ -6537,7 +6537,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                   <span style={{ padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.28)', color: '#f87171' }}>
                     ⚔️ {msText.raidHoursTitle}: {monthlySchedule.raidHours.length}
                   </span>
-                  <span style={{ padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, background: 'rgba(168, 85, 247, 0.14)', border: '1px solid rgba(168, 85, 247, 0.3)', color: '#c084fc' }}>
+                  <span style={{ padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, background: 'rgba(42, 117, 187, 0.14)', border: '1px solid rgba(42, 117, 187, 0.3)', color: '#4FC3F7' }}>
                     ⚡ {msText.maxMondaysTitle}: {monthlySchedule.maxMondays.length}
                   </span>
                   <span style={{ padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.28)', color: '#38bdf8' }}>
@@ -6551,13 +6551,13 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                 className="admin-card"
                 style={{
                   ...sectionCardStyle,
-                  border: '1px solid rgba(168, 85, 247, 0.35)',
-                  background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(56, 189, 248, 0.04))',
+                  border: '1px solid rgba(42, 117, 187, 0.35)',
+                  background: 'linear-gradient(135deg, rgba(42, 117, 187, 0.08), rgba(56, 189, 248, 0.04))',
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <h4 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                    <Sparkles size={16} style={{ color: '#c084fc' }} />
+                    <Sparkles size={16} style={{ color: '#4FC3F7' }} />
                     {msText.quickImportTitle}
                   </h4>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -6883,11 +6883,11 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                   <div className="admin-card" style={sectionCardStyle}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <Zap size={17} style={{ color: '#c084fc' }} />
+                        <Zap size={17} style={{ color: '#4FC3F7' }} />
                         <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)' }}>
                           {msText.maxMondaysTitle}
                         </h4>
-                        <span style={{ fontSize: '0.73rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: 'rgba(168, 85, 247, 0.14)', color: '#c084fc' }}>
+                        <span style={{ fontSize: '0.73rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: 'rgba(42, 117, 187, 0.14)', color: '#4FC3F7' }}>
                           {msText.maxMondaysTiming}
                         </span>
                       </div>
@@ -7308,8 +7308,8 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                             style={{
                               padding: '2px 8px',
                               borderRadius: '999px',
-                              background: 'rgba(168,85,247,0.18)',
-                              color: '#c084fc',
+                              background: 'rgba(42, 117, 187, 0.18)',
+                              color: '#4FC3F7',
                               fontSize: '0.72rem',
                               fontWeight: 800,
                               textTransform: 'uppercase',

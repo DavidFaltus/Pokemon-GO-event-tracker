@@ -33,8 +33,8 @@ export default function RootLanguageRedirectPage() {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '24px',
-        backgroundColor: 'var(--bg-body, #060709)',
-        color: 'var(--text-primary, #f8fafc)',
+        backgroundColor: 'var(--bg-body, #0F1A2B)',
+        color: 'var(--text-primary, #FFFFFF)',
       }}
     >
       <script
@@ -59,15 +59,15 @@ export default function RootLanguageRedirectPage() {
           width: '100%',
           padding: '28px',
           borderRadius: '18px',
-          border: '1px solid var(--border-color, #242836)',
-          backgroundColor: 'var(--bg-card, #171921)',
+          border: '1px solid var(--border-color, #2F456B)',
+          background: 'var(--surface-card, linear-gradient(160deg, #1E3354, #18253D))',
           textAlign: 'center',
         }}
       >
         <h1 style={{ fontSize: '1.5rem', fontWeight: 850, margin: '0 0 8px 0' }}>
           PoGo Events Tracker
         </h1>
-        <p style={{ margin: '0 0 20px 0', fontSize: '0.9rem', color: 'var(--text-muted, #cbd5e1)' }}>
+        <p style={{ margin: '0 0 20px 0', fontSize: '0.9rem', color: 'var(--text-muted, #A9BAD6)' }}>
           Choose your language to open the live Pokémon GO event tracker and strategy hub.
         </p>
         <div
@@ -86,17 +86,17 @@ export default function RootLanguageRedirectPage() {
                 display: 'block',
                 padding: '14px 16px',
                 borderRadius: '14px',
-                border: '1px solid var(--border-color, #242836)',
-                backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid var(--border-color, #2F456B)',
+                backgroundColor: 'var(--surface-recessed, #0F1A2B)',
                 textDecoration: 'none',
                 color: 'inherit',
                 textAlign: 'left',
               }}
             >
-              <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary, #f8fafc)' }}>
+              <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary, #FFFFFF)' }}>
                 {item.label} →
               </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted, #cbd5e1)', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted, #A9BAD6)', marginTop: '4px' }}>
                 {item.subtitle}
               </div>
             </Link>

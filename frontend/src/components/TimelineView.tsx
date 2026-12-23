@@ -85,11 +85,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
     ) {
       return 'max-monday';
     }
+    if (nameLower.includes('shadow raid') || nameLower.includes('shadow-raid') || (cleanType.includes('raid') && nameLower.includes('shadow'))) {
+      return 'shadow-raid';
+    }
     if (cleanType.includes('community-day')) return 'community-day';
+    if (cleanType.includes('go-pass') || nameLower.includes('go pass')) return 'go-pass';
+    if (cleanType.includes('season') || nameLower.includes('season:') || nameLower.includes('sezóna:')) return 'season';
     if (cleanType.includes('spotlight-hour')) return 'spotlight-hour';
     if (cleanType.includes('raid-hour')) return 'raid-hour';
-    if (cleanType.includes('raid-battles')) return 'raid-battles';
-    if (cleanType.includes('rocket-takeover')) return 'rocket-takeover';
+    if (cleanType.includes('raid-battles') || cleanType.includes('raid')) return 'raid-battles';
+    if (cleanType.includes('rocket-takeover') || cleanType.includes('rocket')) return 'rocket-takeover';
     return 'other-event';
   };
 
@@ -275,63 +280,64 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
     );
   }
 
+  const todayShortLabel =
+    (t as any).calendar_today_short ||
+    (lang === 'cs' ? 'dnes' : lang === 'ja' ? '今日' : lang === 'ru' ? 'сегодня' : 'today');
+
   return (
     <div className="calendar-month-wrapper">
       
       {/* Calendar Header with Month/Year Navigation */}
       <div className="calendar-header">
-        <div className="calendar-title-nav" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+        <div className="calendar-title-nav">
           <button
+            type="button"
             className="calendar-nav-btn"
             onClick={handlePrevMonth}
             aria-label={lang === 'cs' ? 'Předchozí měsíc' : lang === 'ja' ? '前の月' : lang === 'ru' ? 'Предыдущий месяц' : 'Previous Month'}
           >‹</button>
           <h2>{MONTH_NAMES[lang][month]} {year}</h2>
           <button
+            type="button"
             className="calendar-nav-btn"
             onClick={handleNextMonth}
             aria-label={lang === 'cs' ? 'Další měsíc' : lang === 'ja' ? '次の月' : lang === 'ru' ? 'Следующий месяц' : 'Next Month'}
           >›</button>
           <button 
+            type="button"
             className="calendar-today-btn" 
-            onClick={handleToday} 
-            style={{
-              padding: '4px 8px',
-              fontSize: '0.72rem',
-              fontWeight: 600,
-              borderRadius: '6px',
-              border: '1px solid var(--border-color)',
-              backgroundColor: 'var(--bg-card)',
-              color: 'var(--text-primary)',
-              cursor: 'pointer',
-              marginLeft: '2px'
-            }}
+            onClick={handleToday}
           >
             {lang === 'ja' ? '今日' : lang === 'cs' ? 'Dnes' : lang === 'ru' ? 'Сегодня' : 'Today'}
           </button>
         </div>
         
-        {/* Simple Legend for Event Categories */}
-        <div className="calendar-legend" style={{ display: 'flex', gap: '12px', fontSize: '0.65rem' }}>
-          <span style={{ color: 'var(--community-green)', fontWeight: 'bold' }}>
-            ● {lang === 'ja' ? 'コミュデイ' : lang === 'ru' ? 'День сообщ.' : 'CD'}
+        {/* Legend for Event Categories */}
+        <div className="calendar-legend">
+          <span className="calendar-legend-item">
+            <span className="calendar-legend-swatch cd" aria-hidden="true" />
+            {lang === 'ja' ? 'コミュデイ' : lang === 'ru' ? 'День сообщ.' : 'CD'}
           </span>
-          <span style={{ color: 'var(--spotlight-blue)', fontWeight: 'bold' }}>
-            ● {lang === 'ja' ? 'スポットライト' : lang === 'ru' ? 'Прожектор' : 'Spotlight'}
+          <span className="calendar-legend-item">
+            <span className="calendar-legend-swatch spotlight" aria-hidden="true" />
+            {lang === 'ja' ? 'スポットライト' : lang === 'ru' ? 'Прожектор' : 'Spotlight'}
           </span>
-          <span style={{ color: 'var(--raid-orange)', fontWeight: 'bold' }}>
-            ● {lang === 'cs' ? 'Raidy' : lang === 'ja' ? 'レイド' : lang === 'ru' ? 'Рейды' : 'Raids'}
+          <span className="calendar-legend-item">
+            <span className="calendar-legend-swatch raids" aria-hidden="true" />
+            {lang === 'cs' ? 'Raidy' : lang === 'ja' ? 'レイド' : lang === 'ru' ? 'Рейды' : 'Raids'}
           </span>
-          <span style={{ color: 'var(--rocket-purple)', fontWeight: 'bold' }}>
-            ● {lang === 'cs' ? 'Rakeťáci' : lang === 'ja' ? 'ロケット団' : lang === 'ru' ? 'Команда R' : 'Rocket'}
+          <span className="calendar-legend-item">
+            <span className="calendar-legend-swatch rocket" aria-hidden="true" />
+            {lang === 'cs' ? 'Rakeťáci' : lang === 'ja' ? 'ロケット団' : lang === 'ru' ? 'Команда R' : 'Rocket'}
           </span>
-          <span style={{ color: '#ef4444', fontWeight: 'bold' }}>
-            ● {lang === 'ja' ? 'マックスマンデー' : lang === 'ru' ? 'Макс-пн' : 'Max Monday'}
+          <span className="calendar-legend-item">
+            <span className="calendar-legend-swatch max-monday" aria-hidden="true" />
+            {lang === 'ja' ? 'マックスマンデー' : lang === 'ru' ? 'Макс-пн' : 'Max Monday'}
           </span>
         </div>
       </div>
 
-      {/* Weekday Labels (Sun-Sat) */}
+      {/* Weekday Labels (Mon-Sun) */}
       <div className="calendar-grid-header">
         {WEEKDAY_NAMES[lang].map((wDay, idx) => (
           <div key={idx} className="calendar-header-day">{wDay}</div>
@@ -341,53 +347,21 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
       {/* Weeks Grid */}
       <div className="calendar-weeks-container">
         {weeks.map((week, wIdx) => {
-          // Calculate grid-template-rows size dynamically based on layout tracks
-          const trackHeight = 24;
-          const multiHeight = week.numTracks * (trackHeight + 4);
-          
+          const todayStr = new Date().toDateString();
+
           return (
-            <div key={wIdx} className="calendar-week-row" style={{ minHeight: `${80 + multiHeight}px` }}>
-              
-              {/* Background Grid Cells */}
-              <div className="calendar-bg-grid">
-                {week.weekDays.map((day, idx) => {
-                  const isToday = new Date().toDateString() === day.toDateString();
-                  return (
-                    <div 
-                      key={idx} 
-                      className={`calendar-bg-cell ${isToday ? 'today-bg' : ''}`} 
-                    />
-                  );
-                })}
-              </div>
-
-              {/* 1. Day Numbers Row (at the top of the week) */}
-              <div className="calendar-numbers-row">
-                {week.weekDays.map((day, dIdx) => {
-                  const isCurrentMonth = day.getMonth() === month;
-                  const isToday = new Date().toDateString() === day.toDateString();
-                  return (
-                    <div 
-                      key={dIdx} 
-                      className={`calendar-number-cell ${isCurrentMonth ? '' : 'other-month'} ${isToday ? 'today' : ''}`}
-                    >
-                      <span className="calendar-day-number">{day.getDate()}</span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* 2. Multi-day Event Banners Grid Overlay */}
+            <div key={wIdx} className="calendar-week-row">
+              {/* 1. Multi-day Event Spanning Bars */}
               {week.numTracks > 0 && (
-                <div 
-                  className="calendar-multi-overlay" 
-                  style={{ 
-                    height: `${multiHeight}px`,
-                    gridTemplateRows: `repeat(${week.numTracks}, ${trackHeight}px)` 
+                <div
+                  className="calendar-multi-overlay"
+                  style={{
+                    gridTemplateRows: `repeat(${week.numTracks}, auto)`
                   }}
                 >
                   {week.multiLayout.map(({ event, startCol, span, trackIdx }, eIdx) => {
                     const colorClass = getEventColorClass(event.eventType, event.name);
+                    const iconUrl = getEventIcon(event);
 
                     return (
                       <div
@@ -402,15 +376,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                         onClick={() => setActiveModalState({ event, dayIndex: null })}
                         title={`${event.localizedName?.[lang]?.trim() || event.name} (${new Date(event.start).toLocaleString(dateLocale)} - ${new Date(event.end).toLocaleString(dateLocale)})`}
                       >
-                        {getEventIcon(event) && (
+                        {iconUrl && (
                           <img
-                            src={getEventIcon(event)!}
+                            src={iconUrl}
                             className="short-event-icon"
                             width={18}
                             height={18}
                             loading="lazy"
                             decoding="async"
-                            style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.5))' }}
                             alt=""
                           />
                         )}
@@ -434,77 +407,85 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                 </div>
               )}
 
-              {/* 3. Short single-day / hourly events (at the bottom) */}
-              <div className="calendar-short-events-row">
+              {/* 2. 7-Column Day Grid (Top Border + Day Number + Short Event Tiles) */}
+              <div className="calendar-days-grid">
                 {week.weekDays.map((day, dIdx) => {
                   const isCurrentMonth = day.getMonth() === month;
+                  const isToday = todayStr === day.toDateString();
                   const pad2 = (n: number) => String(n).padStart(2, '0');
                   const dayIso = `${day.getFullYear()}-${pad2(day.getMonth() + 1)}-${pad2(day.getDate())}`;
 
-                  // Filter short single-day events and split daySchedules entries matching this calendar day
                   const dayEntries = week.singleDayEntries.filter(entry => entry.dateStr === dayIso);
 
                   return (
-                    <div 
-                      key={dIdx} 
-                      className={`calendar-short-events-cell ${isCurrentMonth ? '' : 'other-month'}`}
+                    <div
+                      key={dIdx}
+                      className={`calendar-day-cell ${isCurrentMonth ? '' : 'other-month'} ${isToday ? 'today' : ''}`}
                     >
-                      <div className="calendar-day-events-list" style={{ display: 'flex', flexDirection: 'column', gap: '2px', overflow: 'hidden', width: '100%', minWidth: 0 }}>
-                        {dayEntries.map(({ event: e, timeLabel, daySummary }, idx) => {
-                          const colorClass = getEventColorClass(e.eventType, e.name);
-                          const iconUrl = getEventIcon(e, daySummary);
-                          const baseTitle = e.localizedName?.[lang]?.trim() || e.name;
-                          const daySuffix = daySummary
-                            ? ` (${getLocalizedText(daySummary.label, lang) || `Day ${daySummary.dayIndex}`})`
-                            : '';
-                          const timeRangeTooltip = daySummary?.startTime && daySummary?.endTime
-                            ? `${daySummary.startTime} - ${daySummary.endTime}`
-                            : `${formatEventTime(e.start)} - ${formatEventTime(e.end)}`;
+                      <b className="calendar-day-number">
+                        {day.getDate()}
+                        {isToday ? ` · ${todayShortLabel}` : ''}
+                      </b>
 
-                          return (
-                            <div 
-                              key={`${e.eventID}-${daySummary?.dayIndex ?? idx}`} 
-                              className={`calendar-short-event ${colorClass}`}
-                              onClick={() => setActiveModalState({ event: e, dayIndex: daySummary?.dayIndex ?? null })}
-                              title={`${baseTitle}${daySuffix} (${timeRangeTooltip})`}
-                            >
-                              <span className="short-event-dot" />
-                              {iconUrl && (
-                                <img
-                                  src={iconUrl}
-                                  className="short-event-icon"
-                                  width={18}
-                                  height={18}
-                                  loading="lazy"
-                                  decoding="async"
-                                  alt=""
-                                />
-                              )}
-                              <span className="short-event-time">{timeLabel}</span>
-                              <a
-                                href={`/${lang}/events/${e.eventID}`}
-                                className="short-event-name"
-                                onClick={(ev) => {
-                                  if (!ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
-                                    ev.preventDefault();
-                                  } else {
-                                    ev.stopPropagation();
-                                  }
-                                }}
-                                style={{ color: 'inherit', textDecoration: 'none' }}
+                      {dayEntries.length > 0 && (
+                        <div className="calendar-day-events-list">
+                          {dayEntries.map(({ event: e, timeLabel, daySummary }, idx) => {
+                            const colorClass = getEventColorClass(e.eventType, e.name);
+                            const iconUrl = getEventIcon(e, daySummary);
+                            const baseTitle = e.localizedName?.[lang]?.trim() || e.name;
+                            const daySuffix = daySummary
+                              ? ` (${getLocalizedText(daySummary.label, lang) || `Day ${daySummary.dayIndex}`})`
+                              : '';
+                            const timeRangeTooltip = daySummary?.startTime && daySummary?.endTime
+                              ? `${daySummary.startTime} - ${daySummary.endTime}`
+                              : `${formatEventTime(e.start)} - ${formatEventTime(e.end)}`;
+
+                            return (
+                              <div
+                                key={`${e.eventID}-${daySummary?.dayIndex ?? idx}`}
+                                className={`calendar-short-event ${colorClass}`}
+                                onClick={() => setActiveModalState({ event: e, dayIndex: daySummary?.dayIndex ?? null })}
+                                title={`${baseTitle}${daySuffix} (${timeRangeTooltip})`}
                               >
-                                {baseTitle}
-                                {daySummary ? ` • D${daySummary.dayIndex}` : ''}
-                              </a>
-                            </div>
-                          );
-                        })}
-                      </div>
+                                <div className="short-event-meta">
+                                  <span className="short-event-dot" aria-hidden="true" />
+                                  <span className="short-event-time">{timeLabel}</span>
+                                  {iconUrl && (
+                                    <img
+                                      src={iconUrl}
+                                      className="short-event-icon"
+                                      width={16}
+                                      height={16}
+                                      loading="lazy"
+                                      decoding="async"
+                                      alt=""
+                                    />
+                                  )}
+                                </div>
+                                <a
+                                  href={`/${lang}/events/${e.eventID}`}
+                                  className="short-event-name"
+                                  onClick={(ev) => {
+                                    if (!ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+                                      ev.preventDefault();
+                                    } else {
+                                      ev.stopPropagation();
+                                    }
+                                  }}
+                                  style={{ color: 'inherit', textDecoration: 'none' }}
+                                >
+                                  {baseTitle}
+                                  {daySummary ? ` • D${daySummary.dayIndex}` : ''}
+                                </a>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
               </div>
-
             </div>
           );
         })}

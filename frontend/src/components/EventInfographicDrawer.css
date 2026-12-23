@@ -32,19 +32,19 @@
 
 .event-action-btn:hover {
   transform: translateY(-1px);
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: rgba(42, 117, 187, 0.45);
   background-color: var(--bg-card-hover);
 }
 
 .event-action-btn.primary {
   background: var(--accent-gradient);
-  border-color: rgba(168, 85, 247, 0.55);
+  border-color: rgba(42, 117, 187, 0.55);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.28);
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.28);
 }
 
 .event-action-btn.primary:hover {
-  box-shadow: 0 6px 18px rgba(170, 59, 255, 0.4);
+  box-shadow: 0 6px 18px rgba(42, 117, 187, 0.4);
   filter: brightness(1.06);
 }
 
@@ -60,7 +60,7 @@
 
 .event-drawer-panel {
   border-radius: 16px;
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  border: 1px solid rgba(42, 117, 187, 0.35);
   background-color: rgba(12, 15, 24, 0.72);
   padding: 16px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
@@ -110,15 +110,15 @@
 /* ── Light Mode Overrides ────────────────────────────────────────────────── */
 body.light-mode .event-action-btn,
 [data-theme='light'] .event-action-btn {
-  background-color: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background-color: #EEF3FA !important;
+  border-color: #CBD7EA !important;
   color: #0f172a !important;
 }
 
 body.light-mode .event-action-btn.primary,
 [data-theme='light'] .event-action-btn.primary {
   background: var(--accent-gradient) !important;
-  border-color: rgba(126, 34, 206, 0.5) !important;
+  border-color: rgba(42, 117, 187, 0.5) !important;
   color: #ffffff !important;
 }
 
@@ -131,12 +131,12 @@ body.light-mode .event-action-btn.accent-cyan,
 body.light-mode .event-drawer-panel,
 [data-theme='light'] .event-drawer-panel {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
 }
 
 body.light-mode .event-drawer-close-btn,
 [data-theme='light'] .event-drawer-close-btn {
-  background-color: #f1f5f9 !important;
+  background-color: #EEF3FA !important;
   color: #1e293b !important;
 }

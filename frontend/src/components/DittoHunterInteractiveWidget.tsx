@@ -114,7 +114,7 @@ export const DittoHunterInteractiveWidget: React.FC<DittoHunterInteractiveWidget
       {/* Interactive BCR & Catch Simulator Card */}
       <div className="ditto-card-panel">
         <div className="panel-title-bar">
-          <Zap size={20} color="#aa3bff" />
+          <Zap size={20} color="var(--accent-color, #4FC3F7)" />
           <h3>
             {lang === 'cs' ? 'Kruhový Paradox: Jak poznat Ditta před hodem míčku' :
              lang === 'ja' ? '捕獲リングのパラドックス：ボールを投げる前の見分け方' :

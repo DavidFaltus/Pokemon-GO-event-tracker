@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { translations, type Language } from '../data/translations';
@@ -13,6 +13,7 @@ import { useTheme } from '../context/ThemeContext';
 import { hydrateArtworkOverrides } from '../utils/costumeOverridesLoader';
 import { safeStorage } from '../utils/safeStorage';
 import { InstagramLogo, TikTokLogo } from './icons/SocialIcons';
+import './EventsTheme.css';
 
 export type TabType = 'events' | 'guides' | 'friends' | 'raid' | 'rocket' | 'research' | 'ditto' | 'eggs' | 'ranking' | 'pokedex' | 'pokedle' | 'filter' | 'settings' | 'admin' | 'download' | 'types' | 'soutez' | '404';
 
@@ -78,6 +79,77 @@ export const AppShell: React.FC<AppShellProps> = ({ children, lang }) => {
   };
 
   const activeTab = getActiveTab();
+  const layoutRef = useRef<HTMLDivElement>(null);
+
+  // Performant, zero-rerender holographic Pokémon-card shimmer tracking across ALL routes
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const node = layoutRef.current;
+    if (!node) return;
+
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    let rafId: number | null = null;
+    let scheduled = false;
+    let targetX = 50;
+    let targetY = 30;
+    let active = 0;
+
+    const flushHoloVars = () => {
+      scheduled = false;
+      rafId = null;
+      const angle = 112 + (targetX - 50) * 0.68 + (targetY - 50) * 0.34;
+      node.style.setProperty('--holo-x', `${targetX.toFixed(2)}%`);
+      node.style.setProperty('--holo-y', `${targetY.toFixed(2)}%`);
+      node.style.setProperty('--holo-angle', `${angle.toFixed(1)}deg`);
+      node.style.setProperty('--holo-active', String(active));
+    };
+
+    const scheduleFlush = () => {
+      if (!scheduled) {
+        scheduled = true;
+        rafId = window.requestAnimationFrame(flushHoloVars);
+      }
+    };
+
+    const handlePointerMove = (e: PointerEvent | MouseEvent) => {
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      targetX = Math.max(0, Math.min(100, (e.clientX / w) * 100));
+      targetY = Math.max(0, Math.min(100, (e.clientY / h) * 100));
+      active = 1;
+      scheduleFlush();
+    };
+
+    const handlePointerLeave = () => {
+      active = 0;
+      scheduleFlush();
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('mousemove', handlePointerMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+    document.documentElement.addEventListener('mouseleave', handlePointerLeave, { passive: true });
+    window.addEventListener('blur', handlePointerLeave);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('mousemove', handlePointerMove);
+      document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
+      document.documentElement.removeEventListener('mouseleave', handlePointerLeave);
+      window.removeEventListener('blur', handlePointerLeave);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      node.style.removeProperty('--holo-x');
+      node.style.removeProperty('--holo-y');
+      node.style.removeProperty('--holo-angle');
+      node.style.removeProperty('--holo-active');
+    };
+  }, []);
 
   // Helper to build section path for a given language
   const getSectionPath = (targetLang: Language, section: TabType = activeTab): string => {
@@ -192,7 +264,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, lang }) => {
     },
     {
       tab: 'guides',
-      icon: <BookOpen size={20} style={{ color: '#a855f7' }} />,
+      icon: <BookOpen size={20} style={{ color: '#2A75BB' }} />,
       title: t.tabs_guides || 'Průvodce',
       description: lang === 'cs' ? 'Návody, Ditto, Vejce & Polní výzkum' : (lang === 'ja' ? '攻略、メタモン、タマゴ、リサーチ' : (lang === 'ru' ? 'Гайды, Дитто, Яйца и Квесты' : 'Guides, Ditto, Eggs & Research')),
       category: 'db',
@@ -201,7 +273,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, lang }) => {
     // Tools & More
     {
       tab: 'pokedle',
-      icon: <Gamepad2 size={20} style={{ color: '#a855f7' }} />,
+      icon: <Gamepad2 size={20} style={{ color: '#FFCB05' }} />,
       title: (t as any).tabs_pokedle || 'PoGoDle',
       description: lang === 'cs' ? 'Denní hádací hra (Klasický, Hláška, Silueta)' : (lang === 'ja' ? '毎日ポケモン当てクイズ（3モード）' : (lang === 'ru' ? 'Ежедневная угадайка покемонов' : 'Daily Pokémon GO guessing game')),
       category: 'tools',
@@ -243,7 +315,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, lang }) => {
     : hubMenuItems;
 
   return (
-    <div className="web-app-layout">
+    <div ref={layoutRef} className="web-app-layout events-page-theme">
+      <div className="events-holo-shimmer" aria-hidden="true" />
       {/* Desktop Left Sidebar Navigation */}
       <aside className="desktop-sidebar">
         <div className="sidebar-logo">
@@ -312,6 +385,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, lang }) => {
             <button
               type="button"
               onClick={toggleTheme}
+              className="theme-toggle-btn"
               title={theme === 'light' ? (lang === 'cs' ? 'Přepnout na tmavý režim' : 'Switch to Dark Mode') : (lang === 'cs' ? 'Přepnout na světlý režim' : 'Switch to Light Mode')}
               aria-label="Toggle theme mode"
               style={{
@@ -480,6 +554,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, lang }) => {
             <button
               type="button"
               onClick={toggleTheme}
+              className="theme-toggle-btn"
               title={theme === 'light' ? (lang === 'cs' ? 'Přepnout na tmavý režim' : 'Switch to Dark Mode') : (lang === 'cs' ? 'Přepnout na světlý režim' : 'Switch to Light Mode')}
               aria-label="Toggle theme mode"
               style={{

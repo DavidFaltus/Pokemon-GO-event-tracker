@@ -811,9 +811,9 @@ export default async function RocketLeaderPage({ params }: PageProps) {
                   fontSize: '0.78rem',
                   fontWeight: 750,
                   textDecoration: 'none',
-                  background: isActive ? 'var(--accent-gradient)' : 'rgba(255,255,255,0.04)',
+                  background: isActive ? 'var(--pkm-active-gradient)' : 'var(--surface-control)',
                   color: isActive ? '#ffffff' : 'var(--text-secondary)',
-                  border: isActive ? '1px solid rgba(168, 85, 247, 0.5)' : '1px solid var(--border-color)',
+                  border: isActive ? '2px solid var(--pkm-yellow)' : '1px solid var(--border-color)',
                 }}
               >
                 {slugInfo.name}
@@ -852,9 +852,9 @@ export default async function RocketLeaderPage({ params }: PageProps) {
             style={{
               padding: '4px 10px',
               borderRadius: '999px',
-              backgroundColor: 'rgba(168, 85, 247, 0.14)',
-              border: '1px solid rgba(168, 85, 247, 0.35)',
-              color: '#c084fc',
+              backgroundColor: 'var(--tint-blue-bg)',
+              border: '1px solid var(--tint-blue-border)',
+              color: 'var(--accent-color)',
               fontSize: '0.75rem',
               fontWeight: 750,
             }}
@@ -883,7 +883,7 @@ export default async function RocketLeaderPage({ params }: PageProps) {
             style={{
               padding: '14px 16px',
               borderRadius: '12px',
-              backgroundColor: 'rgba(255,255,255,0.025)',
+              backgroundColor: 'var(--surface-recessed)',
               border: '1px solid var(--border-color)',
             }}
           >
@@ -905,7 +905,7 @@ export default async function RocketLeaderPage({ params }: PageProps) {
             style={{
               padding: '14px 16px',
               borderRadius: '12px',
-              backgroundColor: 'rgba(255,255,255,0.025)',
+              backgroundColor: 'var(--surface-recessed)',
               border: '1px solid var(--border-color)',
             }}
           >
@@ -927,8 +927,8 @@ export default async function RocketLeaderPage({ params }: PageProps) {
             style={{
               padding: '14px 16px',
               borderRadius: '12px',
-              backgroundColor: 'rgba(168, 85, 247, 0.06)',
-              border: '1px solid rgba(168, 85, 247, 0.28)',
+              backgroundColor: 'var(--tint-blue-bg)',
+              border: '1px solid var(--tint-blue-border)',
             }}
           >
             <h2 style={{ fontSize: '0.96rem', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
@@ -981,7 +981,7 @@ export default async function RocketLeaderPage({ params }: PageProps) {
               style={{
                 padding: '12px 16px',
                 borderRadius: '12px',
-                backgroundColor: 'rgba(255,255,255,0.02)',
+                backgroundColor: 'var(--surface-recessed)',
                 border: '1px solid var(--border-color)',
               }}
             >

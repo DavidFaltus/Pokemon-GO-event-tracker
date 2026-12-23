@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Cowboy Hat -->
+  <path d="M6 38 C12 48 22 50 32 49 C42 50 52 48 58 38 C52 41 44 41 32 41 C20 41 12 41 6 38 Z" fill="#b45309" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M17 41 L21 19 C24 16 28 22 32 22 C36 22 40 16 43 19 L47 41 Z" fill="#d97706" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M18 35 H46 L47 41 H17 Z" fill="#7c2d12" stroke="#0b1020" stroke-width="2.4"/>
+  <path d="M32 34 L34 38 L32 41 L30 38 Z" fill="#facc15" stroke="#0b1020" stroke-width="1.8"/>
+</svg>

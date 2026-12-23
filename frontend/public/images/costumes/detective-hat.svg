@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Detective Deerstalker Hat -->
+  <path d="M12 40 C13 22 22 15 32 15 C42 15 51 22 52 40 Z" fill="#b45309" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 17 C24 25 24 33 23 40 M42 17 C40 25 40 33 41 40" stroke="#78350f" stroke-width="2.2"/>
+  <path d="M5 42 C12 37 22 36 32 37 C42 36 52 37 59 42 C53 46 44 46 32 45 C20 46 11 46 5 42 Z" fill="#92400e" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="14" r="4" fill="#d97706" stroke="#0b1020" stroke-width="2.6"/>
+  <circle cx="47" cy="48" r="8" fill="#38bdf8" fill-opacity="0.35" stroke="#0b1020" stroke-width="2.6"/>
+  <path d="M53 54 L59 60" stroke="#0b1020" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

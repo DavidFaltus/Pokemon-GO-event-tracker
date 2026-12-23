@@ -9,13 +9,14 @@
 
 /* 1-Click Search Operators Panel */
 .trainer-search-panel {
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, #242836);
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 16px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 .panel-title-row {
@@ -27,7 +28,7 @@
 .panel-title-row h3 {
   font-size: 1.1rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
 }
 
@@ -35,6 +36,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
+  align-items: start;
 }
 
 .search-action-card {
@@ -42,8 +44,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 12px 14px;
 }
@@ -55,50 +57,66 @@
 }
 
 .search-info code {
-  font-family: monospace;
+  font-family: ui-monospace, SFMono-Regular, monospace;
   font-size: 0.95rem;
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
+  font-weight: 700;
 }
 
 .search-info span {
   font-size: 0.74rem;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .copy-chip-btn {
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
-  padding: 6px 10px;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  padding: 6px 11px;
   border-radius: 8px;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 750;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .copy-chip-btn:hover {
-  background: rgba(56, 189, 248, 0.25);
-  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(42, 117, 187, 0.35);
 }
 
-/* Light Mode Overrides */
+/* ==========================================================================
+   M2 LIGHT MODE OVERRIDES
+   ========================================================================== */
 body.light-mode .guide-trainer-levels-widget {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
 body.light-mode .trainer-search-panel {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
+  background: linear-gradient(160deg, #FFFFFF, #F5F9FF);
+  border-color: #CBD7EA;
+  box-shadow: 0 8px 24px rgba(15, 26, 43, 0.06);
+}
+
+body.light-mode .panel-title-row h3 {
+  color: #0F1A2B;
 }
 
 body.light-mode .search-action-card {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.1);
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .search-info code {
+  color: #1D56A3;
+}
+
+body.light-mode .search-info span {
+  color: #4A5B78;
 }
 
 @media (max-width: 640px) {

@@ -1093,54 +1093,58 @@ function App({
             <>
               {activeTab === 'events' && (
                 <div className="tab-content events-tab">
-                  <header className="events-header-card guides-header">
-                    <div className="guides-title-badge">
-                      <Calendar size={16} />
-                      {lang === 'cs' ? 'Pokémon GO Kalendář & Eventy' : lang === 'ja' ? 'イベントスケジュール & タイマー' : lang === 'ru' ? 'Календарь событий Pokémon GO' : 'Events Calendar & Timers'}
-                    </div>
+                  <header className="events-header-card">
                     <div className="events-header-bar">
                       <div className="events-header-text">
                         <h1 className="tab-seo-title">{t.tabs_events}</h1>
-                        <p className="tab-seo-description">{t.seo_events_desc}</p>
                       </div>
                       <div className="events-view-switcher" role="radiogroup" aria-label={t.settings_layout_title}>
                         <button 
+                          type="button"
+                          role="radio"
+                          aria-checked={viewMode === 'list'}
                           className={`view-switch-btn ${viewMode === 'list' ? 'active' : ''}`}
                           onClick={() => setViewMode('list')}
                           title={t.settings_layout_list}
                           aria-label={t.settings_layout_list}
                         >
-                          <LayoutList size={14} />
+                          <LayoutList size={15} />
                           <span>{t.view_mode_list}</span>
                         </button>
                         <button 
+                          type="button"
+                          role="radio"
+                          aria-checked={viewMode === 'timeline'}
                           className={`view-switch-btn ${viewMode === 'timeline' ? 'active' : ''}`}
                           onClick={() => setViewMode('timeline')}
                           title={t.settings_layout_timeline}
                           aria-label={t.settings_layout_timeline}
                         >
-                          <Calendar size={14} />
+                          <Calendar size={15} />
                           <span>{t.view_mode_timeline}</span>
                         </button>
                       </div>
                     </div>
+                    <p className="tab-seo-description events-subtitle">{t.seo_events_desc}</p>
                   </header>
                   {/* Active / Upcoming Status Tabs */}
                   {viewMode !== 'timeline' && (
                     <div className="status-tabs-container">
                       <button 
+                        type="button"
                         className={`status-tab-btn ${statusFilter === 'active' ? 'active' : ''}`}
                         onClick={() => setStatusFilter('active')}
                       >
                         <Play size={14} fill="currentColor" stroke="none" />
-                        {lang === 'cs' ? 'Probíhá' : 'Active'}
+                        {t.status_active_tab}
                       </button>
                       <button 
+                        type="button"
                         className={`status-tab-btn ${statusFilter === 'upcoming' ? 'active' : ''}`}
                         onClick={() => setStatusFilter('upcoming')}
                       >
                         <Clock size={14} />
-                        {lang === 'cs' ? 'Připravuje se' : 'Upcoming'}
+                        {t.status_upcoming_tab}
                       </button>
                     </div>
                   )}

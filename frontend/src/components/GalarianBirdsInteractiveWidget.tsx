@@ -355,7 +355,7 @@ export const GalarianBirdsInteractiveWidget: React.FC<GalarianBirdsInteractiveWi
         {/* Right Card: Instant CP & IV Analyzer Tool */}
         <div className="galarian-analyzer-card">
           <div className="galarian-analyzer-header">
-            <Target size={20} color="#aa3bff" />
+            <Target size={20} color="var(--accent-color, #4FC3F7)" />
             <h4 className="galarian-analyzer-title">
               {lang === 'cs' ? 'Kalkulačka odchytu: Zadej CP z obrazovky' : 'Catch Calculator: Enter Wild CP'}
             </h4>

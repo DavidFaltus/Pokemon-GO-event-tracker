@@ -220,7 +220,7 @@ const LEADERS_DATA: Record<'giovanni' | 'sierra' | 'cliff' | 'arlo', LeaderConfi
     },
     radarIcon: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dowsing-machine.png',
     avatarColor: '#a855f7',
-    borderColor: 'rgba(168, 85, 247, 0.45)',
+    borderColor: 'var(--border-color, #2F456B)',
     quote: {
       cs: '„Mé schopnosti jsou dokonalé. Nemáš sebemenší šanci!“',
       en: '"My preparation is flawless. You never stood a chance!"',
@@ -689,10 +689,10 @@ export const RocketLeadersInteractiveWidget: React.FC<RocketLeadersInteractiveWi
 
       {/* 2. LEADER CONTENT VIEW */}
       {currentLeader && (
-        <div className="rocket-leader-panel" style={{ borderColor: currentLeader.borderColor }}>
+        <div className="rocket-leader-panel">
           {/* Header Banner */}
           <div className="leader-banner-card">
-            <div className="leader-badge-pill" style={{ borderColor: currentLeader.borderColor }}>
+            <div className="leader-badge-pill">
               <img src={currentLeader.radarIcon} alt="Radar" className="radar-mini-icon" />
               <span>{getLoc(currentLeader.radarType)}</span>
             </div>

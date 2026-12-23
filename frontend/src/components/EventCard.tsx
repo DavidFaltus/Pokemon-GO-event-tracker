@@ -674,15 +674,15 @@ export const EventCard: React.FC<EventCardProps> = ({
                 {!hideStandaloneLink && (
                   <a
                     href={`/${lang}/events/${event.eventID}`}
-                    className="pogo-official-btn"
+                    className="pogo-official-btn event-standalone-guide-btn"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',
-                      background: 'var(--accent-gradient)',
-                      color: '#ffffff',
-                      border: '1px solid rgba(168, 85, 247, 0.5)',
-                      fontWeight: 700,
+                      background: 'var(--pkm-yellow-gradient)',
+                      color: 'var(--pkm-blue-ink)',
+                      border: '2px solid var(--pkm-blue)',
+                      fontWeight: 800,
                     }}
                   >
                     <LayoutList size={14} />

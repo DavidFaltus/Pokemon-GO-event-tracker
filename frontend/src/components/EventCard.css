@@ -24,7 +24,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(6, 7, 9, 0.75);
+  background: var(--modal-overlay);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   z-index: 9999;
@@ -113,14 +113,14 @@ body.light-mode .event-modal-overlay {
 body.light-mode .event-modal-content {
   background-color: #ffffff !important;
   background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.15) !important;
+  border: 1px solid #CBD7EA !important;
   color: #0f172a !important;
   box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2) !important;
 }
 
 body.light-mode .modal-close-btn {
-  background: #f1f5f9 !important;
-  border: 1px solid rgba(15, 23, 42, 0.15) !important;
+  background: #EEF3FA !important;
+  border: 1px solid #CBD7EA !important;
   color: #0f172a !important;
 }
 
@@ -143,7 +143,7 @@ body.light-mode .modal-close-btn {
 
 .event-card:hover {
   background-color: var(--bg-card-hover);
-  border-color: rgba(170, 59, 255, 0.3);
+  border-color: rgba(42, 117, 187, 0.3);
 }
 
 .card-top {
@@ -378,8 +378,8 @@ body.light-mode .modal-close-btn {
 
 /* Matched Pokemon recommendation block */
 .recommendations-box {
-  background-color: rgba(170, 59, 255, 0.05);
-  border: 1px dashed rgba(170, 59, 255, 0.3);
+  background-color: rgba(42, 117, 187, 0.05);
+  border: 1px dashed rgba(42, 117, 187, 0.3);
   border-radius: 12px;
   padding: 12px;
 }
@@ -532,7 +532,7 @@ body.light-mode .modal-close-btn {
 /* Special Event Guide & Interactive Spawns Tracker */
 .special-event-guide-box {
   background: var(--bg-card);
-  border: 1px solid rgba(170, 59, 255, 0.2);
+  border: 1px solid rgba(42, 117, 187, 0.2);
   border-radius: 12px;
   padding: 14px;
   margin-top: 12px;
@@ -571,7 +571,7 @@ body.light-mode .modal-close-btn {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(6, 7, 9, 0.2);
+  background: rgba(15, 26, 43, 0.2);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 8px 10px;
@@ -611,7 +611,7 @@ body.light-mode .modal-close-btn {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(6, 7, 9, 0.2);
+  background: rgba(15, 26, 43, 0.2);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 8px 12px;
@@ -635,7 +635,7 @@ body.light-mode .modal-close-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: rgba(6, 7, 9, 0.2);
+  background: rgba(15, 26, 43, 0.2);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 8px 4px;
@@ -645,8 +645,8 @@ body.light-mode .modal-close-btn {
 }
 
 .spawn-card:hover {
-  background: rgba(6, 7, 9, 0.4);
-  border-color: rgba(170, 59, 255, 0.3);
+  background: rgba(15, 26, 43, 0.4);
+  border-color: rgba(42, 117, 187, 0.3);
   transform: translateY(-2px);
 }
 
@@ -731,7 +731,7 @@ body.light-mode .modal-close-btn {
 }
 
 .egg-pool-row {
-  background: rgba(6, 7, 9, 0.2);
+  background: rgba(15, 26, 43, 0.2);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 8px 10px;
@@ -800,7 +800,7 @@ body.light-mode .modal-close-btn {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(6, 7, 9, 0.2);
+  background: rgba(15, 26, 43, 0.2);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 8px 12px;
@@ -827,7 +827,7 @@ body.light-mode .modal-close-btn {
 
 /* Custom Notes & Planner */
 .custom-event-planner-box {
-  background: rgba(6, 7, 9, 0.15);
+  background: rgba(15, 26, 43, 0.15);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 14px;
@@ -950,7 +950,7 @@ body.light-mode .modal-close-btn {
 
 .rating-badge {
   font-size: 0.72rem;
-  background: rgba(6, 7, 9, 0.3);
+  background: rgba(15, 26, 43, 0.3);
   padding: 2px 8px;
   border-radius: 6px;
   border: 1px solid var(--border-color);
@@ -975,7 +975,7 @@ body.light-mode .modal-close-btn {
 
 .meta-moves {
   font-size: 0.72rem;
-  background: rgba(6, 7, 9, 0.2);
+  background: rgba(15, 26, 43, 0.2);
   padding: 6px 10px;
   border-radius: 6px;
   border-left: 3px solid #3b82f6;
@@ -983,7 +983,7 @@ body.light-mode .modal-close-btn {
 }
 
 .meta-moves code {
-  color: #c084fc;
+  color: var(--accent-color);
   font-weight: bold;
 }
 
@@ -1031,7 +1031,7 @@ body.light-mode .modal-close-btn {
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  background: rgba(6, 7, 9, 0.2);
+  background: rgba(15, 26, 43, 0.2);
   padding: 10px;
   border-radius: 8px;
   border: 1px solid var(--border-color);
@@ -1187,7 +1187,7 @@ body.light-mode .modal-close-btn {
   align-items: center;
   gap: 8px;
   font-size: 0.72rem;
-  background: rgba(6, 7, 9, 0.2);
+  background: rgba(15, 26, 43, 0.2);
   border: 1px solid var(--border-color);
   padding: 6px 10px;
   border-radius: 6px;
@@ -1205,7 +1205,7 @@ body.light-mode .modal-close-btn {
 }
 
 .cd-research-step-box {
-  background: rgba(6, 7, 9, 0.2);
+  background: rgba(15, 26, 43, 0.2);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 8px 10px;
@@ -1311,7 +1311,7 @@ body.light-mode .event-modal-content,
 body.light-mode .event-card {
   background-color: #ffffff !important;
   background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  border: 1px solid #CBD7EA !important;
   color: #0f172a !important;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
 }
@@ -1455,8 +1455,8 @@ body.light-mode .checklist-input {
   height: 48px;
   margin-left: -14px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, rgba(15, 23, 42, 0.85) 100%);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.25) 0%, rgba(15, 23, 42, 0.85) 100%);
+  border: 1px solid rgba(42, 117, 187, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1523,8 +1523,8 @@ body.light-mode .checklist-input {
 
 body.light-mode .event-preview-mon,
 [data-theme='light'] .event-preview-mon {
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.14) 0%, #f1f5f9 100%);
-  border-color: rgba(15, 23, 42, 0.14);
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.14) 0%, #f1f5f9 100%);
+  border-color: #CBD7EA;
 }
 
 .event-card-day-pills {
@@ -1541,8 +1541,8 @@ body.light-mode .event-preview-mon,
   border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 700;
-  background: rgba(168, 85, 247, 0.14);
-  border: 1px solid rgba(168, 85, 247, 0.34);
+  background: rgba(42, 117, 187, 0.14);
+  border: 1px solid rgba(42, 117, 187, 0.34);
   color: #e9d5ff;
   white-space: nowrap;
 }
@@ -1550,7 +1550,7 @@ body.light-mode .event-preview-mon,
 body.light-mode .event-card-day-pill,
 [data-theme='light'] .event-card-day-pill {
   background: #f3e8ff;
-  border-color: rgba(126, 34, 206, 0.3);
+  border-color: rgba(42, 117, 187, 0.3);
   color: #6b21a8;
 }
 

@@ -181,8 +181,8 @@ export default async function HomePage({ params }: PageProps) {
           backgroundColor: 'var(--bg-card)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>
+        <div className="home-editorial-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+          <h2 className="home-editorial-title" style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>
             {lang === 'cs'
               ? 'Redakční průvodci, strategie a herní analýzy Pokémon GO'
               : lang === 'ja'
@@ -193,6 +193,7 @@ export default async function HomePage({ params }: PageProps) {
           </h2>
           <Link
             href={`/${lang}/guides`}
+            className="home-editorial-link"
             style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--accent-color)', textDecoration: 'none' }}
           >
             {lang === 'cs'
@@ -204,7 +205,7 @@ export default async function HomePage({ params }: PageProps) {
                   : `View all ${GUIDES_DATA.length} strategy guides →`}
           </Link>
         </div>
-        <p style={{ margin: '0 0 18px 0', fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+        <p className="home-editorial-desc" style={{ margin: '0 0 18px 0', fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
           {lang === 'cs'
             ? 'PoGo Events spojuje živý kalendář událostí přizpůsobený vašemu časovému pásmu s autorskými strategickými návody. Přečtěte si naše podrobné rozbory mechanik – od stavby optimálních raidových týmů a 100% IV (Hundo) tabulek přes sestavy lídrů Team GO Rocket (Cliff, Arlo, Sierra, Giovanni) až po maximalizaci Stardustu, XL Candy a pravidelných týdenních minieventů.'
             : lang === 'ja'
@@ -214,6 +215,7 @@ export default async function HomePage({ params }: PageProps) {
                 : 'PoGo Events combines a timezone-synchronized live event calendar with in-depth editorial strategy guides. Explore our comprehensive breakdowns covering optimal Raid Boss counters, 100% IV (Hundo) CP charts, Team GO Rocket Leader & Giovanni lineups, Stardust & Candy XL farming, and weekly mini-event routines.'}
         </p>
         <div
+          className="home-editorial-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
@@ -225,6 +227,7 @@ export default async function HomePage({ params }: PageProps) {
             <Link
               key={guide.id}
               href={`/${lang}/guides/${guide.slug}`}
+              className="home-editorial-card"
               style={{
                 display: 'block',
                 padding: '14px 16px',
@@ -235,13 +238,13 @@ export default async function HomePage({ params }: PageProps) {
                 color: 'inherit',
               }}
             >
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--cyan-accent)', marginBottom: '4px' }}>
+              <div className="home-editorial-meta" style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--cyan-accent)', marginBottom: '4px' }}>
                 {guide.category[lang] || guide.category.en} • {guide.readTime}
               </div>
-              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
+              <h3 className="home-editorial-card-title" style={{ fontSize: '0.96rem', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
                 {guide.title[lang] || guide.title.en}
               </h3>
-              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
+              <p className="home-editorial-card-desc" style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
                 {guide.subtitle[lang] || guide.subtitle.en}
               </p>
             </Link>

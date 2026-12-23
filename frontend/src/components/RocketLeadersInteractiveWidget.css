@@ -22,11 +22,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 10px 16px;
-  color: var(--text-secondary, #e2e8f0);
+  color: var(--text-secondary, #F4F6FB);
   font-size: 0.88rem;
   font-weight: 750;
   cursor: pointer;
@@ -34,8 +34,9 @@
 }
 
 .rocket-tab-btn:hover {
-  background: var(--bg-card-hover, #1e212b);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: var(--surface-control-hover, #223556);
+  border-color: var(--accent-color, #4FC3F7);
+  color: var(--text-primary, #FFFFFF);
   transform: translateY(-1px);
 }
 
@@ -45,57 +46,30 @@
   border-radius: 50%;
 }
 
+/* Semantic Team GO Rocket Leader identity dots */
 .dot-giovanni { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 .dot-sierra { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
 .dot-cliff { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
 .dot-arlo { background: #fb923c; box-shadow: 0 0 8px #fb923c; }
 
-.tab-giovanni.active {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(185, 28, 28, 0.3) 100%);
-  border-color: #ef4444;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.3);
-}
-
-.tab-sierra.active {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(126, 34, 206, 0.3) 100%);
-  border-color: #a855f7;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(168, 85, 247, 0.3);
-}
-
-.tab-cliff.active {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(2, 132, 199, 0.3) 100%);
-  border-color: #38bdf8;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
-}
-
-.tab-arlo.active {
-  background: linear-gradient(135deg, rgba(249, 115, 22, 0.2) 0%, rgba(194, 65, 12, 0.3) 100%);
-  border-color: #f97316;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(249, 115, 22, 0.3);
-}
-
-.tab-stun.active {
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.2) 0%, rgba(202, 138, 4, 0.3) 100%);
-  border-color: #facc15;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(250, 204, 21, 0.3);
+.rocket-tab-btn.active {
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.35);
 }
 
 .tab-icon-zap {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 /* 2. LEADER CONTENT VIEW */
 .rocket-leader-panel {
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 20px;
   padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -107,7 +81,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-color, #2F456B);
   padding-bottom: 16px;
 }
 
@@ -115,13 +89,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   padding: 4px 10px;
   border-radius: 100px;
   font-size: 0.76rem;
   font-weight: 750;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   width: fit-content;
 }
 
@@ -140,14 +114,14 @@
 
 .leader-title {
   font-size: 0.88rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted, #A9BAD6);
   font-weight: 600;
 }
 
 .leader-quote {
   font-size: 0.84rem;
   font-style: italic;
-  color: #cbd5e1;
+  color: var(--text-secondary, #F4F6FB);
   margin-top: 4px;
 }
 
@@ -156,6 +130,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
+  align-items: start;
 }
 
 @media (max-width: 900px) {
@@ -165,8 +140,8 @@
 }
 
 .slot-card {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 14px;
   padding: 14px;
   display: flex;
@@ -175,20 +150,20 @@
 }
 
 .slot-card-catchable {
-  background: rgba(30, 27, 75, 0.4);
-  border-color: rgba(168, 85, 247, 0.3);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.14));
+  border-color: var(--tint-blue-border, rgba(79, 195, 247, 0.4));
 }
 
 .slot-card-boss {
-  background: rgba(69, 10, 10, 0.3);
-  border-color: rgba(239, 68, 68, 0.3);
+  background: var(--tint-coral-bg, rgba(239, 68, 68, 0.12));
+  border-color: var(--tint-coral-border, rgba(239, 68, 68, 0.35));
 }
 
 .slot-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--border-color, #2F456B);
   padding-bottom: 8px;
 }
 
@@ -196,16 +171,17 @@
   font-size: 0.72rem;
   font-weight: 850;
   letter-spacing: 0.06em;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
   padding: 2px 6px;
   border-radius: 4px;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .slot-type-label {
   font-size: 0.74rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .slot-pokemon-list {
@@ -218,10 +194,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--surface-control, #1A2942);
   border-radius: 10px;
   padding: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color, #2F456B);
 }
 
 .poke-image-col {
@@ -230,29 +206,30 @@
   gap: 10px;
 }
 
+/* Semantic Shadow Pokémon aura */
 .shadow-flame-wrap {
   position: relative;
   width: 50px;
   height: 50px;
   min-width: 50px;
-  background: rgba(147, 51, 234, 0.15);
+  background: rgba(147, 51, 234, 0.16);
   border-radius: 50%;
-  border: 1px solid rgba(168, 85, 247, 0.4);
+  border: 1px solid rgba(168, 85, 247, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .boss-flame {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.42);
 }
 
 .poke-artwork-img {
   width: 44px;
   height: 44px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
 }
 
 .shadow-flame-icon {
@@ -271,15 +248,15 @@
 .poke-name-label {
   font-size: 0.94rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .shiny-shadow-badge {
   font-size: 0.68rem;
   font-weight: 800;
-  color: #facc15;
-  background: rgba(250, 204, 21, 0.15);
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: var(--pkm-yellow, #FFCB05);
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.15));
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.38));
   padding: 2px 6px;
   border-radius: 4px;
   margin-left: auto;
@@ -296,7 +273,7 @@
   font-size: 0.72rem;
   font-weight: 750;
   text-transform: uppercase;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
   letter-spacing: 0.03em;
 }
 
@@ -310,15 +287,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 8px;
   padding: 4px 8px;
 }
 
 .counter-chip-boss {
-  background: rgba(239, 68, 68, 0.08);
-  border-color: rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.28);
 }
 
 .chip-img {
@@ -336,22 +313,22 @@
 .chip-name {
   font-size: 0.78rem;
   font-weight: 800;
-  color: #f1f5f9;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .chip-move {
   font-size: 0.7rem;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .chip-move strong {
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
 }
 
 /* Dream Team Card */
 .dream-team-card {
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.35));
   border-radius: 14px;
   padding: 16px;
   display: flex;
@@ -366,13 +343,13 @@
 }
 
 .dream-team-icon {
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
 }
 
 .dream-team-header h3 {
   font-size: 1.05rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
 }
 
@@ -380,6 +357,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
+  align-items: start;
 }
 
 @media (max-width: 680px) {
@@ -389,8 +367,8 @@
 }
 
 .dream-slot {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 10px;
   padding: 12px;
   display: flex;
@@ -404,7 +382,7 @@
   font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
   letter-spacing: 0.04em;
 }
 
@@ -418,13 +396,13 @@
 .dream-poke-name {
   font-size: 0.92rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .dream-poke-role {
   font-size: 0.74rem;
   line-height: 1.35;
-  color: #cbd5e1;
+  color: var(--text-muted, #A9BAD6);
 }
 
 /* Strategy Strip */
@@ -432,14 +410,15 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  background: rgba(15, 23, 42, 0.6);
-  border-left: 3px solid #facc15;
-  border-radius: 6px;
+  background: var(--tint-yellow-bg, rgba(255, 203, 5, 0.1));
+  border: 1px solid var(--tint-yellow-border, rgba(255, 203, 5, 0.3));
+  border-left: 3px solid var(--pkm-yellow, #FFCB05);
+  border-radius: 8px;
   padding: 10px 14px;
 }
 
 .strategy-strip-icon {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
   min-width: 18px;
   margin-top: 2px;
 }
@@ -447,17 +426,17 @@
 .strategy-strip-text {
   font-size: 0.82rem;
   line-height: 1.45;
-  color: #e2e8f0;
+  color: var(--text-secondary, #F4F6FB);
   font-weight: 600;
 }
 
 /* 3. STUN TAB VIEW */
 .rocket-stun-panel {
-  background: var(--bg-card, #171921);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-card, linear-gradient(160deg, #1E3354, #18253D));
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 20px;
   padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--surface-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -470,13 +449,13 @@
 }
 
 .stun-hero-icon {
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .stun-hero-header h2 {
   font-size: 1.35rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
   line-height: 1.3;
 }
@@ -485,6 +464,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+  align-items: start;
 }
 
 @media (max-width: 768px) {
@@ -494,8 +474,8 @@
 }
 
 .stun-sim-card, .balloon-schedule-card {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 14px;
   padding: 16px;
   display: flex;
@@ -509,13 +489,13 @@
   gap: 8px;
   font-size: 1.05rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
 }
 
 .stun-sim-card p, .balloon-schedule-card p {
   font-size: 0.82rem;
-  color: #cbd5e1;
+  color: var(--text-muted, #A9BAD6);
   margin: 0;
   line-height: 1.4;
 }
@@ -526,7 +506,8 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 12px;
   padding: 18px;
   margin-top: 4px;
@@ -548,20 +529,20 @@
   font-family: ui-monospace, SFMono-Regular, monospace;
   font-size: 2.6rem;
   font-weight: 900;
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
   letter-spacing: 0.05em;
 }
 
 .badge-ready {
   font-size: 0.74rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .badge-frozen {
   font-size: 0.8rem;
   font-weight: 850;
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
   animation: pulse 1s infinite;
 }
 
@@ -574,9 +555,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
-  color: #0f172a;
-  border: none;
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%));
+  color: var(--pkm-blue-ink, #0B254B);
+  border: 1.5px solid var(--pkm-blue, #2A75BB);
   border-radius: 10px;
   padding: 10px 18px;
   font-size: 0.88rem;
@@ -587,30 +568,31 @@
 
 .stun-trigger-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(234, 179, 8, 0.4);
+  box-shadow: 0 4px 16px rgba(255, 203, 5, 0.35);
 }
 
 .stun-trigger-btn:disabled {
-  opacity: 0.65;
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
 .btn-running {
-  background: #38bdf8 !important;
-  color: #0f172a !important;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%)) !important;
+  border-color: var(--pkm-yellow, #FFCB05) !important;
+  color: #FFFFFF !important;
 }
 
 .stun-calc-note {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.2);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.14));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.32));
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 0.75rem;
   line-height: 1.35;
-  color: #bae6fd;
+  color: var(--text-secondary, #F4F6FB);
 }
 
 /* Balloon Grid */
@@ -621,8 +603,8 @@
 }
 
 .balloon-time-slot {
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 8px;
   padding: 8px 10px;
   display: flex;
@@ -634,36 +616,36 @@
   font-size: 0.66rem;
   font-weight: 800;
   text-transform: uppercase;
-  color: #facc15;
+  color: var(--pkm-yellow, #FFCB05);
 }
 
 .balloon-hour {
   font-size: 0.9rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
 }
 
 .balloon-desc {
   font-size: 0.7rem;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .radar-math-pill {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(168, 85, 247, 0.1);
-  border: 1px solid rgba(168, 85, 247, 0.25);
+  background: var(--tint-blue-bg, rgba(42, 117, 187, 0.16));
+  border: 1px solid var(--tint-blue-border, rgba(79, 195, 247, 0.35));
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 0.75rem;
-  color: #e9d5ff;
+  color: var(--text-secondary, #F4F6FB);
 }
 
 /* Rocket Strings Box */
 .rocket-strings-box {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-recessed, #0F1A2B);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 14px;
   padding: 16px;
   display: flex;
@@ -677,7 +659,7 @@
   gap: 8px;
   font-size: 1.05rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-primary, #FFFFFF);
   margin: 0;
 }
 
@@ -685,11 +667,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 10px;
+  align-items: start;
 }
 
 .string-item {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-control, #1A2942);
+  border: 1px solid var(--border-color, #2F456B);
   border-radius: 10px;
   padding: 10px 12px;
   display: flex;
@@ -708,13 +691,13 @@
 .string-label {
   font-size: 0.74rem;
   font-weight: 750;
-  color: #94a3b8;
+  color: var(--text-muted, #A9BAD6);
 }
 
 .string-code {
   font-family: ui-monospace, SFMono-Regular, monospace;
   font-size: 0.85rem;
-  color: #38bdf8;
+  color: var(--accent-color, #4FC3F7);
   font-weight: 700;
 }
 
@@ -722,20 +705,21 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #38bdf8;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: 7px;
   font-size: 0.74rem;
   font-weight: 750;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
   white-space: nowrap;
 }
 
 .string-copy-btn:hover {
-  background: rgba(56, 189, 248, 0.3);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(42, 117, 187, 0.35);
 }
 
 .string-copy-btn.copied {
@@ -745,128 +729,162 @@
 }
 
 /* ==========================================================================
-   LIGHT MODE OVERRIDES
+   M2 LIGHT MODE OVERRIDES
    ========================================================================== */
 
 body.light-mode .rocket-leader-panel,
 body.light-mode .rocket-stun-panel {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
+  background: linear-gradient(160deg, #FFFFFF, #F5F9FF) !important;
+  border-color: #CBD7EA !important;
+  box-shadow: 0 8px 24px rgba(15, 26, 43, 0.06) !important;
 }
 
 body.light-mode .rocket-tab-btn {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.1);
-  color: #1e293b;
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #1E2E4A;
 }
 
-body.light-mode .leader-title {
-  color: #64748b;
+body.light-mode .rocket-tab-btn:hover {
+  background: #E9F2FD;
+  border-color: #2A75BB;
+  color: #0F1A2B;
+}
+
+body.light-mode .rocket-tab-btn.active {
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%));
+  border: 1.5px solid var(--pkm-yellow, #FFCB05);
+  color: #FFFFFF;
+}
+
+body.light-mode .leader-banner-card,
+body.light-mode .slot-card-header {
+  border-bottom-color: #CBD7EA;
+}
+
+body.light-mode .leader-badge-pill {
+  background: #EEF3FA;
+  border-color: #CBD7EA;
+  color: #0F1A2B;
+}
+
+body.light-mode .leader-title,
+body.light-mode .slot-type-label,
+body.light-mode .counters-title,
+body.light-mode .chip-move,
+body.light-mode .dream-poke-role,
+body.light-mode .stun-sim-card p,
+body.light-mode .balloon-schedule-card p,
+body.light-mode .badge-ready,
+body.light-mode .balloon-desc,
+body.light-mode .string-label {
+  color: #4A5B78;
 }
 
 body.light-mode .leader-quote {
-  color: #475569;
+  color: #1E2E4A;
 }
 
-body.light-mode .slot-card {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.08);
-}
-
-body.light-mode .slot-card-catchable {
-  background: #faf5ff;
-}
-
-body.light-mode .slot-card-boss {
-  background: #fef2f2;
-}
-
-body.light-mode .slot-num-badge {
-  background: rgba(15, 23, 42, 0.1);
-  color: #0f172a;
-}
-
-body.light-mode .poke-item-card {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.08);
-}
-
-body.light-mode .poke-name-label {
-  color: #0f172a;
-}
-
-body.light-mode .counter-chip {
-  background: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.06);
-}
-
-body.light-mode .chip-name {
-  color: #0f172a;
-}
-
-body.light-mode .dream-team-card {
-  background: #f0fdf4;
-  border-color: rgba(34, 197, 94, 0.3);
-}
-
-body.light-mode .dream-team-header h3 {
-  color: #0f172a;
-}
-
-body.light-mode .dream-slot {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.08);
-}
-
-body.light-mode .dream-poke-name {
-  color: #0f172a;
-}
-
-body.light-mode .dream-poke-role {
-  color: #475569;
-}
-
-body.light-mode .leader-strategy-strip {
-  background: #fffbeb;
-  border-left-color: #f59e0b;
-}
-
-body.light-mode .strategy-strip-text {
-  color: #78350f;
-}
-
-body.light-mode .stun-hero-header h2 {
-  color: #0f172a;
-}
-
+body.light-mode .slot-card,
 body.light-mode .stun-sim-card,
 body.light-mode .balloon-schedule-card,
 body.light-mode .rocket-strings-box {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.1);
+  background: #EEF3FA;
+  border-color: #CBD7EA;
 }
 
+body.light-mode .slot-card-catchable {
+  background: #E9F2FD;
+  border-color: rgba(42, 117, 187, 0.35);
+}
+
+body.light-mode .slot-card-boss {
+  background: #FEF2F2;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+body.light-mode .slot-num-badge {
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+  color: #0F1A2B;
+}
+
+body.light-mode .poke-item-card,
+body.light-mode .dream-slot,
+body.light-mode .balloon-time-slot,
+body.light-mode .string-item,
+body.light-mode .stun-timer-display {
+  background: #FFFFFF;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .poke-name-label,
+body.light-mode .chip-name,
+body.light-mode .dream-team-header h3,
+body.light-mode .dream-poke-name,
+body.light-mode .stun-hero-header h2,
 body.light-mode .stun-sim-card h3,
 body.light-mode .balloon-schedule-card h3,
-body.light-mode .rocket-strings-box h3 {
-  color: #0f172a;
-}
-
-body.light-mode .stun-timer-display {
-  background: #f1f5f9;
-}
-
-body.light-mode .balloon-time-slot {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.08);
-}
-
+body.light-mode .rocket-strings-box h3,
 body.light-mode .balloon-hour {
-  color: #0f172a;
+  color: #0F1A2B;
 }
 
-body.light-mode .string-item {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.08);
+body.light-mode .counter-chip {
+  background: #EEF3FA;
+  border-color: #CBD7EA;
+}
+
+body.light-mode .counter-chip-boss {
+  background: #FEF2F2;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+body.light-mode .chip-move strong,
+body.light-mode .dream-team-icon,
+body.light-mode .dream-slot-tag,
+body.light-mode .badge-frozen,
+body.light-mode .string-code {
+  color: #1D56A3;
+}
+
+body.light-mode .shiny-shadow-badge {
+  background: #FEF9C3;
+  border-color: #EAB308;
+  color: #B77900;
+}
+
+body.light-mode .dream-team-card {
+  background: #E9F2FD;
+  border-color: rgba(42, 117, 187, 0.32);
+}
+
+body.light-mode .leader-strategy-strip {
+  background: #FFFBEB;
+  border-color: #F5C518;
+  border-left-color: #B77900;
+}
+
+body.light-mode .strategy-strip-icon,
+body.light-mode .stun-hero-icon,
+body.light-mode .stun-timer-value,
+body.light-mode .balloon-window-badge {
+  color: #B77900;
+}
+
+body.light-mode .strategy-strip-text {
+  color: #1E2E4A;
+}
+
+body.light-mode .stun-calc-note,
+body.light-mode .radar-math-pill {
+  background: #E9F2FD;
+  border-color: rgba(42, 117, 187, 0.3);
+  color: #1E2E4A;
+}
+
+body.light-mode .string-copy-btn.copied {
+  background: #DCFCE7;
+  border-color: #16A34A;
+  color: #166534;
 }

@@ -85,7 +85,7 @@
 /* Light Mode Overrides — strictly scoped to theme="web" so dark posters keep high contrast */
 body.light-mode .pca-theme-web .pca-overlay-badge,
 [data-theme='light'] .pca-theme-web .pca-overlay-badge {
-  background: #ffffff !important;
-  border-color: rgba(168, 85, 247, 0.6) !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+  background: #FFFFFF !important;
+  border-color: var(--pkm-blue, #2A75BB) !important;
+  box-shadow: 0 2px 8px rgba(15, 26, 43, 0.18);
 }

@@ -31,7 +31,7 @@
 }
 
 .raid-boss-card:hover {
-  border-color: rgba(170, 59, 255, 0.25);
+  border-color: rgba(42, 117, 187, 0.25);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
@@ -121,8 +121,8 @@
 }
 
 .boss-tier-badge.tier-shadow {
-  background-color: rgba(168, 85, 247, 0.15);
-  color: #c084fc;
+  background-color: rgba(42, 117, 187, 0.15);
+  color: var(--accent-color);
 }
 
 .boss-title-name {
@@ -372,7 +372,7 @@ body.light-mode .counter-level-col,
 body.light-mode .raid-view-container {
   background-color: #ffffff !important;
   background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  border: 1px solid #CBD7EA !important;
   color: #0f172a !important;
 }
 
@@ -394,7 +394,7 @@ body.light-mode .raid-boss-cp {
   color: #334155 !important;
 }
 .counters-cp-info {
-  background-color: rgba(6, 7, 9, 0.25);
+  background-color: rgba(15, 26, 43, 0.25);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 10px 12px;
@@ -459,7 +459,7 @@ body.light-mode .raid-boss-cp {
 }
 
 body.light-mode .counters-cp-info {
-  background-color: #f8fafc !important;
+  background-color: #EEF3FA !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
 }
 
@@ -493,8 +493,8 @@ body.light-mode .shiny-info {
 }
 
 body.light-mode .raid-difficulty-box {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
   color: #0f172a !important;
 }
 
@@ -778,7 +778,7 @@ body.light-mode .raid-difficulty-box {
 }
 
 .max-tier-badge.gmax {
-  background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
+  background: var(--pkm-active-gradient);
   color: #ffffff;
 }
 
@@ -909,7 +909,7 @@ body.light-mode .filter-pill.max-pill {
 }
 
 body.light-mode .filter-pill.max-pill.active {
-  background: linear-gradient(135deg, #db2777 0%, #9333ea 100%) !important;
+  background: var(--pkm-active-gradient) !important;
   border-color: transparent !important;
   color: #ffffff !important;
 }
@@ -964,8 +964,8 @@ body.light-mode .max-mp-badge {
 }
 
 body.light-mode .max-cp-pill {
-  background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
   color: #334155 !important;
 }
 

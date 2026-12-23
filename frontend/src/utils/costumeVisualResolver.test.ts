@@ -31,7 +31,7 @@ describe('costumeVisualResolver', () => {
     expect(charja?.costumeSlug).toBe('holiday-attire');
   });
 
-  it('resolves party hat, flower crown, witch hat, sunglasses, scarf, crown, explorer, balloons, shirt, armor/clone', () => {
+  it('resolves party hat, flower crown, witch hat, sunglasses, scarf, sun/moon crown, cowboy, detective, nightcap, scuba, balloons, regional shirt, armor/clone', () => {
     expect(resolveCostumeVisual({ pokemonName: 'Pikachu wearing a party top hat' })?.overlayIcon).toBe(
       '/images/costumes/party-hat.svg'
     );
@@ -48,16 +48,34 @@ describe('costumeVisualResolver', () => {
       '/images/costumes/scarf-ribbon.svg'
     );
     expect(resolveCostumeVisual({ pokemonName: 'Sun Crown Pikachu' })?.overlayIcon).toBe(
+      '/images/costumes/sun-moon-crown.svg'
+    );
+    expect(resolveCostumeVisual({ pokemonName: 'Pikachu wearing an amethyst crown' })?.overlayIcon).toBe(
       '/images/costumes/crown.svg'
     );
     expect(resolveCostumeVisual({ pokemonName: 'Snorlax wearing a cowboy hat' })?.overlayIcon).toBe(
-      '/images/costumes/explorer-hat.svg'
+      '/images/costumes/cowboy-hat.svg'
+    );
+    expect(resolveCostumeVisual({ pokemonName: 'Detective Pikachu' })?.overlayIcon).toBe(
+      '/images/costumes/detective-hat.svg'
+    );
+    expect(resolveCostumeVisual({ pokemonName: 'Snorlax wearing a nightcap' })?.overlayIcon).toBe(
+      '/images/costumes/sleep-cap.svg'
+    );
+    expect(resolveCostumeVisual({ pokemonName: 'Pikachu wearing a scuba outfit' })?.overlayIcon).toBe(
+      '/images/costumes/scuba-snorkel.svg'
     );
     expect(resolveCostumeVisual({ pokemonName: 'Flying Pikachu' })?.overlayIcon).toBe(
       '/images/costumes/balloons.svg'
     );
     expect(resolveCostumeVisual({ pokemonName: 'Pikachu wearing a batik shirt' })?.overlayIcon).toBe(
-      '/images/costumes/shirt-cape.svg'
+      '/images/costumes/tropical-shirt.svg'
+    );
+    expect(resolveCostumeVisual({ pokemonName: 'Pikachu wearing a cake hat' })?.overlayIcon).toBe(
+      '/images/costumes/cake-anniversary.svg'
+    );
+    expect(resolveCostumeVisual({ pokemonName: 'Pikachu wearing a explorer hat' })?.overlayIcon).toBe(
+      '/images/costumes/explorer-hat.svg'
     );
     expect(resolveCostumeVisual({ pokemonName: 'Armored Mewtwo' })?.overlayIcon).toBe(
       '/images/costumes/armor-clone.svg'

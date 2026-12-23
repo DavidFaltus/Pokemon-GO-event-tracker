@@ -264,7 +264,7 @@ export const PokelidStampRallyInteractiveWidget: React.FC<PokelidStampRallyInter
           />
           <line x1="12" y1="60" x2="34" y2="60" stroke={palette.ring} strokeWidth="2.5" opacity="0.45" />
           <line x1="86" y1="60" x2="108" y2="60" stroke={palette.ring} strokeWidth="2.5" opacity="0.45" />
-          <circle cx="60" cy="60" r="24" fill="rgba(6, 7, 9, 0.55)" stroke={palette.ring} strokeWidth="1.5" opacity="0.55" />
+          <circle cx="60" cy="60" r="24" fill="rgba(15, 26, 43, 0.65)" stroke={palette.ring} strokeWidth="1.5" opacity="0.55" />
         </svg>
 
         <img
@@ -315,7 +315,7 @@ export const PokelidStampRallyInteractiveWidget: React.FC<PokelidStampRallyInter
         {/* Personal Stamp Progress Strip */}
         <div className="pokelid-progress-strip">
           <div className="pokelid-progress-metric">
-            <Award size={16} color="#facc15" />
+            <Award size={16} color="var(--pkm-yellow, #FFCB05)" />
             <span>
               {lang === 'cs'
                 ? `Vaše razítka: ${totalCollectedCount} / ${allLidsList.length}`
@@ -711,7 +711,7 @@ export const PokelidStampRallyInteractiveWidget: React.FC<PokelidStampRallyInter
                           <circle r="17" fill={isCollected ? 'rgba(34,197,94,0.28)' : palette.glow} />
                           <circle
                             r="14.5"
-                            fill="#171921"
+                            fill="var(--bg-card, #18253D)"
                             stroke={isCollected ? '#4ade80' : palette.ring}
                             strokeWidth="2.2"
                           />
@@ -960,7 +960,7 @@ export const PokelidStampRallyInteractiveWidget: React.FC<PokelidStampRallyInter
 
         {/* Search within Municipality Lids */}
         <div className="explorer-search-bar">
-          <Search size={16} color="#94a3b8" />
+          <Search size={16} color="var(--text-muted, #A9BAD6)" />
           <input
             type="text"
             placeholder={
@@ -1211,7 +1211,7 @@ export const PokelidStampRallyInteractiveWidget: React.FC<PokelidStampRallyInter
       {/* Cross Link Banner to Special Backgrounds */}
       <div className="guide-crosslink-banner">
         <div className="crosslink-content">
-          <Sparkles size={20} color="#aa3bff" />
+          <Sparkles size={20} color="var(--accent-color, #4FC3F7)" />
           <div>
             <h4>
               {lang === 'cs'

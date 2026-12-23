@@ -1041,9 +1041,9 @@ export const SectionEditorialGuide: React.FC<{
             display: 'inline-block',
             padding: '4px 10px',
             borderRadius: '999px',
-            backgroundColor: 'rgba(168, 85, 247, 0.14)',
-            border: '1px solid rgba(168, 85, 247, 0.35)',
-            color: '#c084fc',
+            backgroundColor: 'var(--tint-blue-bg)',
+            border: '1px solid var(--tint-blue-border)',
+            color: 'var(--accent-color)',
             fontSize: '0.75rem',
             fontWeight: 800,
             marginBottom: '8px',
@@ -1075,7 +1075,7 @@ export const SectionEditorialGuide: React.FC<{
             style={{
               padding: '14px 16px',
               borderRadius: '12px',
-              backgroundColor: 'rgba(255,255,255,0.025)',
+              backgroundColor: 'var(--surface-recessed)',
               border: '1px solid var(--border-color)',
             }}
           >
@@ -1107,7 +1107,7 @@ export const SectionEditorialGuide: React.FC<{
               style={{
                 padding: '12px 16px',
                 borderRadius: '12px',
-                backgroundColor: 'rgba(255,255,255,0.02)',
+                backgroundColor: 'var(--surface-recessed)',
                 border: '1px solid var(--border-color)',
               }}
             >
@@ -1173,8 +1173,8 @@ export const EditorialByline: React.FC<EditorialBylineProps> = ({
         padding: '10px 14px',
         margin: '0 0 16px 0',
         borderRadius: '12px',
-        backgroundColor: 'rgba(168, 85, 247, 0.06)',
-        border: '1px solid var(--border-color)',
+        backgroundColor: 'var(--tint-blue-bg)',
+        border: '1px solid var(--tint-blue-border)',
         fontSize: '0.78rem',
         color: 'var(--text-muted)',
         lineHeight: 1.5,

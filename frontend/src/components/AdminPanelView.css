@@ -14,12 +14,12 @@
 
 .admin-login-card {
   background: linear-gradient(135deg, rgba(30, 20, 50, 0.9), rgba(10, 10, 20, 0.9));
-  border: 1px solid rgba(168, 85, 247, 0.25);
+  border: 1px solid rgba(42, 117, 187, 0.25);
   border-radius: 24px;
   padding: 36px 32px;
   width: 100%;
   max-width: 420px;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(168, 85, 247, 0.1);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(42, 117, 187, 0.1);
   text-align: center;
   backdrop-filter: blur(20px);
 }
@@ -38,9 +38,9 @@
 }
 
 .login-lock-icon {
-  color: #a855f7;
+  color: var(--pkm-blue);
   margin: 0 auto;
-  filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.5));
+  filter: drop-shadow(0 0 12px rgba(42, 117, 187, 0.5));
 }
 
 .login-form {
@@ -51,8 +51,8 @@
 
 .admin-password-input {
   width: 100%;
-  background-color: rgba(6, 7, 9, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  background-color: rgba(15, 26, 43, 0.5);
+  border: 1px solid rgba(42, 117, 187, 0.3);
   border-radius: 12px;
   padding: 13px 16px;
   color: var(--text-primary);
@@ -63,8 +63,8 @@
 
 .admin-password-input:focus {
   outline: none;
-  border-color: #a855f7;
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+  border-color: var(--pkm-blue);
+  box-shadow: 0 0 0 3px rgba(42, 117, 187, 0.15);
 }
 
 .login-buttons-row {
@@ -91,11 +91,11 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  background: var(--pkm-active-gradient);
   color: white;
-  box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+  box-shadow: 0 4px 15px rgba(42, 117, 187, 0.3);
 }
-.btn-primary:hover { background: linear-gradient(135deg, #9333ea, #6d28d9); transform: translateY(-1px); }
+.btn-primary:hover { background: linear-gradient(135deg, var(--pkm-blue-mid), #6d28d9); transform: translateY(-1px); }
 
 .btn-secondary {
   background-color: rgba(255, 255, 255, 0.05);
@@ -164,7 +164,7 @@
   justify-content: space-between;
   align-items: center;
   background: linear-gradient(135deg, rgba(30, 20, 50, 0.8), rgba(15, 10, 30, 0.8));
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(42, 117, 187, 0.2);
   border-radius: 18px;
   padding: 16px 22px;
   gap: 16px;
@@ -186,9 +186,9 @@
 }
 
 .admin-badge {
-  background-color: rgba(168, 85, 247, 0.15);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  background-color: rgba(42, 117, 187, 0.15);
+  color: var(--accent-color);
+  border: 1px solid rgba(42, 117, 187, 0.3);
   font-size: 0.65rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -246,9 +246,9 @@
 }
 
 .admin-nav-btn.active {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(99, 102, 241, 0.15));
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.2), rgba(99, 102, 241, 0.15));
+  color: var(--accent-color);
+  border: 1px solid rgba(42, 117, 187, 0.3);
 }
 
 /* EVENTS TAB LAYOUT */
@@ -296,7 +296,7 @@
 
 .admin-search-input {
   width: 100%;
-  background-color: rgba(6, 7, 9, 0.5);
+  background-color: rgba(15, 26, 43, 0.5);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 8px 12px 8px 36px;
@@ -306,7 +306,7 @@
   transition: border-color 0.2s;
 }
 
-.admin-search-input:focus { outline: none; border-color: #a855f7; }
+.admin-search-input:focus { outline: none; border-color: var(--pkm-blue); }
 
 .admin-list-tabs {
   display: flex;
@@ -359,13 +359,13 @@
 
 .admin-event-item-card:hover {
   background-color: rgba(255, 255, 255, 0.04);
-  border-color: rgba(168, 85, 247, 0.3);
+  border-color: rgba(42, 117, 187, 0.3);
 }
 
 .admin-event-item-card.selected {
-  background-color: rgba(168, 85, 247, 0.08);
-  border-color: #a855f7;
-  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.15);
+  background-color: rgba(42, 117, 187, 0.08);
+  border-color: var(--pkm-blue);
+  box-shadow: 0 0 0 2px rgba(42, 117, 187, 0.15);
 }
 
 .admin-event-item-card.hidden-event { opacity: 0.5; border-style: dashed; }
@@ -389,7 +389,7 @@
 
 .event-type-badge-mini.community-day { background-color: rgba(239, 68, 68, 0.15); color: #f87171; }
 .event-type-badge-mini.pokemon-spotlight-hour { background-color: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-.event-type-badge-mini.raid-hour { background-color: rgba(168, 85, 247, 0.15); color: #c084fc; }
+.event-type-badge-mini.raid-hour { background-color: rgba(42, 117, 187, 0.15); color: var(--accent-color); }
 .event-type-badge-mini.raid-battles { background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; }
 .event-type-badge-mini.rocket-takeover { background-color: rgba(107, 114, 128, 0.15); color: #9ca3af; }
 
@@ -456,7 +456,7 @@
   gap: 16px;
 }
 
-.db-placeholder-icon { color: rgba(168, 85, 247, 0.2); }
+.db-placeholder-icon { color: rgba(42, 117, 187, 0.2); }
 
 .event-edit-form {
   display: flex;
@@ -517,7 +517,7 @@
 .form-field input[type="url"],
 .form-field input[type="datetime-local"],
 .form-field select {
-  background-color: rgba(6, 7, 9, 0.5);
+  background-color: rgba(15, 26, 43, 0.5);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 10px 14px;
@@ -531,8 +531,8 @@
 
 .form-field input:focus, .form-field select:focus {
   outline: none;
-  border-color: #a855f7;
-  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.12);
+  border-color: var(--pkm-blue);
+  box-shadow: 0 0 0 2px rgba(42, 117, 187, 0.12);
 }
 
 .checkbox-label {
@@ -568,7 +568,7 @@
 /* EXTRA DATA SECTION */
 .extra-data-section {
   position: relative;
-  border: 1px solid rgba(168, 85, 247, 0.15);
+  border: 1px solid rgba(42, 117, 187, 0.15);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -587,7 +587,7 @@
   z-index: 10;
   border-radius: 16px;
   gap: 10px;
-  color: #a855f7;
+  color: var(--pkm-blue);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -597,8 +597,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: rgba(168, 85, 247, 0.06);
-  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+  background: rgba(42, 117, 187, 0.06);
+  border-bottom: 1px solid rgba(42, 117, 187, 0.1);
 }
 
 .extra-data-title {
@@ -637,8 +637,8 @@
 }
 
 .mode-toggle-btn.active {
-  background: rgba(168, 85, 247, 0.2);
-  color: #c084fc;
+  background: rgba(42, 117, 187, 0.2);
+  color: var(--accent-color);
 }
 
 /* STRUCTURED EDITOR */
@@ -672,9 +672,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(168, 85, 247, 0.1);
-  border: 1px solid rgba(168, 85, 247, 0.2);
-  color: #c084fc;
+  background: rgba(42, 117, 187, 0.1);
+  border: 1px solid rgba(42, 117, 187, 0.2);
+  color: var(--accent-color);
   padding: 3px 10px;
   border-radius: 6px;
   font-size: 0.7rem;
@@ -684,14 +684,14 @@
   font-family: var(--font-sans);
 }
 
-.se-add-btn:hover { background: rgba(168, 85, 247, 0.2); }
+.se-add-btn:hover { background: rgba(42, 117, 187, 0.2); }
 
 .se-add-btn-sm {
   display: flex;
   align-items: center;
-  background: rgba(168, 85, 247, 0.1);
-  border: 1px solid rgba(168, 85, 247, 0.2);
-  color: #c084fc;
+  background: rgba(42, 117, 187, 0.1);
+  border: 1px solid rgba(42, 117, 187, 0.2);
+  color: var(--accent-color);
   padding: 3px 7px;
   border-radius: 6px;
   cursor: pointer;
@@ -728,7 +728,7 @@
 
 .se-text-input {
   flex: 1;
-  background-color: rgba(6, 7, 9, 0.5);
+  background-color: rgba(15, 26, 43, 0.5);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 8px 12px;
@@ -738,7 +738,7 @@
   transition: border-color 0.2s;
 }
 
-.se-text-input:focus { outline: none; border-color: #a855f7; }
+.se-text-input:focus { outline: none; border-color: var(--pkm-blue); }
 
 /* POKEMON ROW */
 .se-pokemon-row {
@@ -753,14 +753,14 @@
   align-items: center;
   gap: 8px;
   flex: 1;
-  background-color: rgba(6, 7, 9, 0.5);
+  background-color: rgba(15, 26, 43, 0.5);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 5px 10px;
   transition: border-color 0.2s;
 }
 
-.poke-icon-picker:focus-within { border-color: #a855f7; }
+.poke-icon-picker:focus-within { border-color: var(--pkm-blue); }
 
 .poke-picker-preview {
   width: 30px;
@@ -768,7 +768,7 @@
   object-fit: contain;
   flex-shrink: 0;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.3));
+  filter: drop-shadow(0 0 4px rgba(42, 117, 187, 0.3));
 }
 
 .poke-picker-input {
@@ -814,18 +814,18 @@
 }
 
 .se-egg-distance-input {
-  background-color: rgba(6, 7, 9, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  background-color: rgba(15, 26, 43, 0.5);
+  border: 1px solid rgba(42, 117, 187, 0.2);
   border-radius: 7px;
   padding: 5px 10px;
-  color: #c084fc;
+  color: var(--accent-color);
   font-size: 0.78rem;
   font-weight: 700;
   font-family: var(--font-sans);
   width: 80px;
 }
 
-.se-egg-distance-input:focus { outline: none; border-color: #a855f7; }
+.se-egg-distance-input:focus { outline: none; border-color: var(--pkm-blue); }
 
 .se-egg-content-row { margin-left: 12px; }
 
@@ -839,7 +839,7 @@
 
 .json-textarea {
   width: 100%;
-  background-color: rgba(6, 7, 9, 0.6);
+  background-color: rgba(15, 26, 43, 0.6);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 12px;
@@ -851,7 +851,7 @@
   resize: vertical;
 }
 
-.json-textarea:focus { outline: none; border-color: #a855f7; }
+.json-textarea:focus { outline: none; border-color: var(--pkm-blue); }
 
 .json-preview-toggle {
   display: flex;
@@ -944,7 +944,7 @@
 
 .scraper-stat-highlight {
   font-size: 1.4rem;
-  color: #c084fc;
+  color: var(--accent-color);
   font-weight: 800;
 }
 
@@ -1009,7 +1009,7 @@
 
 .import-info-card {
   background: rgba(10, 8, 20, 0.7);
-  border: 1px solid rgba(168, 85, 247, 0.15);
+  border: 1px solid rgba(42, 117, 187, 0.15);
   border-radius: 16px;
   padding: 20px;
 }
@@ -1031,18 +1031,18 @@
 }
 
 .import-drop-zone {
-  border: 2px dashed rgba(168, 85, 247, 0.25);
+  border: 2px dashed rgba(42, 117, 187, 0.25);
   border-radius: 16px;
   padding: 40px 24px;
   text-align: center;
   cursor: pointer;
   transition: all 0.25s ease;
-  background: rgba(168, 85, 247, 0.03);
+  background: rgba(42, 117, 187, 0.03);
 }
 
 .import-drop-zone:hover, .import-drop-zone.drag-over {
-  border-color: #a855f7;
-  background: rgba(168, 85, 247, 0.08);
+  border-color: var(--pkm-blue);
+  background: rgba(42, 117, 187, 0.08);
 }
 
 .import-drop-zone.has-file {
@@ -1058,7 +1058,7 @@
   color: var(--text-muted);
 }
 
-.import-drop-hint svg { color: rgba(168, 85, 247, 0.5); }
+.import-drop-hint svg { color: rgba(42, 117, 187, 0.5); }
 .import-drop-hint strong { font-size: 1rem; font-weight: 700; color: var(--text-secondary); }
 .import-drop-hint span { font-size: 0.8rem; }
 
@@ -1238,7 +1238,7 @@
 /* ── LIGHT MODE OVERRIDES FOR ADMIN PANEL VIEW ── */
 body.light-mode .admin-login-card {
   background: #ffffff !important;
-  border-color: rgba(168, 85, 247, 0.3) !important;
+  border-color: rgba(42, 117, 187, 0.3) !important;
   box-shadow: 0 12px 48px rgba(15, 23, 42, 0.08) !important;
 }
 
@@ -1249,15 +1249,15 @@ body.light-mode .admin-password-input {
 }
 
 body.light-mode .btn-secondary {
-  background-color: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background-color: #EEF3FA !important;
+  border-color: #CBD7EA !important;
   color: #1e293b !important;
 }
 
 body.light-mode .admin-card,
 body.light-mode .admin-dashboard-container {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .admin-input,
@@ -1269,7 +1269,7 @@ body.light-mode .admin-textarea {
 }
 
 body.light-mode .admin-nav-tabs {
-  background: #f1f5f9 !important;
+  background: #EEF3FA !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
 }
 
@@ -1279,6 +1279,6 @@ body.light-mode .admin-nav-btn {
 
 body.light-mode .admin-nav-btn.active {
   background: #ffffff !important;
-  color: #7e22ce !important;
+  color: var(--pkm-blue-deep) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
 }

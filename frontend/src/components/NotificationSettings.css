@@ -41,7 +41,7 @@
   font-size: 0.72rem;
   font-weight: 850;
   text-transform: uppercase;
-  color: #a855f7;
+  color: var(--pkm-blue);
   letter-spacing: 0.08em;
   margin-bottom: -4px;
   padding-left: 2px;
@@ -250,7 +250,7 @@
 }
 
 .notif-item {
-  background-color: rgba(6, 7, 9, 0.25);
+  background-color: rgba(15, 26, 43, 0.25);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 10px;
@@ -338,7 +338,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: rgba(6, 7, 9, 0.25);
+  background-color: rgba(15, 26, 43, 0.25);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 10px 12px;
@@ -394,7 +394,7 @@
 /* Special Event Guide & Interactive Spawns Tracker */
 .special-event-guide-box {
   background: rgba(17, 18, 23, 0.4);
-  border: 1px solid rgba(170, 59, 255, 0.2);
+  border: 1px solid rgba(42, 117, 187, 0.2);
   border-radius: 12px;
   padding: 14px;
   margin-top: 12px;
@@ -402,12 +402,12 @@
 
 /* ── LIGHT MODE OVERRIDES FOR NOTIFICATION SETTINGS ── */
 body.light-mode .settings-header {
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .settings-card {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
 }
 
@@ -417,7 +417,7 @@ body.light-mode .settings-card h3 {
 }
 
 body.light-mode .checkbox-custom {
-  background-color: #f1f5f9 !important;
+  background-color: #EEF3FA !important;
   border-color: rgba(15, 23, 42, 0.2) !important;
 }
 
@@ -426,8 +426,8 @@ body.light-mode .checkbox-label {
 }
 
 body.light-mode .secondary-btn {
-  background-color: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background-color: #EEF3FA !important;
+  border-color: #CBD7EA !important;
   color: #1e293b !important;
 }
 
@@ -437,8 +437,8 @@ body.light-mode .secondary-btn:hover {
 }
 
 body.light-mode .notif-item {
-  background-color: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  background-color: #EEF3FA !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .language-select {
@@ -448,8 +448,8 @@ body.light-mode .language-select {
 }
 
 body.light-mode .timezone-display {
-  background-color: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  background-color: #EEF3FA !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .tz-code {
@@ -457,6 +457,6 @@ body.light-mode .tz-code {
 }
 
 body.light-mode .special-event-guide-box {
-  background: #f8fafc !important;
-  border-color: rgba(170, 59, 255, 0.25) !important;
+  background: #EEF3FA !important;
+  border-color: rgba(42, 117, 187, 0.25) !important;
 }

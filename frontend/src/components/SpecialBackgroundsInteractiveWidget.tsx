@@ -133,7 +133,7 @@ export const SpecialBackgroundsInteractiveWidget: React.FC<SpecialBackgroundsInt
           {/* Core Rules Quick Summary Bar */}
           <div className="special-bg-rules-banner">
             <div className="rules-header">
-              <Shield size={16} color="#38bdf8" />
+              <Shield size={16} color="var(--accent-color, #4FC3F7)" />
               <strong>{lang === 'cs' ? '4 Zlatá pravidla Lokačních karet a Speciálních pozadí:' : lang === 'ja' ? '記念背景システムの4大重要ルール：' : lang === 'ru' ? '4 главных правила карточек локаций и фонов:' : '4 Golden Rules of Location & Special Backgrounds:'}</strong>
             </div>
             <div className="rules-grid">
@@ -171,7 +171,7 @@ export const SpecialBackgroundsInteractiveWidget: React.FC<SpecialBackgroundsInt
             </div>
 
             <div className="special-bg-search-box">
-              <Search size={15} color="#94a3b8" />
+              <Search size={15} color="var(--text-muted, #A9BAD6)" />
               <input
                 type="text"
                 placeholder={lang === 'cs' ? 'Hledat město, Pokémona, událost, rok...' : lang === 'ja' ? '都市名、ポケモン名、イベント、年号を検索...' : lang === 'ru' ? 'Поиск города, покемона, ивента...' : 'Search city, Pokémon, event, year...'}
@@ -238,7 +238,7 @@ export const SpecialBackgroundsInteractiveWidget: React.FC<SpecialBackgroundsInt
 
                 <div className="special-bg-card-bottom">
                   <div className="special-bg-acq-pill">
-                    <Zap size={13} color="#38bdf8" />
+                    <Zap size={13} color="var(--accent-color, #4FC3F7)" />
                     <span>{item.acquisitionMethod[lang] || item.acquisitionMethod.en}</span>
                   </div>
                   <div className="special-bg-trade-pill">
@@ -253,7 +253,7 @@ export const SpecialBackgroundsInteractiveWidget: React.FC<SpecialBackgroundsInt
           {/* Fusion Rules Explainer Card */}
           <div className="fusion-genetics-card">
             <div className="fusion-card-header">
-              <RotateCw size={18} color="#aa3bff" />
+              <RotateCw size={18} color="var(--accent-color, #4FC3F7)" />
               <h4>{lang === 'cs' ? 'Pravidla fúze pozadí: Dusk Mane / Dawn Wings Necrozma & Kyurem' : lang === 'ja' ? '合体ポケモンの背景遺伝ルール（ネクロズマ＆キュレム）' : lang === 'ru' ? 'Генетика фонов при слиянии: Necrozma и Kyurem' : 'Fusion Background Genetics: Necrozma & Kyurem'}</h4>
             </div>
             <div className="fusion-scenarios-grid">
@@ -300,7 +300,7 @@ export const SpecialBackgroundsInteractiveWidget: React.FC<SpecialBackgroundsInt
           {/* 1-Click Search Operators Panel */}
           <div className="special-bg-search-panel">
             <div className="panel-title-row">
-              <Copy size={18} color="#facc15" />
+              <Copy size={18} color="var(--pkm-yellow, #FFCB05)" />
               <h3>
                 {lang === 'cs' ? '1-Click Vyhledávací Filtry pro Batoh (Speciální Pozadí & Lokační Karty)' :
                  lang === 'ja' ? 'ロケーションカード・スペシャル背景用検索コマンド' :

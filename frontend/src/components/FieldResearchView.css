@@ -9,7 +9,7 @@
 }
 
 .research-header {
-  background: var(--bg-card, rgba(22, 27, 44, 0.8));
+  background: var(--bg-card);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   border-radius: 16px;
   padding: 22px 24px;
@@ -31,25 +31,25 @@
 .research-search-bar {
   display: flex;
   align-items: center;
-  background: var(--bg-card, rgba(22, 27, 44, 0.8));
+  background: var(--bg-card);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   border-radius: 12px;
   padding: 10px 16px;
   gap: 12px;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .research-search-bar:focus-within {
-  border-color: var(--accent-color, #aa3bff);
-  box-shadow: 0 0 12px rgba(170, 59, 255, 0.25);
+  border-color: var(--accent-color);
+  box-shadow: 0 0 12px rgba(42, 117, 187, 0.25);
 }
 
 .research-search-input {
   background: transparent;
   border: none;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   font-size: 0.95rem;
   font-weight: 500;
   width: 100%;
@@ -69,7 +69,7 @@
 }
 
 .research-pill {
-  background: var(--bg-card, rgba(22, 27, 44, 0.8));
+  background: var(--bg-card);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   color: var(--text-muted, #cbd5e1);
   padding: 7px 16px;
@@ -83,17 +83,17 @@
 }
 
 .research-pill:hover {
-  background: var(--bg-card-hover, #1e212b);
-  color: var(--text-primary, #f8fafc);
-  border-color: rgba(168, 85, 247, 0.35);
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: rgba(42, 117, 187, 0.35);
   transform: translateY(-1px);
 }
 
 .research-pill.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%));
+  background: var(--pkm-active-gradient);
   border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 0 14px rgba(170, 59, 255, 0.45);
+  box-shadow: 0 0 14px rgba(42, 117, 187, 0.45);
 }
 
 .research-tasks-grid {
@@ -114,7 +114,7 @@
 }
 
 .research-task-card {
-  background: var(--bg-card, rgba(22, 27, 44, 0.8));
+  background: var(--bg-card);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   border-radius: 16px;
   padding: 16px 18px;
@@ -130,7 +130,7 @@
 
 .research-task-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: rgba(42, 117, 187, 0.4);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
@@ -144,7 +144,7 @@
 .task-text {
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   line-height: 1.45;
 }
 
@@ -155,9 +155,9 @@
   letter-spacing: 0.04em;
   padding: 3px 8px;
   border-radius: 8px;
-  background: rgba(170, 59, 255, 0.16);
-  color: #c084fc;
-  border: 1px solid rgba(170, 59, 255, 0.3);
+  background: rgba(42, 117, 187, 0.16);
+  color: var(--accent-color);
+  border: 1px solid rgba(42, 117, 187, 0.3);
   white-space: nowrap;
 }
 
@@ -182,7 +182,7 @@
 }
 
 .reward-item:hover {
-  border-color: rgba(168, 85, 247, 0.3);
+  border-color: rgba(42, 117, 187, 0.3);
 }
 
 .reward-img-container {
@@ -223,7 +223,7 @@
 .reward-name {
   font-size: 0.86rem;
   font-weight: 750;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   line-height: 1.2;
 }
 
@@ -241,7 +241,7 @@
   color: var(--text-muted, #94a3b8);
   font-size: 1rem;
   font-weight: 600;
-  background: var(--bg-card, rgba(22, 27, 44, 0.8));
+  background: var(--bg-card);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   border-radius: 16px;
 }
@@ -252,24 +252,24 @@ body.light-mode .field-research-view-container .research-task-card,
 body.light-mode .field-research-view-container .research-loading,
 body.light-mode .field-research-view-container .research-empty {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: #CBD7EA !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
 }
 
 body.light-mode .field-research-view-container .research-search-bar,
 body.light-mode .field-research-view-container .research-pill {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   color: #334155 !important;
 }
 
 body.light-mode .field-research-view-container .research-pill.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #aa3bff 0%, #7e22ce 100%)) !important;
+  background: var(--pkm-active-gradient) !important;
   color: #ffffff !important;
 }
 
 body.light-mode .field-research-view-container .reward-item {
-  background-color: #f8fafc !important;
+  background-color: #EEF3FA !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
 }
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Clean-room Sports Jersey / Varsity Jacket -->
+  <path d="M21 13 L11 22 L17 31 L21 27 V52 H43 V27 L47 31 L53 22 L43 13 L37 17 H27 Z" fill="#2563eb" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M25 14 C28 19 36 19 39 14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+  <path d="M29 29 H35 V44 H29 Z" fill="#f8fafc" stroke="#0b1020" stroke-width="2"/>
+  <path d="M21 47 H43" stroke="#facc15" stroke-width="3"/>
+</svg>

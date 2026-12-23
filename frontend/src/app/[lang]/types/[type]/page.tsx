@@ -297,7 +297,8 @@ export default async function PokemonTypePage({ params }: PageProps) {
           padding: '20px 24px',
           borderRadius: '16px',
           border: '1px solid var(--border-color)',
-          backgroundColor: 'var(--bg-card)',
+          background: 'var(--surface-card, var(--bg-card))',
+          boxShadow: 'var(--surface-shadow)',
         }}
       >
         {/* Quick Type Navigation Bar */}
@@ -310,14 +311,15 @@ export default async function PokemonTypePage({ params }: PageProps) {
                 key={tSlug}
                 href={`/${lang}/types/${tSlug}`}
                 style={{
-                  padding: '4px 10px',
+                  padding: '5px 11px',
                   borderRadius: '999px',
-                  fontSize: '0.75rem',
+                  fontSize: '0.76rem',
                   fontWeight: 750,
                   textDecoration: 'none',
-                  background: active ? 'var(--accent-gradient)' : 'rgba(255,255,255,0.03)',
-                  color: active ? '#ffffff' : 'var(--text-secondary)',
-                  border: active ? '1px solid rgba(168, 85, 247, 0.5)' : '1px solid var(--border-color)',
+                  background: active ? 'var(--pkm-active-gradient, var(--accent-gradient))' : 'var(--surface-control)',
+                  color: active ? '#FFFFFF' : 'var(--text-secondary)',
+                  border: active ? '2px solid var(--pkm-yellow, #FFCB05)' : '1px solid var(--border-color)',
+                  boxShadow: active ? '0 3px 10px rgba(42, 117, 187, 0.30)' : 'none',
                 }}
               >
                 {tInfo.name}
@@ -326,7 +328,7 @@ export default async function PokemonTypePage({ params }: PageProps) {
           })}
         </div>
 
-        <h1 style={{ fontSize: '1.45rem', fontWeight: 850, margin: '0 0 8px 0' }}>{info.title}</h1>
+        <h1 style={{ fontSize: '1.45rem', fontWeight: 850, margin: '0 0 8px 0', color: 'var(--text-primary)' }}>{info.title}</h1>
         <p style={{ margin: '0 0 12px 0', fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{info.desc}</p>
 
         <div
@@ -338,29 +340,29 @@ export default async function PokemonTypePage({ params }: PageProps) {
             alignItems: 'start',
           }}
         >
-          <div style={{ padding: '12px 14px', borderRadius: '12px', backgroundColor: 'rgba(239, 68, 68, 0.07)', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
-            <strong style={{ display: 'block', fontSize: '0.8rem', color: '#f87171', marginBottom: '4px' }}>
+          <div style={{ padding: '12px 14px', borderRadius: '12px', background: 'var(--tint-coral-bg)', border: '1px solid var(--tint-coral-border)', borderLeft: '3.5px solid #C4354A' }}>
+            <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-primary)', marginBottom: '4px' }}>
               {lang === 'cs' ? 'Slabosti (1.6× zranění):' : lang === 'ja' ? '弱点（1.6倍ダメージ）:' : lang === 'ru' ? 'Слабости (1.6× урона):' : 'Weaknesses (1.6x DMG):'}
             </strong>
-            <span style={{ fontSize: '0.86rem', color: 'var(--text-primary)', fontWeight: 650 }}>
+            <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', fontWeight: 650 }}>
               {weaknesses.join(', ')}
             </span>
           </div>
 
-          <div style={{ padding: '12px 14px', borderRadius: '12px', backgroundColor: 'rgba(34, 197, 94, 0.07)', border: '1px solid rgba(34, 197, 94, 0.25)' }}>
-            <strong style={{ display: 'block', fontSize: '0.8rem', color: '#4ade80', marginBottom: '4px' }}>
+          <div style={{ padding: '12px 14px', borderRadius: '12px', background: 'var(--tint-green-bg)', border: '1px solid var(--tint-green-border)', borderLeft: '3.5px solid #178A5E' }}>
+            <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-primary)', marginBottom: '4px' }}>
               {lang === 'cs' ? 'Odolnosti (0.625× / 0.39×):' : lang === 'ja' ? '耐性（ダメージ軽減）:' : lang === 'ru' ? 'Сопротивления:' : 'Resistances (0.625x / 0.39x):'}
             </strong>
-            <span style={{ fontSize: '0.86rem', color: 'var(--text-primary)', fontWeight: 650 }}>
+            <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', fontWeight: 650 }}>
               {resistances.length > 0 ? resistances.join(', ') : '—'}
             </span>
           </div>
 
-          <div style={{ padding: '12px 14px', borderRadius: '12px', backgroundColor: 'rgba(56, 189, 248, 0.07)', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
-            <strong style={{ display: 'block', fontSize: '0.8rem', color: '#38bdf8', marginBottom: '4px' }}>
+          <div style={{ padding: '12px 14px', borderRadius: '12px', background: 'var(--tint-blue-bg)', border: '1px solid var(--tint-blue-border)', borderLeft: '3.5px solid var(--pkm-blue, #2A75BB)' }}>
+            <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-primary)', marginBottom: '4px' }}>
               {lang === 'cs' ? 'Silný v útoku proti:' : lang === 'ja' ? '攻撃で効果ばつぐん:' : lang === 'ru' ? 'Суперэффективен против:' : 'Super effective against:'}
             </strong>
-            <span style={{ fontSize: '0.86rem', color: 'var(--text-primary)', fontWeight: 650 }}>
+            <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', fontWeight: 650 }}>
               {superEffectiveTargets.length > 0 ? superEffectiveTargets.join(', ') : '—'}
             </span>
           </div>
@@ -394,14 +396,14 @@ export default async function PokemonTypePage({ params }: PageProps) {
                   const dexEntry = getPokedexEntryById(poke.pokedexId);
                   const slug = dexEntry?.slug || String(poke.pokedexId);
                   return (
-                    <tr key={`${poke.pokedexId}-${poke.name}-${idx}`} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                      <td style={{ padding: '8px 10px', fontWeight: 800, color: idx < 3 ? '#facc15' : 'var(--text-muted)' }}>
+                    <tr key={`${poke.pokedexId}-${poke.name}-${idx}`} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                      <td style={{ padding: '8px 10px', fontWeight: 800, color: idx < 3 ? 'var(--accent-color)' : 'var(--text-muted)' }}>
                         #{idx + 1}
                       </td>
                       <td style={{ padding: '8px 10px', fontWeight: 750 }}>
                         <Link
                           href={`/${lang}/pokedex/${slug}`}
-                          style={{ color: 'var(--cyan-accent)', textDecoration: 'none' }}
+                          style={{ color: 'var(--accent-color)', textDecoration: 'none' }}
                         >
                           {getPokemonName(poke.name, lang)}
                         </Link>
@@ -410,7 +412,7 @@ export default async function PokemonTypePage({ params }: PageProps) {
                       <td style={{ padding: '8px 10px', color: 'var(--text-secondary)' }}>
                         {poke.bestFastMove.name} + <strong>{poke.bestChargedMove.name}</strong>
                       </td>
-                      <td style={{ padding: '8px 10px', color: '#4ade80', fontWeight: 700 }}>
+                      <td style={{ padding: '8px 10px', color: 'var(--text-primary)', fontWeight: 700 }}>
                         {poke.dps.toFixed(1)} DPS ({poke.pveScore} ER)
                       </td>
                     </tr>

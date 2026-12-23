@@ -2,8 +2,8 @@
 
 .direct-raid-filter-container {
   background: linear-gradient(135deg, rgba(24, 20, 38, 0.9), rgba(18, 15, 30, 0.4));
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 0 12px rgba(168, 85, 247, 0.08);
+  border: 1px solid rgba(42, 117, 187, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 0 12px rgba(42, 117, 187, 0.08);
   border-radius: 12px;
   padding: 10px 14px;
   margin-top: 12px;
@@ -33,7 +33,7 @@
   gap: 6px;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #c084fc;
+  color: var(--accent-color);
   letter-spacing: 0.2px;
 }
 
@@ -41,12 +41,12 @@
   width: 22px;
   height: 22px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(168, 85, 247, 0.4));
+  filter: drop-shadow(0 2px 4px rgba(42, 117, 187, 0.4));
 }
 
 .title-zap-icon {
-  color: #a855f7;
-  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.6));
+  color: var(--pkm-blue);
+  filter: drop-shadow(0 0 6px rgba(42, 117, 187, 0.6));
   flex-shrink: 0;
 }
 
@@ -61,7 +61,7 @@
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  background: var(--pkm-active-gradient);
   border: none;
   border-radius: 6px;
   color: #ffffff;
@@ -73,7 +73,7 @@
 
 .direct-copy-btn:hover {
   filter: brightness(1.1);
-  box-shadow: 0 2px 8px rgba(168, 85, 247, 0.4);
+  box-shadow: 0 2px 8px rgba(42, 117, 187, 0.4);
 }
 
 .direct-copy-btn.copied {
@@ -95,9 +95,9 @@
 }
 
 .direct-customize-btn:hover {
-  background: rgba(168, 85, 247, 0.2);
-  color: #c084fc;
-  border-color: #a855f7;
+  background: rgba(42, 117, 187, 0.2);
+  color: var(--accent-color);
+  border-color: var(--pkm-blue);
 }
 
 .direct-filter-code-box {
@@ -111,41 +111,41 @@
 }
 
 .direct-filter-code-box:hover {
-  border-color: rgba(168, 85, 247, 0.5);
+  border-color: rgba(42, 117, 187, 0.5);
 }
 
 .direct-filter-code-box code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.8rem;
-  color: #c084fc;
+  color: var(--accent-color);
   word-break: break-all;
 }
 
 /* ── LIGHT MODE OVERRIDES FOR DIRECT RAID FILTER BOX ── */
 body.light-mode .direct-raid-filter-container {
-  background: #f8fafc !important;
-  border: 1px solid rgba(168, 85, 247, 0.35) !important;
+  background: #EEF3FA !important;
+  border: 1px solid rgba(42, 117, 187, 0.35) !important;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
 }
 
 body.light-mode .direct-raid-filter-title {
-  color: #7e22ce !important;
+  color: var(--pkm-blue-deep) !important;
 }
 
 body.light-mode .direct-customize-btn {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   color: #475569 !important;
 }
 
 body.light-mode .direct-customize-btn:hover {
-  background: #f1f5f9 !important;
-  color: #7e22ce !important;
+  background: #EEF3FA !important;
+  color: var(--pkm-blue-deep) !important;
 }
 
 body.light-mode .direct-filter-code-box {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .direct-filter-code-box code {

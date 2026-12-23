@@ -214,7 +214,7 @@ export const RotationReportModal: React.FC<RotationReportModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 1200,
-        backgroundColor: 'rgba(6, 7, 9, 0.78)',
+        backgroundColor: 'var(--modal-overlay)',
         backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
@@ -309,8 +309,8 @@ export const RotationReportModal: React.FC<RotationReportModalProps> = ({
                       fontSize: '0.8rem',
                       fontWeight: 700,
                       cursor: 'pointer',
-                      border: category === cat ? '1px solid rgba(168, 85, 247, 0.7)' : '1px solid var(--border-color)',
-                      background: category === cat ? 'var(--accent-gradient)' : 'rgba(255,255,255,0.03)',
+                      border: category === cat ? '2px solid var(--pkm-yellow)' : '1px solid var(--border-color)',
+                      background: category === cat ? 'var(--pkm-active-gradient)' : 'var(--surface-control)',
                       color: category === cat ? '#ffffff' : 'var(--text-secondary)',
                     }}
                   >

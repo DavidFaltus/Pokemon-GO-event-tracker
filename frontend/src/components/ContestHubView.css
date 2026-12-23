@@ -12,7 +12,7 @@
 /* HERO CARD */
 .contest-hero-card {
   background: linear-gradient(135deg, rgba(28, 22, 48, 0.92) 0%, rgba(16, 18, 28, 0.94) 100%);
-  border: 1px solid rgba(168, 85, 247, 0.28);
+  border: 1px solid rgba(42, 117, 187, 0.28);
   border-radius: 18px;
   padding: 22px 24px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
@@ -35,9 +35,9 @@
   gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  color: #d8b4fe;
+  background: rgba(42, 117, 187, 0.16);
+  border: 1px solid rgba(42, 117, 187, 0.35);
+  color: #93D4FF;
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -60,7 +60,7 @@
 }
 
 .contest-refresh-btn:hover {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: rgba(42, 117, 187, 0.45);
   color: var(--text-primary);
 }
 
@@ -90,7 +90,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.38);
+  box-shadow: 0 6px 20px rgba(42, 117, 187, 0.38);
 }
 
 .contest-hero-title {
@@ -159,7 +159,7 @@
 }
 
 .contest-pill-btn:hover {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: rgba(42, 117, 187, 0.45);
   color: var(--text-primary);
 }
 
@@ -167,7 +167,7 @@
   background: var(--accent-gradient);
   border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35);
+  box-shadow: 0 4px 16px rgba(42, 117, 187, 0.35);
 }
 
 .contest-pill-count {
@@ -240,9 +240,9 @@
   width: 72px;
   height: 72px;
   border-radius: 20px;
-  background: rgba(168, 85, 247, 0.12);
-  border: 1px solid rgba(168, 85, 247, 0.25);
-  color: #c084fc;
+  background: rgba(42, 117, 187, 0.12);
+  border: 1px solid rgba(42, 117, 187, 0.25);
+  color: var(--accent-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -270,9 +270,9 @@
   gap: 7px;
   padding: 9px 16px;
   border-radius: 12px;
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  color: #d8b4fe;
+  background: rgba(42, 117, 187, 0.15);
+  border: 1px solid rgba(42, 117, 187, 0.35);
+  color: #93D4FF;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
@@ -306,7 +306,7 @@
 
 .contest-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(168, 85, 247, 0.38);
+  border-color: rgba(42, 117, 187, 0.38);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
@@ -326,7 +326,7 @@
 }
 
 .contest-card-media.mode-pokemon {
-  background: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.26) 0%, rgba(15, 16, 26, 0.95) 75%);
+  background: radial-gradient(circle at 50% 45%, rgba(42, 117, 187, 0.26) 0%, rgba(15, 16, 26, 0.95) 75%);
   padding: 20px;
 }
 
@@ -415,8 +415,8 @@
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(168, 85, 247, 0.22);
-  border: 1px solid rgba(168, 85, 247, 0.5);
+  background: rgba(42, 117, 187, 0.22);
+  border: 1px solid rgba(42, 117, 187, 0.5);
   color: #e9d5ff;
   font-size: 0.72rem;
   font-weight: 800;
@@ -443,7 +443,7 @@
   width: 150px;
   height: 150px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.42), transparent 70%);
+  background: radial-gradient(circle, rgba(42, 117, 187, 0.42), transparent 70%);
   filter: blur(10px);
 }
 
@@ -465,7 +465,7 @@
   gap: 5px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(6, 7, 9, 0.65);
+  background: rgba(15, 26, 43, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--text-secondary);
   font-size: 0.74rem;
@@ -484,7 +484,7 @@
 }
 
 .contest-fallback-art {
-  color: rgba(168, 85, 247, 0.35);
+  color: rgba(42, 117, 187, 0.35);
 }
 
 /* CARD BODY */
@@ -518,8 +518,8 @@
   font-weight: 750;
   white-space: nowrap;
   flex-shrink: 0;
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(42, 117, 187, 0.4);
+  background: rgba(42, 117, 187, 0.16);
   color: #e9d5ff;
 }
 
@@ -571,7 +571,7 @@
 .contest-card-subtitle {
   margin: 5px 0 0;
   font-size: 0.85rem;
-  color: #c084fc;
+  color: var(--accent-color);
   font-weight: 600;
 }
 
@@ -595,8 +595,8 @@
 }
 
 .contest-meta-pill.highlight {
-  background: rgba(168, 85, 247, 0.16);
-  border-color: rgba(168, 85, 247, 0.36);
+  background: rgba(42, 117, 187, 0.16);
+  border-color: rgba(42, 117, 187, 0.36);
   color: #e9d5ff;
   font-weight: 700;
 }
@@ -618,7 +618,7 @@
 .contest-info-box {
   border-radius: 13px;
   padding: 13px 15px;
-  background: rgba(6, 7, 9, 0.38);
+  background: rgba(15, 26, 43, 0.38);
   border: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
@@ -697,7 +697,7 @@
 .contest-winners-box {
   border-radius: 14px;
   padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.14) 0%, rgba(168, 85, 247, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.14) 0%, rgba(42, 117, 187, 0.1) 100%);
   border: 1px solid rgba(250, 204, 21, 0.42);
   display: flex;
   flex-direction: column;
@@ -727,7 +727,7 @@
   gap: 10px;
   padding: 8px 11px;
   border-radius: 10px;
-  background: rgba(6, 7, 9, 0.45);
+  background: rgba(15, 26, 43, 0.45);
   border: 1px solid rgba(250, 204, 21, 0.2);
 }
 
@@ -740,7 +740,7 @@
   justify-content: center;
   font-size: 0.76rem;
   font-weight: 900;
-  background: rgba(168, 85, 247, 0.22);
+  background: rgba(42, 117, 187, 0.22);
   color: #e9d5ff;
 }
 
@@ -799,7 +799,7 @@
   font-weight: 800;
   font-family: var(--font-sans);
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(168, 85, 247, 0.32);
+  box-shadow: 0 6px 18px rgba(42, 117, 187, 0.32);
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
@@ -842,8 +842,8 @@
   gap: 12px;
   padding: 16px;
   border-radius: 14px;
-  background: rgba(6, 7, 9, 0.48);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: rgba(15, 26, 43, 0.48);
+  border: 1px solid rgba(42, 117, 187, 0.35);
 }
 
 .contest-form-title {
@@ -881,7 +881,7 @@
 .contest-field textarea:focus {
   outline: none;
   border-color: var(--accent-color);
-  box-shadow: 0 0 12px rgba(168, 85, 247, 0.22);
+  box-shadow: 0 0 12px rgba(42, 117, 187, 0.22);
 }
 
 .contest-form-error {
@@ -974,14 +974,14 @@
 [data-theme='light'] .contest-hero-card,
 body.light-mode .contest-hero-card {
   background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%) !important;
-  border-color: rgba(126, 34, 206, 0.22) !important;
+  border-color: rgba(42, 117, 187, 0.22) !important;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
 }
 
 [data-theme='light'] .contest-private-pill,
 body.light-mode .contest-private-pill {
-  background: rgba(126, 34, 206, 0.1) !important;
-  border-color: rgba(126, 34, 206, 0.25) !important;
+  background: rgba(42, 117, 187, 0.1) !important;
+  border-color: rgba(42, 117, 187, 0.25) !important;
   color: #6b21a8 !important;
 }
 
@@ -990,21 +990,21 @@ body.light-mode .contest-card,
 [data-theme='light'] .contest-empty-card,
 body.light-mode .contest-empty-card {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06) !important;
 }
 
 [data-theme='light'] .contest-card-media.mode-pokemon,
 body.light-mode .contest-card-media.mode-pokemon {
-  background: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.18) 0%, #f1f5f9 80%) !important;
+  background: radial-gradient(circle at 50% 45%, rgba(42, 117, 187, 0.18) 0%, #f1f5f9 80%) !important;
 }
 
 [data-theme='light'] .contest-info-box,
 body.light-mode .contest-info-box,
 [data-theme='light'] .contest-entry-form,
 body.light-mode .contest-entry-form {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
 }
 
 [data-theme='light'] .contest-winner-row,
@@ -1021,16 +1021,16 @@ body.light-mode .contest-announcement-bar {
 
 [data-theme='light'] .contest-card-subtitle,
 body.light-mode .contest-card-subtitle {
-  color: #7e22ce !important;
+  color: var(--pkm-blue-deep) !important;
 }
 
 [data-theme='light'] .contest-meta-pill.highlight,
 body.light-mode .contest-meta-pill.highlight,
 [data-theme='light'] .contest-header-time-badge,
 body.light-mode .contest-header-time-badge {
-  background: rgba(126, 34, 206, 0.1) !important;
+  background: rgba(42, 117, 187, 0.1) !important;
   color: #6b21a8 !important;
-  border-color: rgba(126, 34, 206, 0.3) !important;
+  border-color: rgba(42, 117, 187, 0.3) !important;
 }
 
 [data-theme='light'] .contest-header-time-badge.tone-phase1,
@@ -1055,7 +1055,7 @@ body.light-mode .contest-header-time-badge.tone-ended,
 body.light-mode .contest-locked-window-box.ended {
   background: rgba(15, 23, 42, 0.06) !important;
   color: #475569 !important;
-  border-color: rgba(15, 23, 42, 0.16) !important;
+  border-color: #CBD7EA !important;
 }
 
 [data-theme='light'] .contest-community-link,
@@ -1074,12 +1074,12 @@ body.light-mode .winner-prize {
 
 /* TEMPLATE SPEC BOXES & INTERACTIVE FORMS */
 .template-spec-box {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(56, 189, 248, 0.06));
-  border-color: rgba(168, 85, 247, 0.26);
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.08), rgba(56, 189, 248, 0.06));
+  border-color: rgba(42, 117, 187, 0.26);
 }
 
 .template-spec-box .contest-info-box-title svg {
-  color: #c084fc;
+  color: var(--accent-color);
 }
 
 .contest-spec-pills {
@@ -1099,8 +1099,8 @@ body.light-mode .winner-prize {
 }
 
 .contest-spec-pill.accent {
-  background: rgba(168, 85, 247, 0.2);
-  border-color: rgba(168, 85, 247, 0.45);
+  background: rgba(42, 117, 187, 0.2);
+  border-color: rgba(42, 117, 187, 0.45);
   color: #e9d5ff;
 }
 
@@ -1124,7 +1124,7 @@ body.light-mode .winner-prize {
   gap: 8px;
   padding: 8px 11px;
   border-radius: 10px;
-  background: rgba(6, 7, 9, 0.45);
+  background: rgba(15, 26, 43, 0.45);
   border: 1px solid var(--border-color);
   font-size: 0.78rem;
   color: var(--text-secondary);
@@ -1237,8 +1237,8 @@ body.light-mode .winner-prize {
   justify-content: center;
   min-height: 120px;
   border-radius: 12px;
-  border: 1.5px dashed rgba(168, 85, 247, 0.45);
-  background: rgba(168, 85, 247, 0.06);
+  border: 1.5px dashed rgba(42, 117, 187, 0.45);
+  background: rgba(42, 117, 187, 0.06);
   cursor: pointer;
   overflow: hidden;
   padding: 10px;
@@ -1247,7 +1247,7 @@ body.light-mode .winner-prize {
 
 .contest-upload-dropzone:hover {
   border-color: var(--accent-color);
-  background: rgba(168, 85, 247, 0.12);
+  background: rgba(42, 117, 187, 0.12);
 }
 
 .contest-upload-placeholder {
@@ -1255,7 +1255,7 @@ body.light-mode .winner-prize {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  color: #d8b4fe;
+  color: #93D4FF;
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -1364,7 +1364,7 @@ body.light-mode .contest-stat-target-pill {
 [data-theme='light'] .contest-spec-pill.accent,
 body.light-mode .contest-spec-pill.accent {
   color: #6b21a8 !important;
-  background: rgba(126, 34, 206, 0.1) !important;
+  background: rgba(42, 117, 187, 0.1) !important;
 }
 
 [data-theme='light'] .contest-spec-pill.cyan,
@@ -1438,8 +1438,8 @@ body.light-mode .contest-qualified-chip.status-rejected {
   gap: 12px;
   padding: 10px;
   border-radius: 14px;
-  background: rgba(6, 7, 9, 0.46);
-  border: 1px solid rgba(168, 85, 247, 0.28);
+  background: rgba(15, 26, 43, 0.46);
+  border: 1px solid rgba(42, 117, 187, 0.28);
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -1600,13 +1600,13 @@ body.light-mode .contest-qualified-chip.status-rejected {
 }
 
 .contest-bingo-cell:hover:not(:disabled) {
-  border-color: rgba(168, 85, 247, 0.58);
-  background: rgba(168, 85, 247, 0.13);
+  border-color: rgba(42, 117, 187, 0.58);
+  background: rgba(42, 117, 187, 0.13);
   transform: translateY(-1px);
 }
 
 .contest-bingo-cell.is-checked {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(34, 197, 94, 0.2));
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.24), rgba(34, 197, 94, 0.2));
   border-color: rgba(74, 222, 128, 0.58);
   color: #f0fdf4;
   box-shadow: 0 0 12px rgba(34, 197, 94, 0.18);
@@ -1618,7 +1618,7 @@ body.light-mode .contest-qualified-chip.status-rejected {
 }
 
 .contest-bingo-cell.is-free {
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(168, 85, 247, 0.28));
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(42, 117, 187, 0.28));
   border-color: rgba(250, 204, 21, 0.65);
   color: #fef08a;
   font-weight: 850;
@@ -1768,8 +1768,8 @@ body.light-mode .bingo-summary-pill.gold {
 
 [data-theme='light'] .contest-bingo-wrapper,
 body.light-mode .contest-bingo-wrapper {
-  background: #f8fafc !important;
-  border-color: rgba(126, 34, 206, 0.22) !important;
+  background: #EEF3FA !important;
+  border-color: rgba(42, 117, 187, 0.22) !important;
 }
 
 [data-theme='light'] .contest-bingo-wrapper.is-bingo-won,
@@ -1786,7 +1786,7 @@ body.light-mode .contest-bingo-wrapper.is-locked {
 [data-theme='light'] .contest-bingo-status-bar,
 body.light-mode .contest-bingo-status-bar {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: #CBD7EA !important;
 }
 
 [data-theme='light'] .contest-bingo-progress-metric,
@@ -1815,8 +1815,8 @@ body.light-mode .contest-bingo-win-pill.locked {
 
 [data-theme='light'] .contest-bingo-reset-btn,
 body.light-mode .contest-bingo-reset-btn {
-  background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
   color: #475569 !important;
 }
 
@@ -1830,19 +1830,19 @@ body.light-mode .contest-bingo-reset-btn:hover:not(:disabled) {
 [data-theme='light'] .contest-bingo-cell,
 body.light-mode .contest-bingo-cell {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  border-color: #CBD7EA !important;
   color: #0f172a !important;
 }
 
 [data-theme='light'] .contest-bingo-cell:hover:not(:disabled),
 body.light-mode .contest-bingo-cell:hover:not(:disabled) {
   background: #f5f3ff !important;
-  border-color: rgba(126, 34, 206, 0.45) !important;
+  border-color: rgba(42, 117, 187, 0.45) !important;
 }
 
 [data-theme='light'] .contest-bingo-cell.is-checked,
 body.light-mode .contest-bingo-cell.is-checked {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(34, 197, 94, 0.16)) !important;
+  background: linear-gradient(135deg, rgba(42, 117, 187, 0.14), rgba(34, 197, 94, 0.16)) !important;
   border-color: rgba(22, 163, 74, 0.55) !important;
   color: #14532d !important;
 }
@@ -1875,5 +1875,5 @@ body.light-mode .contest-bingo-submit-hint {
 [data-theme='light'] .contest-bingo-form,
 body.light-mode .contest-bingo-form {
   background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: #CBD7EA !important;
 }

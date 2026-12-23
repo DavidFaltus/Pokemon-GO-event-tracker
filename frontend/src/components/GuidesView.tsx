@@ -43,6 +43,7 @@ const LuckyFriendsInteractiveWidget = dynamic(() => import('./LuckyFriendsIntera
 const CandyXlInteractiveWidget = dynamic(() => import('./CandyXlInteractiveWidget').then(m => ({ default: m.CandyXlInteractiveWidget })));
 const ZygardeRoutesInteractiveWidget = dynamic(() => import('./ZygardeRoutesInteractiveWidget').then(m => ({ default: m.ZygardeRoutesInteractiveWidget })));
 const ShowcaseXxlInteractiveWidget = dynamic(() => import('./ShowcaseXxlInteractiveWidget').then(m => ({ default: m.ShowcaseXxlInteractiveWidget })));
+const SpecialFormsCatalogInteractiveWidget = dynamic(() => import('./SpecialFormsCatalogInteractiveWidget').then(m => ({ default: m.SpecialFormsCatalogInteractiveWidget })));
 import { 
   BookOpen, 
   Search, 
@@ -103,7 +104,7 @@ const GUIDE_LIVE_TOOLS: Record<GuideToolId, GuideLiveTool> = {
   filter: {
     id: 'filter',
     path: '/filter',
-    accent: '#a855f7',
+    accent: '#2A75BB',
     title: {
       cs: 'Generátor Search Stringů',
       en: 'Search String Builder',
@@ -137,7 +138,7 @@ const GUIDE_LIVE_TOOLS: Record<GuideToolId, GuideLiveTool> = {
   'max-battles': {
     id: 'max-battles',
     path: '/rankings/max-battles',
-    accent: '#c084fc',
+    accent: '#FF7A85',
     title: {
       cs: 'Max Battles Žebříček',
       en: 'Max Battles Tier List',
@@ -794,6 +795,11 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
       return <ShowcaseXxlInteractiveWidget lang={lang} />;
     }
 
+    // Complete Event Costumes & Special Forms Interactive Collector Catalog (360+ forms)
+    if (slug === 'event-costume-pokemon-catalog') {
+      return <SpecialFormsCatalogInteractiveWidget lang={lang} />;
+    }
+
     return null;
   };
 
@@ -882,21 +888,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
             <button 
               type="button" 
               onClick={handleCopyArticleLink}
-              className="share-guide-btn"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
-                background: copiedLink ? 'rgba(34, 197, 94, 0.15)' : 'rgba(168, 85, 247, 0.15)',
-                border: copiedLink ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(168, 85, 247, 0.3)',
-                borderRadius: '8px',
-                color: copiedLink ? '#4ade80' : '#c084fc',
-                fontSize: '0.85rem',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
+              className={`share-guide-btn ${copiedLink ? 'is-copied' : ''}`}
               title={lang === 'cs' ? 'Zkopírovat odkaz na článek' : 'Copy link to article'}
             >
               {copiedLink ? <Check size={14} /> : <Share2 size={14} />}
@@ -975,24 +967,24 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                               <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
                                 <defs>
                                   <linearGradient id={`locGrad-${pIdx}`} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stopColor="#38bdf8" />
-                                    <stop offset="100%" stopColor="#a855f7" />
+                                    <stop offset="0%" stopColor="#4FC3F7" />
+                                    <stop offset="100%" stopColor="#2A75BB" />
                                   </linearGradient>
                                 </defs>
-                                <rect x="4" y="4" width="56" height="56" rx="14" fill="rgba(15, 23, 42, 0.72)" stroke={`url(#locGrad-${pIdx})`} strokeWidth="2.5" />
+                                <rect x="4" y="4" width="56" height="56" rx="14" fill="#0F1A2B" stroke={`url(#locGrad-${pIdx})`} strokeWidth="2.5" />
                                 <path d="M14 46V28l8-4v22m4 0V20l10-5v31m4 0V25l10 5v16" stroke={`url(#locGrad-${pIdx})`} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                                <circle cx="44" cy="18" r="4" fill="#facc15" />
+                                <circle cx="44" cy="18" r="4" fill="#FFCB05" />
                               </svg>
                             ) : (
                               <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
                                 <defs>
                                   <linearGradient id={`spGrad-${pIdx}`} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stopColor="#f472b6" />
-                                    <stop offset="50%" stopColor="#a855f7" />
-                                    <stop offset="100%" stopColor="#38bdf8" />
+                                    <stop offset="0%" stopColor="#FFCB05" />
+                                    <stop offset="50%" stopColor="#4FC3F7" />
+                                    <stop offset="100%" stopColor="#2A75BB" />
                                   </linearGradient>
                                 </defs>
-                                <rect x="4" y="4" width="56" height="56" rx="14" fill="rgba(15, 23, 42, 0.72)" stroke={`url(#spGrad-${pIdx})`} strokeWidth="2.5" />
+                                <rect x="4" y="4" width="56" height="56" rx="14" fill="#0F1A2B" stroke={`url(#spGrad-${pIdx})`} strokeWidth="2.5" />
                                 <circle cx="32" cy="32" r="16" stroke={`url(#spGrad-${pIdx})`} strokeWidth="2.2" strokeDasharray="5 4" />
                                 <path d="M32 18l3.5 9.5L45 31l-9.5 3.5L32 44l-3.5-9.5L19 31l9.5-3.5L32 18z" fill={`url(#spGrad-${pIdx})`} />
                               </svg>
@@ -1307,7 +1299,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
 
         <div className="guides-controls">
           <div className="guides-search">
-            <Search size={18} color="#94a3b8" />
+            <Search size={18} color="var(--text-muted, #A9BAD6)" />
             <input 
               type="text" 
               placeholder={getTranslation('searchPlaceholder')}
@@ -1319,7 +1311,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
       </header>
 
       {filteredArticles.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#94a3b8' }}>
+        <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted, #A9BAD6)' }}>
           <p>{getTranslation('noResults')}</p>
         </div>
       ) : (
@@ -1360,7 +1352,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
 
                   <div className="guide-card-meta">
                     <span><Clock size={14} /> {article.readTime}</span>
-                    <span><ChevronRight size={16} color="#38bdf8" style={{ marginLeft: 'auto' }} /></span>
+                    <span><ChevronRight size={16} color="var(--accent-color, #4FC3F7)" style={{ marginLeft: 'auto' }} /></span>
                   </div>
                 </div>
               </Link>

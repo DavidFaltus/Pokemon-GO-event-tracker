@@ -140,7 +140,7 @@ export const FieldResearchInteractiveWidget: React.FC<FieldResearchInteractiveWi
       {/* 100 Encounter Stacking Bank Simulator Card */}
       <div className="field-card-panel">
         <div className="panel-title-bar">
-          <Layers size={20} color="#aa3bff" />
+          <Layers size={20} color="var(--accent-color, #4FC3F7)" />
           <h3>
             {lang === 'cs' ? 'Kalkulačka Bankování Úkolů (Fronta 100 Odložených Pokémonů)' :
              lang === 'ja' ? 'タスクストック（最大100匹）ほしのすな獲得試算シミュレータ' :

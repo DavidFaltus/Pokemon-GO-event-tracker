@@ -67,7 +67,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: linear-gradient(135deg, #aa3bff, #7e22ce);
+  background: var(--pkm-active-gradient);
   color: #ffffff;
   border: none;
   padding: 10px 14px;
@@ -75,7 +75,7 @@
   font-weight: 700;
   font-size: 0.82rem;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(170, 59, 255, 0.3);
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.3);
   transition: all 0.2s ease;
 }
 
@@ -213,7 +213,7 @@
 .ssi-title {
   font-size: 1.25rem;
   font-weight: 850;
-  color: #f8fafc;
+  color: #FFFFFF;
   margin: 2px 0 0;
   letter-spacing: -0.01em;
 }
@@ -288,7 +288,7 @@
 
 /* Slide 1 - Season Section Styles */
 .ssi-section-card {
-  background: rgba(22, 27, 44, 0.75);
+  background: rgba(24, 37, 61, 0.75);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
@@ -455,7 +455,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(126, 34, 206, 0.15));
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(42, 117, 187, 0.15));
   border: 1px solid rgba(245, 158, 11, 0.35);
   border-radius: 10px;
   padding: 8px 12px;
@@ -524,7 +524,7 @@
 
 .ssi-milestone-reward {
   font-weight: 700;
-  color: #f1f5f9;
+  color: #FFFFFF;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -550,8 +550,8 @@
 /* ── Light Mode Overrides (External toolbar/tabs only; exported .ssi-poster stays dark) ── */
 body.light-mode .ssi-tabs-row,
 [data-theme='light'] .ssi-tabs-row {
-  background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  background: #EEF3FA !important;
+  border-color: #CBD7EA !important;
 }
 
 body.light-mode .ssi-tab-btn,
