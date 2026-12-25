@@ -79,6 +79,14 @@ describe('pokedexSeoHelper', () => {
     if (pecharunt) {
       expect(isTopMetaPokedexEntry(pecharunt)).toBe(false);
     }
+
+    for (const popularSlug of ['ditto', 'blissey', 'sylveon', 'bulbasaur', 'zorua', 'smeargle', 'kecleon']) {
+      const entry = getPokedexEntryBySlug(popularSlug);
+      expect(entry).toBeDefined();
+      if (entry) {
+        expect(isTopMetaPokedexEntry(entry)).toBe(true);
+      }
+    }
   });
 
   it('never leaks Czech "skóre", Polish typos, or untranslated types across locales', () => {

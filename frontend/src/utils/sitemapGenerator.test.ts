@@ -19,12 +19,12 @@ describe('sitemapGenerator', () => {
     );
   });
 
-  it('generates a valid XML Sitemap Index referencing the 4 high-value sub-sitemaps without pokedex bloat', () => {
+  it('generates a valid XML Sitemap Index referencing all 5 active sub-sitemaps including curated pokedex', () => {
     const xml = getSitemapIndexXml(new Date('2026-11-01T12:00:00Z'));
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
     expect(xml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     expect(xml).toContain('<loc>https://pogoevents.app/sitemap-core.xml</loc>');
-    expect(xml).not.toContain('<loc>https://pogoevents.app/sitemap-pokedex.xml</loc>');
+    expect(xml).toContain('<loc>https://pogoevents.app/sitemap-pokedex.xml</loc>');
     expect(xml).toContain('<loc>https://pogoevents.app/sitemap-guides.xml</loc>');
     expect(xml).toContain('<loc>https://pogoevents.app/sitemap-events.xml</loc>');
     expect(xml).toContain('<loc>https://pogoevents.app/sitemap-raids-rocket.xml</loc>');
@@ -45,7 +45,8 @@ describe('sitemapGenerator', () => {
     expect(xml).toContain('<loc>https://pogoevents.app/cs/friends</loc>');
     expect(xml).toContain('<loc>https://pogoevents.app/en/filter</loc>');
     expect(xml).toContain('<loc>https://pogoevents.app/ja/filter</loc>');
-    expect(xml).not.toContain('/pokedle</loc>');
+    expect(xml).toContain('<loc>https://pogoevents.app/cs/pokedle</loc>');
+    expect(xml).toContain('<loc>https://pogoevents.app/en/pokedle</loc>');
   });
 
   it('generates curated pokedex sitemap containing top meta released pokemon and excluding unreleased entries', () => {
@@ -72,6 +73,9 @@ describe('sitemapGenerator', () => {
     expect(xml).not.toContain('/pokedex/');
     expect(xml).toContain('rocket/giovanni');
     expect(xml).toContain('raids/kyurem-counters');
+    expect(xml).toContain('raids/mega-gengar-counters');
+    expect(xml).toContain('raids/lunala-counters');
+    expect(xml).toContain('raids/shadow-ho-oh-counters');
   });
 
   it('generates guides sitemap with valid entries', async () => {

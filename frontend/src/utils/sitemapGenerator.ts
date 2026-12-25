@@ -139,6 +139,7 @@ ${subSitemaps
 export function getSitemapIndexXml(lastmod: Date = new Date()): string {
   return renderSitemapIndexXml([
     { loc: `${BASE_URL}/sitemap-core.xml`, lastmod },
+    { loc: `${BASE_URL}/sitemap-pokedex.xml`, lastmod },
     { loc: `${BASE_URL}/sitemap-guides.xml`, lastmod },
     { loc: `${BASE_URL}/sitemap-events.xml`, lastmod },
     { loc: `${BASE_URL}/sitemap-raids-rocket.xml`, lastmod },

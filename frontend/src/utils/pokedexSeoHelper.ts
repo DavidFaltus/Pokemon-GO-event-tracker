@@ -17,14 +17,44 @@ export interface PvpLeagueAnalysis {
   notes: Record<Language, string>;
 }
 
+const HIGH_SEARCH_POKEDEX_SLUGS = new Set<string>([
+  'ditto',
+  'zorua',
+  'smeargle',
+  'kecleon',
+  'gimmighoul',
+  'vaporeon',
+  'jolteon',
+  'flareon',
+  'espeon',
+  'leafeon',
+  'glaceon',
+  'sylveon',
+  'bulbasaur',
+  'charmander',
+  'squirtle',
+  'blissey',
+  'chansey',
+  'milotic',
+  'arcanine',
+  'electivire',
+  'magmortar',
+  'ceruledge',
+  'luxray',
+  'noivern',
+  'quaquaval',
+  'magikarp',
+]);
+
 /**
- * Determines whether a Pokédex entry belongs to the curated Top ~200 meta-relevant
- * Pokémon that should be indexed in sitemap-pokedex.xml and robots meta for AdSense quality compliance.
- * Excludes all unreleased Pokémon and low-relevance filler stages so the site is never flagged for Scaled Content Abuse.
+ * Determines whether a Pokédex entry belongs to the curated Top ~250–260 meta-relevant
+ * and high-search Pokémon that should be indexed in sitemap-pokedex.xml and robots meta.
+ * Excludes all unreleased Pokémon and low-relevance filler stages.
  */
 export function isTopMetaPokedexEntry(entry: PokedexCatalogEntry): boolean {
   if (!entry || !entry.isReleasedInGo) return false;
 
+  if (HIGH_SEARCH_POKEDEX_SLUGS.has(entry.slug)) return true;
   if (entry.hasMega || entry.hasGigantamax) return true;
   if (['legendary', 'mythical', 'ultra_beast'].includes(entry.rarityClass)) return true;
 

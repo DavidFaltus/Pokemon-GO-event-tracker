@@ -10,6 +10,7 @@ import { getPokedexDescription } from '@/data/pokedexDescriptions';
 import { getPokemonName } from '@/utils/pokemonTranslator';
 import { buildAlternates, safeJsonLd } from '@/utils/seoHelper';
 import { buildPokedexDetailServerData } from '@/utils/pokedexServerData';
+import { isTopMetaPokedexEntry } from '@/utils/pokedexSeoHelper';
 import type { Language } from '@/data/translations';
 
 export const revalidate = 3600;
@@ -71,11 +72,12 @@ export async function generateMetadata({ params }: PokedexDetailPageProps): Prom
   const canonicalUrl = `https://pogoevents.app/${validLang}/pokedex/${entry.slug}`;
   const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${entry.dexId}.png`;
 
+  const shouldIndex = isTopMetaPokedexEntry(entry);
+
   return {
     title,
     description,
-    // Kept noindex during AdSense editorial quality consolidation so programmatic stat cards do not dilute domain ratio
-    robots: { index: false, follow: true },
+    robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
     keywords: [
       entry.names.en,
       localizedName,
