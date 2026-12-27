@@ -485,4 +485,135 @@ describe('EventInfographic Phase 2 visual-first redesign', () => {
     expect(container.querySelector('.ei-gopass-box')).not.toBeNull();
     expect(screen.getByText('Rank 100')).toBeInTheDocument();
   });
+
+  it('bounds dense overview bonuses with +N pill when a special widget is present and caps crowded Research slides cleanly', () => {
+    const catchEvent: EventData = {
+      ...sampleSpecialEvent,
+      eventID: 'dense-catch-mastery-2027',
+      name: 'Catch Mastery: Dragon',
+      eventType: 'catch-mastery',
+    };
+    const crowdedDetails = {
+      bonuses: Array.from({ length: 7 }, (_, i) => ({
+        text: { en: `2× Special Bonus ${i + 1}` },
+        shortLabel: { en: `Bonus ${i + 1}` },
+        valueBadge: '2×',
+        iconAsset: '/images/items/stardust.svg',
+      })),
+      featuredAttacks: Array.from({ length: 4 }, (_, i) => ({
+        pokemonName: `DragonMon${i + 1}`,
+        moveName: `Move ${i + 1}`,
+        moveType: 'Dragon',
+        acquisition: 'evolve' as const,
+      })),
+      eggs: [
+        { distance: '2km', contents: [{ name: 'Dratini' }] },
+        { distance: '7km', contents: [{ name: 'Bagon' }] },
+      ],
+      research: Array.from({ length: 5 }, (_, i) => ({
+        task: { en: `Catch ${i + 1} Dragon Pokémon` },
+        reward: `Dratini ${i + 1}`,
+      })),
+    };
+
+    const { container } = render(
+      <EventInfographic event={catchEvent} lang="en" specialDetails={crowdedDetails} />
+    );
+
+    // Overview with Catch Mastery widget caps bonuses to 4 + "+3" pill
+    expect(container.querySelectorAll('.ei-bonus-pills-grid .bip-pill').length).toBe(4);
+    expect(container.querySelector('.ei-section-bonuses .ei-section-more-pill')?.textContent).toBe('+3');
+
+    // Switch to Research slide (3 sections active -> attacks capped at 2, eggs at 1, research at 2, all with +N pills)
+    fireEvent.click(screen.getByRole('button', { name: /4\. Research & Moves/i }));
+    expect(container.querySelectorAll('.ei-attack-card').length).toBe(2);
+    expect(container.querySelector('.ei-section-attacks .ei-section-more-pill')?.textContent).toBe('+2');
+    expect(container.querySelectorAll('.ei-egg-group').length).toBe(1);
+    expect(container.querySelector('.ei-section-eggs .ei-section-more-pill')?.textContent).toBe('+1');
+    expect(container.querySelectorAll('.ei-research-row').length).toBe(2);
+    expect(container.querySelector('.ei-section-research .ei-section-more-pill')?.textContent).toBe('+3');
+  });
+
+  it('localizes costume target base species cleanly in JA while preserving localized costume badges', () => {
+    const nyDetails = {
+      highlights: {
+        priorityTargets: [
+          {
+            name: 'Pikachu wearing a party hat',
+            image: '/images/items/poke-ball.svg',
+            isShinyAvailable: true,
+            source: 'wild' as const,
+            reasonTag: 'shiny-debut' as const,
+            meta: { dexId: 25, types: ['Electric'] },
+          },
+          {
+            name: 'Jigglypuff wearing a ribbon',
+            image: '/images/items/poke-ball.svg',
+            isShinyAvailable: true,
+            source: 'wild' as const,
+            reasonTag: 'pvp-top' as const,
+            meta: { dexId: 39, types: ['Normal', 'Fairy'] },
+          },
+          {
+            name: "Hoothoot wearing a New Year's outfit",
+            image: '/images/items/poke-ball.svg',
+            isShinyAvailable: true,
+            source: 'wild' as const,
+            reasonTag: 'pvp-top' as const,
+            meta: { dexId: 163, types: ['Normal', 'Flying'] },
+          },
+        ],
+      },
+      bonuses: sampleSpecialDetails.bonuses,
+    };
+
+    const { container } = render(
+      <EventInfographic event={sampleSpecialEvent} lang="ja" specialDetails={nyDetails} />
+    );
+
+    const names = Array.from(container.querySelectorAll('.ei-priority-grid .pst-name')).map(
+      (el) => el.textContent
+    );
+    expect(names).toEqual(['ピカチュウ', 'プリン', 'ホーホー']);
+    // Costume chips still rendered alongside localized species names
+    expect(container.querySelectorAll('.ei-priority-grid .pst-form-chip.form-costume').length).toBe(3);
+  });
+
+  it('uses compact dense layout and single-row 6-slot pool preview when Overview has all 3 sections (4 targets + 3 bonuses + pool)', () => {
+    const nyThreeSectionDetails = {
+      highlights: {
+        valueMeter: { shinyScore: 3 as const, pveScore: 1 as const, pvpScore: 2 as const, farmScore: 2 as const },
+        priorityTargets: [
+          { name: 'Pikachu wearing a party hat', isShinyAvailable: true, source: 'wild' as const, reasonTag: 'shiny-debut' as const, meta: { dexId: 25, types: ['Electric'] } },
+          { name: 'Jigglypuff wearing a ribbon', isShinyAvailable: true, source: 'wild' as const, reasonTag: 'pvp-top' as const, meta: { dexId: 39, types: ['Normal', 'Fairy'] } },
+          { name: "Hoothoot wearing a New Year's outfit", isShinyAvailable: true, source: 'wild' as const, reasonTag: 'pvp-top' as const, meta: { dexId: 163, types: ['Normal', 'Flying'] } },
+          { name: 'Pichu', isShinyAvailable: true, source: 'egg' as const, reasonTag: 'shiny-debut' as const, meta: { dexId: 172, types: ['Electric'] } },
+        ],
+      },
+      bonuses: [
+        { text: { en: 'Increased Shiny odds' }, shortLabel: { en: 'Shiny Odds' }, valueBadge: '✨+', iconAsset: '/images/items/shiny-sparkle.svg' },
+        { text: { en: 'Guaranteed Lucky limit to 55' }, shortLabel: { en: 'Lucky Trades' }, valueBadge: '55', iconAsset: '/images/items/stardust.svg' },
+        { text: { en: 'Increased Lucky Friend chance' }, shortLabel: { en: 'Lucky Friends' }, valueBadge: '↑', iconAsset: '/images/items/lucky-egg.svg' },
+      ],
+      spawns: Array.from({ length: 8 }, (_, idx) => ({
+        name: `PoolMon${idx + 1}`,
+        image: '/images/items/poke-ball.svg',
+        isShinyAvailable: true,
+      })),
+    };
+
+    const { container } = render(
+      <EventInfographic event={sampleSpecialEvent} lang="en" specialDetails={nyThreeSectionDetails} />
+    );
+
+    const body = container.querySelector('.ei-body')!;
+    expect(body).toHaveClass('ei-density-dense');
+    expect(body).toHaveClass('ei-overview-three-sections');
+    // Pool preview stays a single compact 6-column row (5 avatars + "+3 more" pill) instead of wrapping 2x6
+    const previewGrid = container.querySelector('.ei-mini-preview-grid')!;
+    expect(previewGrid.getAttribute('data-capacity')).toBe('6');
+    expect(previewGrid).toHaveClass('cols-6');
+    expect(container.querySelectorAll('.ei-mini-avatar').length).toBe(5);
+    expect(container.querySelector('.ei-mini-more-pill')).not.toBeNull();
+  });
 });

@@ -182,8 +182,21 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
     : '';
 
   // Compute deterministic density tier per slide ('sparse' | 'balanced' | 'dense')
-  const slide1Bonuses = (freeBonuses.length > 0 ? freeBonuses : rawBonuses).slice(0, 6);
-  const slide2Bonuses = (deluxeOrTicketBonuses.length > 0 ? deluxeOrTicketBonuses : rawBonuses).slice(0, 6);
+  const slide1SourceBonuses = freeBonuses.length > 0 ? freeBonuses : rawBonuses;
+  const slide1Bonuses = slide1SourceBonuses.slice(0, 6);
+  const slide1OverflowCount = Math.max(0, slide1SourceBonuses.length - slide1Bonuses.length);
+
+  const slide2SourceBonuses = deluxeOrTicketBonuses.length > 0 ? deluxeOrTicketBonuses : rawBonuses;
+  const slide2BonusCap =
+    goPassRanks.length > 0 && featuredTargets.length > 0
+      ? featuredTargets.length >= 2 || Boolean(deluxeHighlightText)
+        ? 2
+        : 4
+      : goPassRanks.length > 0
+        ? 4
+        : 6;
+  const slide2Bonuses = slide2SourceBonuses.slice(0, slide2BonusCap);
+  const slide2OverflowCount = Math.max(0, slide2SourceBonuses.length - slide2Bonuses.length);
 
   const slideDensity: SeasonPosterDensity = (() => {
     if (activeSlide === 1) {
@@ -307,6 +320,7 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
         <div className="ssi-tabs-row">
           <button
             type="button"
+            data-slide-index={0}
             className={`ssi-tab-btn ${activeSlide === 1 ? 'active' : ''}`}
             onClick={() => setActiveSlide(1)}
           >
@@ -315,6 +329,7 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
           </button>
           <button
             type="button"
+            data-slide-index={1}
             className={`ssi-tab-btn ${activeSlide === 2 ? 'active' : ''}`}
             onClick={() => setActiveSlide(2)}
           >
@@ -337,7 +352,12 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
       </div>
 
       {/* 4:5 Poster Container */}
-      <div className={`ssi-poster ${isExporting ? 'is-exporting' : ''}`} ref={posterRef}>
+      <div
+        className={`ssi-poster ${isExporting ? 'is-exporting' : ''}`}
+        data-slide-count={2}
+        data-slide-index={activeSlide - 1}
+        ref={posterRef}
+      >
         {activeBgImage && (
           <div className="ssi-bg-layer" style={{ backgroundImage: `url(${activeBgImage})` }} />
         )}
@@ -444,6 +464,9 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
               <div className="ssi-card-title">
                 <Gift size={13} />
                 <span>{labels.keyBonuses}</span>
+                {slide1OverflowCount > 0 && (
+                  <span className="ssi-overflow-pill">+{slide1OverflowCount}</span>
+                )}
               </div>
               {slide1Bonuses.length > 0 ? (
                 <div
@@ -539,6 +562,9 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
                           ? 'GO Pass – Перки и Deluxe'
                           : 'GO Pass – Perks & Deluxe'}
                   </span>
+                  {slide2OverflowCount > 0 && (
+                    <span className="ssi-overflow-pill">+{slide2OverflowCount}</span>
+                  )}
                 </div>
 
                 {deluxeHighlightText && (

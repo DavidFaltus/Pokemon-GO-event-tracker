@@ -16,7 +16,6 @@ import { EditableText, EditableImage, EditToolbar } from './InfographicEditable'
 import {
   filterEventsForMonth,
   categorizeMonthlyEvents,
-  generateWeeklyTimeline,
   cleanEventName,
   getSpotlightBonus,
   getWeekMondayToSundayRange
@@ -71,6 +70,192 @@ const resolveWeekAnchorFromDate = (date: Date): { anchorMonthDate: Date; weekNum
     weekNum: Math.max(1, Math.min(5, weekNum)),
   };
 };
+
+const WEEKLY_MAX_ROWS_PER_SLIDE = 5;
+const MONTHLY_MAX_CARDS_PER_SLIDE = 5;
+const MONTHLY_MAX_PAGES_PER_CATEGORY = 2;
+
+const DAY_NAMES_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+interface WeeklyEventRow {
+  date: Date;
+  dayName: string;
+  event: EventData;
+  daySummary?: EventDaySummary;
+  secondaryEvent?: EventData | null;
+  secondaryDaySummary?: EventDaySummary;
+}
+
+function paginateBalanced<T>(
+  items: T[],
+  maxPerPage: number,
+  maxPages?: number
+): { pages: T[][]; overflowCount: number } {
+  if (items.length === 0) return { pages: [], overflowCount: 0 };
+  if (items.length <= maxPerPage) return { pages: [items], overflowCount: 0 };
+
+  const rawPageCount = Math.ceil(items.length / maxPerPage);
+  const pageCount = maxPages ? Math.min(rawPageCount, maxPages) : rawPageCount;
+  const visibleCount = Math.min(items.length, pageCount * maxPerPage);
+  const visible = items.slice(0, visibleCount);
+  const overflowCount = Math.max(0, items.length - visible.length);
+
+  const baseSize = Math.floor(visible.length / pageCount);
+  const remainder = visible.length % pageCount;
+  const pages: T[][] = [];
+  let cursor = 0;
+  for (let p = 0; p < pageCount; p++) {
+    const size = baseSize + (p < remainder ? 1 : 0);
+    pages.push(visible.slice(cursor, cursor + size));
+    cursor += size;
+  }
+
+  return { pages, overflowCount };
+}
+
+function getWeeklyEventPriority(ev: EventData): number {
+  const type = (ev.eventType || '').toLowerCase();
+  const nameLower = (ev.name || '').toLowerCase();
+
+  if (
+    type === 'community-day' ||
+    type === 'go-fest' ||
+    type === 'wild-area' ||
+    type === 'go-wild-area' ||
+    type === 'pokemon-go-tour' ||
+    nameLower.includes('community day')
+  ) {
+    return 100;
+  }
+  if (type === 'raid-day' || type === 'hatch-day' || type === 'research-day') return 90;
+  if (
+    type === 'max-mondays' ||
+    type === 'max-monday' ||
+    nameLower.includes('max monday') ||
+    nameLower.includes('dynamax') ||
+    nameLower.includes('gigantamax') ||
+    type.startsWith('max-')
+  ) {
+    return 85;
+  }
+  if (
+    type === 'raid-hour' ||
+    type === 'pokemon-spotlight-hour' ||
+    nameLower.includes('spotlight hour') ||
+    nameLower.includes('raid hour')
+  ) {
+    return 80;
+  }
+  if (
+    type === 'event' ||
+    type === 'catch-mastery' ||
+    type === 'rocket-takeover' ||
+    type === 'team-go-rocket'
+  ) {
+    return 75;
+  }
+  if (type === 'ticket-event' || type === 'go-pass' || nameLower.includes('ticket') || nameLower.includes('pass')) {
+    return 30;
+  }
+  if (type.includes('raid') || nameLower.includes('raid')) return 70;
+  if (type === 'other-event' || type === 'season' || type === 'choose-your-path') return 10;
+  return 50;
+}
+
+/**
+ * Builds chronological Mon–Sun weekly event rows so dense weeks (e.g. 10–16+ events)
+ * preserve every distinct major event across clean paginated slides instead of dropping or cramming rows.
+ */
+function buildWeeklyEventRows(
+  events: EventData[],
+  weekNum: number,
+  monthIndex: number,
+  year: number
+): WeeklyEventRow[] {
+  const { monday } = getWeekMondayToSundayRange(weekNum, monthIndex, year);
+  const rows: WeeklyEventRow[] = [];
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+
+  for (let i = 0; i < 7; i++) {
+    const dayDate = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    const dayStart = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), 0, 0, 0, 0);
+    const dayEnd = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), 23, 59, 59, 999);
+    const dayIso = `${dayDate.getFullYear()}-${pad2(dayDate.getMonth() + 1)}-${pad2(dayDate.getDate())}`;
+
+    const dayCandidates: Array<{ event: EventData; daySummary?: EventDaySummary }> = [];
+
+    events.forEach((e) => {
+      const nameLower = (e.name || '').toLowerCase();
+      if (
+        e.eventType === 'go-battle-league' ||
+        e.eventType === 'gbl' ||
+        nameLower.includes('ultra league') ||
+        nameLower.includes('master league') ||
+        nameLower.includes('great league') ||
+        nameLower.includes('gbl') ||
+        nameLower.includes('fantasy cup')
+      ) {
+        return;
+      }
+
+      const daySummaries = e.extraData?.summaryPreview?.daySummaries;
+      if (Array.isArray(daySummaries) && daySummaries.length >= 2) {
+        const matched = daySummaries.find((ds) => ds.date === dayIso);
+        if (matched) {
+          dayCandidates.push({ event: e, daySummary: matched });
+        }
+        return;
+      }
+
+      const s = new Date(e.start);
+      if (Number.isNaN(s.getTime())) return;
+      const rawEnd = new Date(e.end);
+      const end = Number.isNaN(rawEnd.getTime()) ? s : rawEnd;
+      const isActiveToday = s <= dayEnd && end >= dayStart;
+      if (!isActiveToday) return;
+
+      const durationMs = end.getTime() - s.getTime();
+      const isLongTerm = durationMs > 1.5 * 24 * 60 * 60 * 1000;
+      if (isLongTerm) {
+        const isStartToday =
+          s.getDate() === dayDate.getDate() &&
+          s.getMonth() === dayDate.getMonth() &&
+          s.getFullYear() === dayDate.getFullYear();
+        if (!isStartToday) return;
+      }
+
+      dayCandidates.push({ event: e });
+    });
+
+    if (dayCandidates.length === 0) continue;
+
+    dayCandidates.sort((a, b) => getWeeklyEventPriority(b.event) - getWeeklyEventPriority(a.event));
+
+    // Deduplicate identical same-day boss names (e.g. Raid Hour + 5-Star Raids of the same trio)
+    const deduped: Array<{ event: EventData; daySummary?: EventDaySummary }> = [];
+    const seenCleanNames = new Set<string>();
+    for (const candidate of dayCandidates) {
+      const key = cleanEventName(candidate.event.name).toLowerCase();
+      if (key && seenCleanNames.has(key)) continue;
+      if (key) seenCleanNames.add(key);
+      deduped.push(candidate);
+    }
+
+    const highPriority = deduped.filter((c) => getWeeklyEventPriority(c.event) >= 50);
+    const selected = highPriority.length > 0 ? highPriority : [deduped[0]];
+
+    selected.forEach((entry) => {
+      rows.push({
+        date: dayDate,
+        dayName: DAY_NAMES_EN[dayDate.getDay()],
+        event: entry.event,
+        ...(entry.daySummary ? { daySummary: entry.daySummary } : {}),
+      });
+    });
+  }
+
+  return rows;
+}
 
 const MONTH_NAMES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -128,10 +313,12 @@ const MONTH_SUMMARY_COPY: Record<
     copied: string;
     noWeeklyEventsCaption: string;
     noMonthlyEventsCaption: string;
+    moreEvents: (n: number) => string;
+    slideLabel: (current: number, total: number) => string;
   }
 > = {
   cs: {
-    modeWeekly: 'Týdenní (1 Slide)',
+    modeWeekly: 'Týdenní přehled',
     modeMonthly: 'Měsíční Slidy',
     modeSeason: 'Sezóna & GO Pass',
     weekLabel: 'Týden:',
@@ -166,9 +353,11 @@ const MONTH_SUMMARY_COPY: Record<
     copied: 'Zkopírováno!',
     noWeeklyEventsCaption: 'Žádné potvrzené speciální události pro tento týden.',
     noMonthlyEventsCaption: 'Brzy doplníme přehled nadcházejících událostí.',
+    moreEvents: (n) => `+${n} dalších událostí na webu`,
+    slideLabel: (current, total) => `Slide ${current} / ${total}`,
   },
   en: {
-    modeWeekly: 'Weekly (1 Slide)',
+    modeWeekly: 'Weekly Summary',
     modeMonthly: 'Monthly Slides',
     modeSeason: 'Season & GO Pass',
     weekLabel: 'Week:',
@@ -203,9 +392,11 @@ const MONTH_SUMMARY_COPY: Record<
     copied: 'Copied!',
     noWeeklyEventsCaption: 'No confirmed special events for this week.',
     noMonthlyEventsCaption: 'Upcoming events will be updated soon.',
+    moreEvents: (n) => `+${n} more events on pogoevents.app`,
+    slideLabel: (current, total) => `Slide ${current} / ${total}`,
   },
   ja: {
-    modeWeekly: '週間まとめ (1枚)',
+    modeWeekly: '週間まとめ',
     modeMonthly: '月間スライド',
     modeSeason: 'シーズン＆GOパス',
     weekLabel: '週:',
@@ -240,9 +431,11 @@ const MONTH_SUMMARY_COPY: Record<
     copied: 'コピーしました！',
     noWeeklyEventsCaption: '今週の確定スペシャルイベントはまだありません。',
     noMonthlyEventsCaption: '今後のイベント情報は順次更新されます。',
+    moreEvents: (n) => `ほか+${n}件のイベント`,
+    slideLabel: (current, total) => `スライド ${current} / ${total}`,
   },
   ru: {
-    modeWeekly: 'Неделя (1 слайд)',
+    modeWeekly: 'Сводка недели',
     modeMonthly: 'Месячные слайды',
     modeSeason: 'Сезон и GO Pass',
     weekLabel: 'Неделя:',
@@ -277,6 +470,8 @@ const MONTH_SUMMARY_COPY: Record<
     copied: 'Скопировано!',
     noWeeklyEventsCaption: 'На эту неделю нет подтверждённых особых событий.',
     noMonthlyEventsCaption: 'Предстоящие события скоро будут обновлены.',
+    moreEvents: (n) => `ещё +${n} событий на сайте`,
+    slideLabel: (current, total) => `Слайд ${current} / ${total}`,
   },
 };
 
@@ -339,6 +534,9 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   const [monthlySlideIndex, setMonthlySlideIndex] = useState<number>(
     Number.isFinite(initialSlideIndex) && initialSlideIndex >= 0 ? initialSlideIndex : 0
   );
+  const [weeklySlideIndex, setWeeklySlideIndex] = useState<number>(
+    Number.isFinite(initialSlideIndex) && initialSlideIndex >= 0 ? initialSlideIndex : 0
+  );
   const [selectedMonthOffset, setSelectedMonthOffset] = useState<number>(
     parsedRefDate ? 0 : initialOffset
   );
@@ -351,6 +549,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   useEffect(() => {
     if (Number.isFinite(initialSlideIndex) && initialSlideIndex >= 0) {
       setMonthlySlideIndex(initialSlideIndex);
+      setWeeklySlideIndex(initialSlideIndex);
     }
   }, [initialSlideIndex]);
 
@@ -385,7 +584,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   const monthlyFilteredEvents = filterEventsForMonth(events, monthIndex, yearNum);
   const categorized = categorizeMonthlyEvents(monthlyFilteredEvents);
 
-  const slides = [
+  const rawCategorySlides = [
     { key: 'communityDays', data: categorized.communityDays, theme: 'green', title: copy.slides.communityDays },
     { key: 'specialEvents', data: categorized.specialEvents, theme: 'gold', title: copy.slides.specialEvents },
     { key: 'raids', data: categorized.raids, theme: 'blue', title: copy.slides.raids },
@@ -394,33 +593,25 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
     { key: 'dynamax', data: categorized.dynamax, theme: 'red', title: copy.slides.dynamax }
   ].filter(slide => slide.data.events.length > 0);
 
+  const slides = rawCategorySlides.flatMap((cat) => {
+    const { pages, overflowCount } = paginateBalanced(
+      cat.data.events,
+      MONTHLY_MAX_CARDS_PER_SLIDE,
+      MONTHLY_MAX_PAGES_PER_CATEGORY
+    );
+    return pages.map((pageEvents, pageIndex) => ({
+      key: cat.key,
+      theme: cat.theme,
+      baseTitle: cat.title,
+      title: pages.length > 1 ? `${cat.title} (${pageIndex + 1}/${pages.length})` : cat.title,
+      pageIndex,
+      pageCount: pages.length,
+      events: pageEvents,
+      overflowCount: pageIndex === pages.length - 1 ? overflowCount : 0,
+    }));
+  });
+
   const safeSlideIndex = Math.min(monthlySlideIndex, Math.max(0, slides.length - 1));
-  const totalSlideCount = summaryMode === 'monthly' ? Math.max(1, slides.length) : 1;
-
-  const editorKey = `${summaryMode}_${monthNameEn}_${yearNum}_${summaryMode === 'weekly' ? `w${selectedWeekNum}` : `s${safeSlideIndex}`}`;
-  const editor = useInfographicEditor(editorKey, 'monthSummary');
-
-  const isEditing = isAdmin && editor.isEditing;
-
-  const EdText = ({ fKey, children, inline }: { fKey: string; children: string; inline?: boolean }) => (
-    <EditableText 
-      value={editor.getTextOverride(fKey, children || '')} 
-      onChange={(v) => editor.setTextOverride(fKey, v)} 
-      isEditing={isEditing} 
-      as={inline ? 'span' : undefined}
-    />
-  );
-  
-  const EdImg = ({ fKey, src, alt, className, onError }: any) => (
-    <EditableImage
-      src={editor.getImageOverride(fKey, src)}
-      alt={alt}
-      onChange={(v) => editor.setImageOverride(fKey, v)}
-      isEditing={isEditing}
-      className={className}
-      onError={onError}
-    />
-  );
 
   const currentMonthIndex = baseAnchorDate.getMonth();
   const nextMonthIndex = (currentMonthIndex + 1) % 12;
@@ -449,7 +640,42 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
           return combined;
         })();
 
-  const weeklyTimeline = generateWeeklyTimeline(weeklySourceEvents, selectedWeekNum, monthIndex, yearNum);
+  const weeklyTimeline = buildWeeklyEventRows(weeklySourceEvents, selectedWeekNum, monthIndex, yearNum);
+  const weeklyPagination = paginateBalanced(weeklyTimeline, WEEKLY_MAX_ROWS_PER_SLIDE);
+  const weeklyPages = weeklyPagination.pages;
+  const safeWeeklySlideIndex = Math.min(weeklySlideIndex, Math.max(0, weeklyPages.length - 1));
+  const activeWeeklyRows = weeklyPages[safeWeeklySlideIndex] || [];
+
+  const totalSlideCount =
+    summaryMode === 'monthly'
+      ? Math.max(1, slides.length)
+      : Math.max(1, weeklyPages.length);
+  const activeSlideIndex = summaryMode === 'monthly' ? safeSlideIndex : safeWeeklySlideIndex;
+
+  const editorKey = `${summaryMode}_${monthNameEn}_${yearNum}_${summaryMode === 'weekly' ? `w${selectedWeekNum}_p${safeWeeklySlideIndex}` : `s${safeSlideIndex}`}`;
+  const editor = useInfographicEditor(editorKey, 'monthSummary');
+
+  const isEditing = isAdmin && editor.isEditing;
+
+  const EdText = ({ fKey, children, inline }: { fKey: string; children: string; inline?: boolean }) => (
+    <EditableText 
+      value={editor.getTextOverride(fKey, children || '')} 
+      onChange={(v) => editor.setTextOverride(fKey, v)} 
+      isEditing={isEditing} 
+      as={inline ? 'span' : undefined}
+    />
+  );
+  
+  const EdImg = ({ fKey, src, alt, className, onError }: any) => (
+    <EditableImage
+      src={editor.getImageOverride(fKey, src)}
+      alt={alt}
+      onChange={(v) => editor.setImageOverride(fKey, v)}
+      isEditing={isEditing}
+      className={className}
+      onError={onError}
+    />
+  );
 
   const getWeeklyDateRangeString = () => {
     const { monday, sunday } = getWeekMondayToSundayRange(selectedWeekNum, monthIndex, yearNum);
@@ -717,7 +943,10 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   const handleDownload = async () => {
     editor.setIsExporting(true);
     try {
-      const filenameSuffix = summaryMode === 'weekly' ? `week_${selectedWeekNum}` : (currentSlide?.key || 'overview');
+      const filenameSuffix =
+        summaryMode === 'weekly'
+          ? `week_${selectedWeekNum}${weeklyPages.length > 1 ? `_p${safeWeeklySlideIndex + 1}` : ''}`
+          : `${currentSlide?.key || 'overview'}${currentSlide && currentSlide.pageCount > 1 ? `_p${currentSlide.pageIndex + 1}` : ''}`;
       await exportAsPng(`pogo_${summaryMode}_${filenameSuffix}_${monthNameEn.toLowerCase()}_${yearNum}`, { lang });
     } finally {
       editor.setIsExporting(false);
@@ -797,7 +1026,10 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
             <button
               type="button"
               className={`month-select-btn ${summaryMode === 'weekly' ? 'active' : ''}`}
-              onClick={() => setSummaryMode('weekly')}
+              onClick={() => {
+                setSummaryMode('weekly');
+                setWeeklySlideIndex(0);
+              }}
             >
               📅 {copy.modeWeekly}
             </button>
@@ -828,6 +1060,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                 onClick={() => {
                   setSelectedMonthOffset(0);
                   setMonthlySlideIndex(0);
+                  setWeeklySlideIndex(0);
                 }}
               >
                 {localizedMonthsFull[currentMonthIndex]}
@@ -838,6 +1071,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                 onClick={() => {
                   setSelectedMonthOffset(1);
                   setMonthlySlideIndex(0);
+                  setWeeklySlideIndex(0);
                 }}
               >
                 ✨ {localizedMonthsFull[nextMonthIndex]}
@@ -847,19 +1081,47 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
         </div>
 
         {summaryMode === 'weekly' ? (
-          <div className="weekly-week-selector">
-            <span className="selector-label">{copy.weekLabel}</span>
-            {[1, 2, 3, 4, 5].map((w) => (
-              <button
-                key={w}
-                type="button"
-                className={`month-select-btn ${selectedWeekNum === w ? 'active' : ''}`}
-                onClick={() => setSelectedWeekNum(w)}
-              >
-                W{w}
-              </button>
-            ))}
-          </div>
+          <>
+            <div className="weekly-week-selector">
+              <span className="selector-label">{copy.weekLabel}</span>
+              {[1, 2, 3, 4, 5].map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  className={`month-select-btn ${selectedWeekNum === w ? 'active' : ''}`}
+                  onClick={() => {
+                    setSelectedWeekNum(w);
+                    setWeeklySlideIndex(0);
+                  }}
+                >
+                  W{w}
+                </button>
+              ))}
+            </div>
+            {weeklyPages.length > 1 && (
+              <div className="weekly-carousel-controls monthly-carousel-controls">
+                <button
+                  type="button"
+                  className="month-select-btn"
+                  disabled={safeWeeklySlideIndex === 0}
+                  onClick={() => setWeeklySlideIndex(Math.max(0, safeWeeklySlideIndex - 1))}
+                >
+                  <ArrowLeft size={16} />
+                </button>
+                <span className="carousel-indicator">
+                  {copy.slideLabel(safeWeeklySlideIndex + 1, weeklyPages.length)}
+                </span>
+                <button
+                  type="button"
+                  className="month-select-btn"
+                  disabled={safeWeeklySlideIndex === weeklyPages.length - 1}
+                  onClick={() => setWeeklySlideIndex(Math.min(weeklyPages.length - 1, safeWeeklySlideIndex + 1))}
+                >
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            )}
+          </>
         ) : summaryMode === 'monthly' ? (
           slides.length > 1 && (
             <div className="monthly-carousel-controls">
@@ -900,7 +1162,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
           <div 
             className={`month-summary-poster aspect-4-5 mode-${summaryMode} theme-${summaryMode === 'monthly' ? (currentSlide?.theme || 'weekly') : 'weekly'} ${isExporting || renderMode ? 'is-exporting' : ''}${renderMode ? ' render-mode' : ''}`} 
             data-slide-count={totalSlideCount}
-            data-slide-index={summaryMode === 'monthly' ? safeSlideIndex : 0}
+            data-slide-index={activeSlideIndex}
             data-summary-mode={summaryMode}
             ref={posterRef}
           >
@@ -912,7 +1174,11 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
               <div className="poster-header-top-row">
                 <span className="poster-header-badge">
                   <EdText fKey="header_badge">
-                    {summaryMode === 'weekly' ? copy.weeklyBadge : (currentSlide?.title.toUpperCase() || copy.modeMonthly.toUpperCase())}
+                    {summaryMode === 'weekly'
+                      ? weeklyPages.length > 1
+                        ? `${copy.weeklyBadge} • ${safeWeeklySlideIndex + 1}/${weeklyPages.length}`
+                        : copy.weeklyBadge
+                      : (currentSlide?.title.toUpperCase() || copy.modeMonthly.toUpperCase())}
                   </EdText>
                 </span>
                 <div className="poster-header-brand-pill">
@@ -928,11 +1194,11 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
             {/* Main Content Area */}
             <div className="poster-content">
               {summaryMode === 'weekly' ? (
-                weeklyTimeline.length > 0 ? (
-                  <div className={`weekly-timeline-grid days-count-${weeklyTimeline.length}`}>
-                    {weeklyTimeline.map((day, idx) => {
-                      const eventTime = formatEventTime(day.event!.start, day.event!.end, day.daySummary);
-                      const displayEvTitle = day.event!.localizedName?.[lang]?.trim() || cleanEventName(day.event!.name);
+                activeWeeklyRows.length > 0 ? (
+                  <div className={`weekly-timeline-grid days-count-${Math.min(activeWeeklyRows.length, 5)}`}>
+                    {activeWeeklyRows.map((day, idx) => {
+                      const eventTime = formatEventTime(day.event.start, day.event.end, day.daySummary);
+                      const displayEvTitle = day.event.localizedName?.[lang]?.trim() || cleanEventName(day.event.name);
                       const dayShort = localizedWeekdays[day.date.getDay()] || day.dayName.slice(0, 3);
                       const dayLabelSuffix = day.daySummary
                         ? ` • ${getLocalizedText(day.daySummary.label, lang) || `Day ${day.daySummary.dayIndex}`}`
@@ -945,8 +1211,8 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                         : null;
                       return (
                         <div 
-                          key={`${day.date.toISOString()}-${idx}`} 
-                          className={`weekly-day-row ${getEventCategoryClass(day.event!)}`}
+                          key={`${day.date.toISOString()}-${day.event.eventID}-${idx}`} 
+                          className={`weekly-day-row ${getEventCategoryClass(day.event)}`}
                         >
                           <div className="day-info">
                             <span className="day-name"><EdText fKey={`day_${idx}_name`}>{dayShort}</EdText></span>
@@ -955,12 +1221,12 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                           
                           <div className="event-info">
                             <div className="event-badge-type">
-                              <EdText fKey={`day_${idx}_badge`}>{getEventBadgeLabel(day.event!)}</EdText>
+                              <EdText fKey={`day_${idx}_badge`}>{getEventBadgeLabel(day.event)}</EdText>
                               {dayLabelSuffix && <span className="event-day-tag">{dayLabelSuffix}</span>}
                               {eventTime && <span className="event-hours-range"> {' • '} <EdText fKey={`day_${idx}_time`} inline>{eventTime}</EdText></span>}
                             </div>
                             <span className="event-title-text"><EdText fKey={`day_${idx}_event_name`}>{displayEvTitle}</EdText></span>
-                            {renderSpotlightBonusSubline(day.event!, `day_${idx}`)}
+                            {renderSpotlightBonusSubline(day.event, `day_${idx}`)}
                             {secondaryTitle && (
                               <div className="weekly-secondary-event-pill">
                                 <span className="secondary-plus">+</span>
@@ -971,7 +1237,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                           </div>
 
                           <div className="event-visual">
-                            <EdImg fKey={`day_${idx}_img`} src={getEventVisualSrc(day.event!, day.daySummary)} alt={day.event!.name} className="event-visual-icon" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(day.event!, day.daySummary)?.name || day.event!.name)} />
+                            <EdImg fKey={`day_${idx}_img`} src={getEventVisualSrc(day.event, day.daySummary)} alt={day.event.name} className="event-visual-icon" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(day.event, day.daySummary)?.name || day.event.name)} />
                           </div>
                         </div>
                       );
@@ -985,12 +1251,12 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                 )
               ) : (
                 currentSlide ? (
-                  currentSlide.data.events.length === 1 ? (
-                    renderSingleEventDetail(currentSlide.data.events[0], currentSlide.key)
+                  currentSlide.events.length === 1 && currentSlide.pageCount === 1 ? (
+                    renderSingleEventDetail(currentSlide.events[0], currentSlide.key)
                   ) : (
                     <div className="monthly-slide-events">
-                      <div className={`slide-list events-count-${Math.min(currentSlide.data.events.length, 6)}`}>
-                        {currentSlide.data.events.slice(0, 6).map((item) => {
+                      <div className={`slide-list events-count-${Math.min(currentSlide.events.length, MONTHLY_MAX_CARDS_PER_SLIDE)}`}>
+                        {currentSlide.events.map((item) => {
                           const dateRangeStr = `${formatDateShort(new Date(item.start))} – ${formatDateShort(new Date(item.end))}`;
                           const eventTime = formatEventTime(item.start, item.end);
                           return (
@@ -1009,6 +1275,11 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                             </div>
                           );
                         })}
+                        {currentSlide.overflowCount > 0 && (
+                          <div className="monthly-overflow-pill">
+                            {copy.moreEvents(currentSlide.overflowCount)}
+                          </div>
+                        )}
                       </div>
                     </div>
                   )

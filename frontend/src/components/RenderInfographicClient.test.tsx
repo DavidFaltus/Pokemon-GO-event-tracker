@@ -7,10 +7,13 @@ import * as config from '../config';
 import type { EventData } from './EventCard';
 
 vi.mock('./EventInfographicRouter', () => ({
-  EventInfographicRouter: ({ event }: any) => (
+  EventInfographicRouter: ({ event, specialDetails }: any) => (
     <div className="ei-wrapper">
       <div className="ei-poster" style={{ width: '480px', height: '600px' }}>
         <span>Event Poster: {event?.name}</span>
+        {specialDetails?.bonuses?.length ? (
+          <span data-testid="details-bonus-count">{specialDetails.bonuses.length}</span>
+        ) : null}
       </div>
     </div>
   ),
@@ -168,7 +171,25 @@ describe('RenderInfographicClient (Event + Weekly/Monthly Summary Headless Rende
     expect(poster.textContent).toContain('JANUARY 2027');
   });
 
-  it('keeps regular event infographic rendering working with ?event=...', async () => {
+  it('keeps regular event infographic rendering working with ?event=... and fetches /api/events/:id/details', async () => {
+    const apiSpy = vi.spyOn(config, 'apiFetch').mockImplementation(async (path: string) => {
+      if (path === '/api/events') {
+        return { ok: true, status: 200, json: async () => SAMPLE_EVENTS } as Response;
+      }
+      if (path.startsWith('/api/events/jan-2027-cd-piplup/details')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            details: {
+              bonuses: [{ text: { en: '3× Catch Stardust' } }, { text: { en: '2× Catch Candy' } }],
+            },
+          }),
+        } as Response;
+      }
+      return { ok: false, status: 404, json: async () => ({}) } as Response;
+    });
+
     window.history.replaceState({}, '', '/render/infographic?event=jan-2027-cd-piplup&lang=en&slide=0');
 
     const { container } = render(<RenderInfographicClient />);
@@ -180,6 +201,132 @@ describe('RenderInfographicClient (Event + Weekly/Monthly Summary Headless Rende
 
     const canvas = container.querySelector('.render-infographic-canvas')!;
     expect(canvas.getAttribute('data-render-mode')).toBe('event');
+    expect(canvas.getAttribute('data-slide-index')).toBe('0');
     expect(container.textContent).toContain('Event Poster: Piplup Community Day');
+    expect(container.querySelector('[data-testid="details-bonus-count"]')?.textContent).toBe('2');
+    expect(apiSpy).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/api\/events\/jan-2027-cd-piplup\/details\?link=/)
+    );
+  });
+
+  it('paginates dense 12-event weekly summary across multiple slides with max 5 rows/slide and accurate data-slide-count & data-slide-index', async () => {
+    const denseWeekEvents: EventData[] = Array.from({ length: 12 }, (_, idx) => {
+      const dayOffset = idx % 6; // Mon Dec 28 .. Sat Jan 2
+      const d = new Date(2026, 11, 28 + dayOffset);
+      const isoDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return {
+        eventID: `dense-ev-${idx + 1}`,
+        name: `Event Boss ${idx + 1} Showcase`,
+        eventType: idx % 3 === 0 ? 'raid-battles' : idx % 3 === 1 ? 'pokemon-spotlight-hour' : 'event',
+        heading: 'Event',
+        link: `https://pokemongo.com/en/news/dense-${idx + 1}`,
+        image: '/images/banners/default.svg',
+        start: `${isoDate}T10:00:00.000`,
+        end: `${isoDate}T18:00:00.000`,
+      };
+    });
+
+    vi.spyOn(config, 'apiFetch').mockImplementation(async (path: string) => {
+      if (path === '/api/events') {
+        return { ok: true, status: 200, json: async () => denseWeekEvents } as Response;
+      }
+      return { ok: true, status: 200, json: async () => ({}) } as Response;
+    });
+
+    window.history.replaceState({}, '', '/render/infographic?mode=weekly&date=2026-12-28&lang=en&slide=1');
+    const { container } = render(<RenderInfographicClient />);
+
+    await waitFor(() => {
+      const canvas = container.querySelector('.render-infographic-canvas');
+      expect(canvas?.getAttribute('data-ready')).toBe('true');
+    });
+
+    const canvas = container.querySelector('.render-infographic-canvas')!;
+    // 12 events balanced at max 5/slide -> 3 slides (4 + 4 + 4)
+    expect(canvas.getAttribute('data-slide-count')).toBe('3');
+    expect(canvas.getAttribute('data-slide-index')).toBe('1');
+
+    const poster = container.querySelector('.month-summary-poster')!;
+    expect(poster.getAttribute('data-slide-count')).toBe('3');
+    expect(poster.getAttribute('data-slide-index')).toBe('1');
+    expect(poster.querySelectorAll('.weekly-day-row').length).toBeLessThanOrEqual(5);
+    expect(poster.querySelectorAll('.weekly-day-row').length).toBe(4);
+    expect(poster.textContent).toContain('WEEKLY SUMMARY • 2/3');
+  });
+
+  it('paginates dense monthly category (>10 events) across 2 slides with +N overflow pill', async () => {
+    const denseMonthRaids: EventData[] = Array.from({ length: 12 }, (_, idx) => ({
+      eventID: `jan-raid-${idx + 1}`,
+      name: `Raid Boss ${idx + 1} in 5-Star Raid Battles`,
+      eventType: 'raid-battles',
+      heading: 'Raid Battles',
+      link: `https://pokemongo.com/en/news/raid-${idx + 1}`,
+      image: '/images/banners/raid-hour.svg',
+      start: `2027-01-${String(Math.min(28, idx * 2 + 1)).padStart(2, '0')}T10:00:00.000`,
+      end: `2027-01-${String(Math.min(28, idx * 2 + 2)).padStart(2, '0')}T20:00:00.000`,
+    }));
+
+    vi.spyOn(config, 'apiFetch').mockImplementation(async (path: string) => {
+      if (path === '/api/events') {
+        return { ok: true, status: 200, json: async () => denseMonthRaids } as Response;
+      }
+      return { ok: true, status: 200, json: async () => ({}) } as Response;
+    });
+
+    window.history.replaceState({}, '', '/render/infographic?mode=monthly&month=2027-01&lang=en&slide=1');
+    const { container } = render(<RenderInfographicClient />);
+
+    await waitFor(() => {
+      const canvas = container.querySelector('.render-infographic-canvas');
+      expect(canvas?.getAttribute('data-ready')).toBe('true');
+    });
+
+    const canvas = container.querySelector('.render-infographic-canvas')!;
+    expect(canvas.getAttribute('data-slide-count')).toBe('2');
+    expect(canvas.getAttribute('data-slide-index')).toBe('1');
+
+    const poster = container.querySelector('.month-summary-poster')!;
+    expect(poster.querySelectorAll('.monthly-event-card').length).toBe(5);
+    expect(poster.querySelector('.monthly-overflow-pill')?.textContent).toContain('+2');
+  });
+
+  it('auto-fits and centers oversized poster content (scrollHeight > 600) cleanly inside 1080x1350 with zero clipping', async () => {
+    const origScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollHeight');
+    const origScrollWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollWidth');
+    Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
+      configurable: true,
+      get() {
+        return this.classList?.contains('ei-poster') ? 720 : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
+      configurable: true,
+      get() {
+        return this.classList?.contains('ei-poster') ? 480 : 0;
+      },
+    });
+
+    try {
+      window.history.replaceState({}, '', '/render/infographic?event=jan-2027-cd-piplup&lang=en&slide=0');
+      const { container } = render(<RenderInfographicClient />);
+
+      await waitFor(() => {
+        const canvas = container.querySelector('.render-infographic-canvas');
+        expect(canvas?.getAttribute('data-ready')).toBe('true');
+      });
+
+      const poster = container.querySelector('.ei-poster') as HTMLElement;
+      // scale = min(1080/480, 1350/720) = min(2.25, 1.875) = 1.875
+      // scaledW = 480 * 1.875 = 900 -> offsetX = (1080 - 900) / 2 = 90px
+      expect(poster.style.transform).toBe('scale(1.875)');
+      expect(poster.style.left).toBe('90px');
+      expect(poster.style.top).toBe('0px');
+      expect(poster.style.height).toBe('720px');
+    } finally {
+      if (origScrollHeight) Object.defineProperty(HTMLElement.prototype, 'scrollHeight', origScrollHeight);
+      else delete (HTMLElement.prototype as any).scrollHeight;
+      if (origScrollWidth) Object.defineProperty(HTMLElement.prototype, 'scrollWidth', origScrollWidth);
+      else delete (HTMLElement.prototype as any).scrollWidth;
+    }
   });
 });

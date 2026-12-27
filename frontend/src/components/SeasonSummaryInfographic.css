@@ -114,6 +114,21 @@
   font-family: 'Figtree', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
+.ssi-poster.is-exporting {
+  width: 480px;
+  height: 600px;
+  max-width: 480px;
+  max-height: 600px;
+  min-height: 600px;
+}
+
+.ssi-poster .bip-label {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .ssi-bg-layer {
   position: absolute;
   inset: 0;
@@ -150,6 +165,8 @@
   margin-bottom: 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding-bottom: 8px;
+  flex-shrink: 0;
+  min-width: 0;
 }
 
 .ssi-header-top {
@@ -157,6 +174,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  min-width: 0;
 }
 
 .ssi-badge-group {
@@ -282,14 +300,34 @@
 }
 
 .ssi-body.ssi-density-dense {
-  gap: 6px;
+  gap: 5px;
   justify-content: flex-start;
 }
 
 .ssi-body.ssi-density-dense > .ssi-section-card {
   flex: 0 1 auto;
-  padding: 7px 9px;
+  padding: 6px 8px;
+  gap: 4px;
+}
+
+.ssi-body.ssi-density-dense .ssi-bonuses-grid {
+  gap: 4px;
+}
+
+.ssi-body.ssi-density-dense .bip-pill {
+  min-height: 28px;
+  padding: 3px 6px;
   gap: 5px;
+}
+
+.ssi-body.ssi-density-dense .bip-icon-svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ssi-body.ssi-density-dense .bip-label {
+  font-size: 9.5px;
+  line-height: 1.15;
 }
 
 .ssi-body.ssi-density-dense .ssi-gopass-tracks {
@@ -307,6 +345,9 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .ssi-card-title {
@@ -318,6 +359,21 @@
   gap: 6px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.ssi-overflow-pill {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-size: 0.62rem;
+  font-weight: 850;
+  letter-spacing: 0;
 }
 
 .ssi-bonuses-grid {
@@ -475,8 +531,10 @@
 .ssi-gopass-tracks {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
   justify-content: space-between;
 }
 
@@ -492,6 +550,9 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .ssi-track-row.deluxe {
@@ -552,6 +613,9 @@
   margin-top: 6px;
   font-size: 0.7rem;
   color: #94a3b8;
+  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .ssi-footer-brand {

@@ -35,11 +35,20 @@ jobs:
           google-chrome --version || chromium --version
           ffmpeg -version | head -n 1
 
+      - name: Install zero-quota edge-tts fallback (optional)
+        run: |
+          python3 -m venv /tmp/edge-tts-venv \
+            && /tmp/edge-tts-venv/bin/pip install --quiet --no-cache-dir edge-tts \
+            && echo "/tmp/edge-tts-venv/bin" >> "$GITHUB_PATH" \
+            && /tmp/edge-tts-venv/bin/edge-tts --version \
+            || echo "::warning::edge-tts install skipped; worker will use Gemini TTS cascade and BGM-only fallback"
+
       - name: Run Social Render Worker
         env:
           BACKEND_URL: ${{ secrets.SOCIAL_BACKEND_URL || 'https://pogo-tracker-backend-1084389140873.europe-west3.run.app' }}
           SITE_URL: 'https://pogoevents.app'
           SOCIAL_WORKER_SECRET: ${{ secrets.SOCIAL_WORKER_SECRET || secrets.CRON_SECRET }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODELS: ${{ vars.GEMINI_TTS_MODELS || '' }}
           MAX_JOBS_PER_RUN: '6'
         run: node scripts/social-render-worker.mjs

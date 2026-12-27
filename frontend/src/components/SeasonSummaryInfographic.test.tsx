@@ -178,4 +178,37 @@ describe('SeasonSummaryInfographic visual upgrade', () => {
     expect(screen.getByText('Ранг 1 – 100')).toBeInTheDocument();
     expect(screen.getByText(/Перки и награды GO Pass обновляются/)).toBeInTheDocument();
   });
+
+  it('caps dense GO Pass bonuses cleanly with +N overflow pills and exposes slide count attributes', () => {
+    const nineBonuses = Array.from({ length: 9 }, (_, i) => ({
+      text: { en: `Seasonal Perk ${i + 1}` },
+      shortLabel: { en: `Perk ${i + 1}` },
+      valueBadge: '+1',
+      iconAsset: '/images/items/stardust.svg',
+      tier: i < 5 ? ('free' as const) : ('deluxe' as const),
+    }));
+    const { container } = render(
+      <SeasonSummaryInfographic
+        event={goPassEvent}
+        specialDetails={{
+          ...goPassDetails,
+          bonuses: [...nineBonuses, ...nineBonuses.slice(0, 3).map((b, i) => ({ ...b, shortLabel: { en: `Extra ${i + 1}` }, tier: 'free' as const }))],
+        }}
+        lang="en"
+      />
+    );
+
+    const poster = container.querySelector('.ssi-poster')!;
+    expect(poster.getAttribute('data-slide-count')).toBe('2');
+    expect(poster.getAttribute('data-slide-index')).toBe('1');
+    // Slide 2 has tracks + target + deluxeHighlight -> caps perks grid to 2 + overflow badge
+    expect(container.querySelectorAll('.ssi-bonuses-grid .bip-pill').length).toBe(2);
+    expect(container.querySelector('.ssi-section-perks .ssi-overflow-pill')?.textContent).toBe('+2');
+
+    // Switch to Slide 1 -> caps 8 free bonuses to 6 + "+2" overflow pill
+    fireEvent.click(screen.getByRole('button', { name: /1\. Overview & Bonuses/i }));
+    expect(poster.getAttribute('data-slide-index')).toBe('0');
+    expect(container.querySelectorAll('.ssi-bonuses-grid .bip-pill').length).toBe(6);
+    expect(container.querySelector('.ssi-section-bonuses .ssi-overflow-pill')?.textContent).toBe('+2');
+  });
 });

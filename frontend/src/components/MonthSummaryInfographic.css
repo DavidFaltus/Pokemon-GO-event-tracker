@@ -158,12 +158,14 @@
 /* Poster Header */
 .poster-header {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding-bottom: 12px;
-  margin-bottom: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
   display: flex;
   flex-direction: column;
   position: relative;
   width: 100%;
+  flex-shrink: 0;
+  min-width: 0;
 }
 
 .poster-header-top-row {
@@ -171,24 +173,29 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  gap: 12px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .poster-header-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
+  padding: 4px 10px;
   background: rgba(56, 189, 248, 0.16);
   border: 1px solid rgba(56, 189, 248, 0.35);
   color: #38bdf8;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.9px;
   border-radius: 20px;
   text-transform: uppercase;
   white-space: nowrap;
-  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 68%;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .theme-weekly .poster-header-badge { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.35); color: #38bdf8; }
@@ -215,8 +222,8 @@
 }
 
 .poster-title-text {
-  margin: 8px 0 0 0;
-  font-size: clamp(18px, 4.5vw, 22px);
+  margin: 6px 0 0 0;
+  font-size: clamp(17px, 4.2vw, 21px);
   font-weight: 900;
   letter-spacing: -0.3px;
   color: #ffffff;
@@ -226,32 +233,52 @@
   word-break: break-word;
   line-height: 1.18;
   max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Poster Content Area */
 .poster-content {
-  flex: 1;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-height: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 /* Poster Footer */
 .poster-footer {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 12px;
-  margin-top: 12px;
+  padding-top: 10px;
+  margin-top: 10px;
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.3);
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.38);
   font-weight: 500;
+  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .brand-url {
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.58);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.poster-footer .credits {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 /* Weekly Timeline Grid */
@@ -307,31 +334,48 @@
 .weekly-timeline-grid.days-count-3 .event-title-text { font-size: 18px; }
 .weekly-timeline-grid.days-count-3 .event-visual-icon { width: 44px; height: 44px; }
 
-.weekly-timeline-grid.days-count-4 .weekly-day-row,
-.weekly-timeline-grid.days-count-5 .weekly-day-row {
-  padding: 9px 12px;
-  grid-template-columns: 74px 1fr 46px;
+.weekly-timeline-grid.days-count-4 .weekly-day-row {
+  padding: 8px 12px;
+  grid-template-columns: 70px 1fr 44px;
 }
 
-.weekly-timeline-grid.days-count-4 .day-name,
-.weekly-timeline-grid.days-count-5 .day-name { font-size: 16px; }
-.weekly-timeline-grid.days-count-4 .event-title-text,
-.weekly-timeline-grid.days-count-5 .event-title-text { font-size: 16px; }
-.weekly-timeline-grid.days-count-4 .event-visual-icon,
-.weekly-timeline-grid.days-count-5 .event-visual-icon { width: 42px; height: 42px; }
+.weekly-timeline-grid.days-count-4 .day-name { font-size: 15px; }
+.weekly-timeline-grid.days-count-4 .event-title-text { font-size: 14.5px; }
+.weekly-timeline-grid.days-count-4 .event-visual-icon { width: 40px; height: 40px; }
+
+.weekly-timeline-grid.days-count-5 {
+  gap: 6px;
+}
+
+.weekly-timeline-grid.days-count-5 .weekly-day-row {
+  padding: 6px 10px;
+  min-height: 0;
+  grid-template-columns: 64px 1fr 38px;
+}
+
+.weekly-timeline-grid.days-count-5 .day-name { font-size: 13.5px; }
+.weekly-timeline-grid.days-count-5 .day-date { font-size: 11px; }
+.weekly-timeline-grid.days-count-5 .event-title-text { font-size: 13.5px; }
+.weekly-timeline-grid.days-count-5 .event-visual-icon { width: 36px; height: 36px; }
+
+.weekly-timeline-grid.days-count-6,
+.weekly-timeline-grid.days-count-7 {
+  gap: 5px;
+}
 
 .weekly-timeline-grid.days-count-6 .weekly-day-row,
 .weekly-timeline-grid.days-count-7 .weekly-day-row {
-  padding: 6px 10px;
-  grid-template-columns: 66px 1fr 40px;
+  padding: 5px 10px;
+  min-height: 0;
+  grid-template-columns: 62px 1fr 34px;
 }
 
 .weekly-timeline-grid.days-count-6 .day-name,
-.weekly-timeline-grid.days-count-7 .day-name { font-size: 13.5px; }
+.weekly-timeline-grid.days-count-7 .day-name { font-size: 12.5px; }
 .weekly-timeline-grid.days-count-6 .event-title-text,
-.weekly-timeline-grid.days-count-7 .event-title-text { font-size: 13.5px; }
+.weekly-timeline-grid.days-count-7 .event-title-text { font-size: 12.5px; }
 .weekly-timeline-grid.days-count-6 .event-visual-icon,
-.weekly-timeline-grid.days-count-7 .event-visual-icon { width: 36px; height: 36px; }
+.weekly-timeline-grid.days-count-7 .event-visual-icon { width: 32px; height: 32px; }
 
 .weekly-day-row.event-community-day {
   border-left: 4px solid #10b981 !important;
@@ -430,13 +474,16 @@
 }
 
 .event-title-text {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #fff;
   white-space: normal;
   word-break: break-word;
-  line-height: 1.25;
-  display: block;
+  line-height: 1.22;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .event-visual {
@@ -509,10 +556,13 @@
 }
 
 .card-date-badge {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.6);
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .theme-gold .card-date-badge { color: #facc15; }
@@ -523,13 +573,30 @@
 
 .card-event-name {
   margin: 0;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #fff;
   white-space: normal;
   word-break: break-word;
-  line-height: 1.25;
-  display: block;
+  line-height: 1.22;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.monthly-overflow-pill {
+  align-self: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .spotlight-bonus-subline {
@@ -601,7 +668,36 @@
 }
 
 .slide-list.events-count-4 .card-event-name {
-  font-size: 16.5px;
+  font-size: 15.5px;
+}
+
+.slide-list.events-count-5,
+.slide-list.events-count-6 {
+  gap: 6px;
+}
+
+.slide-list.events-count-5 .monthly-event-card,
+.slide-list.events-count-6 .monthly-event-card {
+  padding: 6px 10px;
+  min-height: 0;
+  gap: 10px;
+}
+
+.slide-list.events-count-5 .card-image-holder,
+.slide-list.events-count-6 .card-image-holder {
+  width: 38px;
+  height: 38px;
+}
+
+.slide-list.events-count-5 .card-main-image,
+.slide-list.events-count-6 .card-main-image {
+  width: 32px;
+  height: 32px;
+}
+
+.slide-list.events-count-5 .card-event-name,
+.slide-list.events-count-6 .card-event-name {
+  font-size: 13.5px;
 }
 
 /* Single Event Detailed Showcase View (Community Day & Go Pass) */
@@ -612,13 +708,15 @@
   text-align: center;
   justify-content: center;
   height: 100%;
-  padding: 10px 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 6px 0;
 }
 
 .detail-header-tag, .detail-badge-header {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.3px;
   color: #34d399;
   text-transform: uppercase;
   margin-bottom: 4px;
@@ -626,10 +724,16 @@
 
 .detail-pokemon-name, .detail-title {
   margin: 0 0 6px 0;
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 900;
   color: #fff;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.4px;
+  line-height: 1.18;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
 }
 
 .detail-time-badge, .detail-date-pill {
@@ -962,12 +1066,13 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  margin: 12px 0;
+  margin: 8px 0;
+  flex-shrink: 0;
 }
 
 .detail-pokemon-img {
-  width: 150px;
-  height: 150px;
+  width: 128px;
+  height: 128px;
   object-fit: contain;
   filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
 }
@@ -1061,7 +1166,7 @@ body.light-mode .month-summary-poster p,
   color: #cbd5e1;
 }
 
-/* ── Headless Social Render Mode (locked 480x600 -> scaled 2.25x to 1080x1350 with zero clipping) ── */
+/* ── Headless Social Render Mode & Export Lock (strict 480x600 -> auto-fit to 1080x1350) ── */
 .month-summary-container-inline.render-mode {
   max-width: none;
   margin: 0;
@@ -1075,10 +1180,16 @@ body.light-mode .month-summary-poster p,
   padding: 0;
 }
 
+.month-summary-poster.is-exporting,
 .month-summary-poster.render-mode {
   width: 480px;
   height: 600px;
   max-width: 480px;
+  max-height: 600px;
+  min-height: 600px;
+}
+
+.month-summary-poster.render-mode {
   border-radius: 0;
   box-shadow: none;
 }

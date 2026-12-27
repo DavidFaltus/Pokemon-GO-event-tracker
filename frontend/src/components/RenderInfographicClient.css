@@ -2,7 +2,7 @@
   width: 1080px;
   height: 1350px;
   overflow: hidden;
-  background: #0f1a2b;
+  background: #060709;
   margin: 0;
   padding: 0;
   position: relative;
@@ -46,6 +46,7 @@
 .render-infographic-canvas .ssi-download-actions,
 .render-infographic-canvas .month-summary-controls-wrapper,
 .render-infographic-canvas .weekly-week-selector,
+.render-infographic-canvas .weekly-carousel-controls,
 .render-infographic-canvas .monthly-carousel-controls,
 .render-infographic-canvas .download-poster-btn,
 .render-infographic-canvas .summary-caption-box,

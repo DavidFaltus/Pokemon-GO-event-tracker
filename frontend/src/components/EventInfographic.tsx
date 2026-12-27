@@ -564,6 +564,45 @@ function getPokeName(s: any): string {
   return s.name || '';
 }
 
+const COSTUME_SUFFIX_RE =
+  /^(.+?)\s+(?:wearing\s+(?:an?\s+|the\s+)?|in\s+(?:an?\s+|the\s+)?(?:costume|outfit|attire|hat|kimono|festival|holiday|new\s+year|party|spring|summer|winter|halloween|detective)|with\s+(?:an?\s+|the\s+)?(?:party\s+hat|ribbon|bow|hat|cap|crown|scarf|glasses|sunglasses|flower|costume|outfit|attire|neckerchief|tiara|visor|beanie|balloon|satchel|cloak|cape|collar|bell|top\s+hat|witch\s+hat|santa\s+hat|cake\s+hat|detective\s+hat|cowboy\s+hat|sun\s+hat|straw\s+hat|explorer\s+hat|beret))(.*)$/i;
+
+function normalizeCostumeTarget(rawName: string, rawMeta?: any): { displayName: string; meta?: any } {
+  const trimmed = (rawName || '').trim();
+  if (!trimmed) return { displayName: '', meta: rawMeta };
+
+  // Strip "wearing ..." or known costume suffixes while preserving costumeLabel & formBadge on meta
+  const wearingMatch = /^(.+?)\s+wearing\s+(?:an?\s+|the\s+)?(.+)$/i.exec(trimmed);
+  if (wearingMatch) {
+    const baseName = wearingMatch[1].trim();
+    const costumeDesc = wearingMatch[2].trim();
+    return {
+      displayName: baseName,
+      meta: {
+        ...(rawMeta || {}),
+        formBadge: rawMeta?.formBadge || 'costume',
+        costumeLabel: rawMeta?.costumeLabel || costumeDesc,
+      },
+    };
+  }
+
+  const suffixMatch = COSTUME_SUFFIX_RE.exec(trimmed);
+  if (suffixMatch) {
+    const baseName = suffixMatch[1].trim();
+    const costumeDesc = trimmed.slice(baseName.length).replace(/^\s+(?:in|with)\s+(?:an?\s+|the\s+)?/i, '').trim();
+    return {
+      displayName: baseName,
+      meta: {
+        ...(rawMeta || {}),
+        formBadge: rawMeta?.formBadge || 'costume',
+        costumeLabel: rawMeta?.costumeLabel || costumeDesc,
+      },
+    };
+  }
+
+  return { displayName: trimmed, meta: rawMeta };
+}
+
 function scoreSpawnForSort(s: any): number {
   let score = 0;
   if (s?.meta?.isShinyDebut || s?.meta?.isDebut) score += 50;
@@ -879,16 +918,28 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
     ([habName, list]) => [habName, [...list].sort((a, b) => scoreSpawnForSort(b) - scoreSpawnForSort(a))] as const
   );
 
-  // Combine free & paid ticket bonuses for the Overview visual pill grid (capped cleanly at 6 for 4:5)
+  // Combine free & paid ticket bonuses for the Overview visual pill grid (bounded cleanly for 4:5)
+  const hasOverviewSpecialWidget = Boolean(
+    isCatchMastery ||
+      isHarvest ||
+      (goPass &&
+        (goPass.featuredEncounter ||
+          (Array.isArray(goPass.ranks) && goPass.ranks.length > 0) ||
+          (Array.isArray(goPass.milestones) && goPass.milestones.length > 0)))
+  );
+  const overviewBonusCap = hasOverviewSpecialWidget ? 4 : 6;
   const paidBonusList: any[] = Array.isArray(paidTicket?.bonuses) ? paidTicket.bonuses.slice(0, 2) : [];
-  const freeBonusCap = Math.max(4, 6 - paidBonusList.length);
+  const freeBonusCap = Math.max(2, overviewBonusCap - paidBonusList.length);
   const overviewBonusPills: Array<{ item: any; tierOverride?: 'free' | 'ticket' | 'deluxe' }> = [
     ...displayBonuses.slice(0, freeBonusCap).map((item: any) => ({ item })),
     ...paidBonusList.map((item: any) => ({
       item,
       tierOverride: 'ticket' as const,
     })),
-  ].slice(0, 6);
+  ].slice(0, overviewBonusCap);
+  const totalOverviewBonusCount =
+    displayBonuses.length + (Array.isArray(paidTicket?.bonuses) ? paidTicket.bonuses.length : 0);
+  const hiddenOverviewBonusCount = Math.max(0, totalOverviewBonusCount - overviewBonusPills.length);
 
   const hasOverview =
     overviewBonusPills.length > 0 ||
@@ -972,15 +1023,20 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
         (allPoolItems.length > 0 ? 1 : 0) +
         (hasValueMeter ? 1 : 0);
 
+      const hasAllThreeOverviewSections =
+        priorityTargets.length > 0 && overviewBonusPills.length > 0 && allPoolItems.length > 0;
+
       if (
         hasSpecialWidget ||
         overviewWeight >= 7 ||
-        (priorityTargets.length >= 4 && overviewBonusPills.length >= 4 && allPoolItems.length > 0)
+        (hasAllThreeOverviewSections &&
+          (priorityTargets.length >= 3 || overviewBonusPills.length >= 3 || allPoolItems.length >= 7))
       ) {
         return 'dense';
       }
       if (
         overviewWeight <= 5 &&
+        !hasAllThreeOverviewSections &&
         (overviewBonusPills.length <= 2 || priorityTargets.length <= 2)
       ) {
         return 'sparse';
@@ -1063,14 +1119,15 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
         : allPoolItems.length <= 4
           ? Math.max(2, allPoolItems.length)
           : 6
-      : Math.min(Math.max(allPoolItems.length, 4), 8);
+      : Math.min(Math.max(allPoolItems.length, 4), poolPreviewCapacity);
 
-  // Slide 2 adaptive configs
+  // Slide 2 adaptive configs (bounded to max 12 tiles = 3 rows x 4 cols for clip-free 4:5 layout)
   const singleSpawnsGrid = getAdaptiveTileGrid(
     displaySpawns.length,
-    activePart === 'spawns' ? 16 : 8,
+    activePart === 'spawns' ? 12 : 8,
     activePart === 'spawns' && displayDebuts.length === 0
   );
+  const habitatGroupsLimit = displayDebuts.length > 0 ? 2 : 3;
   const debutsGrid =
     displaySpawns.length === 0 && activePart === 'spawns'
       ? getAdaptiveTileGrid(displayDebuts.length, 12, true)
@@ -1082,25 +1139,36 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
           limit: 4,
         };
 
-  // Slide 3 adaptive configs
+  // Slide 3 adaptive configs (strict vertical bounds when Mega + Other raids share a slide)
+  const megaRaidsLimit = otherRaids.length > 0 ? 2 : 4;
   const otherRaidsGrid =
     megaRaids.length === 0
-      ? getAdaptiveTileGrid(otherRaids.length, activePart === 'raids' ? 16 : 8, activePart === 'raids')
+      ? getAdaptiveTileGrid(otherRaids.length, activePart === 'raids' ? 12 : 8, activePart === 'raids')
       : {
           colsClass: `cols-${Math.min(Math.max(otherRaids.length, 2), 4)}`,
           tileVariant: (megaRaids.length === 1 && otherRaids.length <= 3 && activePart === 'raids'
             ? 'medium'
             : 'compact') as 'hero' | 'medium' | 'compact',
-          limit: 8,
+          limit: 4,
         };
 
-  // Slide 4 adaptive research cap
+  // Slide 4 adaptive caps based on how many sections share the slide
   const researchSectionCount =
     (displayFeaturedAttacks.length > 0 ? 1 : 0) +
     (displayEggs.length > 0 ? 1 : 0) +
     (displayResearch.length > 0 ? 1 : 0);
+  const attacksLimit =
+    activePart === 'research' ? (researchSectionCount >= 3 ? 2 : 4) : 2;
+  const eggGroupsLimit =
+    activePart === 'research' ? (researchSectionCount >= 3 ? 1 : 2) : 1;
   const researchTasksLimit =
-    activePart === 'research' ? (slideDensity === 'sparse' ? 6 : 5) : 3;
+    activePart === 'research'
+      ? researchSectionCount >= 3
+        ? 2
+        : researchSectionCount === 2
+          ? 3
+          : 5
+      : 2;
 
   // ── Download Helpers ──────────────────────────────────────────────────────
   const buildFileSlug = () => {
@@ -1215,6 +1283,10 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
       : activeDaySectionCount >= 3 || activeDaySpawns.length >= 7
         ? 'dense'
         : 'balanced';
+  const activeDaySpawnsLimit = activeDaySectionCount >= 3 ? 4 : 8;
+  const activeDayRaidsLimit = 4;
+  const activeDayAttacksLimit = activeDaySectionCount >= 3 ? 4 : 6;
+  const activeDayBonusesLimit = activeDaySectionCount >= 3 ? 2 : 4;
 
   const hasGoPassVisual = Boolean(
     goPass &&
@@ -1362,6 +1434,12 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
       {/* 4:5 Poster Canvas */}
       <div
         className={`ei-poster ${activeBgImage ? 'has-thematic-bg' : ''} ${isExporting ? 'is-exporting' : ''}`}
+        data-slide-count={activeDaySchedule ? 1 : Math.max(1, availableParts.length)}
+        data-slide-index={
+          activeDaySchedule
+            ? 0
+            : Math.max(0, availableParts.indexOf(activePart as Exclude<InfographicPart, 'all'>))
+        }
         ref={posterRef}
         style={{
           background:
@@ -1504,7 +1582,7 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
 
         {/* ── Poster Body ── */}
         <div
-          className={`ei-body ei-density-${activeDaySchedule ? activeDayDensity : slideDensity} ei-part-${activeDaySchedule ? 'day' : activePart}`}
+          className={`ei-body ei-density-${activeDaySchedule ? activeDayDensity : slideDensity} ei-part-${activeDaySchedule ? 'day' : activePart}${!activeDaySchedule && activePart === 'overview' && priorityTargets.length > 0 && overviewBonusPills.length > 0 && allPoolItems.length > 0 ? ' ei-overview-three-sections' : ''}`}
           data-density={activeDaySchedule ? activeDayDensity : slideDensity}
         >
           {/* ════════════════════════════════════════════════════════════════════════
@@ -1517,21 +1595,27 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   <div className="ei-section-title" style={{ color: '#facc15' }}>
                     <Sparkles size={12} />
                     <span>{t.daySpawnsHeading}</span>
+                    {activeDaySpawns.length > activeDaySpawnsLimit && (
+                      <span className="ei-section-more-pill">+{activeDaySpawns.length - activeDaySpawnsLimit}</span>
+                    )}
                   </div>
                   <div className={`ei-compact-tiles-grid ${activeDaySpawnsGrid.colsClass}`}>
-                    {activeDaySpawns.slice(0, 8).map((s: any, i: number) => (
-                      <PokemonSummaryTile
-                        key={`${s.name}-${i}`}
-                        name={getPokeName(s)}
-                        image={s?.image}
-                        isShinyAvailable={Boolean(s?.isShinyAvailable || s?.canBeShiny)}
-                        meta={s?.meta}
-                        source="wild"
-                        variant={activeDaySpawns.length <= 4 ? 'medium' : 'compact'}
-                        theme="poster"
-                        lang={lang}
-                      />
-                    ))}
+                    {activeDaySpawns.slice(0, activeDaySpawnsLimit).map((s: any, i: number) => {
+                      const norm = normalizeCostumeTarget(getPokeName(s), s?.meta);
+                      return (
+                        <PokemonSummaryTile
+                          key={`${s.name}-${i}`}
+                          name={norm.displayName}
+                          image={s?.image}
+                          isShinyAvailable={Boolean(s?.isShinyAvailable || s?.canBeShiny)}
+                          meta={norm.meta}
+                          source="wild"
+                          variant={activeDaySpawns.length <= 4 && activeDaySectionCount <= 2 ? 'medium' : 'compact'}
+                          theme="poster"
+                          lang={lang}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -1541,23 +1625,29 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   <div className="ei-section-title" style={{ color: '#f87171' }}>
                     <Swords size={12} />
                     <span>{t.megaRaidsAndBosses}</span>
+                    {activeDayRaids.length > activeDayRaidsLimit && (
+                      <span className="ei-section-more-pill">+{activeDayRaids.length - activeDayRaidsLimit}</span>
+                    )}
                   </div>
                   <div className={`ei-compact-tiles-grid cols-${Math.min(Math.max(activeDayRaids.length, 2), 4)}`}>
-                    {activeDayRaids.slice(0, 8).map((ob: any, obi: number) => (
-                      <PokemonSummaryTile
-                        key={obi}
-                        name={getPokeName(ob)}
-                        image={ob.image}
-                        isShinyAvailable={ob.canBeShiny !== false}
-                        meta={ob.meta}
-                        tierBadge={ob.tier ? `${ob.tier}★`.replace('★★', '★') : '5★'}
-                        source="raid"
-                        cpContext="raid"
-                        variant="compact"
-                        theme="poster"
-                        lang={lang}
-                      />
-                    ))}
+                    {activeDayRaids.slice(0, activeDayRaidsLimit).map((ob: any, obi: number) => {
+                      const norm = normalizeCostumeTarget(getPokeName(ob), ob.meta);
+                      return (
+                        <PokemonSummaryTile
+                          key={obi}
+                          name={norm.displayName}
+                          image={ob.image}
+                          isShinyAvailable={ob.canBeShiny !== false}
+                          meta={norm.meta}
+                          tierBadge={ob.tier ? `${ob.tier}★`.replace('★★', '★') : '5★'}
+                          source="raid"
+                          cpContext="raid"
+                          variant="compact"
+                          theme="poster"
+                          lang={lang}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -1567,9 +1657,12 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   <div className="ei-section-title" style={{ color: '#ec4899' }}>
                     <Zap size={12} />
                     <span>{t.dayMovesHeading}</span>
+                    {activeDayAttacks.length > activeDayAttacksLimit && (
+                      <span className="ei-section-more-pill">+{activeDayAttacks.length - activeDayAttacksLimit}</span>
+                    )}
                   </div>
                   <div className="ei-attacks-grid ei-day-attacks-grid">
-                    {activeDayAttacks.slice(0, 8).map((att: any, ai: number) => {
+                    {activeDayAttacks.slice(0, activeDayAttacksLimit).map((att: any, ai: number) => {
                       const pName = att.pokemonName || '';
                       const pokeLabel = getPokemonName(pName, lang) || pName;
                       const acqKey = (att.acquisition || (att.isEliteMove ? 'evolve' : 'evolve')) as
@@ -1606,9 +1699,12 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   <div className="ei-section-title" style={{ color: theme.accent }}>
                     <Gift size={12} />
                     <span>{t.dayBonusesHeading}</span>
+                    {activeDayBonuses.length > activeDayBonusesLimit && (
+                      <span className="ei-section-more-pill">+{activeDayBonuses.length - activeDayBonusesLimit}</span>
+                    )}
                   </div>
                   <div className="ei-bonus-pills-grid">
-                    {activeDayBonuses.slice(0, 4).map((b: any, bi: number) => (
+                    {activeDayBonuses.slice(0, activeDayBonusesLimit).map((b: any, bi: number) => (
                       <BonusIconPill key={bi} bonus={b} lang={lang} theme="poster" />
                     ))}
                   </div>
@@ -1632,20 +1728,23 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   <div
                     className={`ei-priority-grid count-${Math.min(priorityTargets.length, 4)} variant-${overviewPriorityVariant}`}
                   >
-                    {priorityTargets.map((target, idx) => (
-                      <PokemonSummaryTile
-                        key={`${target.name}-${idx}`}
-                        name={target.name}
-                        image={target.image}
-                        isShinyAvailable={target.isShinyAvailable}
-                        meta={target.meta}
-                        reasonTag={target.reasonTag}
-                        source={target.source}
-                        variant={overviewPriorityVariant}
-                        theme="poster"
-                        lang={lang}
-                      />
-                    ))}
+                    {priorityTargets.map((target, idx) => {
+                      const norm = normalizeCostumeTarget(target.name, target.meta);
+                      return (
+                        <PokemonSummaryTile
+                          key={`${target.name}-${idx}`}
+                          name={norm.displayName}
+                          image={target.image}
+                          isShinyAvailable={target.isShinyAvailable}
+                          meta={norm.meta}
+                          reasonTag={target.reasonTag}
+                          source={target.source}
+                          variant={overviewPriorityVariant}
+                          theme="poster"
+                          lang={lang}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -1759,6 +1858,9 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                         isEditing={isEditing}
                       />
                     </span>
+                    {hiddenOverviewBonusCount > 0 && (
+                      <span className="ei-section-more-pill">+{hiddenOverviewBonusCount}</span>
+                    )}
                   </div>
                   <div
                     className={`ei-bonus-pills-grid ${overviewBonusPills.length === 1 ? 'count-1' : overviewBonusPills.length === 2 ? 'count-2' : ''}`}
@@ -1787,29 +1889,35 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                     className={`ei-mini-preview-row ei-mini-preview-grid cols-${poolPreviewCols}`}
                     data-capacity={poolPreviewCapacity}
                   >
-                    {allPoolItems.slice(0, visiblePoolCount).map((item, idx) => (
-                      <div key={`${item.name}-${idx}`} className="ei-mini-avatar" title={getPokemonName(item.name, lang)}>
-                        <PokemonCostumeArtwork
-                          name={item.name}
-                          image={item.image}
-                          costumeLabel={item.costumeLabel}
-                          isCostume={item.isCostume}
-                          eventType={event.eventType}
-                          alt={item.name}
-                          imgClassName="ei-mini-avatar-img"
-                          size="xs"
-                          theme="poster"
-                          lang={lang}
-                        />
-                        {item.isShiny && (
-                          <img
-                            src="/images/items/shiny-sparkle.svg"
-                            alt="Shiny"
-                            className="ei-mini-shiny-icon"
+                    {allPoolItems.slice(0, visiblePoolCount).map((item, idx) => {
+                      const norm = normalizeCostumeTarget(item.name, {
+                        costumeLabel: item.costumeLabel,
+                        formBadge: item.isCostume ? 'costume' : undefined,
+                      });
+                      return (
+                        <div key={`${item.name}-${idx}`} className="ei-mini-avatar" title={getPokemonName(norm.displayName, lang)}>
+                          <PokemonCostumeArtwork
+                            name={norm.displayName}
+                            image={item.image}
+                            costumeLabel={norm.meta?.costumeLabel}
+                            isCostume={norm.meta?.formBadge === 'costume'}
+                            eventType={event.eventType}
+                            alt={getPokemonName(norm.displayName, lang)}
+                            imgClassName="ei-mini-avatar-img"
+                            size="xs"
+                            theme="poster"
+                            lang={lang}
                           />
-                        )}
-                      </div>
-                    ))}
+                          {item.isShiny && (
+                            <img
+                              src="/images/items/shiny-sparkle.svg"
+                              alt="Shiny"
+                              className="ei-mini-shiny-icon"
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
                     {hiddenPoolCount > 0 && (
                       <button
                         type="button"
@@ -1838,14 +1946,17 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   </div>
                   <div className={`ei-compact-tiles-grid ${debutsGrid.colsClass}`}>
                     {displayDebuts.slice(0, debutsGrid.limit).map((d: any, di: number) => {
-                      const name = getPokeName(d);
+                      const norm = normalizeCostumeTarget(
+                        getPokeName(d),
+                        d?.meta || { dexId: 0, types: [], isDebut: true }
+                      );
                       return (
                         <PokemonSummaryTile
                           key={`debut-${di}`}
-                          name={name}
+                          name={norm.displayName}
                           image={d?.image}
                           isShinyAvailable={Boolean(d?.isShinyAvailable || d?.debutKind === 'shiny' || d?.meta?.isShinyDebut)}
-                          meta={d?.meta || { dexId: 0, types: [], isDebut: true }}
+                          meta={norm.meta}
                           reasonTag={d?.debutKind === 'shiny' ? 'shiny-debut' : 'debut'}
                           source="debut"
                           variant={debutsGrid.tileVariant}
@@ -1863,9 +1974,12 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   <div className="ei-section-title" style={{ color: theme.accent }}>
                     <Leaf size={12} />
                     <span>{t.habitatSpawns}</span>
+                    {habitatEntries.length > habitatGroupsLimit && (
+                      <span className="ei-section-more-pill">+{habitatEntries.length - habitatGroupsLimit}</span>
+                    )}
                   </div>
                   <div className="ei-habitats-stack">
-                    {habitatEntries.slice(0, 3).map(([habName, habSpawns], hIdx) => {
+                    {habitatEntries.slice(0, habitatGroupsLimit).map(([habName, habSpawns], hIdx) => {
                       const habTileVariant: 'medium' | 'compact' =
                         habitatEntries.length === 2 &&
                         displayDebuts.length === 0 &&
@@ -1883,19 +1997,22 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                             </span>
                           </div>
                           <div className={`ei-compact-tiles-grid cols-${habCols}`}>
-                            {habSpawns.slice(0, 4).map((s: any, i: number) => (
-                              <PokemonSummaryTile
-                                key={i}
-                                name={getPokeName(s)}
-                                image={s?.image}
-                                isShinyAvailable={Boolean(s?.isShinyAvailable || s?.canBeShiny)}
-                                meta={s?.meta}
-                                source="wild"
-                                variant={habTileVariant}
-                                theme="poster"
-                                lang={lang}
-                              />
-                            ))}
+                            {habSpawns.slice(0, 4).map((s: any, i: number) => {
+                              const norm = normalizeCostumeTarget(getPokeName(s), s?.meta);
+                              return (
+                                <PokemonSummaryTile
+                                  key={i}
+                                  name={norm.displayName}
+                                  image={s?.image}
+                                  isShinyAvailable={Boolean(s?.isShinyAvailable || s?.canBeShiny)}
+                                  meta={norm.meta}
+                                  source="wild"
+                                  variant={habTileVariant}
+                                  theme="poster"
+                                  lang={lang}
+                                />
+                              );
+                            })}
                           </div>
                         </div>
                       );
@@ -1913,19 +2030,22 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                       {[...displaySpawns]
                         .sort((a, b) => scoreSpawnForSort(b) - scoreSpawnForSort(a))
                         .slice(0, singleSpawnsGrid.limit)
-                        .map((s: any, i: number) => (
-                          <PokemonSummaryTile
-                            key={i}
-                            name={getPokeName(s)}
-                            image={s?.image}
-                            isShinyAvailable={Boolean(s?.isShinyAvailable || s?.canBeShiny)}
-                            meta={s?.meta}
-                            source="wild"
-                            variant={singleSpawnsGrid.tileVariant}
-                            theme="poster"
-                            lang={lang}
-                          />
-                        ))}
+                        .map((s: any, i: number) => {
+                          const norm = normalizeCostumeTarget(getPokeName(s), s?.meta);
+                          return (
+                            <PokemonSummaryTile
+                              key={i}
+                              name={norm.displayName}
+                              image={s?.image}
+                              isShinyAvailable={Boolean(s?.isShinyAvailable || s?.canBeShiny)}
+                              meta={norm.meta}
+                              source="wild"
+                              variant={singleSpawnsGrid.tileVariant}
+                              theme="poster"
+                              lang={lang}
+                            />
+                          );
+                        })}
                     </div>
                     {displaySpawns.length > singleSpawnsGrid.limit && (
                       <div className="ei-overflow-caption">
@@ -1950,9 +2070,9 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
 
               {megaRaids.length > 0 && (
                 <div
-                  className={`ei-mega-grid count-${Math.min(megaRaids.length, 4)} ${otherRaids.length === 0 ? 'mega-only' : ''}`}
+                  className={`ei-mega-grid count-${Math.min(megaRaids.length, megaRaidsLimit)} ${otherRaids.length === 0 ? 'mega-only' : ''}`}
                 >
-                  {megaRaids.slice(0, 4).map((megaBoss: any, mi: number) => {
+                  {megaRaids.slice(0, megaRaidsLimit).map((megaBoss: any, mi: number) => {
                     const bossName = getPokeName(megaBoss);
                     const counters = findRaidCounters(bossName);
                     const types: string[] = megaBoss?.meta?.types?.length
@@ -2056,21 +2176,24 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                 <div className="ei-other-raids-block" style={{ marginTop: megaRaids.length > 0 ? '8px' : '0' }}>
                   <div className="ei-subsection-label">{t.legendaryOtherRaids}</div>
                   <div className={`ei-compact-tiles-grid ${otherRaidsGrid.colsClass}`}>
-                    {otherRaids.slice(0, otherRaidsGrid.limit).map((ob: any, obi: number) => (
-                      <PokemonSummaryTile
-                        key={obi}
-                        name={getPokeName(ob)}
-                        image={ob.image}
-                        isShinyAvailable={ob.canBeShiny !== false}
-                        meta={ob.meta}
-                        tierBadge={ob.tier ? `${ob.tier}★`.replace('★★', '★') : '5★'}
-                        source="raid"
-                        cpContext="raid"
-                        variant={otherRaidsGrid.tileVariant}
-                        theme="poster"
-                        lang={lang}
-                      />
-                    ))}
+                    {otherRaids.slice(0, otherRaidsGrid.limit).map((ob: any, obi: number) => {
+                      const norm = normalizeCostumeTarget(getPokeName(ob), ob.meta);
+                      return (
+                        <PokemonSummaryTile
+                          key={obi}
+                          name={norm.displayName}
+                          image={ob.image}
+                          isShinyAvailable={ob.canBeShiny !== false}
+                          meta={norm.meta}
+                          tierBadge={ob.tier ? `${ob.tier}★`.replace('★★', '★') : '5★'}
+                          source="raid"
+                          cpContext="raid"
+                          variant={otherRaidsGrid.tileVariant}
+                          theme="poster"
+                          lang={lang}
+                        />
+                      );
+                    })}
                   </div>
                   {otherRaids.length > otherRaidsGrid.limit && (
                     <div className="ei-overflow-caption">
@@ -2093,11 +2216,14 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   <div className="ei-section-title" style={{ color: '#ec4899' }}>
                     <Zap size={12} />
                     <span>{t.featuredEvolutionAttacks}</span>
+                    {displayFeaturedAttacks.length > attacksLimit && (
+                      <span className="ei-section-more-pill">+{displayFeaturedAttacks.length - attacksLimit}</span>
+                    )}
                   </div>
                   <div
-                    className={`ei-attacks-grid count-${Math.min(displayFeaturedAttacks.length, 4)}`}
+                    className={`ei-attacks-grid count-${Math.min(displayFeaturedAttacks.length, attacksLimit)}`}
                   >
-                    {displayFeaturedAttacks.slice(0, 4).map((att: any, ai: number) => {
+                    {displayFeaturedAttacks.slice(0, attacksLimit).map((att: any, ai: number) => {
                       const pName = att.pokemonName || '';
                       const pokeLabel = getPokemonName(pName, lang) || pName;
                       const acqKey = (att.acquisition || (att.isEliteMove ? 'tm' : 'evolve')) as
@@ -2135,8 +2261,11 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   <div className="ei-section-title" style={{ color: '#fb923c' }}>
                     <img src="/images/items/super-incubator.svg" alt="" className="ei-section-svg" />
                     <span>{t.eggHatchPools}</span>
+                    {displayEggs.length > eggGroupsLimit && (
+                      <span className="ei-section-more-pill">+{displayEggs.length - eggGroupsLimit}</span>
+                    )}
                   </div>
-                  {displayEggs.slice(0, 2).map((egg: any, ei: number) => {
+                  {displayEggs.slice(0, eggGroupsLimit).map((egg: any, ei: number) => {
                     const dist =
                       typeof egg?.distance === 'string'
                         ? egg.distance
@@ -2159,20 +2288,23 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                           <span>{dist}</span>
                         </div>
                         <div className={`ei-compact-tiles-grid ${eggGrid.colsClass}`}>
-                          {eggContents.slice(0, eggGrid.limit).map((p: any, pi: number) => (
-                            <PokemonSummaryTile
-                              key={pi}
-                              name={getPokeName(p)}
-                              image={p?.image}
-                              isShinyAvailable={Boolean(p?.isShinyAvailable || p?.canBeShiny)}
-                              meta={p?.meta}
-                              source="egg"
-                              cpContext="egg"
-                              variant={eggGrid.tileVariant}
-                              theme="poster"
-                              lang={lang}
-                            />
-                          ))}
+                          {eggContents.slice(0, eggGrid.limit).map((p: any, pi: number) => {
+                            const norm = normalizeCostumeTarget(getPokeName(p), p?.meta);
+                            return (
+                              <PokemonSummaryTile
+                                key={pi}
+                                name={norm.displayName}
+                                image={p?.image}
+                                isShinyAvailable={Boolean(p?.isShinyAvailable || p?.canBeShiny)}
+                                meta={norm.meta}
+                                source="egg"
+                                cpContext="egg"
+                                variant={eggGrid.tileVariant}
+                                theme="poster"
+                                lang={lang}
+                              />
+                            );
+                          })}
                         </div>
                       </div>
                     );
@@ -2186,6 +2318,9 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   <div className="ei-section-title" style={{ color: theme.accent }}>
                     <Search size={12} />
                     <span>{t.fieldResearchTasks}</span>
+                    {displayResearch.length > researchTasksLimit && (
+                      <span className="ei-section-more-pill">+{displayResearch.length - researchTasksLimit}</span>
+                    )}
                   </div>
                   <div className="ei-research-list">
                     {displayResearch.slice(0, researchTasksLimit).map((r: any, ri: number) => {
@@ -2216,7 +2351,7 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                                   />
                                   <span className="ei-reward-chip-name">
                                     {item.kind === 'pokemon'
-                                      ? getPokemonName(item.name, lang)
+                                      ? getPokemonName(normalizeCostumeTarget(item.name).displayName, lang)
                                       : item.name}
                                   </span>
                                   {item.isShinyAvailable && (

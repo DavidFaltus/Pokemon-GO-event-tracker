@@ -4,9 +4,17 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { dataStore } from '../dataStore';
 import { createSocialRouter } from '../routes/socialRoutes';
 import {
+  buildDefaultVideoScenes,
   buildTemplateCopy,
   evaluateEventSocialQuality,
   extractFeaturedSprites,
+  formatEventDateRange,
+  formatSpokenClause,
+  generateSocialCopyBundle,
+  localizePokemonName,
+  localizeSpriteTag,
+  resolveSocialInfographicArchetype,
+  truncateAtBoundary,
 } from './socialCopyService';
 import {
   buildOAuth1Header,
@@ -684,6 +692,477 @@ describe('Social Media Automation (Wave 1: IG EN, TikTok EN, X EN/JA)', () => {
         if (prevGhRepo !== undefined) process.env.GITHUB_REPOSITORY = prevGhRepo;
         else delete process.env.GITHUB_REPOSITORY;
       }
+    });
+  });
+
+  describe('Infographic-Synced Voiceover, Smart Truncation & JA Localization', () => {
+    it('truncates EN and JA strings cleanly at word/phrase boundaries without mid-word cuts', () => {
+      const enCut = truncateAtBoundary(
+        'Guaranteed Lucky Trade limit increased to 55 during New Year celebration',
+        32,
+        'en'
+      );
+      expect(enCut.length).toBeLessThanOrEqual(32);
+      expect(enCut.endsWith('…')).toBe(true);
+      // Must not chop "increased" mid-word into "incr…" or leave dangling "to…"
+      expect(enCut).toBe('Guaranteed Lucky Trade limit…');
+
+      const enDangling = truncateAtBoundary(
+        'Boosted Stardust and Candy for catching Magikarp everywhere',
+        31,
+        'en'
+      );
+      expect(enDangling.length).toBeLessThanOrEqual(31);
+      expect(enDangling).not.toMatch(/\b(?:for|and|to|of|the)…$/i);
+
+      // JA: never cut inside a formatted number like 2,027
+      const jaNum = truncateAtBoundary('フィールドリサーチでほしのすな2,027個を獲得できます', 18, 'ja');
+      expect(jaNum.length).toBeLessThanOrEqual(18);
+      expect(jaNum.endsWith('…')).toBe(true);
+      expect(jaNum).not.toMatch(/2,?…$/);
+
+      // JA: never cut mid-katakana word like "マックスマンデー" -> "マック…"
+      const jaKata = truncateAtBoundary('ダイマックスコイキングのマックスマンデーが登場します', 17, 'ja');
+      expect(jaKata.length).toBeLessThanOrEqual(17);
+      expect(jaKata.endsWith('…')).toBe(true);
+      expect(jaKata).not.toContain('マック…');
+    });
+
+    it('localizes Pokémon names (including forms/costumes) and sprite tags cleanly for JA', () => {
+      expect(localizePokemonName('Magikarp', 'ja')).toBe('コイキング');
+      expect(localizePokemonName('Dynamax Magikarp', 'ja')).toBe('ダイマックス コイキング');
+      expect(localizePokemonName('Mega Falinks', 'ja')).toBe('メガタイレーツ');
+      expect(localizePokemonName('Shadow Mewtwo', 'ja')).toBe('シャドウミュウツー');
+      expect(localizePokemonName('Pikachu wearing party hat', 'ja')).toBe('ピカチュウ');
+
+      expect(localizeSpriteTag('Shiny ✨', 'ja')).toBe('色違い ✨');
+      expect(localizeSpriteTag('Featured', 'ja')).toBe('ピックアップ');
+      expect(localizeSpriteTag('7km Egg ✨', 'ja')).toBe('7kmタマゴ ✨');
+      expect(localizeSpriteTag('Research ✨', 'ja')).toBe('リサーチ ✨');
+
+      const jaSprites = extractFeaturedSprites(SAMPLE_EVENT, undefined, 'ja');
+      expect(jaSprites.map((s) => s.name)).toEqual(['ピカチュウ', 'アシマリ']);
+      expect(jaSprites.every((s) => s.tag === '色違い ✨')).toBe(true);
+    });
+
+    it('syncs specialized single-slide posters (Max Monday, Spotlight, Community Day, Rocket) to slideIndex 0', () => {
+      const maxMagikarp = {
+        eventID: 'max-monday-magikarp-2026',
+        name: 'Dynamax Magikarp during Max Monday',
+        eventType: 'max-mondays',
+        start: '2026-12-28T18:00:00.000Z',
+        end: '2026-12-28T19:00:00.000Z',
+        extraData: {
+          summaryPreview: {
+            featuredPokemon: [
+              {
+                name: 'Magikarp',
+                dexId: 129,
+                isShinyAvailable: true,
+              },
+            ],
+          },
+        },
+      };
+
+      expect(resolveSocialInfographicArchetype(maxMagikarp)).toBe('max');
+
+      const enScenes = buildDefaultVideoScenes(maxMagikarp, undefined, 'en');
+      expect(enScenes).toHaveLength(3);
+      expect(enScenes.every((s) => s.slideIndex === 0)).toBe(true);
+      expect(enScenes[0].voiceover).toContain('Dynamax Magikarp');
+      expect(enScenes[1].voiceover).toContain('400 MP');
+      expect(enScenes[1].voiceover).toContain('7,500 XP');
+      expect(enScenes[2].voiceover).toContain('Pogo Events dot app');
+
+      const jaScenes = buildDefaultVideoScenes(maxMagikarp, undefined, 'ja');
+      expect(jaScenes).toHaveLength(3);
+      expect(jaScenes.every((s) => s.slideIndex === 0)).toBe(true);
+      expect(jaScenes[0].voiceover).toContain('ダイマックス コイキング');
+      expect(jaScenes[1].voiceover).toContain('400 MP');
+      expect(jaScenes[1].voiceover).toContain('色違い');
+      expect(jaScenes[0].sprites[0].name).toBe('コイキング');
+      expect(jaScenes[0].sprites[0].tag).toBe('色違い ✨');
+
+      const spotlightEvent = {
+        eventID: 'spotlight-pikachu',
+        name: 'Pikachu Spotlight Hour',
+        eventType: 'pokemon-spotlight-hour',
+        start: '2026-12-29T18:00:00.000Z',
+        end: '2026-12-29T19:00:00.000Z',
+        extraData: {
+          spotlight: { name: 'Pikachu', canBeShiny: true, bonus: '2× Catch Stardust' },
+        },
+      };
+      const spotlightScenes = buildDefaultVideoScenes(spotlightEvent, undefined, 'en');
+      expect(spotlightScenes).toHaveLength(3);
+      expect(spotlightScenes.every((s) => s.slideIndex === 0)).toBe(true);
+      expect(spotlightScenes[1].voiceover).toContain('2× Catch Stardust');
+
+      const cdEvent = {
+        eventID: 'cd-sprigatito',
+        name: 'Sprigatito Community Day',
+        eventType: 'community-day',
+        start: '2027-01-17T14:00:00.000Z',
+        end: '2027-01-17T17:00:00.000Z',
+      };
+      const cdScenes = buildDefaultVideoScenes(
+        cdEvent,
+        { featuredAttacks: [{ pokemon: 'Meowscarada', move: 'Frenzy Plant' }] },
+        'en'
+      );
+      expect(cdScenes).toHaveLength(3);
+      expect(cdScenes.every((s) => s.slideIndex === 0)).toBe(true);
+      expect(cdScenes[1].voiceover).toContain('Frenzy Plant');
+
+      const rocketEvent = {
+        eventID: 'rocket-takeover-jan',
+        name: 'Team GO Rocket Takeover: Shadow Mewtwo',
+        eventType: 'team-go-rocket',
+        start: '2027-01-15T10:00:00.000Z',
+        end: '2027-01-19T20:00:00.000Z',
+      };
+      const rocketScenes = buildDefaultVideoScenes(rocketEvent, undefined, 'en');
+      expect(rocketScenes).toHaveLength(3);
+      expect(rocketScenes.every((s) => s.slideIndex === 0)).toBe(true);
+      expect(rocketScenes[1].voiceover).toContain('Frustration');
+    });
+
+    it('maps multi-slide RaidInfographic (0,1,2) and EventInfographic (overview->spawns->raids->research) 1-to-1', () => {
+      const raidEvent = {
+        eventID: 'mega-falinks-raid',
+        name: 'Mega Falinks Raid Battles',
+        eventType: 'raid-battles',
+        start: '2026-12-29T10:00:00.000Z',
+        end: '2027-01-05T10:00:00.000Z',
+      };
+      const raidScenes = buildDefaultVideoScenes(raidEvent, undefined, 'en');
+      expect(raidScenes).toHaveLength(3);
+      expect(raidScenes.map((s) => s.slideIndex)).toEqual([0, 1, 2]);
+      expect(raidScenes[0].voiceover).toContain('Mega Falinks');
+      expect(raidScenes[2].voiceover).toContain('counters');
+
+      const richEventDetails = {
+        debuts: [{ name: 'Pikachu', dexId: 25, isShinyAvailable: true }],
+        spawns: [{ name: 'Popplio', dexId: 728, isShinyAvailable: true }],
+        raids: [{ name: 'Kyurem', dexId: 646, isShinyAvailable: true }],
+        eggs: [{ distance: '7km', contents: [{ name: 'Pichu', dexId: 172 }] }],
+      };
+      const multiSlideEn = buildDefaultVideoScenes(SAMPLE_EVENT, richEventDetails, 'en');
+      expect(multiSlideEn).toHaveLength(4);
+      expect(multiSlideEn.map((s) => s.slideIndex)).toEqual([0, 1, 2, 3]);
+      expect(multiSlideEn[1].voiceover).toContain('Pikachu');
+      expect(multiSlideEn[2].voiceover).toContain('Kyurem');
+
+      const multiSlideJa = buildDefaultVideoScenes(SAMPLE_EVENT, richEventDetails, 'ja');
+      expect(multiSlideJa.map((s) => s.slideIndex)).toEqual([0, 1, 2, 3]);
+      expect(multiSlideJa[1].voiceover).toContain('ピカチュウ');
+      expect(multiSlideJa[2].voiceover).toContain('キュレム');
+    });
+
+    it('maps weekly/monthly summary slideIndex to pagination density and keeps EN voiceover punchy (45-68 words)', () => {
+      const denseWeekMeta = {
+        kind: 'weekly' as const,
+        periodKey: '2026-W53',
+        referenceDate: '2026-12-28',
+        eventCount: 16,
+        headlineEvents: [
+          'New Year’s 2027',
+          'Dynamax Magikarp during Max Monday',
+          'Mega Falinks Raid Battles',
+          'Pikachu Spotlight Hour',
+        ],
+      };
+      const summaryEvent = {
+        eventID: 'weekly-summary-2026-W53',
+        name: 'Weekly Summary 2026-W53',
+        eventType: 'weekly_summary',
+        start: '2026-12-28T00:00:00.000Z',
+        end: '2027-01-03T23:59:59.999Z',
+      };
+
+      const denseEn = buildDefaultVideoScenes(summaryEvent, undefined, 'en', 'weekly_summary', denseWeekMeta);
+      expect(denseEn.map((s) => s.slideIndex)).toEqual([0, 1, 2, 3]);
+      const totalWords = denseEn
+        .map((s) => s.voiceover)
+        .join(' ')
+        .trim()
+        .split(/\s+/).length;
+      expect(totalWords).toBeGreaterThanOrEqual(42);
+      expect(totalWords).toBeLessThanOrEqual(66);
+
+      // 8-event week -> 2 balanced slides [0, 0, 1, 1]; 3-event week -> 1 slide [0, 0, 0, 0]
+      const midEn = buildDefaultVideoScenes(summaryEvent, undefined, 'en', 'weekly_summary', {
+        ...denseWeekMeta,
+        eventCount: 8,
+      });
+      expect(midEn.map((s) => s.slideIndex)).toEqual([0, 0, 1, 1]);
+
+      const lightEn = buildDefaultVideoScenes(summaryEvent, undefined, 'en', 'weekly_summary', {
+        ...denseWeekMeta,
+        eventCount: 3,
+      });
+      expect(lightEn.map((s) => s.slideIndex)).toEqual([0, 0, 0, 0]);
+
+      // JA weekly summary auto-translates English fallback headline event titles
+      const denseJa = buildDefaultVideoScenes(summaryEvent, undefined, 'ja', 'weekly_summary', denseWeekMeta);
+      expect(denseJa[1].voiceover).toContain('ダイマックス コイキング');
+      expect(denseJa[2].voiceover).toContain('メガタイレーツ');
+    });
+
+    it('preserves slideIndex and applies boundary-aware truncation when merging Gemini responses', async () => {
+      const prevKey = process.env.GEMINI_API_KEY;
+      process.env.GEMINI_API_KEY = 'test-gemini-key';
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        tiktokTitle:
+                          'New Year 2027 Pokémon GO Event Breakdown With Incredible Guaranteed Lucky Trade Bonuses And Exclusive Shiny Encounters All Week Long #PokemonGO #PoGo #Events',
+                        hashtags: ['#PokemonGO', '#PoGoEvents'],
+                        scenes: [
+                          {
+                            headline: 'NEW YEAR CELEBRATION WITH MASSIVE BONUS MULTIPLIERS',
+                            subline: 'Guaranteed Lucky Trade limit increased to 55 plus exclusive stardust rewards',
+                            voiceover: 'New Year 2027 is live right now with 55 guaranteed Lucky Trades!',
+                            caption: 'Guaranteed Lucky Trade limit increased to 55 during this celebration week',
+                          },
+                        ],
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200 }
+        )
+      );
+
+      try {
+        const bundle = await generateSocialCopyBundle(
+          SAMPLE_EVENT,
+          { spawns: [{ name: 'Popplio', dexId: 728 }] },
+          'tiktok_en',
+          'pre_event'
+        );
+        expect(bundle.generatedBy).toBe('gemini');
+        expect(bundle.videoScenes).toHaveLength(4);
+        expect(bundle.videoScenes?.[0].slideIndex).toBe(0);
+        expect(bundle.videoScenes?.[1].slideIndex).toBe(1);
+        expect((bundle.tiktokTitle || '').length).toBeLessThanOrEqual(150);
+        expect(bundle.videoScenes?.[0].headline.endsWith('…')).toBe(true);
+        // Should not chop "MULTIPLIERS" into a broken fragment
+        expect(bundle.videoScenes?.[0].headline).not.toMatch(/[A-Z]{2}MULTI…$/);
+        expect((bundle.videoScenes?.[0].caption || '').length).toBeLessThanOrEqual(68);
+        expect(bundle.videoScenes?.[0].caption).not.toMatch(/\bcelebrat…$/);
+      } finally {
+        fetchSpy.mockRestore();
+        if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+        else delete process.env.GEMINI_API_KEY;
+      }
+    });
+
+    it('avoids ellipsis cut-offs, double punctuation, nested JA quotes & duplicate bonuses in spoken voiceover', () => {
+      const verboseEvent = {
+        eventID: 'new-years-2027-verbose',
+        name: 'New Year’s 2027',
+        eventType: 'event',
+        start: '2026-12-29T10:00:00.000',
+        end: '2027-01-04T20:00:00.000',
+        localizedName: {
+          en: 'New Year’s 2027',
+          ja: 'ニューイヤー 2027',
+        },
+        localizedBonuses: {
+          en: [
+            'Increased chance to encounter Shiny Abra, Shiny Aipom, Shiny Popplio, and many costumed friends during Field Research and Timed Research across the entire celebration.',
+            'The number of guaranteed Lucky Pokémon received in a trade has been permanently increased from 45 to 55 during this celebration.',
+          ],
+          ja: [
+            'フィールドリサーチやタイムチャレンジで「ケーシィ」「エイパム」「アシマリ」の色違いに出会いやすくなる特別ボーナスが実施されます。',
+            'ポケモン交換で「確定キラポケモン」になる上限数が45匹から55匹に引き上げられます。',
+          ],
+        },
+      };
+
+      const conciseDetails = {
+        bonuses: [
+          {
+            text: {
+              en: 'Increased guaranteed Lucky Pokémon limit to 55',
+              ja: '確定キラポケモンの上限数が55匹に増加',
+            },
+          },
+          {
+            text: {
+              en: '2,027 Stardust from event Field Research',
+              ja: 'イベント限定リサーチでほしのすな2,027個',
+            },
+          },
+        ],
+        spawns: [
+          { name: 'Pikachu', dexId: 25, isShinyAvailable: true },
+          { name: 'Popplio', dexId: 728, isShinyAvailable: true },
+        ],
+      };
+
+      // 1. With concise structured details: prefers details.bonuses & never emits … or ….
+      const enWithDetails = buildDefaultVideoScenes(verboseEvent, conciseDetails, 'en');
+      for (const sc of enWithDetails) {
+        expect(sc.voiceover).not.toContain('…');
+        expect(sc.voiceover).not.toMatch(/…[.!?]/);
+      }
+      expect(enWithDetails[0].voiceover).toContain('55');
+      // Scene 1 must not repeat Scene 0's bonus1
+      expect(enWithDetails[1].voiceover).not.toContain('limit to 55');
+      expect(enWithDetails[1].voiceover).toContain('Pikachu');
+
+      // 2. Even without details (long raw event.localizedBonuses), spoken VO never emits `…`, nested `「`, or `も開催！`
+      const enVerbose = buildDefaultVideoScenes(verboseEvent, undefined, 'en');
+      for (const sc of enVerbose) {
+        expect(sc.voiceover).not.toContain('…');
+        expect(sc.voiceover).not.toMatch(/\.\./);
+      }
+
+      const jaVerbose = buildDefaultVideoScenes(verboseEvent, undefined, 'ja');
+      for (const sc of jaVerbose) {
+        expect(sc.voiceover).not.toContain('…');
+        expect(sc.voiceover).not.toContain('も開催！');
+        // No nested Japanese corner quotes like 「...「...」...」
+        expect(sc.voiceover).not.toMatch(/「[^」]*「/);
+      }
+
+      // Direct unit check on formatSpokenClause
+      expect(formatSpokenClause('Increased chance to encounter Shiny Abra, Shiny Aipom.', 60, 'en')).toBe(
+        'Increased chance to encounter Shiny Abra, Shiny Aipom'
+      );
+      expect(formatSpokenClause('「ケーシィ」「エイパム」が出現。', 40, 'ja', { stripJaQuotes: true })).toBe(
+        'ケーシィエイパムが出現'
+      );
+    });
+
+    it('preserves floating local-time ISO calendar dates for JA/EN without +1 day JST drift', () => {
+      // Floating local ISO (no Z/offset) like live new-years-2027
+      expect(formatEventDateRange('2026-12-29T10:00:00.000', '2027-01-04T20:00:00.000', 'ja')).toBe(
+        '12月29日〜1月4日'
+      );
+      expect(formatEventDateRange('2026-12-29T10:00:00.000', '2027-01-04T20:00:00.000', 'en')).toBe(
+        'Dec 29 – Jan 4'
+      );
+
+      // Single-day floating local Max Monday event (18:00-19:00 local)
+      const localMax = {
+        eventID: 'max-monday-local',
+        name: 'Dynamax Magikarp during Max Monday',
+        eventType: 'max-mondays',
+        start: '2026-12-28T18:00:00.000',
+        end: '2026-12-28T19:00:00.000',
+      };
+      const jaLocalScenes = buildDefaultVideoScenes(localMax, undefined, 'ja');
+      expect(jaLocalScenes[0].voiceover).toContain('12月28日');
+      expect(jaLocalScenes[0].voiceover).toContain('18:00–19:00');
+      expect(jaLocalScenes[0].voiceover).not.toContain('12月29日');
+    });
+
+    it('syncs weekly summary context chronologically with events starting Mon-Sun and pairs 2-slide VO 1-to-1', async () => {
+      const liveLikeWeekEvents = [
+        // Long-running multi-week events that started BEFORE Monday Dec 28 — must NOT pollute Weekly Summary!
+        {
+          eventID: 'summer-splash-carryover',
+          name: 'Summer Splash 2026',
+          eventType: 'season',
+          start: '2026-12-01T10:00:00.000',
+          end: '2027-03-01T10:00:00.000',
+        },
+        {
+          eventID: 'winter-holiday-carryover',
+          name: 'Winter Holiday Part 2',
+          eventType: 'event',
+          start: '2026-12-22T10:00:00.000',
+          end: '2026-12-29T20:00:00.000',
+        },
+        // 6 real events starting during 2026-W53 (Mon Dec 28 -> Sun Jan 3)
+        {
+          eventID: 'max-magikarp',
+          name: 'Dynamax Magikarp during Max Monday',
+          eventType: 'max-mondays',
+          start: '2026-12-28T18:00:00.000',
+          end: '2026-12-28T19:00:00.000',
+        },
+        {
+          eventID: 'new-years-2027',
+          name: 'New Year’s 2027',
+          eventType: 'event',
+          start: '2026-12-29T10:00:00.000',
+          end: '2027-01-04T20:00:00.000',
+        },
+        {
+          eventID: 'forces-raid-hour',
+          name: 'Tornadus, Thundurus, and Landorus Raid Hour',
+          eventType: 'raid-hour',
+          start: '2026-12-30T18:00:00.000',
+          end: '2026-12-30T19:00:00.000',
+        },
+        // Same-day duplicate boss name (5-Star Raids vs Raid Hour) -> should deduplicate cleanly!
+        {
+          eventID: 'forces-5star',
+          name: 'Tornadus, Thundurus, and Landorus in 5-Star Raids',
+          eventType: 'raid-battles',
+          start: '2026-12-30T10:00:00.000',
+          end: '2027-01-05T10:00:00.000',
+        },
+        {
+          eventID: 'mega-falinks',
+          name: 'Mega Falinks Raid Battles',
+          eventType: 'raid-battles',
+          start: '2026-12-30T10:00:00.000',
+          end: '2027-01-05T10:00:00.000',
+        },
+        {
+          eventID: 'plusle-minun-spotlight',
+          name: 'Plusle and Minun Spotlight Hour',
+          eventType: 'pokemon-spotlight-hour',
+          start: '2026-12-31T18:00:00.000',
+          end: '2026-12-31T19:00:00.000',
+        },
+        {
+          eventID: 'treecko-cd-classic',
+          name: 'Treecko Community Day Classic',
+          eventType: 'community-day',
+          start: '2027-01-02T14:00:00.000',
+          end: '2027-01-02T17:00:00.000',
+        },
+      ];
+
+      const res = await planPeriodicSummaryJobs(liveLikeWeekEvents, {}, {
+        nowMs: Date.parse('2026-12-28T01:00:00.000Z'),
+        kind: 'weekly',
+        referenceDate: '2026-12-28',
+        manual: true,
+        disableGemini: true,
+      });
+
+      const ttJob = res.enqueued.find((j) => j.channel === 'tiktok_en')!;
+      expect(ttJob.summaryMeta?.eventCount).toBe(6);
+      expect(ttJob.summaryMeta?.headlineEvents).not.toContain('Summer Splash 2026');
+      expect(ttJob.summaryMeta?.headlineEvents).not.toContain('Winter Holiday Part 2');
+      // Chronological Mon -> Sat order matching MonthSummaryInfographic!
+      expect(ttJob.summaryMeta?.headlineEvents[0]).toBe('Dynamax Magikarp during Max Monday');
+      expect(ttJob.summaryMeta?.headlineEvents[1]).toBe('New Year’s 2027');
+      expect(ttJob.summaryMeta?.headlineEvents[5]).toBe('Treecko Community Day Classic');
+
+      // 6 events -> 2 balanced slides: Scene 0 & 1 on Slide 0 (early week), Scene 2 & 3 on Slide 1 (late week)
+      expect(ttJob.videoScenes?.map((s) => s.slideIndex)).toEqual([0, 0, 1, 1]);
+      expect(ttJob.videoScenes?.[0].voiceover).toContain('Dynamax Magikarp');
+      expect(ttJob.videoScenes?.[1].voiceover).toContain('New Year’s 2027');
+      // Slide 2/2 (rows 3..5) starts at index 3 (Plusle/Minun or Mega Falinks) — NOT repeating early-week rows
+      expect(ttJob.videoScenes?.[2].voiceover).toMatch(/Mega Falinks|Plusle and Minun|Treecko/);
     });
   });
 });

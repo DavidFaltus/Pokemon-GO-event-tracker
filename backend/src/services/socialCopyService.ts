@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { GEMINI_PRIMARY_MODEL } from '../ai/aiFallbackIngest';
 import {
   CHANNEL_META,
@@ -36,9 +38,608 @@ export interface SocialEventDetailsInput {
   eggs?: any[];
   research?: any[];
   featuredAttacks?: any[];
+  daySchedules?: any[];
+  summaryArchetype?: string;
   localizedName?: Partial<Record<'cs' | 'en' | 'ja' | 'ru', string>>;
   editorialSummary?: Partial<Record<'cs' | 'en' | 'ja' | 'ru', string>>;
   localizedBonuses?: Partial<Record<'cs' | 'en' | 'ja' | 'ru', string[]>>;
+}
+
+export type SocialInfographicArchetype =
+  | 'spotlight'
+  | 'community-day'
+  | 'raid'
+  | 'rocket'
+  | 'max'
+  | 'season-gopass'
+  | 'special-event';
+
+// ── Smart Boundary-Aware Truncation (Never Slices Mid-Word / Mid-Phrase) ────
+
+const EN_DANGLING_TAIL_RE =
+  /\s+(?:and|or|the|a|an|of|to|in|for|with|on|at|from|by|as|is|are|your|this|that)$/i;
+
+const EN_WORD_CHAR_RE = /[A-Za-z0-9'\u2019-]/;
+const ASCII_TOKEN_CHAR_RE = /[A-Za-z0-9.,:%+-]/;
+const KATAKANA_CHAR_RE = /[\u30A0-\u30FFー]/;
+
+/**
+ * Truncates text cleanly to `maxLen` characters without cutting English words,
+ * numeric tokens, or Japanese katakana phrases mid-word. Appends `…` when trimmed.
+ */
+export function truncateAtBoundary(
+  text: string,
+  maxLen: number,
+  lang: SocialLanguage = 'en',
+  options?: { preserveNewlines?: boolean }
+): string {
+  const preserveNewlines = Boolean(options?.preserveNewlines);
+  const clean = preserveNewlines
+    ? String(text || '')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+    : String(text || '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+  if (!clean || clean.length <= maxLen) return clean;
+  if (maxLen <= 1) return '…';
+
+  const budget = maxLen - 1;
+  let head = clean.slice(0, budget);
+  const nextChar = clean[budget] || '';
+
+  if (lang === 'ja') {
+    // 1. Never cut inside an ASCII word or formatted number (e.g. "2,027", "2027", "POGOEVENTS.APP", "100%")
+    if (ASCII_TOKEN_CHAR_RE.test(head[head.length - 1] || '') && ASCII_TOKEN_CHAR_RE.test(nextChar)) {
+      let cut = head.length - 1;
+      while (cut > 0 && /[A-Za-z0-9.,:%+-]/.test(head[cut - 1])) {
+        cut--;
+      }
+      if (cut >= Math.floor(budget * 0.45)) {
+        head = head.slice(0, cut);
+      }
+    }
+
+    // 2. If cutting inside a katakana word (e.g. "ダイマックスコイキング"), backtrack to a clean phrase boundary
+    if (KATAKANA_CHAR_RE.test(head[head.length - 1] || '') && KATAKANA_CHAR_RE.test(nextChar)) {
+      let boundary = -1;
+      for (let i = head.length - 1; i >= Math.floor(budget * 0.45); i--) {
+        const ch = head[i];
+        if (/[。、！？・／\s\n「」『』（）【】〜～：:]/.test(ch)) {
+          boundary = i;
+          break;
+        }
+        // Clean boundary right before the start of the broken katakana run
+        if (!KATAKANA_CHAR_RE.test(ch) && KATAKANA_CHAR_RE.test(head[i + 1] || '')) {
+          boundary = i + 1;
+          break;
+        }
+      }
+      if (boundary >= Math.floor(budget * 0.45)) {
+        head = head.slice(0, boundary);
+      }
+    } else if (!/[。、！？・／\s\n」』）】]/.test(head[head.length - 1] || '') && !/[。、！？・／\s\n「『（【]/.test(nextChar)) {
+      // Prefer an existing Japanese punctuation/clause delimiter near the end if close
+      for (let i = head.length - 1; i >= Math.floor(budget * 0.72); i--) {
+        if (/[。、！？・／\s\n]/.test(head[i])) {
+          head = head.slice(0, i);
+          break;
+        }
+      }
+    }
+
+    // Strip dangling trailing punctuation, particles-only fragments, or unclosed opening brackets
+    head = head.replace(/[「『（【\s、。・／〜～：:,;\-–—]+$/g, '');
+    // Avoid leaving an unclosed trailing opening quote/bracket inside the final few chars
+    const openMatch = head.match(/[「『（【][^」』）】]{0,3}$/);
+    if (openMatch && openMatch.index !== undefined && openMatch.index >= Math.floor(budget * 0.45)) {
+      head = head.slice(0, openMatch.index).replace(/[「『（【\s、。・／〜～：:,;\-–—]+$/g, '');
+    }
+
+    if (!head) {
+      head = clean.slice(0, budget);
+    }
+    return `${head}…`;
+  }
+
+  // English / Latin boundary-aware truncation
+  if (EN_WORD_CHAR_RE.test(head[head.length - 1] || '') && EN_WORD_CHAR_RE.test(nextChar)) {
+    let lastBreak = -1;
+    for (let i = head.length - 1; i >= Math.floor(budget * 0.4); i--) {
+      if (/[\s,.;:!?•—–/|\n]/.test(head[i])) {
+        lastBreak = i;
+        break;
+      }
+    }
+    if (lastBreak >= Math.floor(budget * 0.4)) {
+      head = head.slice(0, lastBreak);
+    }
+  }
+
+  // Trim trailing punctuation/connectors and avoid dangling prepositions/articles
+  head = head.replace(/[\s,.;:!?•—–\-/|(\[]+$/g, '');
+  const strippedDangling = head.replace(EN_DANGLING_TAIL_RE, '').trim();
+  if (strippedDangling.length >= Math.floor(budget * 0.5)) {
+    head = strippedDangling.replace(/[\s,.;:!?•—–\-/|(\[]+$/g, '');
+  }
+
+  if (!head) {
+    head = clean.slice(0, budget).trimEnd();
+  }
+  return `${head}…`;
+}
+
+function stripJaCornerQuotes(text: string): string {
+  return String(text || '')
+    .replace(/[「」『』]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Formats a clause for spoken TTS voiceover: NEVER appends `…`, trims trailing
+ * punctuation cleanly so callers don't create `….` / `…!`, and strips nested
+ * Japanese corner quotes when wrapping inside outer `「...」`.
+ */
+export function formatSpokenClause(
+  text: string,
+  maxLen: number,
+  lang: SocialLanguage = 'en',
+  options?: { stripJaQuotes?: boolean }
+): string {
+  let clean = String(text || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (lang === 'ja' && options?.stripJaQuotes) {
+    clean = stripJaCornerQuotes(clean);
+  }
+  clean = clean.replace(/[.!?。！？…]+$/g, '').trim();
+  if (!clean) return '';
+  if (clean.length <= maxLen) return clean;
+
+  const head = clean.slice(0, maxLen);
+
+  if (lang === 'ja') {
+    // Prefer a clean Japanese clause boundary before maxLen (never append … to spoken VO)
+    let cut = -1;
+    for (let i = head.length - 1; i >= Math.floor(maxLen * 0.5); i--) {
+      if (/[。、！？・\s]/.test(head[i])) {
+        cut = i;
+        break;
+      }
+    }
+    if (cut >= Math.floor(maxLen * 0.5)) {
+      return head.slice(0, cut).replace(/[「『（【\s、。・／〜～：:,;\-–—.!?…]+$/g, '').trim();
+    }
+    return truncateAtBoundary(clean, maxLen, 'ja')
+      .replace(/…+$/g, '')
+      .replace(/[「『（【\s、。・／〜～：:,;\-–—.!?…]+$/g, '')
+      .trim();
+  }
+
+  // English: prefer sentence/clause punctuation, otherwise clean word boundary with no `…`
+  let clauseCut = -1;
+  for (let i = head.length - 1; i >= Math.floor(maxLen * 0.55); i--) {
+    if (/[.!?;—–]/.test(head[i]) || (head[i] === ',' && head[i + 1] === ' ')) {
+      clauseCut = i;
+      break;
+    }
+  }
+  if (clauseCut >= Math.floor(maxLen * 0.55)) {
+    return head.slice(0, clauseCut).replace(/[\s,.;:!?•—–\-/|(\[…]+$/g, '').trim();
+  }
+  return truncateAtBoundary(clean, maxLen, 'en')
+    .replace(/…+$/g, '')
+    .replace(/[\s,.;:!?•—–\-/|(\[…]+$/g, '')
+    .trim();
+}
+
+/**
+ * Final voiceover hygiene guard: removes ellipsis fragments and double punctuation
+ * (`….`, `…!`, `…。`) so TTS never reads cut-off fragments.
+ */
+function sanitizeVoiceover(text: string, lang: SocialLanguage = 'en'): string {
+  let out = String(text || '')
+    .replace(/\s+/g, ' ')
+    .replace(/…+([.!?。！？])/g, '$1')
+    .replace(/\.{2,}/g, '.')
+    .replace(/。{2,}/g, '。')
+    .replace(/…+/g, '')
+    .replace(/「\s*」/g, '')
+    .trim();
+  if (lang === 'en') {
+    out = out.replace(/\s+([.!?,;:])/g, '$1');
+  }
+  return out;
+}
+
+// ── Official Japanese Pokémon Name & Label Localization ─────────────────────
+
+const BUILTIN_POKEMON_JA: Record<string, string> = {
+  bulbasaur: 'フシギダネ',
+  ivysaur: 'フシギソウ',
+  venusaur: 'フシギバナ',
+  charmander: 'ヒトカゲ',
+  charmeleon: 'リザード',
+  charizard: 'リザードン',
+  squirtle: 'ゼニガメ',
+  wartortle: 'カメール',
+  blastoise: 'カメックス',
+  caterpie: 'キャタピー',
+  butterfree: 'バタフリー',
+  pikachu: 'ピカチュウ',
+  raichu: 'ライチュウ',
+  meowth: 'ニャース',
+  machop: 'ワンリキー',
+  machamp: 'カイリキー',
+  gastly: 'ゴース',
+  haunter: 'ゴースト',
+  gengar: 'ゲンガー',
+  krabby: 'クラブ',
+  kingler: 'キングラー',
+  chansey: 'ラッキー',
+  magikarp: 'コイキング',
+  gyarados: 'ギャラドス',
+  lapras: 'ラプラス',
+  ditto: 'メタモン',
+  eevee: 'イーブイ',
+  snorlax: 'カビゴン',
+  articuno: 'フリーザー',
+  zapdos: 'サンダー',
+  moltres: 'ファイヤー',
+  dratini: 'ミニリュウ',
+  dragonite: 'カイリュー',
+  mewtwo: 'ミュウツー',
+  mew: 'ミュウ',
+  chikorita: 'チコリータ',
+  cyndaquil: 'ヒノアラシ',
+  totodile: 'ワニノコ',
+  togepi: 'トゲピー',
+  blissey: 'ハピナス',
+  raikou: 'ライコウ',
+  entei: 'エンテイ',
+  suicune: 'スイクン',
+  larvitar: 'ヨーギラス',
+  tyranitar: 'バンギラス',
+  lugia: 'ルギア',
+  'ho-oh': 'ホウオウ',
+  celebi: 'セレビィ',
+  treecko: 'キモリ',
+  torchic: 'アチャモ',
+  mudkip: 'ミズゴロウ',
+  ralts: 'ラルトス',
+  gardevoir: 'サーナイト',
+  absol: 'アブソル',
+  bagon: 'タツベイ',
+  salamence: 'ボーマンダ',
+  beldum: 'ダンバル',
+  metagross: 'メタグロス',
+  regirock: 'レジロック',
+  regice: 'レジアイス',
+  registeel: 'レジスチル',
+  latias: 'ラティアス',
+  latios: 'ラティオス',
+  kyogre: 'カイオーガ',
+  groudon: 'グラードン',
+  rayquaza: 'レックウザ',
+  deoxys: 'デオキシス',
+  gible: 'フカマル',
+  garchomp: 'ガブリアス',
+  riolu: 'リオル',
+  lucario: 'ルカリオ',
+  dialga: 'ディアルガ',
+  palkia: 'パルキア',
+  heatran: 'ヒードラン',
+  regigigas: 'レジギガス',
+  giratina: 'ギラティナ',
+  cresselia: 'クレセリア',
+  darkrai: 'ダークライ',
+  drilbur: 'モグリュー',
+  excadrill: 'ドリュウズ',
+  axew: 'キバゴ',
+  deino: 'モノズ',
+  larvesta: 'メラルバ',
+  cobalion: 'コバルオン',
+  terrakion: 'テラキオン',
+  virizion: 'ビリジオン',
+  tornadus: 'トルネロス',
+  thundurus: 'ボルトロス',
+  reshiram: 'レシラム',
+  zekrom: 'ゼクロム',
+  landorus: 'ランドロス',
+  kyurem: 'キュレム',
+  genesect: 'ゲノセクト',
+  froakie: 'ケロマツ',
+  greninja: 'ゲッコウガ',
+  xerneas: 'ゼルネアス',
+  yveltal: 'イベルタル',
+  zygarde: 'ジガルデ',
+  diancie: 'ディアンシー',
+  rowlet: 'モクロー',
+  litten: 'ニャビー',
+  popplio: 'アシマリ',
+  primarina: 'アシレーヌ',
+  'tapu koko': 'カプ・コケコ',
+  'tapu lele': 'カプ・テテフ',
+  'tapu bulu': 'カプ・ブルル',
+  'tapu fini': 'カプ・レヒレ',
+  solgaleo: 'ソルガレオ',
+  lunala: 'ルナアーラ',
+  necrozma: 'ネクロズマ',
+  meltan: 'メルタン',
+  melmetal: 'メルメタル',
+  grookey: 'サルノリ',
+  rillaboom: 'ゴリランダー',
+  scorbunny: 'ヒバニー',
+  cinderace: 'エースバーン',
+  sobble: 'メッソン',
+  inteleon: 'インテレオン',
+  skwovet: 'ホシガリス',
+  rookidee: 'ココガラ',
+  wooloo: 'ウールー',
+  toxtricity: 'ストリンダー',
+  falinks: 'タイレーツ',
+  dreepy: 'ドラメシヤ',
+  zacian: 'ザシアン',
+  zamazenta: 'ザマゼンタ',
+  eternatus: 'ムゲンダイナ',
+  kubfu: 'ダクマ',
+  urshifu: 'ウーラオス',
+  regieleki: 'レジエレキ',
+  regidrago: 'レジドラゴ',
+  sprigatito: 'ニャオハ',
+  fuecoco: 'ホゲータ',
+  quaxly: 'クワッス',
+  charcadet: 'カルボウ',
+  tinkatink: 'カヌチャン',
+  giovanni: 'サカキ',
+  sierra: 'シエラ',
+  cliff: 'クリフ',
+  arlo: 'アルロ',
+  'kyurem-black': 'ブラックキュレム',
+  'kyurem-white': 'ホワイトキュレム',
+  'necrozma-dusk-mane': 'たそがれのたてがみ ネクロズマ',
+  'necrozma-dawn-wings': 'あかつきのつばさ ネクロズマ',
+};
+
+const JA_FORM_PREFIX_RULES: Array<{ match: string; ja: string }> = [
+  { match: 'crowned sword ', ja: 'けんのおう ' },
+  { match: 'crowned shield ', ja: 'たてのおう ' },
+  { match: 'gigantamax ', ja: 'キョダイマックス ' },
+  { match: 'dusk mane ', ja: 'たそがれのたてがみ ' },
+  { match: 'dawn wings ', ja: 'あかつきのつばさ ' },
+  { match: 'dynamax ', ja: 'ダイマックス ' },
+  { match: 'galarian ', ja: 'ガラル' },
+  { match: 'hisuian ', ja: 'ヒスイ' },
+  { match: 'paldean ', ja: 'パルデア' },
+  { match: 'armored ', ja: 'アーマード' },
+  { match: 'crowned ', ja: 'おうのすがた ' },
+  { match: 'alolan ', ja: 'アローラ' },
+  { match: 'shadow ', ja: 'シャドウ' },
+  { match: 'primal ', ja: 'ゲンシ' },
+  { match: 'origin ', ja: 'オリジン' },
+  { match: 'black ', ja: 'ブラック' },
+  { match: 'white ', ja: 'ホワイト' },
+  { match: 'ultra ', ja: 'ウルトラ' },
+  { match: 'mega ', ja: 'メガ' },
+  { match: 'apex ', ja: 'アペックス ' },
+];
+
+const JA_PAREN_SUFFIX_RULES: Array<{ needle: string; ja: string }> = [
+  { needle: 'crowned sword', ja: '（けんのおう）' },
+  { needle: 'crowned shield', ja: '（たてのおう）' },
+  { needle: 'dusk mane', ja: '（たそがれのたてがみ）' },
+  { needle: 'dawn wings', ja: '（あかつきのつばさ）' },
+  { needle: 'sun crown', ja: '（太陽の王冠）' },
+  { needle: 'moon crown', ja: '（月の王冠）' },
+  { needle: 'alolan', ja: '（アローラ）' },
+  { needle: 'galarian', ja: '（ガラル）' },
+  { needle: 'hisuian', ja: '（ヒスイ）' },
+  { needle: 'paldean', ja: '（パルデア）' },
+  { needle: 'incarnate', ja: '（けしん）' },
+  { needle: 'therian', ja: '（れいじゅう）' },
+  { needle: 'altered', ja: '（アナザー）' },
+  { needle: 'origin', ja: '（オリジン）' },
+  { needle: 'normal', ja: '（ノーマル）' },
+  { needle: 'armored', ja: '（アーマード）' },
+  { needle: 'black', ja: '（ブラック）' },
+  { needle: 'white', ja: '（ホワイト）' },
+  { needle: 'ultra', ja: '（ウルトラ）' },
+];
+
+let pokemonJaLookupCache: Map<string, string> | null = null;
+
+function getPokemonJaLookup(): Map<string, string> {
+  if (pokemonJaLookupCache) return pokemonJaLookupCache;
+
+  const map = new Map<string, string>();
+  const candidatePaths = [
+    path.resolve(__dirname, '../../data/pokemonLocalizedNames.json'),
+    path.resolve(__dirname, '../../../frontend/src/data/pokemonLocalizedNames.json'),
+    path.resolve(process.cwd(), 'data/pokemonLocalizedNames.json'),
+    path.resolve(process.cwd(), 'frontend/src/data/pokemonLocalizedNames.json'),
+    path.resolve(process.cwd(), '../frontend/src/data/pokemonLocalizedNames.json'),
+  ];
+
+  for (const filePath of candidatePaths) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Record<string, unknown>;
+        for (const [key, value] of Object.entries(parsed)) {
+          if (Array.isArray(value) && typeof value[0] === 'string' && value[0].trim()) {
+            map.set(key.toLowerCase(), value[0].trim());
+          } else if (typeof value === 'string' && value.trim()) {
+            map.set(key.toLowerCase(), value.trim());
+          }
+        }
+        if (map.size > 100) break;
+      }
+    } catch {
+      // Ignore missing/unreadable optional catalog file and fall back cleanly
+    }
+  }
+
+  for (const [key, jaName] of Object.entries(BUILTIN_POKEMON_JA)) {
+    if (!map.has(key)) {
+      map.set(key, jaName);
+    }
+  }
+
+  pokemonJaLookupCache = map;
+  return map;
+}
+
+/**
+ * Localizes a Pokémon name (including Dynamax/Gigantamax/Mega/Shadow/Regional forms)
+ * to official Japanese katakana when `lang === 'ja'`.
+ */
+export function localizePokemonName(rawName: string, lang: SocialLanguage): string {
+  const cleaned = String(rawName || '')
+    .replace(/\s+wearing.*$/i, '')
+    .trim();
+  if (!cleaned || lang !== 'ja') return cleaned;
+
+  const lookup = getPokemonJaLookup();
+  const direct = lookup.get(cleaned.toLowerCase());
+  if (direct) return direct;
+
+  let working = cleaned;
+  let translatedPrefix = '';
+
+  let matchedPrefix = true;
+  while (matchedPrefix) {
+    matchedPrefix = false;
+    const lower = working.toLowerCase();
+    for (const rule of JA_FORM_PREFIX_RULES) {
+      if (lower.startsWith(rule.match)) {
+        translatedPrefix += rule.ja;
+        working = working.slice(rule.match.length).trim();
+        matchedPrefix = true;
+        break;
+      }
+    }
+  }
+
+  let translatedSuffix = '';
+  const parenMatch = working.match(/\s*\([^)]+\)$/);
+  if (parenMatch) {
+    const rawSuffix = parenMatch[0];
+    working = working.slice(0, working.length - rawSuffix.length).trim();
+    const lowerSuffix = rawSuffix.toLowerCase();
+    const rule = JA_PAREN_SUFFIX_RULES.find((r) => lowerSuffix.includes(r.needle));
+    translatedSuffix = rule ? rule.ja : rawSuffix;
+  }
+
+  let megaVariantSuffix = '';
+  const xyMatch = working.match(/\s+([XY])$/);
+  if (xyMatch) {
+    megaVariantSuffix = ` ${xyMatch[1]}`;
+    working = working.slice(0, working.length - xyMatch[0].length).trim();
+  }
+
+  if (!translatedPrefix && working.toLowerCase().endsWith('-shadow')) {
+    translatedPrefix = 'シャドウ';
+    working = working.slice(0, -7).trim();
+  }
+
+  const base = lookup.get(working.toLowerCase());
+  if (base) {
+    return `${translatedPrefix}${base}${megaVariantSuffix}${translatedSuffix}`;
+  }
+
+  // Fallback for unknown species with recognized prefix (e.g. "Dynamax Foo")
+  if (translatedPrefix) {
+    return `${translatedPrefix}${working}${megaVariantSuffix}${translatedSuffix}`;
+  }
+
+  return cleaned;
+}
+
+/**
+ * Localizes sprite badge/tag strings cleanly for JA so no English "Shiny ✨" / "Featured" leaks.
+ */
+export function localizeSpriteTag(tag: string | undefined, lang: SocialLanguage): string {
+  const raw = String(tag || '').trim();
+  if (lang !== 'ja') {
+    return raw || 'Featured ✨';
+  }
+  if (!raw) return 'ピックアップ ✨';
+
+  const lower = raw.toLowerCase();
+  const eggDistMatch = raw.match(/(\d+\s*km)\s*(?:egg)?/i);
+  if (lower.includes('egg') || eggDistMatch) {
+    return eggDistMatch ? `${eggDistMatch[1].replace(/\s+/g, '')}タマゴ ✨` : 'タマゴ ✨';
+  }
+  if (lower.includes('shiny') && lower.includes('debut')) return '色違い初登場 ✨';
+  if (lower.includes('new shiny')) return '色違い初登場 ✨';
+  if (lower.includes('shiny')) return '色違い ✨';
+  if (lower.includes('gigantamax')) return 'キョダイマックス';
+  if (lower.includes('dynamax')) return 'ダイマックス';
+  if (lower.includes('mega raid')) return 'メガレイド';
+  if (lower.includes('shadow raid')) return 'シャドウレイド';
+  if (lower.includes('5★') || lower.includes('5-star')) return '5★レイド';
+  if (lower.includes('raid')) return 'レイド';
+  if (lower.includes('research')) return lower.includes('✨') ? 'リサーチ ✨' : 'リサーチ';
+  if (lower.includes('debut')) return '初登場 ✨';
+  if (lower.includes('costume')) return '衣装 ✨';
+  if (lower.includes('featured')) return lower.includes('✨') ? 'ピックアップ ✨' : 'ピックアップ';
+  if (lower.includes('event')) return 'イベント ✨';
+  if (lower.includes('wild') || lower.includes('spawn')) return '野生出現';
+  return raw;
+}
+
+function localizeEnglishEventTitleFallback(rawTitle: string): string {
+  const trimmed = String(rawTitle || '').trim();
+  if (!trimmed) return '';
+  // Already contains Japanese characters
+  if (/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/.test(trimmed)) {
+    return trimmed;
+  }
+
+  const maxMondayMatch = trimmed.match(/^(.+?)\s+during\s+max\s+monday$/i);
+  if (maxMondayMatch) {
+    const mon = localizePokemonName(maxMondayMatch[1].trim(), 'ja');
+    return `${mon} マックスマンデー`;
+  }
+
+  const spotlightMatch = trimmed.match(/^(.+?)\s+spotlight\s+hour$/i);
+  if (spotlightMatch) {
+    const mon = localizePokemonName(spotlightMatch[1].trim(), 'ja');
+    return `${mon} スポットライトアワー`;
+  }
+
+  const cdMatch = trimmed.match(/^(.+?)\s+community\s+day(?:\s+classic)?$/i);
+  if (cdMatch) {
+    const mon = localizePokemonName(cdMatch[1].trim(), 'ja');
+    const classic = /classic/i.test(trimmed) ? '（復刻）' : '';
+    return `${mon} コミュニティ・デイ${classic}`;
+  }
+
+  const raidHourMatch = trimmed.match(/^(.+?)\s+raid\s+hour$/i);
+  if (raidHourMatch) {
+    const boss = localizePokemonName(raidHourMatch[1].trim(), 'ja');
+    return `${boss} レイドアワー`;
+  }
+
+  const raidDayMatch = trimmed.match(/^(.+?)\s+raid\s+day$/i);
+  if (raidDayMatch) {
+    const boss = localizePokemonName(raidDayMatch[1].trim(), 'ja');
+    return `${boss} レイド・デイ`;
+  }
+
+  const raidBattlesMatch = trimmed.match(/^(.+?)\s+(?:mega\s+)?raid\s+battles?$/i);
+  if (raidBattlesMatch) {
+    const boss = localizePokemonName(raidBattlesMatch[1].trim(), 'ja');
+    return `${boss} レイドバトル`;
+  }
+
+  if (/team\s+go\s+rocket/i.test(trimmed)) {
+    return 'GOロケット団占拠イベント';
+  }
+
+  return trimmed;
 }
 
 function getLocalizedTitle(
@@ -47,13 +648,10 @@ function getLocalizedTitle(
   lang: SocialLanguage
 ): string {
   if (lang === 'ja') {
-    return (
-      event.localizedName?.ja ||
-      details?.localizedName?.ja ||
-      event.localizedName?.en ||
-      event.name ||
-      ''
-    ).trim();
+    const explicitJa = (event.localizedName?.ja || details?.localizedName?.ja || '').trim();
+    if (explicitJa) return explicitJa;
+    const baseEn = (event.localizedName?.en || details?.localizedName?.en || event.name || '').trim();
+    return localizeEnglishEventTitleFallback(baseEn);
   }
   return (
     event.localizedName?.en ||
@@ -68,16 +666,9 @@ function getLocalizedBonuses(
   details: SocialEventDetailsInput | undefined,
   lang: SocialLanguage
 ): string[] {
-  const fromEvent = event.localizedBonuses?.[lang];
-  if (Array.isArray(fromEvent) && fromEvent.length > 0) {
-    return fromEvent.map((b) => String(b).trim()).filter(Boolean).slice(0, 5);
-  }
-  const fromDetails = details?.localizedBonuses?.[lang];
-  if (Array.isArray(fromDetails) && fromDetails.length > 0) {
-    return fromDetails.map((b) => String(b).trim()).filter(Boolean).slice(0, 5);
-  }
+  // Prefer concise curated details.bonuses[i].text[lang] over long raw scraped event.localizedBonuses
   if (Array.isArray(details?.bonuses) && details.bonuses.length > 0) {
-    return details.bonuses
+    const structured = details.bonuses
       .map((b: any) => {
         if (typeof b === 'string') return b;
         if (b?.text && typeof b.text === 'object') return b.text[lang] || b.text.en || '';
@@ -86,6 +677,15 @@ function getLocalizedBonuses(
       .map((s: string) => s.trim())
       .filter(Boolean)
       .slice(0, 5);
+    if (structured.length > 0) return structured;
+  }
+  const fromDetails = details?.localizedBonuses?.[lang];
+  if (Array.isArray(fromDetails) && fromDetails.length > 0) {
+    return fromDetails.map((b) => String(b).trim()).filter(Boolean).slice(0, 5);
+  }
+  const fromEvent = event.localizedBonuses?.[lang];
+  if (Array.isArray(fromEvent) && fromEvent.length > 0) {
+    return fromEvent.map((b) => String(b).trim()).filter(Boolean).slice(0, 5);
   }
   return [];
 }
@@ -100,7 +700,8 @@ function extractDexIdFromUrl(url?: string): number | null {
 
 export function extractFeaturedSprites(
   event: SocialEventInput,
-  details?: SocialEventDetailsInput
+  details?: SocialEventDetailsInput,
+  lang: SocialLanguage = 'en'
 ): SocialSceneSprite[] {
   const sprites: SocialSceneSprite[] = [];
   const seen = new Set<number>();
@@ -109,24 +710,35 @@ export function extractFeaturedSprites(
     const resolvedDex = dexId && dexId > 0 ? dexId : extractDexIdFromUrl(image);
     if (!resolvedDex || seen.has(resolvedDex)) return;
     seen.add(resolvedDex);
+    const baseName = (name || `Pokémon #${resolvedDex}`).replace(/\s+wearing.*$/i, '').trim();
     sprites.push({
-      name: (name || `Pokémon #${resolvedDex}`).replace(/\s+wearing.*$/i, '').trim(),
+      name: localizePokemonName(baseName, lang),
       dexId: resolvedDex,
-      tag: tag || 'Featured ✨',
+      tag: localizeSpriteTag(tag || 'Featured ✨', lang),
     });
   };
 
   const previewList = event.extraData?.summaryPreview?.featuredPokemon;
   if (Array.isArray(previewList)) {
     for (const p of previewList) {
-      pushSprite(p.name, p.image, p.dexId || p.meta?.dexId, p.badge || (p.isShinyAvailable ? 'Shiny ✨' : 'Featured'));
+      pushSprite(
+        p.name,
+        p.image,
+        p.dexId || p.meta?.dexId,
+        p.badge || (p.isShinyAvailable ? 'Shiny ✨' : 'Featured')
+      );
     }
   }
 
   for (const list of [details?.debuts, details?.raids, details?.spawns]) {
     if (!Array.isArray(list)) continue;
     for (const p of list) {
-      pushSprite(p.name, p.image, p.meta?.dexId || p.dexId, p.isShinyAvailable || p.canBeShiny ? 'Shiny ✨' : 'Featured');
+      pushSprite(
+        p.name,
+        p.image,
+        p.meta?.dexId || p.dexId,
+        p.isShinyAvailable || p.canBeShiny ? 'Shiny ✨' : 'Featured'
+      );
     }
   }
 
@@ -144,17 +756,136 @@ export function extractFeaturedSprites(
       const items = Array.isArray(r?.rewardItems) ? r.rewardItems : [];
       for (const item of items) {
         if (item?.kind === 'pokemon') {
-          pushSprite(item.name, item.image, item.meta?.dexId, item.isShinyAvailable ? 'Research ✨' : 'Research');
+          pushSprite(
+            item.name,
+            item.image,
+            item.meta?.dexId,
+            item.isShinyAvailable ? 'Research ✨' : 'Research'
+          );
         }
       }
     }
   }
 
   if (sprites.length === 0) {
-    sprites.push({ name: 'Pikachu', dexId: 25, tag: 'Event ✨' });
+    sprites.push({
+      name: localizePokemonName('Pikachu', lang),
+      dexId: 25,
+      tag: localizeSpriteTag('Event ✨', lang),
+    });
   }
 
   return sprites.slice(0, 8);
+}
+
+/**
+ * Canonical infographic archetype classifier mirrored from frontend `EventInfographicRouter.tsx`
+ * so video voiceover and `slideIndex` stay 1-to-1 synced with the actual rendered poster.
+ */
+export function resolveSocialInfographicArchetype(
+  event: SocialEventInput,
+  details?: SocialEventDetailsInput
+): SocialInfographicArchetype {
+  const type = (event.eventType || '').toLowerCase().trim();
+  const rawName = typeof event.name === 'string' ? event.name : '';
+  const name = rawName.toLowerCase();
+  const id = (event.eventID || '').toLowerCase();
+
+  if (type === 'pokemon-spotlight-hour' || type === 'spotlight-hour' || name.includes('spotlight')) {
+    return 'spotlight';
+  }
+
+  if (type === 'community-day' || name.includes('community day')) {
+    const startMs = event.start ? Date.parse(event.start) : NaN;
+    const endMs = event.end ? Date.parse(event.end) : NaN;
+    const isMultiDay =
+      !Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs - startMs >= 20 * 60 * 60 * 1000;
+    const isMultiFeature =
+      isMultiDay ||
+      /\bdecember\b/.test(name) ||
+      id.includes('december') ||
+      (details?.daySchedules?.length || 0) >= 2 ||
+      (event.extraData?.daySchedules?.length || 0) >= 2 ||
+      (event.extraData?.summaryPreview?.daySummaries?.length || 0) >= 2 ||
+      (details?.spawns?.length || 0) >= 4 ||
+      (details?.featuredAttacks?.length || 0) >= 4 ||
+      details?.summaryArchetype === 'festival' ||
+      event.extraData?.summaryPreview?.summaryArchetype === 'festival';
+    return isMultiFeature ? 'special-event' : 'community-day';
+  }
+
+  if (
+    type === 'go-fest' ||
+    type === 'pokemon-go-tour' ||
+    type === 'wild-area' ||
+    type === 'go-wild-area' ||
+    type === 'safari-zone' ||
+    type === 'city-safari' ||
+    type === 'hatch-day' ||
+    type === 'research-day' ||
+    type === 'limited-research' ||
+    type === 'catch-mastery' ||
+    type === 'showcase' ||
+    type === 'pokestop-showcase'
+  ) {
+    return 'special-event';
+  }
+
+  if (
+    type.includes('rocket') ||
+    type === 'team-go-rocket' ||
+    name.includes('rocket') ||
+    name.includes('taken over')
+  ) {
+    return 'rocket';
+  }
+
+  if (
+    type === 'max-mondays' ||
+    type === 'max-monday' ||
+    type === 'max-battles' ||
+    type.startsWith('max-') ||
+    type.includes('dynamax') ||
+    type.includes('gigantamax') ||
+    name.includes('max monday') ||
+    name.includes('max battle') ||
+    name.includes('dynamax') ||
+    name.includes('gigantamax')
+  ) {
+    return 'max';
+  }
+
+  if (
+    type === 'raid-battles' ||
+    type === 'raid-hour' ||
+    type === 'raid-day' ||
+    type === 'raid-weekend' ||
+    type === 'shadow-raid' ||
+    type === 'mega-raid' ||
+    type.includes('raid') ||
+    name.includes('raid hour') ||
+    name.includes('raid day') ||
+    name.includes('raid battles') ||
+    name.includes('raid rotation') ||
+    name.includes('mega raid') ||
+    name.includes('shadow raid')
+  ) {
+    return 'raid';
+  }
+
+  if (
+    type === 'season' ||
+    type === 'go-pass' ||
+    type === 'ticket-event' ||
+    name.includes('go pass') ||
+    name.includes('battle pass') ||
+    name.startsWith('season:') ||
+    /^season\s+(?:of\s+|\d+)/i.test(name)
+  ) {
+    return 'season-gopass';
+  }
+
+  return 'special-event';
 }
 
 /**
@@ -237,6 +968,34 @@ export function buildSocialTargetUrl(
   return `${SITE_ORIGIN}${basePath}?utm_source=${encodeURIComponent(utmSource)}&utm_medium=social&utm_campaign=${encodeURIComponent(eventID)}`;
 }
 
+interface FloatingLocalParts {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+}
+
+/**
+ * Parses floating local-time ISO strings (e.g. `2026-12-29T10:00:00.000` with NO `Z`
+ * or `±HH:MM` offset). Pokémon GO events run in local wall-clock time, so these must
+ * NEVER be timezone-shifted into UTC/JST (which caused off-by-one-day JA mismatches).
+ */
+function parseFloatingLocalIso(iso: string | null | undefined): FloatingLocalParts | null {
+  if (!iso || typeof iso !== 'string') return null;
+  const trimmed = iso.trim();
+  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)) return null;
+  const m = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?)?$/);
+  if (!m) return null;
+  const year = parseInt(m[1], 10);
+  const month = parseInt(m[2], 10);
+  const day = parseInt(m[3], 10);
+  const hour = m[4] ? parseInt(m[4], 10) : 0;
+  const minute = m[5] ? parseInt(m[5], 10) : 0;
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return { year, month, day, hour, minute };
+}
+
 export function formatEventDateRange(
   startIso: string | null | undefined,
   endIso: string | null | undefined,
@@ -244,11 +1003,42 @@ export function formatEventDateRange(
   options?: { calendarDateOnly?: boolean }
 ): string {
   if (!startIso) return lang === 'ja' ? 'まもなく開催' : 'Coming Soon';
+
+  const floatingStart = parseFloatingLocalIso(startIso);
+  const floatingEnd = parseFloatingLocalIso(endIso);
+  const locale = lang === 'ja' ? 'ja-JP' : 'en-US';
+
+  if (floatingStart) {
+    const utcFmt = new Intl.DateTimeFormat(locale, {
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    });
+    const startStr = utcFmt.format(
+      new Date(Date.UTC(floatingStart.year, floatingStart.month - 1, floatingStart.day))
+    );
+    if (floatingEnd) {
+      const endStr = utcFmt.format(
+        new Date(Date.UTC(floatingEnd.year, floatingEnd.month - 1, floatingEnd.day))
+      );
+      if (startStr === endStr) return startStr;
+      return lang === 'ja' ? `${startStr}〜${endStr}` : `${startStr} – ${endStr}`;
+    }
+    if (endIso) {
+      const end = new Date(endIso);
+      if (!Number.isNaN(end.getTime())) {
+        const endStr = utcFmt.format(end);
+        if (startStr === endStr) return startStr;
+        return lang === 'ja' ? `${startStr}〜${endStr}` : `${startStr} – ${endStr}`;
+      }
+    }
+    return startStr;
+  }
+
   const start = new Date(startIso);
   if (Number.isNaN(start.getTime())) return lang === 'ja' ? 'まもなく開催' : 'Coming Soon';
 
   const calendarDateOnly = Boolean(options?.calendarDateOnly);
-  const locale = lang === 'ja' ? 'ja-JP' : 'en-US';
   const timeZone = calendarDateOnly ? 'UTC' : lang === 'ja' ? 'Asia/Tokyo' : 'UTC';
   const suffix = lang === 'ja' && !calendarDateOnly ? ' (JST)' : '';
   const fmt = new Intl.DateTimeFormat(locale, {
@@ -269,6 +1059,57 @@ export function formatEventDateRange(
   return `${fmt.format(start)}${suffix}`;
 }
 
+function formatShortTimeWindow(
+  startIso: string | null | undefined,
+  endIso: string | null | undefined,
+  lang: SocialLanguage
+): string {
+  if (!startIso || !endIso) return '';
+  const floatingStart = parseFloatingLocalIso(startIso);
+  const floatingEnd = parseFloatingLocalIso(endIso);
+
+  if (floatingStart && floatingEnd) {
+    const startUtc = Date.UTC(
+      floatingStart.year,
+      floatingStart.month - 1,
+      floatingStart.day,
+      floatingStart.hour,
+      floatingStart.minute
+    );
+    const endUtc = Date.UTC(
+      floatingEnd.year,
+      floatingEnd.month - 1,
+      floatingEnd.day,
+      floatingEnd.hour,
+      floatingEnd.minute
+    );
+    const diffHours = (endUtc - startUtc) / (60 * 60 * 1000);
+    if (diffHours <= 0 || diffHours > 12) return '';
+    const fmt = new Intl.DateTimeFormat(lang === 'ja' ? 'ja-JP' : 'en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: lang !== 'ja',
+      timeZone: 'UTC',
+    });
+    return `${fmt.format(new Date(startUtc))}–${fmt.format(new Date(endUtc))}`;
+  }
+
+  const start = new Date(startIso);
+  const end = new Date(endIso);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
+  const diffHours = (end.getTime() - start.getTime()) / (60 * 60 * 1000);
+  if (diffHours <= 0 || diffHours > 12) return '';
+
+  const timeZone = lang === 'ja' ? 'Asia/Tokyo' : 'UTC';
+  const fmt = new Intl.DateTimeFormat(lang === 'ja' ? 'ja-JP' : 'en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: lang !== 'ja',
+    timeZone,
+  });
+  return `${fmt.format(start)}–${fmt.format(end)}`;
+}
+
 function formatSummaryMonthLabel(referenceDate: string, lang: SocialLanguage): string {
   const match = referenceDate.match(/^(\d{4})-(\d{2})/);
   if (!match) return lang === 'ja' ? '今月' : 'This Month';
@@ -286,6 +1127,144 @@ function formatSummaryMonthLabel(referenceDate: string, lang: SocialLanguage): s
   }).format(d);
 }
 
+// ── Poster-Specific Helpers (Mirrored from Max / Spotlight / CD / Event Posters) ──
+
+function getMaxBattleMpCost(eventName: string, isGigantamax: boolean): string {
+  const lower = eventName.toLowerCase();
+  if (lower.includes('eternatus') || lower.includes('eternamax')) return '800 MP';
+  if (isGigantamax || lower.includes('6-star') || lower.includes('gigantamax')) return '800 MP';
+  if (lower.includes('5-star') || lower.includes('legendary')) return '800 MP';
+  if (lower.includes('3-star')) return '400 MP';
+  if (lower.includes('1-star')) return '250 MP';
+  return '400 MP';
+}
+
+function getMaxBattleXpReward(eventName: string, isGigantamax: boolean): string {
+  const lower = eventName.toLowerCase();
+  if (lower.includes('eternatus') || lower.includes('eternamax')) return '50,000 XP';
+  if (isGigantamax || lower.includes('6-star') || lower.includes('gigantamax')) return '25,000 XP';
+  if (lower.includes('5-star') || lower.includes('legendary')) return '15,000 XP';
+  if (lower.includes('4-star')) return '10,000 XP';
+  if (lower.includes('3-star')) return '7,500 XP';
+  if (lower.includes('2-star')) return '6,000 XP';
+  if (lower.includes('1-star')) return '5,000 XP';
+  return '7,500 XP';
+}
+
+function extractPrimaryFeaturedName(
+  event: SocialEventInput,
+  details: SocialEventDetailsInput | undefined,
+  sprites: SocialSceneSprite[],
+  lang: SocialLanguage,
+  fallbackEn: string,
+  fallbackJa: string
+): string {
+  const firstBoss = event.extraData?.raidbattles?.bosses?.[0];
+  if (firstBoss) {
+    const raw = typeof firstBoss === 'string' ? firstBoss : firstBoss.name;
+    if (raw) return localizePokemonName(raw, lang);
+  }
+  const spotlightName = event.extraData?.spotlight?.name;
+  if (spotlightName) return localizePokemonName(spotlightName, lang);
+
+  const previewMon = event.extraData?.summaryPreview?.featuredPokemon?.[0]?.name;
+  if (previewMon) return localizePokemonName(previewMon, lang);
+
+  const firstDetailMon =
+    details?.debuts?.[0]?.name || details?.raids?.[0]?.name || details?.spawns?.[0]?.name;
+  if (firstDetailMon) return localizePokemonName(firstDetailMon, lang);
+
+  if (sprites[0]?.name && !(sprites[0].dexId === 25 && !/pikachu/i.test(event.name || ''))) {
+    return sprites[0].name;
+  }
+
+  const stripped = (event.name || '')
+    .replace(/during\s+max\s+monday/gi, '')
+    .replace(/max\s*monday/gi, '')
+    .replace(/spotlight\s*hour/gi, '')
+    .replace(/community\s*day(?:\s*classic)?/gi, '')
+    .replace(/raid\s*(?:hour|day|battles?|weekend)/gi, '')
+    .replace(/team\s*go\s*rocket\s*(?:takeover|taken\s*over)?/gi, '')
+    .trim();
+  if (stripped) return localizePokemonName(stripped, lang);
+  return lang === 'ja' ? fallbackJa : fallbackEn;
+}
+
+function formatNameList(names: string[], lang: SocialLanguage, maxCount = 3): string {
+  const unique = names.map((n) => n.trim()).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).slice(0, maxCount);
+  if (unique.length === 0) return '';
+  if (lang === 'ja') return unique.join('・');
+  if (unique.length === 1) return unique[0];
+  if (unique.length === 2) return `${unique[0]} and ${unique[1]}`;
+  return `${unique.slice(0, -1).join(', ')}, and ${unique[unique.length - 1]}`;
+}
+
+function resolveEventInfographicParts(
+  event: SocialEventInput,
+  details?: SocialEventDetailsInput
+): Array<'overview' | 'spawns' | 'raids' | 'research'> {
+  const bonuses = getLocalizedBonuses(event, details, 'en');
+  const hasOverview =
+    bonuses.length > 0 ||
+    Boolean(event.extraData?.summaryPreview) ||
+    Boolean(event.extraData?.goPass);
+  const hasSpawns =
+    (details?.spawns?.length || 0) > 0 || (details?.debuts?.length || 0) > 0;
+  const hasRaids = (details?.raids?.length || 0) > 0;
+  const hasResearch =
+    (details?.eggs?.length || 0) > 0 ||
+    (details?.research?.length || 0) > 0 ||
+    (details?.featuredAttacks?.length || 0) > 0;
+
+  const parts: Array<'overview' | 'spawns' | 'raids' | 'research'> = [
+    ...(hasOverview ? (['overview'] as const) : []),
+    ...(hasSpawns ? (['spawns'] as const) : []),
+    ...(hasRaids ? (['raids'] as const) : []),
+    ...(hasResearch ? (['research'] as const) : []),
+  ];
+  return parts.length > 0 ? parts : ['overview'];
+}
+
+function describeSpotlightBonus(rawBonus: string, lang: SocialLanguage): { bonusText: string; tipText: string } {
+  const lower = (rawBonus || '').toLowerCase();
+  if (lower.includes('stardust')) {
+    return lang === 'ja'
+      ? { bonusText: '捕獲時のほしのすな2倍', tipText: 'ほしのかけらを使って一気にすなを稼ぎましょう' }
+      : { bonusText: '2× Catch Stardust', tipText: 'Pop a Star Piece before 6 PM to stack Stardust fast' };
+  }
+  if (lower.includes('xp') && lower.includes('evolve')) {
+    return lang === 'ja'
+      ? { bonusText: '進化時のXP 2倍', tipText: 'しあわせタマゴと進化タグを事前に準備しておきましょう' }
+      : { bonusText: '2× Evolve XP', tipText: 'Tag evolutions ahead of time and pop a Lucky Egg' };
+  }
+  if (lower.includes('xp')) {
+    return lang === 'ja'
+      ? { bonusText: '捕獲時のXP 2倍', tipText: 'しあわせタマゴを使ってエクセレントスローを狙いましょう' }
+      : { bonusText: '2× Catch XP', tipText: 'Run a Lucky Egg and aim for Great or Excellent throws' };
+  }
+  if (lower.includes('candy') && lower.includes('transfer')) {
+    return lang === 'ja'
+      ? { bonusText: '博士に送るアメ2倍', tipText: '不要な伝説やレアポケモンをこの1時間でまとめて整理しましょう' }
+      : { bonusText: '2× Transfer Candy', tipText: 'Tag spare Legendaries now and mass-transfer during the hour' };
+  }
+  if (lower.includes('candy')) {
+    return lang === 'ja'
+      ? { bonusText: '捕獲時のアメ2倍', tipText: 'パイルのみとメガシンカボーナスでアメとアメXLを集めましょう' }
+      : { bonusText: '2× Catch Candy', tipText: 'Use Pinap Berries and a matching Mega Evolution for extra Candy' };
+  }
+  return lang === 'ja'
+    ? {
+        bonusText: rawBonus ? truncateAtBoundary(rawBonus, 28, 'ja') : '1時間限定ボーナス',
+        tipText: 'おこうとモンスターボールを事前に準備して1時間フル活用しましょう',
+      }
+    : {
+        bonusText: rawBonus ? truncateAtBoundary(rawBonus, 40, 'en') : '2× Catch Bonus',
+        tipText: 'Stock Ultra Balls and activate Incense to maximize the hour',
+      };
+}
+
+// ── Periodic Weekly & Monthly Summary Video Scenes ──────────────────────────
+
 function buildPeriodicSummaryVideoScenes(
   event: SocialEventInput,
   details: SocialEventDetailsInput | undefined,
@@ -297,12 +1276,39 @@ function buildPeriodicSummaryVideoScenes(
   const dateRange = formatEventDateRange(event.start, event.end, lang, { calendarDateOnly: true });
   const referenceDate = summaryMeta?.referenceDate || (event.start ? event.start.slice(0, 10) : '');
   const monthLabel = formatSummaryMonthLabel(referenceDate, lang);
-  const headlines =
+
+  const rawHeadlines = (
     getLocalizedBonuses(event, details, lang).length > 0
       ? getLocalizedBonuses(event, details, lang)
-      : summaryMeta?.headlineEvents || [];
+      : summaryMeta?.headlineEvents || []
+  ).map((h) => (lang === 'ja' ? localizeEnglishEventTitleFallback(h) : h));
+  const headlines = rawHeadlines.map((h) => String(h).trim()).filter(Boolean);
   const eventCount = summaryMeta?.eventCount ?? headlines.length;
-  const sprites = extractFeaturedSprites(event, details);
+  const sprites = extractFeaturedSprites(event, details, lang);
+
+  // Align slideIndex with MonthSummaryInfographic pagination:
+  // Weekly: <=5 rows = 1 slide, 6..10 rows = 2 chronological slides, >10 rows = 3-4 chronological slides
+  // Monthly: category slides (communityDays -> specialEvents -> raids -> spotlights/max)
+  const slideIndices: [number, number, number, number] = isMonthly
+    ? [0, 1, 2, 3]
+    : eventCount <= 5
+      ? [0, 0, 0, 0]
+      : eventCount <= 10
+        ? [0, 0, 1, 1]
+        : [0, 1, 2, 3];
+
+  // For 2-slide weekly summaries (6..10 events), mirror MonthSummaryInfographic's balanced split
+  // so Scene 0 & 1 (slideIndex 0) narrate Slide 1/2 rows and Scene 2 (slideIndex 1) narrates Slide 2/2 rows!
+  const isTwoSlideWeekly = !isMonthly && eventCount > 5 && eventCount <= 10 && headlines.length >= 4;
+  const weeklySplitIdx = isTwoSlideWeekly
+    ? Math.ceil(Math.min(eventCount, headlines.length) / 2)
+    : 2;
+  const rawH1 = headlines[0] || '';
+  const rawH2 = headlines[1] || '';
+  const rawH3 = isTwoSlideWeekly ? headlines[weeklySplitIdx] || headlines[2] || '' : headlines[2] || '';
+  const rawH4 = isTwoSlideWeekly
+    ? headlines[weeklySplitIdx + 1] || headlines[3] || ''
+    : headlines[3] || '';
 
   const s1Sprites = sprites.slice(0, 2);
   const s2Sprites = sprites.slice(1, 4).length > 0 ? sprites.slice(1, 4) : sprites.slice(0, 2);
@@ -310,27 +1316,37 @@ function buildPeriodicSummaryVideoScenes(
   const s4Sprites = sprites.slice(0, 2);
 
   if (lang === 'ja') {
-    const h1 = headlines[0] || '注目イベント＆限定ボーナスが登場';
-    const h2 = headlines[1] || 'レイドボス＆色違いピックアップ';
-    const h3 = headlines[2] || 'スポットライトアワー＆マックスマンデー';
-    const h4 = headlines[3] || '限定リサーチや報酬もお見逃しなく';
-    const periodLabel = isMonthly ? monthLabel : dateRange.replace(' (JST)', '');
+    const h1Display = truncateAtBoundary(rawH1 || '注目イベント＆限定ボーナス', 26, 'ja');
+    const h2Display = truncateAtBoundary(rawH2 || 'レイドボス＆色違いピックアップ', 26, 'ja');
+    const h3Display = truncateAtBoundary(rawH3 || 'スポットライトアワー＆マックスマンデー', 26, 'ja');
+    const h4Display = rawH4 ? truncateAtBoundary(rawH4, 24, 'ja') : '';
+
+    const h1Spoken = formatSpokenClause(rawH1 || '注目イベント＆限定ボーナス', 34, 'ja', { stripJaQuotes: true });
+    const h2Spoken = formatSpokenClause(rawH2 || 'レイドボス＆色違いピックアップ', 34, 'ja', { stripJaQuotes: true });
+    const h3Spoken = formatSpokenClause(rawH3 || 'スポットライトアワー＆マックスマンデー', 34, 'ja', { stripJaQuotes: true });
+    const h4Spoken = rawH4 ? formatSpokenClause(rawH4, 30, 'ja', { stripJaQuotes: true }) : '';
+
+    const periodLabel = dateRange.replace(' (JST)', '');
     const countLabel = eventCount > 0 ? `${eventCount}件` : '注目多数';
 
     return [
       {
         id: 'scene1',
+        slideIndex: slideIndices[0],
         badge: isMonthly ? `${monthLabel} 月間まとめ` : `今週のまとめ • ${periodLabel}`,
         headline: isMonthly ? `${monthLabel}のポケモンGO` : '今週のポケモンGO予定',
-        subline: `注目イベント全${countLabel}を30秒で総まとめ`,
-        voiceover: isMonthly
-          ? `${monthLabel}のポケモンGO月間スケジュールをお届けします！今月は「${h1.slice(0, 28)}」をはじめ、全${countLabel}の注目イベントが登場します！`
-          : `${periodLabel}のポケモンGO週間スケジュールをまとめました！今週は「${h1.slice(0, 28)}」など、全${countLabel}の注目イベントが開催されます！`,
+        subline: truncateAtBoundary(`注目イベント全${countLabel}をポスターで総まとめ`, 32, 'ja'),
+        voiceover: sanitizeVoiceover(
+          isMonthly
+            ? `${monthLabel}のポケモンGO月間まとめ！今月は「${h1Spoken}」をはじめ、全${countLabel}の注目イベントが登場します。`
+            : `${periodLabel}のポケモンGO週間まとめ！今週は「${h1Spoken}」など、全${countLabel}のイベントが開催されます。`,
+          'ja'
+        ),
         caption: isMonthly ? `${monthLabel} ポケモンGO月間まとめ` : `今週のポケモンGO（${periodLabel}）`,
         accent: '#facc15',
         sprites: s1Sprites,
         stats: [
-          { label: isMonthly ? '対象月' : '対象期間', value: periodLabel.slice(0, 14) },
+          { label: isMonthly ? '対象月' : '対象期間', value: truncateAtBoundary(isMonthly ? monthLabel : periodLabel, 14, 'ja') },
           { label: '注目イベント', value: countLabel },
         ],
         aiPrompt:
@@ -338,27 +1354,37 @@ function buildPeriodicSummaryVideoScenes(
       },
       {
         id: 'scene2',
+        slideIndex: slideIndices[1],
         badge: isMonthly ? '今月の目玉イベント' : '今週の目玉イベント',
         headline: '最優先でチェックしたい回',
-        subline: h1.slice(0, 34),
-        voiceover: `まず絶対に逃せない注目イベントはこちら。「${h1.slice(0, 42)}」、そして「${h2.slice(0, 42)}」です！`,
-        caption: `${h1.slice(0, 22)} / ${h2.slice(0, 20)}`,
+        subline: truncateAtBoundary(h1Display, 32, 'ja'),
+        voiceover: sanitizeVoiceover(
+          `まず最優先で押さえたいのは「${h1Spoken}」と「${h2Spoken}」です！`,
+          'ja'
+        ),
+        caption: truncateAtBoundary(`${h1Display} ／ ${h2Display}`, 42, 'ja'),
         accent: '#38bdf8',
         sprites: s2Sprites,
         stats: [
-          { label: '注目 #1', value: h1.slice(0, 12) },
-          { label: '注目 #2', value: h2.slice(0, 12) },
+          { label: '注目 #1', value: truncateAtBoundary(h1Display, 12, 'ja') },
+          { label: '注目 #2', value: truncateAtBoundary(h2Display, 12, 'ja') },
         ],
         aiPrompt:
           'Vertical 9:16 magical cosmic stardust nebula glowing in cyan, electric blue and purple, sparkling energy crystals swirling dynamically in deep space atmosphere, dramatic depth of field, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
       },
       {
         id: 'scene3',
-        badge: 'レイド・スポットライト・限定企画',
+        slideIndex: slideIndices[2],
+        badge: isTwoSlideWeekly ? '後半の注目スケジュール' : 'レイド・スポットライト・マックス',
         headline: 'その他の注目スケジュール',
-        subline: h3.slice(0, 34),
-        voiceover: `さらに「${h3.slice(0, 42)}」や「${h4.slice(0, 42)}」も開催予定。色違いや限定ボーナスをしっかり狙いましょう！`,
-        caption: h3.slice(0, 44),
+        subline: truncateAtBoundary(h3Display, 32, 'ja'),
+        voiceover: sanitizeVoiceover(
+          h4Spoken
+            ? `さらに「${h3Spoken}」や「${h4Spoken}」も予定。色違いや限定ボーナスをお見逃しなく！`
+            : `さらに「${h3Spoken}」も開催予定。色違いやレイド対策をしっかり準備しましょう！`,
+          'ja'
+        ),
+        caption: truncateAtBoundary(h4Display ? `${h3Display} ／ ${h4Display}` : h3Display, 42, 'ja'),
         accent: '#a855f7',
         sprites: s3Sprites,
         stats: [
@@ -370,12 +1396,14 @@ function buildPeriodicSummaryVideoScenes(
       },
       {
         id: 'scene4',
+        slideIndex: slideIndices[3],
         badge: '無料イベント攻略サイト',
         headline: 'POGOEVENTS.APP',
         subline: isMonthly
           ? '月間カレンダー・検索文字列・個体値100%表'
           : '週間カレンダー・検索文字列・個体値100%表',
-        voiceover: '全イベントのカウントダウン、検索文字列のワンタップコピー、個体値100パーセントCP表はポゴイベンツ・ドット・アップで今すぐチェック！',
+        voiceover:
+          '全イベントのカウントダウン、検索文字列コピー、個体値100パーセントCP表はポゴイベンツ・ドット・アップで！',
         caption: '詳しいスケジュール＆攻略 → pogoevents.app/ja',
         accent: '#22c55e',
         sprites: s4Sprites,
@@ -389,32 +1417,46 @@ function buildPeriodicSummaryVideoScenes(
     ];
   }
 
-  const h1 = headlines[0] || 'Featured Events & Active Bonuses';
-  const h2 = headlines[1] || '5-Star & Mega Raid Rotation';
-  const h3 = headlines[2] || 'Spotlight Hour & Max Battles';
-  const h4 = headlines[3] || 'Special Research & Shiny Hunts';
+  // English weekly/monthly summary (~50-62 spoken words total, ~18-24s, punchy & synced to poster)
+  const h1Display = truncateAtBoundary(rawH1 || 'Featured Events & Active Bonuses', 42, 'en');
+  const h2Display = truncateAtBoundary(rawH2 || '5-Star & Mega Raid Rotation', 42, 'en');
+  const h3Display = truncateAtBoundary(rawH3 || 'Spotlight Hour & Max Battles', 42, 'en');
+  const h4Display = rawH4 ? truncateAtBoundary(rawH4, 38, 'en') : '';
+
+  const h1Spoken = formatSpokenClause(rawH1 || 'Featured Events and Active Bonuses', 52, 'en');
+  const h2Spoken = formatSpokenClause(rawH2 || '5-Star and Mega Raid Rotation', 52, 'en');
+  const h3Spoken = formatSpokenClause(rawH3 || 'Spotlight Hour and Max Battles', 52, 'en');
+  const h4Spoken = rawH4 ? formatSpokenClause(rawH4, 48, 'en') : '';
+
   const countLabel = eventCount > 0 ? `${eventCount} Events` : 'Full Lineup';
+  const countSpoken = eventCount > 0 ? `${eventCount} events` : 'a packed lineup';
 
   return [
     {
       id: 'scene1',
+      slideIndex: slideIndices[0],
       badge: isMonthly
         ? `${monthLabel.toUpperCase()} • POKÉMON GO`
-        : `WEEKLY RECAP • ${dateRange.toUpperCase()}`,
-      headline: isMonthly
-        ? `${monthLabel.toUpperCase()} SCHEDULE`.slice(0, 42)
-        : 'THIS WEEK IN POKÉMON GO',
-      subline: isMonthly
-        ? `${countLabel} & Raid Highlights`
-        : `${countLabel} • ${dateRange}`,
-      voiceover: isMonthly
-        ? `Welcome to your ${monthLabel} Pokémon GO monthly schedule! We have ${eventCount || 'multiple'} events lined up, headlined by ${h1.slice(0, 50)} and ${h2.slice(0, 50)}.`
-        : `Here is your Pokémon GO weekly roundup for ${dateRange}! ${eventCount || 'Several'} events are coming up, headlined by ${h1.slice(0, 50)} and ${h2.slice(0, 50)}.`,
-      caption: isMonthly ? `${monthLabel} Pokémon GO Calendar` : `This Week in Pokémon GO • ${dateRange}`,
+        : `WEEKLY SUMMARY • ${dateRange.toUpperCase()}`,
+      headline: truncateAtBoundary(
+        isMonthly ? `${monthLabel.toUpperCase()} SCHEDULE` : 'THIS WEEK IN POKÉMON GO',
+        42,
+        'en'
+      ),
+      subline: isMonthly ? `${countLabel} & Raid Highlights` : `${countLabel} • ${dateRange}`,
+      voiceover: sanitizeVoiceover(
+        isMonthly
+          ? `${monthLabel} Pokémon GO: ${countSpoken} led by ${h1Spoken} and ${h2Spoken}!`
+          : `Pokémon GO ${dateRange}: ${countSpoken} led by ${h1Spoken} and ${h2Spoken}!`,
+        'en'
+      ),
+      caption: isMonthly
+        ? `${monthLabel} Pokémon GO Calendar`
+        : `This Week in Pokémon GO • ${dateRange}`,
       accent: '#facc15',
       sprites: s1Sprites,
       stats: [
-        { label: isMonthly ? 'MONTH' : 'WEEK', value: (isMonthly ? monthLabel : dateRange).slice(0, 16) },
+        { label: isMonthly ? 'MONTH' : 'WEEK', value: truncateAtBoundary(isMonthly ? monthLabel : dateRange, 16, 'en') },
         { label: 'LINEUP', value: countLabel },
       ],
       aiPrompt:
@@ -422,11 +1464,15 @@ function buildPeriodicSummaryVideoScenes(
     },
     {
       id: 'scene2',
-      badge: isMonthly ? 'BIGGEST MONTHLY HIGHLIGHTS' : 'TOP EVENTS THIS WEEK',
-      headline: 'HEADLINE EVENTS',
-      subline: h1.slice(0, 56),
-      voiceover: `First up, don’t miss ${h1.slice(0, 65)} along with ${h2.slice(0, 65)}. Plan your passes and stardust bonuses early!`,
-      caption: `${h1.slice(0, 32)} • ${h2.slice(0, 30)}`,
+      slideIndex: slideIndices[1],
+      badge: isMonthly ? 'HEADLINE EVENTS' : 'TOP EVENTS THIS WEEK',
+      headline: 'PRIORITY HIGHLIGHTS',
+      subline: truncateAtBoundary(h1Display, 52, 'en'),
+      voiceover: sanitizeVoiceover(
+        `Don't miss ${h2Spoken}—plan your passes and shinies early!`,
+        'en'
+      ),
+      caption: truncateAtBoundary(`${h1Display} • ${h2Display}`, 64, 'en'),
       accent: '#38bdf8',
       sprites: s2Sprites,
       stats: [
@@ -438,11 +1484,17 @@ function buildPeriodicSummaryVideoScenes(
     },
     {
       id: 'scene3',
-      badge: 'RAIDS, SPOTLIGHTS & MAX BATTLES',
-      headline: 'MARK YOUR CALENDAR',
-      subline: h3.slice(0, 56),
-      voiceover: `Also coming up: ${h3.slice(0, 65)} and ${h4.slice(0, 65)}. Save this recap so you never miss a raid hour or bonus window!`,
-      caption: h3.slice(0, 68),
+      slideIndex: slideIndices[2],
+      badge: isTwoSlideWeekly ? 'LATER THIS WEEK' : 'RAIDS, SPOTLIGHTS & MAX',
+      headline: 'MORE ON THE SCHEDULE',
+      subline: truncateAtBoundary(h3Display, 52, 'en'),
+      voiceover: sanitizeVoiceover(
+        h4Spoken
+          ? `${isTwoSlideWeekly ? 'Later this week' : 'Also on the poster'}: ${h3Spoken} and ${h4Spoken}. Save this recap!`
+          : `${isTwoSlideWeekly ? 'Later this week' : 'Also on the poster'}: ${h3Spoken}. Save this recap for every bonus!`,
+        'en'
+      ),
+      caption: truncateAtBoundary(h4Display ? `${h3Display} • ${h4Display}` : h3Display, 64, 'en'),
       accent: '#a855f7',
       sprites: s3Sprites,
       stats: [
@@ -454,12 +1506,13 @@ function buildPeriodicSummaryVideoScenes(
     },
     {
       id: 'scene4',
+      slideIndex: slideIndices[3],
       badge: 'FREE LIVE TRACKER',
       headline: 'POGOEVENTS.APP',
       subline: isMonthly
-        ? 'Full Monthly Calendar • Search Strings • 100% IVs'
-        : 'Full Weekly Calendar • Search Strings • 100% IVs',
-      voiceover: 'Track every countdown, copy ready-made search strings, and check 100% IV tables anytime at Pogo Events dot app!',
+        ? 'Monthly Calendar • Search Strings • 100% IVs'
+        : 'Weekly Calendar • Search Strings • 100% IVs',
+      voiceover: 'Countdowns, search strings, and 100% IVs anytime at Pogo Events dot app!',
       caption: 'Full Event Calendar & Guides → pogoevents.app',
       accent: '#22c55e',
       sprites: s4Sprites,
@@ -469,6 +1522,748 @@ function buildPeriodicSummaryVideoScenes(
       ],
       aiPrompt:
         'Vertical 9:16 sleek futuristic esports stadium arena glowing with neon purple, cyan and emerald laser beams, dynamic perspective grid floor fading into starry sky, high-energy gaming outro aesthetic, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+  ];
+}
+
+// ── Specialized Single-Slide & Multi-Slide Event Video Scenes ───────────────
+
+function buildMaxVideoScenes(
+  event: SocialEventInput,
+  details: SocialEventDetailsInput | undefined,
+  lang: SocialLanguage,
+  sprites: SocialSceneSprite[]
+): SocialVideoSceneSpec[] {
+  const dateRange = formatEventDateRange(event.start, event.end, lang);
+  const timeWindow = formatShortTimeWindow(event.start, event.end, lang);
+  const eventNameLower = (event.name || '').toLowerCase();
+  const isGigantamax =
+    eventNameLower.includes('gigantamax') || (event.eventType || '').toLowerCase().includes('gigantamax');
+  const isMaxMonday =
+    event.eventType === 'max-monday' ||
+    event.eventType === 'max-mondays' ||
+    eventNameLower.includes('monday');
+  const isHighTier =
+    isGigantamax ||
+    eventNameLower.includes('5-star') ||
+    eventNameLower.includes('6-star') ||
+    eventNameLower.includes('legendary') ||
+    eventNameLower.includes('eternatus');
+
+  const rawBossName = extractPrimaryFeaturedName(event, details, sprites, lang, 'Max Boss', 'マックスボス');
+  const bossName = (() => {
+    const lowerBoss = rawBossName.toLowerCase();
+    if (isGigantamax) {
+      if (lang === 'ja') {
+        return rawBossName.includes('キョダイマックス') ? rawBossName : `キョダイマックス ${rawBossName}`;
+      }
+      return lowerBoss.includes('gigantamax') ? rawBossName : `Gigantamax ${rawBossName}`;
+    }
+    if (lang === 'ja') {
+      return rawBossName.includes('ダイマックス') || rawBossName.includes('マックスボス')
+        ? rawBossName
+        : `ダイマックス ${rawBossName}`;
+    }
+    return lowerBoss.includes('dynamax') || lowerBoss.includes('max boss')
+      ? rawBossName
+      : `Dynamax ${rawBossName}`;
+  })();
+  const mpCost = getMaxBattleMpCost(event.name || '', isGigantamax);
+  const xpReward = getMaxBattleXpReward(event.name || '', isGigantamax);
+
+  const firstBoss = event.extraData?.raidbattles?.bosses?.[0];
+  const previewMon = event.extraData?.summaryPreview?.featuredPokemon?.[0];
+  const canBeShiny =
+    typeof firstBoss?.canBeShiny === 'boolean'
+      ? firstBoss.canBeShiny
+      : typeof previewMon?.canBeShiny === 'boolean'
+        ? previewMon.canBeShiny
+        : typeof previewMon?.isShinyAvailable === 'boolean'
+          ? previewMon.isShinyAvailable
+          : true;
+
+  if (lang === 'ja') {
+    const modeLabel = isGigantamax
+      ? 'キョダイマックスバトル'
+      : isMaxMonday
+        ? 'マックスマンデー'
+        : 'ダイマックスバトル';
+    const cleanDate = dateRange.replace(' (JST)', '');
+    const dateWithTime = timeWindow ? `${cleanDate} ${timeWindow}` : cleanDate;
+    const shinyVoice = canBeShiny
+      ? isHighTier
+        ? `${bossName}の色違い確率は約1/20と高確率！`
+        : `${bossName}の色違いも狙えます！`
+      : `${bossName}がパワースポットに集結！`;
+
+    return [
+      {
+        id: 'scene1',
+        slideIndex: 0,
+        badge: `${modeLabel} • ${cleanDate}`,
+        headline: truncateAtBoundary(bossName, 22, 'ja'),
+        subline: truncateAtBoundary(`${dateWithTime} 開催`, 30, 'ja'),
+        voiceover: `ポケモンGOの${modeLabel}に「${bossName}」が${dateWithTime}に登場します！`,
+        caption: truncateAtBoundary(`${modeLabel}：${bossName}（${dateWithTime}）`, 42, 'ja'),
+        accent: '#f43f5e',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '開催日時', value: truncateAtBoundary(cleanDate, 14, 'ja') },
+          { label: '消費MP', value: mpCost },
+        ],
+        aiPrompt:
+          'Vertical 9:16 neon crimson and magenta energy arena with glowing pink power spot beams rising into dark violet night sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene2',
+        slideIndex: 0,
+        badge: 'マックス粒子＆報酬データ',
+        headline: `${mpCost} ／ ${xpReward}`,
+        subline: canBeShiny ? '色違いあり ✨ パワースポット報酬' : 'パワースポット消費MP＆報酬XP',
+        voiceover: `${shinyVoice}消費マックス粒子は${mpCost}、勝利報酬は${xpReward}です。`,
+        caption: truncateAtBoundary(`消費${mpCost}・報酬${xpReward}${canBeShiny ? '・色違いあり ✨' : ''}`, 42, 'ja'),
+        accent: '#a855f7',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '消費MP', value: mpCost },
+          { label: '報酬XP', value: xpReward },
+        ],
+        aiPrompt:
+          'Vertical 9:16 glowing cosmic purple energy vortex with crystalline particles, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene3',
+        slideIndex: 0,
+        badge: '対策＆個体値100%',
+        headline: 'POGOEVENTS.APP',
+        subline: 'マックスバトル対策・個体値100%CP表・検索文字列',
+        voiceover:
+          '1日上限の800MPを事前に貯めて挑みましょう！対策ポケモンと個体値100%表はポゴイベンツ・ドット・アップで！',
+        caption: '対策＆個体値100%表 → pogoevents.app/ja',
+        accent: '#22c55e',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '日本語対応', value: 'pogoevents.app' },
+          { label: '無料ツール', value: '対策＆CP表' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+    ];
+  }
+
+  const modeLabel = isGigantamax
+    ? 'GIGANTAMAX BATTLE'
+    : isMaxMonday
+      ? 'MAX MONDAY'
+      : 'DYNAMAX MAX BATTLE';
+  const modeSpoken = isGigantamax
+    ? 'Gigantamax Battle'
+    : isMaxMonday
+      ? 'Max Monday'
+      : 'Max Battle';
+  const dateWithTime = timeWindow ? `${dateRange}, ${timeWindow}` : dateRange;
+  const shinyLine = canBeShiny
+    ? isHighTier
+      ? `Shiny ${bossName} is boosted to roughly 1 in 20 odds!`
+      : `Shiny ${bossName} is live on encounter!`
+    : `${bossName} takes over local Power Spots!`;
+
+  return [
+    {
+      id: 'scene1',
+      slideIndex: 0,
+      badge: `${modeLabel} • ${dateRange.toUpperCase()}`,
+      headline: truncateAtBoundary(bossName.toUpperCase(), 38, 'en'),
+      subline: truncateAtBoundary(dateWithTime, 48, 'en'),
+      voiceover: `${modeSpoken} features ${bossName} on ${dateWithTime}! Here are the exact stats from the poster.`,
+      caption: truncateAtBoundary(`${modeSpoken}: ${bossName} • ${dateWithTime}`, 64, 'en'),
+      accent: '#f43f5e',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'DATE', value: truncateAtBoundary(dateRange, 16, 'en') },
+        { label: 'MP COST', value: mpCost },
+      ],
+      aiPrompt:
+        'Vertical 9:16 neon crimson and magenta energy arena with glowing pink power spot beams rising into dark violet night sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene2',
+      slideIndex: 0,
+      badge: 'POWER SPOT STATS',
+      headline: `${mpCost} • ${xpReward}`,
+      subline: canBeShiny ? 'Shiny Available ✨ • Power Spot Rewards' : 'Power Spot MP Cost & XP Reward',
+      voiceover: `${shinyLine} Each Power Spot costs ${mpCost} and rewards ${xpReward}.`,
+      caption: truncateAtBoundary(`${mpCost} • ${xpReward}${canBeShiny ? ' • Shiny Live ✨' : ''}`, 64, 'en'),
+      accent: '#a855f7',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'MP COST', value: mpCost },
+        { label: 'XP REWARD', value: xpReward },
+      ],
+      aiPrompt:
+        'Vertical 9:16 glowing cosmic purple energy vortex with crystalline particles, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene3',
+      slideIndex: 0,
+      badge: 'COUNTERS & 100% IVS',
+      headline: 'POGOEVENTS.APP',
+      subline: 'Max Counters • 100% IV Tables • Search Strings',
+      voiceover:
+        'Bank your 800 daily Max Particles early and check best Max counters plus 100% IVs at Pogo Events dot app!',
+      caption: 'Max Counters & 100% IVs → pogoevents.app',
+      accent: '#22c55e',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'LANGUAGES', value: 'EN • JA • CS • RU' },
+        { label: 'LINK IN BIO', value: 'pogoevents.app' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+  ];
+}
+
+function buildSpotlightVideoScenes(
+  event: SocialEventInput,
+  details: SocialEventDetailsInput | undefined,
+  lang: SocialLanguage,
+  sprites: SocialSceneSprite[]
+): SocialVideoSceneSpec[] {
+  const dateRange = formatEventDateRange(event.start, event.end, lang);
+  const timeWindow = formatShortTimeWindow(event.start, event.end, lang);
+  const pokeName = extractPrimaryFeaturedName(
+    event,
+    details,
+    sprites,
+    lang,
+    'Spotlight Pokémon',
+    'スポットライトポケモン'
+  );
+  const canBeShiny = event.extraData?.spotlight?.canBeShiny ?? true;
+  const rawBonus =
+    event.extraData?.spotlight?.bonus ||
+    getLocalizedBonuses(event, details, lang)[0] ||
+    getLocalizedBonuses(event, details, 'en')[0] ||
+    '';
+  const { bonusText, tipText } = describeSpotlightBonus(rawBonus, lang);
+
+  if (lang === 'ja') {
+    const cleanDate = dateRange.replace(' (JST)', '');
+    const dateWithTime = timeWindow ? `${cleanDate} ${timeWindow}` : cleanDate;
+    return [
+      {
+        id: 'scene1',
+        slideIndex: 0,
+        badge: `スポットライトアワー • ${cleanDate}`,
+        headline: truncateAtBoundary(pokeName, 22, 'ja'),
+        subline: truncateAtBoundary(`${dateWithTime} 開催`, 30, 'ja'),
+        voiceover: `ポケモンGOのスポットライトアワーに「${pokeName}」が${dateWithTime}に大量発生します！`,
+        caption: truncateAtBoundary(`${pokeName} スポットライトアワー（${dateWithTime}）`, 42, 'ja'),
+        accent: '#f59e0b',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '開催日時', value: truncateAtBoundary(cleanDate, 14, 'ja') },
+          { label: 'ボーナス', value: truncateAtBoundary(bonusText, 12, 'ja') },
+        ],
+        aiPrompt:
+          'Vertical 9:16 golden spotlight beams shining through a dark indigo stadium atmosphere, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene2',
+        slideIndex: 0,
+        badge: '開催1時間限定ボーナス',
+        headline: truncateAtBoundary(bonusText, 22, 'ja'),
+        subline: canBeShiny ? '色違い確率：約1/500 ✨' : '色違い：未実装',
+        voiceover: `注目ボーナスは「${bonusText}」！${canBeShiny ? `${pokeName}の色違いも狙えます。` : 'アメ集めや厳選の大チャンスです。'}`,
+        caption: truncateAtBoundary(`${bonusText}${canBeShiny ? '・色違いあり ✨' : ''}`, 42, 'ja'),
+        accent: '#38bdf8',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '限定ボーナス', value: truncateAtBoundary(bonusText, 12, 'ja') },
+          { label: '色違い', value: canBeShiny ? '約1/500 ✨' : '未実装' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 sparkling stardust and electric cyan particles in dark cosmos, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene3',
+        slideIndex: 0,
+        badge: '1時間フル活用のコツ',
+        headline: 'POGOEVENTS.APP',
+        subline: '検索文字列・個体値100%CP表・カウントダウン',
+        voiceover: `${tipText}。検索文字列と個体値100%表はポゴイベンツ・ドット・アップで！`,
+        caption: '検索文字列＆個体値100%表 → pogoevents.app/ja',
+        accent: '#22c55e',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '日本語対応', value: 'pogoevents.app' },
+          { label: 'プロフから', value: '検索フィルター' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+    ];
+  }
+
+  const dateWithTime = timeWindow ? `${dateRange}, ${timeWindow}` : dateRange;
+  return [
+    {
+      id: 'scene1',
+      slideIndex: 0,
+      badge: `SPOTLIGHT HOUR • ${dateRange.toUpperCase()}`,
+      headline: truncateAtBoundary(pokeName.toUpperCase(), 38, 'en'),
+      subline: truncateAtBoundary(dateWithTime, 48, 'en'),
+      voiceover: `${pokeName} Spotlight Hour hits on ${dateWithTime}! Here is what is on the poster.`,
+      caption: truncateAtBoundary(`${pokeName} Spotlight Hour • ${dateWithTime}`, 64, 'en'),
+      accent: '#f59e0b',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'DATE', value: truncateAtBoundary(dateRange, 16, 'en') },
+        { label: 'BONUS', value: truncateAtBoundary(bonusText, 16, 'en') },
+      ],
+      aiPrompt:
+        'Vertical 9:16 golden spotlight beams shining through a dark indigo stadium atmosphere, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene2',
+      slideIndex: 0,
+      badge: 'ACTIVE HOUR BONUS',
+      headline: truncateAtBoundary(bonusText.toUpperCase(), 38, 'en'),
+      subline: canBeShiny ? 'Shiny Rate ~1 in 500 ✨' : 'Spotlight Hour Bonus Active',
+      voiceover: `Active for the full hour: ${bonusText}. ${canBeShiny ? `Shiny ${pokeName} is also available at standard odds.` : `Great window to grind Candy and IVs.`}`,
+      caption: truncateAtBoundary(`${bonusText}${canBeShiny ? ' • Shiny Live ✨' : ''}`, 64, 'en'),
+      accent: '#38bdf8',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'BONUS', value: truncateAtBoundary(bonusText, 16, 'en') },
+        { label: 'SHINY', value: canBeShiny ? '~1 in 500 ✨' : 'N/A' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 sparkling stardust and electric cyan particles in dark cosmos, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene3',
+      slideIndex: 0,
+      badge: 'QUICK PREP TIP',
+      headline: 'POGOEVENTS.APP',
+      subline: 'Copy-Paste Search Strings • 100% IVs • Countdown',
+      voiceover: `${tipText}. Grab instant search strings and hundo CP tables at Pogo Events dot app!`,
+      caption: 'Search Strings & 100% IVs → pogoevents.app',
+      accent: '#22c55e',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'LANGUAGES', value: 'EN • JA • CS • RU' },
+        { label: 'LINK IN BIO', value: 'pogoevents.app' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+  ];
+}
+
+function buildCommunityDayVideoScenes(
+  event: SocialEventInput,
+  details: SocialEventDetailsInput | undefined,
+  lang: SocialLanguage,
+  sprites: SocialSceneSprite[]
+): SocialVideoSceneSpec[] {
+  const dateRange = formatEventDateRange(event.start, event.end, lang);
+  const timeWindow = formatShortTimeWindow(event.start, event.end, lang);
+  const pokeName = extractPrimaryFeaturedName(
+    event,
+    details,
+    sprites,
+    lang,
+    'Community Day',
+    'コミュニティ・デイ'
+  );
+  const bonuses = getLocalizedBonuses(event, details, lang);
+  const firstAttack = details?.featuredAttacks?.[0];
+  const moveName = firstAttack?.move ? String(firstAttack.move).trim() : '';
+  const movePokemon = firstAttack?.pokemon ? localizePokemonName(String(firstAttack.pokemon), lang) : '';
+
+  if (lang === 'ja') {
+    const cleanDate = dateRange.replace(' (JST)', '');
+    const dateWithTime = timeWindow ? `${cleanDate} ${timeWindow}` : cleanDate;
+    const topBonus = truncateAtBoundary(bonuses[0] || '捕獲ほしのすな3倍・アメ2倍・ルアー3時間', 32, 'ja');
+    const moveSentence = moveName
+      ? `進化で特別なわざ「${moveName}」${movePokemon ? `（${movePokemon}）` : ''}を習得できます！`
+      : '進化で限定の特別なわざを習得できます！';
+
+    return [
+      {
+        id: 'scene1',
+        slideIndex: 0,
+        badge: `コミュニティ・デイ • ${cleanDate}`,
+        headline: truncateAtBoundary(pokeName, 22, 'ja'),
+        subline: truncateAtBoundary(`${dateWithTime} 開催`, 30, 'ja'),
+        voiceover: `ポケモンGOの「${pokeName}」コミュニティ・デイが${dateWithTime}に開催されます！`,
+        caption: truncateAtBoundary(`${pokeName} コミュニティ・デイ（${dateWithTime}）`, 42, 'ja'),
+        accent: '#10b981',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '開催日時', value: truncateAtBoundary(cleanDate, 14, 'ja') },
+          { label: '色違い確率', value: '約1/25 ✨' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 emerald and golden festive celebration particles in midnight sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene2',
+        slideIndex: 0,
+        badge: '色違い＆特別なわざ',
+        headline: moveName ? truncateAtBoundary(moveName, 22, 'ja') : '色違い確率 約1/25 ✨',
+        subline: '終了後5時間まで進化で習得可能',
+        voiceover: `色違い確率は約1/25に大幅アップ！${moveSentence}`,
+        caption: truncateAtBoundary(moveName ? `色違い約1/25・特別なわざ「${moveName}」` : '色違い約1/25・進化で特別なわざ ✨', 42, 'ja'),
+        accent: '#38bdf8',
+        sprites: sprites.slice(0, 3),
+        stats: [
+          { label: '色違い確率', value: '約1/25 ✨' },
+          { label: '進化ボーナス', value: '特別なわざ' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 cosmic cyan and emerald glow with sparkling light bursts, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene3',
+        slideIndex: 0,
+        badge: 'イベントボーナス＆攻略',
+        headline: 'POGOEVENTS.APP',
+        subline: topBonus,
+        voiceover: `${topBonus}も同時開催！PvP個体値と検索文字列はポゴイベンツ・ドット・アップでチェック！`,
+        caption: '検索文字列＆個体値100%表 → pogoevents.app/ja',
+        accent: '#22c55e',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '日本語対応', value: 'pogoevents.app' },
+          { label: '無料ツール', value: 'PvP＆100%表' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+    ];
+  }
+
+  const dateWithTime = timeWindow ? `${dateRange}, ${timeWindow}` : dateRange;
+  const topBonus = truncateAtBoundary(bonuses[0] || '3× Catch Stardust, 2× Candy & 3h Lures', 50, 'en');
+  const moveLine = moveName
+    ? `Evolve${movePokemon ? ` into ${movePokemon}` : ''} for exclusive move ${moveName}!`
+    : 'Evolve during the event or up to 5 hours after for the exclusive Featured Attack!';
+
+  return [
+    {
+      id: 'scene1',
+      slideIndex: 0,
+      badge: `COMMUNITY DAY • ${dateRange.toUpperCase()}`,
+      headline: truncateAtBoundary(pokeName.toUpperCase(), 38, 'en'),
+      subline: truncateAtBoundary(dateWithTime, 48, 'en'),
+      voiceover: `${pokeName} Community Day arrives on ${dateWithTime}! Here is everything on the poster.`,
+      caption: truncateAtBoundary(`${pokeName} Community Day • ${dateWithTime}`, 64, 'en'),
+      accent: '#10b981',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'DATE', value: truncateAtBoundary(dateRange, 16, 'en') },
+        { label: 'SHINY RATE', value: '~1 in 25 ✨' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 emerald and golden festive celebration particles in midnight sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene2',
+      slideIndex: 0,
+      badge: 'SHINY ODDS & FEATURED MOVE',
+      headline: moveName ? truncateAtBoundary(moveName.toUpperCase(), 38, 'en') : 'BOOSTED 1-IN-25 SHINY ✨',
+      subline: 'Evolve during event + 5 hours after',
+      voiceover: `Shiny odds are boosted to roughly 1 in 25! ${moveLine}`,
+      caption: truncateAtBoundary(moveName ? `~1/25 Shiny • Exclusive Move: ${moveName}` : '~1/25 Shiny Rate • Exclusive Evolution Move ✨', 64, 'en'),
+      accent: '#38bdf8',
+      sprites: sprites.slice(0, 3),
+      stats: [
+        { label: 'SHINY ODDS', value: '~1 in 25 ✨' },
+        { label: 'EXCLUSIVE', value: 'Featured Move' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 cosmic cyan and emerald glow with sparkling light bursts, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene3',
+      slideIndex: 0,
+      badge: 'EVENT BONUSES & PREP',
+      headline: 'POGOEVENTS.APP',
+      subline: topBonus,
+      voiceover: `Farm ${topBonus}, and grab instant PvP IV search strings at Pogo Events dot app!`,
+      caption: 'Search Strings & 100% IVs → pogoevents.app',
+      accent: '#22c55e',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'LANGUAGES', value: 'EN • JA • CS • RU' },
+        { label: 'LINK IN BIO', value: 'pogoevents.app' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+  ];
+}
+
+function buildRocketVideoScenes(
+  event: SocialEventInput,
+  details: SocialEventDetailsInput | undefined,
+  lang: SocialLanguage,
+  sprites: SocialSceneSprite[]
+): SocialVideoSceneSpec[] {
+  const dateRange = formatEventDateRange(event.start, event.end, lang);
+  const bossName = extractPrimaryFeaturedName(
+    event,
+    details,
+    sprites,
+    lang,
+    'Shadow Boss',
+    'シャドウボス'
+  );
+
+  if (lang === 'ja') {
+    const cleanDate = dateRange.replace(' (JST)', '');
+    return [
+      {
+        id: 'scene1',
+        slideIndex: 0,
+        badge: `GOロケット団占拠 • ${cleanDate}`,
+        headline: truncateAtBoundary(bossName, 22, 'ja'),
+        subline: 'シャドウボス＆占拠イベント開催',
+        voiceover: `ポケモンGOでGOロケット団占拠が${cleanDate}に開催！注目シャドウは「${bossName}」です！`,
+        caption: truncateAtBoundary(`GOロケット団占拠：${bossName}（${cleanDate}）`, 42, 'ja'),
+        accent: '#ef4444',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '開催期間', value: truncateAtBoundary(cleanDate, 14, 'ja') },
+          { label: '注目シャドウ', value: truncateAtBoundary(bossName, 12, 'ja') },
+        ],
+        aiPrompt:
+          'Vertical 9:16 dark crimson and shadow violet cyber neon storm sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene2',
+        slideIndex: 0,
+        badge: 'イベント重要ボーナス',
+        headline: '「やつあたり」消去可能！',
+        subline: 'わざマシンスペシャルでシャドウ技変更',
+        voiceover:
+          '一番重要なボーナスはこちら！イベント期間中、わざマシンスペシャルでシャドウポケモンの「やつあたり」を消去できます！',
+        caption: 'わざマシンスペシャルで「やつあたり」を消去！',
+        accent: '#a855f7',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '最優先', value: 'やつあたり消去' },
+          { label: 'アイテム', value: 'わざマシンSP' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 glowing purple shadow energy crystals and neon lightning, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene3',
+        slideIndex: 0,
+        badge: 'リーダー対策＆検索文字列',
+        headline: 'POGOEVENTS.APP',
+        subline: 'サカキ・リーダー対策＆やつあたり検索文字列',
+        voiceover:
+          'シャドウ検索文字列とサカキ・リーダー対策は、ポゴイベンツ・ドット・アップで今すぐチェック！',
+        caption: 'ロケット団対策＆検索文字列 → pogoevents.app/ja',
+        accent: '#22c55e',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '日本語対応', value: 'pogoevents.app' },
+          { label: '無料ツール', value: 'リーダー対策' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+    ];
+  }
+
+  return [
+    {
+      id: 'scene1',
+      slideIndex: 0,
+      badge: `ROCKET TAKEOVER • ${dateRange.toUpperCase()}`,
+      headline: truncateAtBoundary(bossName.toUpperCase(), 38, 'en'),
+      subline: 'Team GO Rocket Takeover Highlights',
+      voiceover: `Team GO Rocket Takeover runs ${dateRange}, headlined by ${bossName}!`,
+      caption: truncateAtBoundary(`Team GO Rocket Takeover • ${bossName}`, 64, 'en'),
+      accent: '#ef4444',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'DATES', value: truncateAtBoundary(dateRange, 16, 'en') },
+        { label: 'FEATURED', value: truncateAtBoundary(bossName, 16, 'en') },
+      ],
+      aiPrompt:
+        'Vertical 9:16 dark crimson and shadow violet cyber neon storm sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene2',
+      slideIndex: 0,
+      badge: 'KEY EVENT BONUS',
+      headline: 'FORGET FRUSTRATION!',
+      subline: 'Use Charged TMs on Shadow Pokémon',
+      voiceover:
+        'Top priority on this poster: use Charged TMs right now to remove Frustration from your best Shadow Pokémon!',
+      caption: 'Remove Frustration with Charged TMs!',
+      accent: '#a855f7',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'PRIORITY #1', value: 'TM Frustration' },
+        { label: 'SEARCH', value: '@frustration' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 glowing purple shadow energy crystals and neon lightning, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene3',
+      slideIndex: 0,
+      badge: 'LEADER COUNTERS & RANKS',
+      headline: 'POGOEVENTS.APP',
+      subline: 'Giovanni & Leader Counters • Shadow Rankings',
+      voiceover:
+        'Check Giovanni and Leader lineups plus top Shadow rankings anytime at Pogo Events dot app!',
+      caption: 'Rocket Counters & Shadow Ranks → pogoevents.app',
+      accent: '#22c55e',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'LANGUAGES', value: 'EN • JA • CS • RU' },
+        { label: 'LINK IN BIO', value: 'pogoevents.app' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+  ];
+}
+
+function buildRaidVideoScenes(
+  event: SocialEventInput,
+  details: SocialEventDetailsInput | undefined,
+  lang: SocialLanguage,
+  sprites: SocialSceneSprite[]
+): SocialVideoSceneSpec[] {
+  const dateRange = formatEventDateRange(event.start, event.end, lang);
+  const bossName = extractPrimaryFeaturedName(event, details, sprites, lang, 'Raid Boss', 'レイドボス');
+  const lower = `${event.eventType || ''} ${event.name || ''}`.toLowerCase();
+  const isRaidDay = lower.includes('raid day') || lower.includes('raid-day');
+  const isMega = lower.includes('mega');
+  const shinyOddsEn = isRaidDay ? '1 in 10' : isMega ? '1 in 64' : '1 in 20';
+  const shinyOddsJa = isRaidDay ? '約1/10' : isMega ? '約1/64' : '約1/20';
+
+  if (lang === 'ja') {
+    const cleanDate = dateRange.replace(' (JST)', '');
+    return [
+      {
+        id: 'scene1',
+        slideIndex: 0,
+        badge: `レイドローテーション • ${cleanDate}`,
+        headline: truncateAtBoundary(bossName, 22, 'ja'),
+        subline: `色違い確率 ${shinyOddsJa} ✨ 個体値100%CPをチェック`,
+        voiceover: `ポケモンGOのレイドに「${bossName}」が${cleanDate}に登場！色違い確率は${shinyOddsJa}です。`,
+        caption: truncateAtBoundary(`${bossName} レイド登場（${cleanDate}・色違い${shinyOddsJa}）`, 42, 'ja'),
+        accent: '#ef4444',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '開催期間', value: truncateAtBoundary(cleanDate, 14, 'ja') },
+          { label: '色違い確率', value: `${shinyOddsJa} ✨` },
+        ],
+        aiPrompt:
+          'Vertical 9:16 blazing crimson and electric indigo battle arena sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene2',
+        slideIndex: 1,
+        badge: 'レイドアワー＆天候ブースト',
+        headline: '水曜18時レイドアワー注目',
+        subline: '通常PL20＆天候ブーストPL25の100%CPを確認',
+        voiceover:
+          '2枚目はレイドアワーと天候ブースト情報！捕獲前にPL20とブーストPL25の個体値100%CPを確認しておきましょう。',
+        caption: 'レイドアワー・PL20/25 個体値100%CPをチェック',
+        accent: '#38bdf8',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: 'レイドアワー', value: '水曜 18:00〜' },
+          { label: '高個体値', value: 'PL20 / PL25' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 electric cyan lightning and storm clouds over stadium, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene3',
+        slideIndex: 2,
+        badge: '最強レイド対策＆攻略',
+        headline: 'POGOEVENTS.APP',
+        subline: '最強対策ランキング・推奨討伐人数・検索文字列',
+        voiceover: `3枚目の最強対策パーティで${bossName}を攻略！全対策と100%CP表はポゴイベンツ・ドット・アップで！`,
+        caption: '最強対策＆個体値100%表 → pogoevents.app/ja',
+        accent: '#22c55e',
+        sprites: sprites.slice(0, 2),
+        stats: [
+          { label: '対策パーティ', value: '最強DPS順' },
+          { label: '日本語対応', value: 'pogoevents.app' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+    ];
+  }
+
+  return [
+    {
+      id: 'scene1',
+      slideIndex: 0,
+      badge: `RAID ROTATION • ${dateRange.toUpperCase()}`,
+      headline: truncateAtBoundary(bossName.toUpperCase(), 38, 'en'),
+      subline: `Shiny Odds ~${shinyOddsEn} ✨ • Catch CP & Weaknesses`,
+      voiceover: `${bossName} enters Pokémon GO Raids from ${dateRange} with roughly ${shinyOddsEn} shiny odds!`,
+      caption: truncateAtBoundary(`${bossName} Raids • ${dateRange} (~${shinyOddsEn} Shiny)`, 64, 'en'),
+      accent: '#ef4444',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'DATES', value: truncateAtBoundary(dateRange, 16, 'en') },
+        { label: 'SHINY ODDS', value: `~${shinyOddsEn} ✨` },
+      ],
+      aiPrompt:
+        'Vertical 9:16 blazing crimson and electric indigo battle arena sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene2',
+      slideIndex: 1,
+      badge: 'RAID HOUR & WEATHER BOOST',
+      headline: 'CHECK YOUR HUNDO CP',
+      subline: 'Wednesday 6–7 PM Raid Hour • Lvl 20 & Lvl 25 CP',
+      voiceover:
+        'Slide two highlights Raid Hour and weather boosts—memorize both Level 20 and boosted Level 25 hundo C P before catching!',
+      caption: 'Raid Hour • Check Level 20 & Weather-Boosted Hundo CP',
+      accent: '#38bdf8',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'RAID HOUR', value: 'Wed 6–7 PM' },
+        { label: 'HUNDO CP', value: 'Lvl 20 / 25' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 electric cyan lightning and storm clouds over stadium, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene3',
+      slideIndex: 2,
+      badge: 'TOP RAID COUNTERS',
+      headline: 'POGOEVENTS.APP',
+      subline: 'Best Counters • Recommended Party • 100% IV Tables',
+      voiceover: `Slide three lists the top ${bossName} counters! Check full DPS rankings and party size at Pogo Events dot app!`,
+      caption: 'Full Raid Counters & 100% IVs → pogoevents.app',
+      accent: '#22c55e',
+      sprites: sprites.slice(0, 2),
+      stats: [
+        { label: 'COUNTERS', value: 'Live DPS Rank' },
+        { label: 'LINK IN BIO', value: 'pogoevents.app' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
     },
   ];
 }
@@ -483,10 +2278,65 @@ export function buildDefaultVideoScenes(
   if (wave === 'weekly_summary' || wave === 'monthly_summary') {
     return buildPeriodicSummaryVideoScenes(event, details, lang, wave, summaryMeta);
   }
+
+  const sprites = extractFeaturedSprites(event, details, lang);
+  const archetype = resolveSocialInfographicArchetype(event, details);
+
+  if (archetype === 'max') {
+    return buildMaxVideoScenes(event, details, lang, sprites);
+  }
+  if (archetype === 'spotlight') {
+    return buildSpotlightVideoScenes(event, details, lang, sprites);
+  }
+  if (archetype === 'community-day') {
+    return buildCommunityDayVideoScenes(event, details, lang, sprites);
+  }
+  if (archetype === 'rocket') {
+    return buildRocketVideoScenes(event, details, lang, sprites);
+  }
+  if (archetype === 'raid') {
+    return buildRaidVideoScenes(event, details, lang, sprites);
+  }
+
+  // Multi-slide EventInfographic ('special-event' & 'season-gopass')
   const title = getLocalizedTitle(event, details, lang);
   const dateRange = formatEventDateRange(event.start, event.end, lang);
   const bonuses = getLocalizedBonuses(event, details, lang);
-  const sprites = extractFeaturedSprites(event, details);
+  const parts = resolveEventInfographicParts(event, details);
+
+  const overviewIdx = Math.max(0, parts.indexOf('overview'));
+  const spawnsIdx = parts.includes('spawns') ? parts.indexOf('spawns') : overviewIdx;
+  const raidsIdx = parts.indexOf('raids');
+  const researchIdx = parts.indexOf('research');
+  const midSecondaryIdx =
+    raidsIdx >= 0 ? raidsIdx : researchIdx >= 0 ? researchIdx : spawnsIdx;
+  const finalIdx =
+    researchIdx >= 0 && researchIdx !== midSecondaryIdx
+      ? researchIdx
+      : parts.length > 1
+        ? parts.length - 1
+        : overviewIdx;
+
+  const debutNames = (details?.debuts || [])
+    .map((p: any) => localizePokemonName(p?.name || '', lang))
+    .filter(Boolean);
+  const spawnNames = (details?.spawns || [])
+    .map((p: any) => localizePokemonName(p?.name || '', lang))
+    .filter(Boolean);
+  const raidNames = (details?.raids || [])
+    .map((p: any) => localizePokemonName(p?.name || '', lang))
+    .filter(Boolean);
+  const eggNames = (details?.eggs || [])
+    .flatMap((g: any) => (Array.isArray(g?.contents) ? g.contents : []))
+    .map((p: any) => localizePokemonName(p?.name || '', lang))
+    .filter(Boolean);
+
+  const headlineMonNames = formatNameList(
+    [...debutNames, ...spawnNames, ...sprites.map((s) => s.name)],
+    lang,
+    3
+  );
+  const raidOrEggNames = formatNameList([...raidNames, ...eggNames], lang, 2);
 
   const s1Sprites = sprites.slice(0, 2);
   const s2Sprites = sprites.slice(1, 4).length > 0 ? sprites.slice(1, 4) : sprites.slice(0, 2);
@@ -494,22 +2344,60 @@ export function buildDefaultVideoScenes(
   const s4Sprites = sprites.slice(0, 2);
 
   if (lang === 'ja') {
-    const bonus1 = bonuses[0] || 'イベント限定ボーナス＆ピックアップポケモンが登場！';
-    const bonus2 = bonuses[1] || '出現ポケモン・レイド対策・色違い確率をチェックしよう。';
-    const bonus3 = bonuses[2] || '限定リサーチや報酬もお見逃しなく！';
+    const cleanDate = dateRange.replace(' (JST)', '');
+    const titleSpoken = formatSpokenClause(title, 28, 'ja', { stripJaQuotes: true });
+    const bonus1Display = truncateAtBoundary(
+      bonuses[0] || 'イベント限定ボーナス＆ピックアップポケモンが登場',
+      38,
+      'ja'
+    );
+    const bonus2Display = bonuses[1] ? truncateAtBoundary(bonuses[1], 36, 'ja') : '';
+    const bonus1Spoken = formatSpokenClause(
+      bonuses[0] || 'イベント限定ボーナスとピックアップポケモンが登場',
+      65,
+      'ja',
+      { stripJaQuotes: true }
+    );
+    const bonus2Spoken = bonuses[1]
+      ? formatSpokenClause(bonuses[1], 65, 'ja', { stripJaQuotes: true })
+      : '';
+
+    const spawnsVoice = sanitizeVoiceover(
+      debutNames.length > 0
+        ? `注目の初登場・色違い枠は${headlineMonNames}です！`
+        : headlineMonNames
+          ? `注目の出現ポケモンは${headlineMonNames}！色違いを狙いましょう。`
+          : 'イベント限定ピックアップポケモンの色違いを狙いましょう！',
+      'ja'
+    );
+
+    const slide3Voice = sanitizeVoiceover(
+      raidNames.length > 0
+        ? `レイドには${formatNameList(raidNames, 'ja', 2)}が登場！${bonus2Spoken ? `さらに${bonus2Spoken}も適用されます。` : '対策パーティを準備しましょう。'}`
+        : eggNames.length > 0
+          ? `タマゴやリサーチでは${formatNameList(eggNames, 'ja', 2)}が狙えます！${bonus2Spoken ? `${bonus2Spoken}も注目です。` : ''}`
+          : bonus2Spoken
+            ? `さらに${bonus2Spoken}も適用！限定リサーチや報酬もお見逃しなく。`
+            : '限定フィールドリサーチやレイド・タマゴ報酬も合わせて回収しましょう！',
+      'ja'
+    );
 
     return [
       {
         id: 'scene1',
-        badge: `${dateRange} • ポケモンGO`,
-        headline: title.slice(0, 26),
-        subline: 'イベント重要ポイントまとめ',
-        voiceover: `ポケモンGOの「${title}」が${dateRange}に開催されます！絶対に逃せない注目ポイントを30秒でまとめました！`,
-        caption: `${title}（${dateRange}）`,
+        slideIndex: overviewIdx,
+        badge: `${cleanDate} • ポケモンGO`,
+        headline: truncateAtBoundary(title, 24, 'ja'),
+        subline: truncateAtBoundary(bonus1Display, 32, 'ja'),
+        voiceover: sanitizeVoiceover(
+          `ポケモンGO「${titleSpoken}」が${cleanDate}に開催！注目ボーナスは${bonus1Spoken}です。`,
+          'ja'
+        ),
+        caption: truncateAtBoundary(`${title}（${cleanDate}）`, 42, 'ja'),
         accent: '#facc15',
         sprites: s1Sprites,
         stats: [
-          { label: '開催期間', value: dateRange.replace(' (JST)', '').slice(0, 14) },
+          { label: '開催期間', value: truncateAtBoundary(cleanDate, 14, 'ja') },
           { label: 'ピックアップ', value: `${sprites.length}種以上` },
         ],
         aiPrompt:
@@ -517,11 +2405,20 @@ export function buildDefaultVideoScenes(
       },
       {
         id: 'scene2',
-        badge: '注目イベントボーナス',
-        headline: '絶対に狙いたいボーナス',
-        subline: bonus1.slice(0, 34),
-        voiceover: `まずは一番重要なイベントボーナスです。${bonus1.slice(0, 75)}。`,
-        caption: bonus1.slice(0, 44),
+        slideIndex: spawnsIdx,
+        badge: '出現ポケモン＆色違い',
+        headline: truncateAtBoundary(headlineMonNames || '注目ピックアップ', 22, 'ja'),
+        subline: truncateAtBoundary(
+          headlineMonNames ? `注目ピックアップ：${headlineMonNames}` : bonus1Display,
+          32,
+          'ja'
+        ),
+        voiceover: spawnsVoice,
+        caption: truncateAtBoundary(
+          headlineMonNames ? `注目：${headlineMonNames}` : bonus1Display,
+          42,
+          'ja'
+        ),
         accent: '#38bdf8',
         sprites: s2Sprites,
         stats: [
@@ -533,11 +2430,12 @@ export function buildDefaultVideoScenes(
       },
       {
         id: 'scene3',
-        badge: 'タマゴ・リサーチ・レイド',
-        headline: '色違い＆報酬も要チェック',
-        subline: bonus2.slice(0, 34),
-        voiceover: `さらに注目したいのがこちら。${bonus2.slice(0, 70)}。${bonus3.slice(0, 50)}。`,
-        caption: bonus2.slice(0, 44),
+        slideIndex: midSecondaryIdx,
+        badge: raidNames.length > 0 ? 'レイド・報酬まとめ' : 'タマゴ・リサーチ・報酬',
+        headline: truncateAtBoundary(raidOrEggNames || '報酬＆ボーナスも要チェック', 22, 'ja'),
+        subline: truncateAtBoundary(bonus2Display || bonus1Display, 32, 'ja'),
+        voiceover: slide3Voice,
+        caption: truncateAtBoundary(bonus2Display || raidOrEggNames || bonus1Display, 42, 'ja'),
         accent: '#a855f7',
         sprites: s3Sprites,
         stats: [
@@ -549,10 +2447,12 @@ export function buildDefaultVideoScenes(
       },
       {
         id: 'scene4',
+        slideIndex: finalIdx,
         badge: '無料イベント攻略サイト',
         headline: 'POGOEVENTS.APP',
         subline: '開催カウントダウン・検索文字列・個体値100%表',
-        voiceover: '検索フィルターのワンタップコピーや個体値100パーセントCP表は、ポゴイベンツ・ドット・アップで今すぐチェック！',
+        voiceover:
+          '検索文字列のワンタップコピーと個体値100パーセントCP表は、ポゴイベンツ・ドット・アップで今すぐチェック！',
         caption: '詳しい攻略＆検索フィルター → pogoevents.app/ja',
         accent: '#22c55e',
         sprites: s4Sprites,
@@ -566,22 +2466,53 @@ export function buildDefaultVideoScenes(
     ];
   }
 
-  const bonus1 = bonuses[0] || 'Boosted event bonuses & featured encounters active!';
-  const bonus2 = bonuses[1] || 'Check full spawn pool, raid counters, and shiny odds.';
-  const bonus3 = bonuses[2] || 'Don’t miss exclusive research & limited-time rewards.';
+  // English multi-slide EventInfographic (~52-64 words total, ~20-24s, synced to actual slides)
+  const bonus1Display = truncateAtBoundary(
+    bonuses[0] || 'Boosted event bonuses and featured encounters',
+    64,
+    'en'
+  );
+  const bonus2Display = bonuses[1] ? truncateAtBoundary(bonuses[1], 60, 'en') : '';
+  const bonus1Spoken = formatSpokenClause(
+    bonuses[0] || 'Boosted event bonuses and featured encounters',
+    115,
+    'en'
+  );
+  const bonus2Spoken = bonuses[1] ? formatSpokenClause(bonuses[1], 115, 'en') : '';
+
+  const spawnsVoice = sanitizeVoiceover(
+    debutNames.length > 0
+      ? `On the spawns slide, hunt debuts and shinies including ${headlineMonNames}!`
+      : headlineMonNames
+        ? `Featured Pokémon to hunt include ${headlineMonNames}—watch for boosted shinies!`
+        : 'Check the featured spawns and shiny targets highlighted on this slide!',
+    'en'
+  );
+
+  const slide3Voice = sanitizeVoiceover(
+    raidNames.length > 0
+      ? `In Raids, battle ${formatNameList(raidNames, 'en', 2)}${bonus2Spoken ? `. Also active: ${bonus2Spoken}.` : ' and check top counters.'}`
+      : eggNames.length > 0
+        ? `Check Eggs and Research for ${formatNameList(eggNames, 'en', 2)}${bonus2Spoken ? `. Also active: ${bonus2Spoken}.` : '.'}`
+        : bonus2Spoken
+          ? `Also active: ${bonus2Spoken}. Don't skip the Field Research rewards!`
+          : 'Check Field Research tasks, Eggs, and Raid bosses before the timer runs out!',
+    'en'
+  );
 
   return [
     {
       id: 'scene1',
+      slideIndex: overviewIdx,
       badge: `${dateRange.toUpperCase()} • POKÉMON GO`,
-      headline: title.toUpperCase().slice(0, 42),
-      subline: 'Event Breakdown & Key Priorities',
-      voiceover: `Pokémon GO ${title} is live from ${dateRange}. Here is everything you need to prioritize before it ends!`,
-      caption: `${title} • ${dateRange}`,
+      headline: truncateAtBoundary(title.toUpperCase(), 40, 'en'),
+      subline: truncateAtBoundary(bonus1Display, 52, 'en'),
+      voiceover: sanitizeVoiceover(`${title} runs ${dateRange}! Headline bonus: ${bonus1Spoken}.`, 'en'),
+      caption: truncateAtBoundary(`${title} • ${dateRange}`, 64, 'en'),
       accent: '#facc15',
       sprites: s1Sprites,
       stats: [
-        { label: 'DATES', value: dateRange.slice(0, 16) },
+        { label: 'DATES', value: truncateAtBoundary(dateRange, 16, 'en') },
         { label: 'FEATURED', value: `${sprites.length}+ Pokémon` },
       ],
       aiPrompt:
@@ -589,11 +2520,20 @@ export function buildDefaultVideoScenes(
     },
     {
       id: 'scene2',
-      badge: 'TOP EVENT BONUSES',
-      headline: 'KEY BONUSES TO FARM',
-      subline: bonus1.slice(0, 56),
-      voiceover: `First up, focus on the biggest event bonus: ${bonus1.slice(0, 110)}.`,
-      caption: bonus1.slice(0, 68),
+      slideIndex: spawnsIdx,
+      badge: 'FEATURED SPAWNS & SHINIES',
+      headline: truncateAtBoundary((headlineMonNames || 'TOP FEATURED').toUpperCase(), 40, 'en'),
+      subline: truncateAtBoundary(
+        headlineMonNames ? `Hunt ${headlineMonNames}` : bonus1Display,
+        52,
+        'en'
+      ),
+      voiceover: spawnsVoice,
+      caption: truncateAtBoundary(
+        headlineMonNames ? `Featured: ${headlineMonNames}` : bonus1Display,
+        64,
+        'en'
+      ),
       accent: '#38bdf8',
       sprites: s2Sprites,
       stats: [
@@ -605,11 +2545,16 @@ export function buildDefaultVideoScenes(
     },
     {
       id: 'scene3',
-      badge: 'SPAWNS, RAIDS & RESEARCH',
-      headline: 'DON’T MISS THESE REWARDS',
-      subline: bonus2.slice(0, 56),
-      voiceover: `Also make sure you take advantage of this: ${bonus2.slice(0, 100)}. ${bonus3.slice(0, 70)}.`,
-      caption: bonus2.slice(0, 68),
+      slideIndex: midSecondaryIdx,
+      badge: raidNames.length > 0 ? 'RAIDS & REWARDS' : 'EGGS, RAIDS & RESEARCH',
+      headline: truncateAtBoundary(
+        (raidOrEggNames || 'BONUS & REWARD HIGHLIGHTS').toUpperCase(),
+        40,
+        'en'
+      ),
+      subline: truncateAtBoundary(bonus2Display || bonus1Display, 52, 'en'),
+      voiceover: slide3Voice,
+      caption: truncateAtBoundary(bonus2Display || raidOrEggNames || bonus1Display, 64, 'en'),
       accent: '#a855f7',
       sprites: s3Sprites,
       stats: [
@@ -621,10 +2566,12 @@ export function buildDefaultVideoScenes(
     },
     {
       id: 'scene4',
+      slideIndex: finalIdx,
       badge: 'FREE LIVE TRACKER',
       headline: 'POGOEVENTS.APP',
       subline: 'Live Countdown • Search Strings • 100% IVs',
-      voiceover: 'Copy ready-made search strings, check hundo C P tables, and track the live countdown now at Pogo Events dot app!',
+      voiceover:
+        'Copy ready-made search strings, check 100% IV tables, and track live countdowns at Pogo Events dot app!',
       caption: 'Full Guide & Search Strings → pogoevents.app',
       accent: '#22c55e',
       sprites: s4Sprites,
@@ -660,8 +2607,9 @@ export function buildTemplateCopy(
   const summaryMeta = options?.summaryMeta;
   const referenceDate = summaryMeta?.referenceDate || (event.start ? event.start.slice(0, 10) : '');
   const monthLabel = formatSummaryMonthLabel(referenceDate, lang);
-  const summaryHighlights =
-    bonuses.length > 0 ? bonuses : summaryMeta?.headlineEvents || [];
+  const summaryHighlights = (
+    bonuses.length > 0 ? bonuses : summaryMeta?.headlineEvents || []
+  ).map((h) => (lang === 'ja' ? localizeEnglishEventTitleFallback(h) : h));
 
   if (isSummary) {
     const videoScenes = buildDefaultVideoScenes(event, details, lang, wave, summaryMeta);
@@ -672,7 +2620,7 @@ export function buildTemplateCopy(
         : `🗓️【今週のポケモンGO】${dateRange.replace(' (JST)', '')}`;
       const bulletLines = summaryHighlights
         .slice(0, 3)
-        .map((h) => `・${h.slice(0, 36)}`)
+        .map((h) => `・${truncateAtBoundary(h, 36, 'ja')}`)
         .join('\n');
       const hashtags = ['#ポケモンGO', '#PokemonGO'];
       const ctaLine = omitXUrl
@@ -684,7 +2632,7 @@ export function buildTemplateCopy(
       return {
         channel,
         lang: 'ja',
-        text: rawBody.slice(0, 260),
+        text: truncateAtBoundary(rawBody, 260, 'ja', { preserveNewlines: true }),
         hashtags,
         targetUrl,
         videoScenes,
@@ -698,7 +2646,7 @@ export function buildTemplateCopy(
         : `🗓️ THIS WEEK IN POKÉMON GO (${dateRange}):`;
       const bulletLines = summaryHighlights
         .slice(0, 3)
-        .map((h) => `• ${h.slice(0, 48)}`)
+        .map((h) => `• ${truncateAtBoundary(h, 48, 'en')}`)
         .join('\n');
       const hashtags = ['#PokemonGO', '#PoGoEvents'];
       const ctaLine = omitXUrl
@@ -710,7 +2658,7 @@ export function buildTemplateCopy(
       return {
         channel,
         lang: 'en',
-        text: rawBody.slice(0, 275),
+        text: truncateAtBoundary(rawBody, 275, 'en', { preserveNewlines: true }),
         hashtags,
         targetUrl,
         videoScenes,
@@ -763,12 +2711,16 @@ export function buildTemplateCopy(
 
     // tiktok_en
     const hashtags = ['#PokemonGO', '#PoGo', '#PokemonGOEvents', '#PokemonGOSchedule', '#Gaming'];
-    const lead = summaryHighlights[0] ? ` — ${summaryHighlights[0].slice(0, 38)}` : '';
-    const tiktokTitle = (
+    const lead = summaryHighlights[0]
+      ? ` — ${truncateAtBoundary(summaryHighlights[0], 38, 'en')}`
+      : '';
+    const tiktokTitle = truncateAtBoundary(
       isMonthly
         ? `${monthLabel} Pokémon GO Schedule${lead}! ${hashtags.join(' ')}`
-        : `This Week in Pokémon GO (${dateRange})${lead}! ${hashtags.join(' ')}`
-    ).slice(0, 150);
+        : `This Week in Pokémon GO (${dateRange})${lead}! ${hashtags.join(' ')}`,
+      150,
+      'en'
+    );
 
     return {
       channel,
@@ -784,7 +2736,7 @@ export function buildTemplateCopy(
 
   if (channel === 'x_ja') {
     const prefix = isBreaking ? '🚨【速報】' : '⏰【まもなく開催】';
-    const topBonus = bonuses[0] ? `\n✨ ${bonuses[0].slice(0, 55)}` : '';
+    const topBonus = bonuses[0] ? `\n✨ ${truncateAtBoundary(bonuses[0], 55, 'ja')}` : '';
     const hashtags = ['#ポケモンGO', '#PokemonGO'];
     const ctaLine = omitXUrl
       ? '👇 詳細・個体値100%・検索フィルターはプロフのリンクから！'
@@ -793,7 +2745,7 @@ export function buildTemplateCopy(
     return {
       channel,
       lang: 'ja',
-      text: rawBody.slice(0, 260),
+      text: truncateAtBoundary(rawBody, 260, 'ja', { preserveNewlines: true }),
       hashtags,
       targetUrl,
       videoScenes: buildDefaultVideoScenes(event, details, 'ja'),
@@ -803,7 +2755,7 @@ export function buildTemplateCopy(
 
   if (channel === 'x_en') {
     const prefix = isBreaking ? '🚨 NEW EVENT:' : '⏰ STARTING SOON:';
-    const topBonus = bonuses[0] ? `\n✨ ${bonuses[0].slice(0, 80)}` : '';
+    const topBonus = bonuses[0] ? `\n✨ ${truncateAtBoundary(bonuses[0], 80, 'en')}` : '';
     const hashtags = ['#PokemonGO', '#PoGoEvents'];
     const ctaLine = omitXUrl
       ? 'Full countdown, search strings & 100% IV tables via link in bio! 👇'
@@ -812,7 +2764,7 @@ export function buildTemplateCopy(
     return {
       channel,
       lang: 'en',
-      text: text.slice(0, 275),
+      text: truncateAtBoundary(text, 275, 'en', { preserveNewlines: true }),
       hashtags,
       targetUrl,
       videoScenes: buildDefaultVideoScenes(event, details, 'en'),
@@ -860,8 +2812,12 @@ export function buildTemplateCopy(
 
   // tiktok_en (Format B video)
   const hashtags = ['#PokemonGO', '#PoGo', '#PokemonGOEvents', '#ShinyPokemon', '#Gaming'];
-  const tiktokTitle = `${title} (${dateRange}) — Don't Miss These Bonuses! ${hashtags.join(' ')}`.slice(0, 150);
-  const videoScenes = buildDefaultVideoScenes(event, details);
+  const tiktokTitle = truncateAtBoundary(
+    `${title} (${dateRange}) — Don't Miss These Bonuses! ${hashtags.join(' ')}`,
+    150,
+    'en'
+  );
+  const videoScenes = buildDefaultVideoScenes(event, details, 'en');
   return {
     channel,
     lang: 'en',
@@ -875,8 +2831,8 @@ export function buildTemplateCopy(
 }
 
 /**
- * Generates platform-optimized copy (and Format B TikTok scenes) via Gemini 2.5 Flash
- * grounded strictly in verified event facts, with deterministic template fallback.
+ * Generates platform-optimized copy (and Format B infographic-synced video scenes)
+ * via Gemini 2.5 Flash grounded strictly in verified event facts, with deterministic fallback.
  */
 export async function generateSocialCopyBundle(
   event: SocialEventInput,
@@ -906,20 +2862,35 @@ export async function generateSocialCopyBundle(
     calendarDateOnly: isSummary,
   });
   const bonuses = getLocalizedBonuses(event, details, lang);
-  const sprites = extractFeaturedSprites(event, details);
+  const sprites = extractFeaturedSprites(event, details, lang);
   const targetUrl = fallback.targetUrl;
   const summaryKindLabel = isMonthly ? 'monthly calendar roundup' : 'weekly schedule roundup';
+  const archetype = isSummary ? wave : resolveSocialInfographicArchetype(event, details);
+  const baseScenes = fallback.videoScenes || [];
+  const sceneCount = baseScenes.length || 4;
+
+  const slidePlan = baseScenes.map((sc) => ({
+    id: sc.id,
+    slideIndex: sc.slideIndex ?? 0,
+    focus: `${sc.badge} — ${sc.headline}`,
+  }));
 
   const factBlock = JSON.stringify({
     eventID: event.eventID,
     title,
     eventType: event.eventType || 'event',
+    infographicArchetype: archetype,
     dateRange,
     wave,
     summaryMeta: summaryMeta || undefined,
     bonuses,
     featuredPokemon: sprites.map((s) => `${s.name} (${s.tag})`),
-    summary: (event.editorialSummary?.[lang] || details?.editorialSummary?.[lang] || '').slice(0, 400),
+    slidePlan,
+    summary: truncateAtBoundary(
+      event.editorialSummary?.[lang] || details?.editorialSummary?.[lang] || '',
+      400,
+      lang
+    ),
     targetUrl: omitXUrl && (channel === 'x_en' || channel === 'x_ja') ? '(omit URL - mention link in bio)' : targetUrl,
   });
 
@@ -929,15 +2900,16 @@ export async function generateSocialCopyBundle(
       ? '- Do NOT include any https:// or http:// URL in the tweet text (direct users to link in bio instead to avoid X link throttling).'
       : `- Include exact URL "${targetUrl}".`;
     const topicLine = isSummary
-      ? `Write BOTH a natural Japanese X (Twitter) ${summaryKindLabel} post AND a 4-scene (~28s) Japanese voiceover video script summarizing the upcoming Pokémon GO events listed in the JSON.`
-      : `Write BOTH a natural Japanese X (Twitter) video post AND a 4-scene (~28s) Japanese voiceover video script for Pokémon GO players.`;
+      ? `Write BOTH a natural Japanese X (Twitter) ${summaryKindLabel} post AND a punchy ${sceneCount}-scene (~18-24s) Japanese voiceover script that directly narrates the exact infographic slides in slidePlan.`
+      : `Write BOTH a natural Japanese X (Twitter) video post AND a punchy ${sceneCount}-scene (~18-24s) Japanese voiceover script that directly narrates each infographic slide in slidePlan.`;
     instruction = `${topicLine}
 Rules:
-- Polite gaming news tone (です/ます), use Japanese Pokémon names.
+- Polite gaming news tone (です/ます). Always use official Japanese Pokémon names and Japanese labels (色違い, 個体値100%, ほしのすな) — NEVER leave English Pokémon names or "Shiny" untranslated.
 - Tweet text under 120 Japanese characters, include "#ポケモンGO #PokemonGO".
 ${urlRule}
-- 4 video scenes (~45-65 Japanese chars of spoken voiceover per scene, headline <= 22 chars, subline <= 32 chars, caption <= 42 chars).
-- Only use facts from the JSON input. Never invent dates or bonuses.
+- Return EXACTLY ${sceneCount} scenes matching slidePlan 1-to-1 (each scene narrates what the viewer sees on that exact infographic slide!).
+- Keep voiceover concise & energetic (~30-48 Japanese chars per scene), headline <= 22 chars, subline <= 32 chars, caption <= 42 chars. Never end a string mid-word.
+- Only use facts from the JSON input. Never invent dates, CP values, or bonuses.
 Return ONLY valid JSON:
 {
   "text": string,
@@ -951,13 +2923,14 @@ Return ONLY valid JSON:
       ? '- Do NOT include any https:// or http:// URL in the tweet text (direct users to link in bio instead).'
       : `- Include exact URL "${targetUrl}".`;
     const topicLine = isSummary
-      ? `Write BOTH a punchy English X (Twitter) ${summaryKindLabel} post AND a 4-scene (~28s) English voiceover video script summarizing the week's/month's top Pokémon GO events from the JSON.`
-      : `Write BOTH a punchy English X (Twitter) video post AND a 4-scene (~28s) English voiceover video script for Pokémon GO players.`;
+      ? `Write BOTH a punchy English X (Twitter) ${summaryKindLabel} post AND a tight ${sceneCount}-scene (~18-24s, ~45-65 total spoken words) English voiceover script directly narrating the exact summary infographic slides in slidePlan.`
+      : `Write BOTH a punchy English X (Twitter) video post AND a tight ${sceneCount}-scene (~18-24s, ~45-65 total spoken words) English voiceover script directly narrating each infographic slide in slidePlan.`;
     instruction = `${topicLine}
 Rules:
 - Tweet text max 255 characters including "#PokemonGO #PoGoEvents".
 ${urlRule}
-- 4 video scenes (~15-20 spoken words per scene, headline <= 32 chars, subline <= 48 chars, caption <= 64 chars).
+- Return EXACTLY ${sceneCount} scenes matching slidePlan 1-to-1 (speak directly about what is shown on that slide, no generic filler!).
+- Keep each scene concise (~11-17 spoken words), headline <= 36 chars, subline <= 52 chars, caption <= 64 chars. Complete words only!
 - Only use facts from the JSON input.
 Return ONLY valid JSON:
 {
@@ -978,15 +2951,13 @@ Rules:
 Return ONLY valid JSON: { "text": string, "hashtags": string[] }`;
   } else {
     const topicLine = isSummary
-      ? `Write a high-retention 28-second English TikTok ${summaryKindLabel} video script (4 scenes, ~15-20 spoken words per scene) highlighting the top Pokémon GO events from the JSON.`
-      : `Write a high-retention 28-second English TikTok video script (4 scenes, ~15-20 spoken words per scene) for Pokémon GO players.`;
-    const sceneRule = isSummary
-      ? '- Scene 1: bold weekly/monthly hook + date range; Scene 2: top 2 headline events; Scene 3: more raids/spotlights/highlights; Scene 4: CTA to pogoevents.app.'
-      : '- Scene 1: bold hook + dates; Scene 2: top bonus; Scene 3: featured Pokémon / eggs / raids / research; Scene 4: CTA to pogoevents.app.';
+      ? `Write a high-retention ~20-24s English TikTok ${summaryKindLabel} script (${sceneCount} scenes, ~45-65 total spoken words) directly narrating the exact summary infographic slides in slidePlan.`
+      : `Write a high-retention ~18-24s English TikTok video script (${sceneCount} scenes, ~45-65 total spoken words) directly narrating each infographic slide in slidePlan.`;
     instruction = `${topicLine}
 Rules:
-${sceneRule}
-- Keep headlines under 32 chars, sublines under 48 chars, captions under 64 chars.
+- Return EXACTLY ${sceneCount} scenes matching slidePlan 1-to-1 so the voiceover describes the exact infographic slide on screen.
+- Final scene ends with a punchy CTA to Pogo Events dot app (pogoevents.app).
+- Keep headlines <= 36 chars, sublines <= 52 chars, captions <= 64 chars, ~11-17 spoken words per scene. Complete words only!
 - Only use facts from the JSON input.
 Return ONLY valid JSON:
 {
@@ -1026,23 +2997,46 @@ Return ONLY valid JSON:
 
     const parsed = JSON.parse(rawText);
 
-    if (channel === 'tiktok_en') {
-      const baseScenes = fallback.videoScenes || [];
-      const aiScenes = Array.isArray(parsed.scenes) ? parsed.scenes : [];
-      const mergedScenes = baseScenes.map((base, idx) => {
+    const mergeScenes = (aiScenes: any[], sceneLang: SocialLanguage): SocialVideoSceneSpec[] =>
+      baseScenes.map((base, idx) => {
         const ai = aiScenes[idx];
         if (!ai || typeof ai !== 'object') return base;
+        const isJa = sceneLang === 'ja';
+        const rawHeadline = typeof ai.headline === 'string' && ai.headline.trim() ? ai.headline.trim() : '';
+        const headline = rawHeadline
+          ? truncateAtBoundary(isJa ? rawHeadline : rawHeadline.toUpperCase(), isJa ? 24 : 42, sceneLang)
+          : base.headline;
+        const subline =
+          typeof ai.subline === 'string' && ai.subline.trim()
+            ? truncateAtBoundary(ai.subline.trim(), isJa ? 36 : 58, sceneLang)
+            : base.subline;
+        const voiceover =
+          typeof ai.voiceover === 'string' && ai.voiceover.trim()
+            ? sanitizeVoiceover(
+                formatSpokenClause(ai.voiceover.trim(), isJa ? 140 : 200, sceneLang),
+                sceneLang
+              )
+            : base.voiceover;
+        const caption =
+          typeof ai.caption === 'string' && ai.caption.trim()
+            ? truncateAtBoundary(ai.caption.trim(), isJa ? 44 : 68, sceneLang)
+            : base.caption;
         return {
           ...base,
-          headline: typeof ai.headline === 'string' && ai.headline.trim() ? ai.headline.trim().slice(0, 44).toUpperCase() : base.headline,
-          subline: typeof ai.subline === 'string' && ai.subline.trim() ? ai.subline.trim().slice(0, 64) : base.subline,
-          voiceover: typeof ai.voiceover === 'string' && ai.voiceover.trim() ? ai.voiceover.trim().slice(0, 220) : base.voiceover,
-          caption: typeof ai.caption === 'string' && ai.caption.trim() ? ai.caption.trim().slice(0, 76) : base.caption,
+          slideIndex: base.slideIndex,
+          headline,
+          subline,
+          voiceover,
+          caption,
         };
       });
+
+    if (channel === 'tiktok_en') {
+      const aiScenes = Array.isArray(parsed.scenes) ? parsed.scenes : [];
+      const mergedScenes = mergeScenes(aiScenes, 'en');
       const titleOut =
         typeof parsed.tiktokTitle === 'string' && parsed.tiktokTitle.trim()
-          ? parsed.tiktokTitle.trim().slice(0, 150)
+          ? truncateAtBoundary(parsed.tiktokTitle.trim(), 150, 'en')
           : fallback.tiktokTitle || fallback.text;
       const hashtags =
         Array.isArray(parsed.hashtags) && parsed.hashtags.length > 0
@@ -1075,35 +3069,17 @@ Return ONLY valid JSON:
 
       let videoScenes = fallback.videoScenes;
       if ((channel === 'x_en' || channel === 'x_ja') && Array.isArray(parsed.scenes) && fallback.videoScenes) {
-        const isJa = channel === 'x_ja';
-        videoScenes = fallback.videoScenes.map((base, idx) => {
-          const ai = parsed.scenes[idx];
-          if (!ai || typeof ai !== 'object') return base;
-          return {
-            ...base,
-            headline:
-              typeof ai.headline === 'string' && ai.headline.trim()
-                ? (isJa ? ai.headline.trim().slice(0, 26) : ai.headline.trim().slice(0, 44).toUpperCase())
-                : base.headline,
-            subline:
-              typeof ai.subline === 'string' && ai.subline.trim()
-                ? ai.subline.trim().slice(0, isJa ? 38 : 64)
-                : base.subline,
-            voiceover:
-              typeof ai.voiceover === 'string' && ai.voiceover.trim()
-                ? ai.voiceover.trim().slice(0, 220)
-                : base.voiceover,
-            caption:
-              typeof ai.caption === 'string' && ai.caption.trim()
-                ? ai.caption.trim().slice(0, isJa ? 48 : 76)
-                : base.caption,
-          };
-        });
+        videoScenes = mergeScenes(parsed.scenes, channel === 'x_ja' ? 'ja' : 'en');
       }
 
       return {
         ...fallback,
-        text: channel === 'x_en' ? text.slice(0, 280) : text,
+        text:
+          channel === 'x_en'
+            ? truncateAtBoundary(text, 280, 'en', { preserveNewlines: true })
+            : channel === 'x_ja'
+              ? truncateAtBoundary(text, 260, 'ja', { preserveNewlines: true })
+              : text,
         hashtags,
         videoScenes,
         generatedBy: 'gemini',

@@ -42,6 +42,24 @@ function formatTodayIso(): string {
   return `${y}-${m}-${d}`;
 }
 
+function hasEventDetailFields(obj: any): boolean {
+  if (!obj || typeof obj !== 'object') return false;
+  return Boolean(
+    (Array.isArray(obj.bonuses) && obj.bonuses.length > 0) ||
+    (Array.isArray(obj.spawns) && obj.spawns.length > 0) ||
+    (Array.isArray(obj.raids) && obj.raids.length > 0) ||
+    (Array.isArray(obj.eggs) && obj.eggs.length > 0) ||
+    (Array.isArray(obj.research) && obj.research.length > 0) ||
+    (Array.isArray(obj.debuts) && obj.debuts.length > 0) ||
+    (Array.isArray(obj.featuredAttacks) && obj.featuredAttacks.length > 0) ||
+    (Array.isArray(obj.daySchedules) && obj.daySchedules.length > 0) ||
+    obj.highlights ||
+    obj.goPass ||
+    obj.paidTicket ||
+    obj.shortTagline
+  );
+}
+
 async function waitForPosterElement(root: HTMLElement, timeoutMs = 6000): Promise<HTMLElement | null> {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
@@ -64,8 +82,10 @@ export const RenderInfographicClient: React.FC = () => {
   const [summaryDataLoaded, setSummaryDataLoaded] = useState<boolean>(false);
   const [lang, setLang] = useState<Language>('en');
   const [slideIndex, setSlideIndex] = useState<number>(0);
+  const [resolvedSlideIndex, setResolvedSlideIndex] = useState<number>(0);
   const [dayIndex, setDayIndex] = useState<number | null>(null);
   const [slideCount, setSlideCount] = useState<number>(1);
+  const [renderScale, setRenderScale] = useState<number>(2.25);
   const [isReady, setIsReady] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -134,11 +154,16 @@ export const RenderInfographicClient: React.FC = () => {
 
         let details: any = resolveSpecialEventDetails(matched.eventID, matched.name) || null;
         try {
-          const detRes = await apiFetch(`/api/events/${encodeURIComponent(matched.eventID)}`);
+          let detailsApiPath = `/api/events/${encodeURIComponent(matched.eventID)}/details?link=${encodeURIComponent(matched.link || '')}`;
+          if (matched.name) {
+            detailsApiPath += `&name=${encodeURIComponent(matched.name)}`;
+          }
+          const detRes = await apiFetch(detailsApiPath);
           if (detRes.ok) {
             const detData = await detRes.json();
-            if (detData && typeof detData === 'object') {
-              details = detData;
+            const resolvedDetails = detData?.details || detData;
+            if (hasEventDetailFields(resolvedDetails)) {
+              details = resolvedDetails;
             }
           }
         } catch {}
@@ -148,8 +173,10 @@ export const RenderInfographicClient: React.FC = () => {
             const fbDetRes = await fetch('/fallback/event-details.json');
             if (fbDetRes.ok) {
               const fbDet = await fbDetRes.json();
-              if (fbDet && fbDet[matched.eventID]) {
-                details = fbDet[matched.eventID];
+              const fbEntry = fbDet && fbDet[matched.eventID];
+              const resolvedFb = fbEntry?.details || fbEntry;
+              if (hasEventDetailFields(resolvedFb)) {
+                details = resolvedFb;
               }
             }
           } catch {}
@@ -192,24 +219,36 @@ export const RenderInfographicClient: React.FC = () => {
       }
 
       let detectedSlideCount = 1;
+      let activeSlideIdx = 0;
       if (summaryMode) {
         const attrCount = parseInt(mountedPoster.getAttribute('data-slide-count') || '1', 10);
         detectedSlideCount = Number.isFinite(attrCount) && attrCount >= 1 ? attrCount : 1;
+        const attrIndex = parseInt(mountedPoster.getAttribute('data-slide-index') || '', 10);
+        activeSlideIdx =
+          Number.isFinite(attrIndex) && attrIndex >= 0
+            ? Math.min(attrIndex, detectedSlideCount - 1)
+            : Math.min(slideIndex, detectedSlideCount - 1);
       } else {
         // Switch to requested slide tab if multi-slide infographic renders slide buttons
         const slideBtns = stageRef.current.querySelectorAll<HTMLButtonElement>(SLIDE_TAB_SELECTOR);
         if (slideBtns.length > 0) {
           detectedSlideCount = slideBtns.length;
+        } else {
+          const attrCount = parseInt(mountedPoster.getAttribute('data-slide-count') || '1', 10);
+          detectedSlideCount = Number.isFinite(attrCount) && attrCount >= 1 ? attrCount : 1;
         }
-        if (slideIndex > 0 && slideBtns.length > slideIndex) {
-          slideBtns[slideIndex].click();
+        activeSlideIdx = Math.max(0, Math.min(slideIndex, detectedSlideCount - 1));
+        if (slideBtns.length > activeSlideIdx && !slideBtns[activeSlideIdx].classList.contains('active')) {
+          slideBtns[activeSlideIdx].click();
           await new Promise((r) => setTimeout(r, 250));
         }
       }
 
       if (cancelled || !stageRef.current) return;
       setSlideCount(detectedSlideCount);
+      setResolvedSlideIndex(activeSlideIdx);
       (window as any).__POGO_INFOGRAPHIC_SLIDE_COUNT__ = detectedSlideCount;
+      (window as any).__POGO_INFOGRAPHIC_SLIDE_INDEX__ = activeSlideIdx;
 
       // Wait for fonts & force eager image loading (PokemonCostumeArtwork defaults to loading="lazy")
       if ((document as any).fonts?.ready) {
@@ -253,20 +292,52 @@ export const RenderInfographicClient: React.FC = () => {
 
       if (cancelled || !stageRef.current) return;
 
+      // Allow layout to settle after fonts & images decode
+      await new Promise<void>((resolve) => {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => resolve());
+        } else {
+          resolve();
+        }
+      });
+
+      if (cancelled || !stageRef.current) return;
+
       const poster = stageRef.current.querySelector<HTMLElement>(POSTER_ROOT_SELECTOR);
       if (poster) {
         poster.classList.add('is-exporting');
-        // Measure unscaled dimensions before applying exact 1080x1350 scale from (0,0)
+        // Reset inline geometry before measuring real rendered & overflow bounds
         poster.style.transform = 'none';
         poster.style.margin = '0';
+        poster.style.width = '';
+        poster.style.maxWidth = '';
+        poster.style.height = '';
+        poster.style.maxHeight = '';
         const rect = poster.getBoundingClientRect();
-        if (rect.width > 100) {
-          const scaleX = 1080 / rect.width;
-          const scaleY = rect.height > 100 ? 1350 / rect.height : scaleX;
+        const baseW = rect.width || poster.offsetWidth || 0;
+        const baseH = rect.height || poster.offsetHeight || 0;
+        const actualW = Math.max(baseW, poster.offsetWidth || 0, poster.scrollWidth || 0);
+        const actualH = Math.max(baseH, poster.offsetHeight || 0, poster.scrollHeight || 0);
+        if (actualW > 100) {
+          if (actualW > baseW + 1) {
+            poster.style.width = `${actualW}px`;
+            poster.style.maxWidth = `${actualW}px`;
+          }
+          if (actualH > baseH + 1) {
+            poster.style.height = `${actualH}px`;
+            poster.style.maxHeight = `${actualH}px`;
+          }
+          const scaleX = 1080 / actualW;
+          const scaleY = actualH > 100 ? 1350 / actualH : scaleX;
           const scale = Math.min(scaleX, scaleY);
+          const scaledW = actualW * scale;
+          const scaledH = actualH * scale;
+          const offsetX = Math.max(0, Math.round((1080 - scaledW) / 2));
+          const offsetY = Math.max(0, Math.round((1350 - scaledH) / 2));
+          setRenderScale(scale);
           poster.style.position = 'fixed';
-          poster.style.top = '0';
-          poster.style.left = '0';
+          poster.style.top = `${offsetY}px`;
+          poster.style.left = `${offsetX}px`;
           poster.style.borderRadius = '0';
           poster.style.boxShadow = 'none';
           poster.style.transformOrigin = 'top left';
@@ -299,7 +370,9 @@ export const RenderInfographicClient: React.FC = () => {
       ref={stageRef}
       data-ready={isReady ? 'true' : 'false'}
       data-slide-count={slideCount}
+      data-slide-index={resolvedSlideIndex}
       data-render-mode={summaryMode || 'event'}
+      data-render-scale={renderScale}
     >
       {summaryMode && summaryDataLoaded ? (
         <MonthSummaryInfographic

@@ -537,6 +537,48 @@ function getSummaryEventPriority(event: SocialEventInput): number {
   return 50;
 }
 
+function parseSummaryEventTimestampMs(iso: string | null | undefined): number {
+  if (!iso || typeof iso !== 'string') return NaN;
+  const trimmed = iso.trim();
+  // Floating local-time ISO (no Z or offset): interpret wall-clock date/time in UTC so Mon–Sun matching is TZ-independent
+  if (!/(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)) {
+    const m = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/);
+    if (m) {
+      return Date.UTC(
+        parseInt(m[1], 10),
+        parseInt(m[2], 10) - 1,
+        parseInt(m[3], 10),
+        m[4] ? parseInt(m[4], 10) : 0,
+        m[5] ? parseInt(m[5], 10) : 0,
+        m[6] ? parseInt(m[6], 10) : 0
+      );
+    }
+  }
+  return Date.parse(trimmed);
+}
+
+function isExcludedGblEvent(event: SocialEventInput): boolean {
+  const type = (event.eventType || '').toLowerCase();
+  const nameLower = (event.name || '').toLowerCase();
+  return (
+    type === 'go-battle-league' ||
+    type === 'gbl' ||
+    nameLower.includes('ultra league') ||
+    nameLower.includes('master league') ||
+    nameLower.includes('great league') ||
+    nameLower.includes('gbl') ||
+    nameLower.includes('fantasy cup')
+  );
+}
+
+function normalizeWeeklyDedupeKey(rawName: string): string {
+  return String(rawName || '')
+    .replace(/\b(?:during\s+max\s+monday|max\s+monday|raid\s+hour|raid\s+battles?|in\s+5-star\s+raids?|5-star\s+raids?)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
 function buildPeriodicSummaryContext(
   period: ResolvedSummaryPeriod,
   events: SocialEventInput[],
@@ -547,27 +589,79 @@ function buildPeriodicSummaryContext(
   overlappingCount: number;
 } {
   const overlapping = events.filter((e) => {
-    const s = e.start ? Date.parse(e.start) : NaN;
+    const s = parseSummaryEventTimestampMs(e.start);
     if (Number.isNaN(s)) return false;
-    const rawEnd = e.end ? Date.parse(e.end) : NaN;
+    const rawEnd = parseSummaryEventTimestampMs(e.end);
     const en = Number.isNaN(rawEnd) ? s : rawEnd;
     return s <= period.endMs && en >= period.startMs;
   });
 
-  const nonGbl = overlapping.filter(
-    (e) => !['go-battle-league', 'gbl'].includes((e.eventType || '').toLowerCase())
-  );
-  const chosen = (nonGbl.length > 0 ? nonGbl : overlapping).sort((a, b) => {
-    const prioDiff = getSummaryEventPriority(b) - getSummaryEventPriority(a);
-    if (prioDiff !== 0) return prioDiff;
-    return (Date.parse(a.start || '') || 0) - (Date.parse(b.start || '') || 0);
-  });
+  const nonGblOverlapping = overlapping.filter((e) => !isExcludedGblEvent(e));
+
+  let chosen: SocialEventInput[];
+
+  if (period.kind === 'weekly') {
+    const startDayIso = new Date(period.startMs).toISOString().slice(0, 10);
+    const endDayIso = new Date(period.endMs).toISOString().slice(0, 10);
+
+    // Mirror MonthSummaryInfographic Weekly Summary: prefer non-GBL events STARTING in Mon–Sun
+    // (or with a daySummary in that week), sorted chronologically Mon -> Sun with same-day name dedup
+    const startingInWeek = nonGblOverlapping.filter((e) => {
+      const daySummaries = e.extraData?.summaryPreview?.daySummaries;
+      if (Array.isArray(daySummaries) && daySummaries.length >= 2) {
+        return daySummaries.some(
+          (ds: any) => typeof ds?.date === 'string' && ds.date >= startDayIso && ds.date <= endDayIso
+        );
+      }
+      const s = parseSummaryEventTimestampMs(e.start);
+      return !Number.isNaN(s) && s >= period.startMs && s <= period.endMs;
+    });
+
+    const pool =
+      startingInWeek.length > 0
+        ? startingInWeek
+        : nonGblOverlapping.length > 0
+          ? nonGblOverlapping
+          : overlapping;
+
+    const sortedChrono = [...pool].sort((a, b) => {
+      const sa = parseSummaryEventTimestampMs(a.start) || 0;
+      const sb = parseSummaryEventTimestampMs(b.start) || 0;
+      const dayA = new Date(sa).toISOString().slice(0, 10);
+      const dayB = new Date(sb).toISOString().slice(0, 10);
+      if (dayA !== dayB) return dayA.localeCompare(dayB);
+      const prioDiff = getSummaryEventPriority(b) - getSummaryEventPriority(a);
+      if (prioDiff !== 0) return prioDiff;
+      return sa - sb;
+    });
+
+    const seenDayKeys = new Set<string>();
+    chosen = [];
+    for (const ev of sortedChrono) {
+      const s = parseSummaryEventTimestampMs(ev.start);
+      const dayKey = Number.isNaN(s) ? '' : new Date(s).toISOString().slice(0, 10);
+      const cleanKey = normalizeWeeklyDedupeKey(ev.name || '');
+      const dedupeKey = cleanKey ? `${dayKey}:${cleanKey}` : `${dayKey}:${ev.eventID}`;
+      if (seenDayKeys.has(dedupeKey)) continue;
+      seenDayKeys.add(dedupeKey);
+      chosen.push(ev);
+    }
+  } else {
+    chosen = (nonGblOverlapping.length > 0 ? nonGblOverlapping : overlapping).sort((a, b) => {
+      const prioDiff = getSummaryEventPriority(b) - getSummaryEventPriority(a);
+      if (prioDiff !== 0) return prioDiff;
+      return (
+        (parseSummaryEventTimestampMs(a.start) || 0) -
+        (parseSummaryEventTimestampMs(b.start) || 0)
+      );
+    });
+  }
 
   const headlineEventsEn = chosen
     .map((e) => (e.localizedName?.en || detailsMap[e.eventID]?.localizedName?.en || e.name || '').trim())
     .filter(Boolean)
     .filter((v, idx, arr) => arr.indexOf(v) === idx)
-    .slice(0, 6);
+    .slice(0, 8);
 
   const headlineEventsJa = chosen
     .map(
@@ -582,7 +676,7 @@ function buildPeriodicSummaryContext(
     )
     .filter(Boolean)
     .filter((v, idx, arr) => arr.indexOf(v) === idx)
-    .slice(0, 6);
+    .slice(0, 8);
 
   const featuredPokemon: Array<{ name: string; dexId: number; badge: string }> = [];
   const seenDex = new Set<number>();
