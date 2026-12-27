@@ -263,6 +263,10 @@ app.use(cors({
 // Tighten global JSON payload limit to 1mb; keep 6mb only on routes that require bulk/image uploads
 const largeJsonParser = express.json({ limit: '6mb' });
 app.use((req, res, next) => {
+  // Route-level parser handles custom social media uploads after requireAuth (up to 35mb)
+  if (/^\/api\/admin\/social\/jobs\/[^/]+\/upload-media$/.test(req.path)) {
+    return next();
+  }
   const isLargeUploadRoute =
     req.path === '/api/admin/import' ||
     req.path === '/api/admin/costumes' ||
@@ -346,7 +350,29 @@ app.get('/api/social-media/:jobId/:filename', async (req, res) => {
     }
     res.setHeader('Content-Type', downloaded.contentType);
     res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
-    res.setHeader('Content-Length', String(downloaded.buffer.length));
+    res.setHeader('Accept-Ranges', 'bytes');
+
+    const totalLength = downloaded.buffer.length;
+    const rangeHeader = typeof req.headers.range === 'string' ? req.headers.range.trim() : '';
+    if (rangeHeader) {
+      const rangeMatch = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
+      if (!rangeMatch || (!rangeMatch[1] && !rangeMatch[2])) {
+        res.setHeader('Content-Range', `bytes */${totalLength}`);
+        return res.status(416).end();
+      }
+      const start = rangeMatch[1] ? parseInt(rangeMatch[1], 10) : Math.max(0, totalLength - parseInt(rangeMatch[2], 10));
+      const end = rangeMatch[2] && rangeMatch[1] ? Math.min(totalLength - 1, parseInt(rangeMatch[2], 10)) : totalLength - 1;
+      if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || start > end || start >= totalLength) {
+        res.setHeader('Content-Range', `bytes */${totalLength}`);
+        return res.status(416).end();
+      }
+      const slice = downloaded.buffer.subarray(start, end + 1);
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${totalLength}`);
+      res.setHeader('Content-Length', String(slice.length));
+      return res.status(206).send(slice);
+    }
+
+    res.setHeader('Content-Length', String(totalLength));
     return res.status(200).send(downloaded.buffer);
   } catch (err: any) {
     return res.status(500).json({ error: safeServerErrorMessage(err, 'Failed serving social media asset', 'GET /api/social-media') });

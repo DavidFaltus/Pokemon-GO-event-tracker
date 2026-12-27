@@ -9,8 +9,11 @@ import {
   SocialChannelKey,
   SocialLanguage,
   SocialPostJob,
+  SocialSceneSprite,
+  SocialSceneStat,
   SocialSummaryKind,
   SocialSummaryMeta,
+  SocialVideoSceneSpec,
   SocialWave,
 } from '../types/social';
 import {
@@ -1364,5 +1367,560 @@ export async function deleteSocialJob(jobId: string): Promise<boolean> {
     if (store.jobs.length === before) return false;
     await writeStore(store);
     return true;
+  });
+}
+
+export class SocialJobActionError extends Error {
+  statusCode: number;
+
+  constructor(statusCode: number, message: string) {
+    super(message);
+    this.name = 'SocialJobActionError';
+    this.statusCode = statusCode;
+  }
+}
+
+export interface UpdateSocialJobSceneInput {
+  id?: string;
+  slideIndex?: number | null;
+  durationSec?: number | null;
+  badge?: string;
+  headline?: string;
+  subline?: string;
+  voiceover?: string;
+  caption?: string;
+  accent?: string;
+  aiPrompt?: string;
+  sprites?: SocialSceneSprite[];
+  stats?: SocialSceneStat[];
+}
+
+export interface UpdateSocialJobInput {
+  copyText?: string;
+  text?: string;
+  tiktokTitle?: string | null;
+  hashtags?: string[];
+  scheduledFor?: string;
+  videoScenes?: UpdateSocialJobSceneInput[];
+  rerender?: boolean;
+}
+
+export interface UploadCustomMediaFileInput {
+  filename?: string;
+  mimeType?: string;
+  dataBase64?: string;
+}
+
+export interface UploadCustomMediaInput {
+  files: UploadCustomMediaFileInput[];
+  replace?: boolean;
+}
+
+const ALLOWED_CUSTOM_MEDIA_MIMES: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+  'video/mp4': 'mp4',
+};
+
+const MAX_CUSTOM_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_CUSTOM_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB
+const MAX_CUSTOM_IMAGE_COUNT = 10;
+const SAFE_JOB_ID_SEGMENT_RE = /^[a-zA-Z0-9._-]+$/;
+
+function validateStringField(
+  value: unknown,
+  fieldName: string,
+  maxLen: number,
+  options?: { allowEmpty?: boolean }
+): string {
+  if (typeof value !== 'string') {
+    throw new SocialJobActionError(400, `Invalid "${fieldName}"; expected string`);
+  }
+  const trimmed = value.trim();
+  if (!options?.allowEmpty && trimmed.length === 0) {
+    throw new SocialJobActionError(400, `"${fieldName}" cannot be empty`);
+  }
+  if (trimmed.length > maxLen) {
+    throw new SocialJobActionError(400, `"${fieldName}" exceeds maximum length of ${maxLen} characters`);
+  }
+  return trimmed;
+}
+
+function normalizeHashtagsInput(raw: unknown): string[] {
+  if (!Array.isArray(raw)) {
+    throw new SocialJobActionError(400, 'Invalid "hashtags"; expected an array of strings');
+  }
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') {
+      throw new SocialJobActionError(400, 'Each hashtag must be a string');
+    }
+    const compact = item.trim().replace(/\s+/g, '');
+    if (!compact) continue;
+    const tag = compact.startsWith('#') ? compact : `#${compact}`;
+    if (tag.length > 80) {
+      throw new SocialJobActionError(400, `Hashtag "${tag.slice(0, 24)}..." exceeds 80 characters`);
+    }
+    const lower = tag.toLowerCase();
+    if (!seen.has(lower)) {
+      seen.add(lower);
+      result.push(tag);
+    }
+  }
+  if (result.length > 30) {
+    throw new SocialJobActionError(400, 'Maximum of 30 hashtags allowed');
+  }
+  return result;
+}
+
+function normalizeVideoScenesInput(
+  rawScenes: unknown,
+  existingScenes?: SocialVideoSceneSpec[]
+): SocialVideoSceneSpec[] {
+  if (!Array.isArray(rawScenes) || rawScenes.length === 0 || rawScenes.length > 12) {
+    throw new SocialJobActionError(400, 'Invalid "videoScenes"; expected an array of 1 to 12 scenes');
+  }
+
+  return rawScenes.map((raw, idx) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      throw new SocialJobActionError(400, `Invalid videoScenes[${idx}]; expected an object`);
+    }
+    const sc = raw as UpdateSocialJobSceneInput;
+    const prev = existingScenes?.[idx];
+
+    const headline =
+      sc.headline !== undefined
+        ? validateStringField(sc.headline, `videoScenes[${idx}].headline`, 160)
+        : prev?.headline || '';
+    if (!headline) {
+      throw new SocialJobActionError(400, `videoScenes[${idx}].headline is required`);
+    }
+
+    const subline =
+      sc.subline !== undefined
+        ? validateStringField(sc.subline, `videoScenes[${idx}].subline`, 240, { allowEmpty: true })
+        : prev?.subline || '';
+    const caption =
+      sc.caption !== undefined
+        ? validateStringField(sc.caption, `videoScenes[${idx}].caption`, 240, { allowEmpty: true })
+        : prev?.caption || '';
+    const voiceover =
+      sc.voiceover !== undefined
+        ? validateStringField(sc.voiceover, `videoScenes[${idx}].voiceover`, 600, { allowEmpty: true })
+        : prev?.voiceover || '';
+    const aiPrompt =
+      sc.aiPrompt !== undefined
+        ? validateStringField(sc.aiPrompt, `videoScenes[${idx}].aiPrompt`, 600, { allowEmpty: true })
+        : prev?.aiPrompt || '';
+    const badge =
+      sc.badge !== undefined
+        ? validateStringField(sc.badge, `videoScenes[${idx}].badge`, 80, { allowEmpty: true })
+        : prev?.badge || `SCENE ${idx + 1}`;
+    const accent =
+      sc.accent !== undefined
+        ? validateStringField(sc.accent, `videoScenes[${idx}].accent`, 40, { allowEmpty: true })
+        : prev?.accent || '#a855f7';
+    const id =
+      sc.id !== undefined
+        ? validateStringField(sc.id, `videoScenes[${idx}].id`, 64)
+        : prev?.id || `scene-${idx + 1}`;
+
+    let slideIndex: number | undefined = prev?.slideIndex;
+    if (sc.slideIndex === null) {
+      slideIndex = undefined;
+    } else if (sc.slideIndex !== undefined) {
+      if (
+        typeof sc.slideIndex !== 'number' ||
+        !Number.isInteger(sc.slideIndex) ||
+        sc.slideIndex < 0 ||
+        sc.slideIndex > 20
+      ) {
+        throw new SocialJobActionError(
+          400,
+          `Invalid videoScenes[${idx}].slideIndex; expected integer between 0 and 20`
+        );
+      }
+      slideIndex = sc.slideIndex;
+    }
+
+    let durationSec: number | undefined = prev?.durationSec;
+    if (sc.durationSec === null) {
+      durationSec = undefined;
+    } else if (sc.durationSec !== undefined) {
+      if (
+        typeof sc.durationSec !== 'number' ||
+        !Number.isFinite(sc.durationSec) ||
+        sc.durationSec < 1 ||
+        sc.durationSec > 60
+      ) {
+        throw new SocialJobActionError(
+          400,
+          `Invalid videoScenes[${idx}].durationSec; expected number between 1 and 60`
+        );
+      }
+      durationSec = Math.round(sc.durationSec * 10) / 10;
+    }
+
+    let sprites: SocialSceneSprite[] = prev?.sprites || [];
+    if (sc.sprites !== undefined) {
+      if (!Array.isArray(sc.sprites) || sc.sprites.length > 12) {
+        throw new SocialJobActionError(
+          400,
+          `Invalid videoScenes[${idx}].sprites; expected array of up to 12 items`
+        );
+      }
+      sprites = sc.sprites.map((sp, spIdx) => {
+        if (!sp || typeof sp !== 'object') {
+          throw new SocialJobActionError(400, `Invalid videoScenes[${idx}].sprites[${spIdx}]`);
+        }
+        const name = validateStringField(sp.name, `videoScenes[${idx}].sprites[${spIdx}].name`, 80);
+        const tag =
+          sp.tag !== undefined
+            ? validateStringField(sp.tag, `videoScenes[${idx}].sprites[${spIdx}].tag`, 60, {
+                allowEmpty: true,
+              })
+            : '';
+        if (typeof sp.dexId !== 'number' || !Number.isInteger(sp.dexId) || sp.dexId < 0 || sp.dexId > 99999) {
+          throw new SocialJobActionError(
+            400,
+            `Invalid videoScenes[${idx}].sprites[${spIdx}].dexId; expected non-negative integer`
+          );
+        }
+        return { name, dexId: sp.dexId, tag };
+      });
+    }
+
+    let stats: SocialSceneStat[] = prev?.stats || [];
+    if (sc.stats !== undefined) {
+      if (!Array.isArray(sc.stats) || sc.stats.length > 8) {
+        throw new SocialJobActionError(
+          400,
+          `Invalid videoScenes[${idx}].stats; expected array of up to 8 items`
+        );
+      }
+      stats = sc.stats.map((st, stIdx) => {
+        if (!st || typeof st !== 'object') {
+          throw new SocialJobActionError(400, `Invalid videoScenes[${idx}].stats[${stIdx}]`);
+        }
+        return {
+          label: validateStringField(st.label, `videoScenes[${idx}].stats[${stIdx}].label`, 60),
+          value: validateStringField(st.value, `videoScenes[${idx}].stats[${stIdx}].value`, 120),
+        };
+      });
+    }
+
+    const normalized: SocialVideoSceneSpec = {
+      id,
+      badge,
+      headline,
+      subline,
+      voiceover,
+      caption,
+      accent,
+      sprites,
+      stats,
+      aiPrompt,
+    };
+    if (slideIndex !== undefined) normalized.slideIndex = slideIndex;
+    if (durationSec !== undefined) normalized.durationSec = durationSec;
+    return normalized;
+  });
+}
+
+/**
+ * Updates editable fields on a non-published SocialPostJob (caption, hashtags, schedule, video scenes)
+ * and optionally resets rendered media to trigger a fresh render.
+ */
+export async function updateSocialJob(
+  jobId: string,
+  patch: UpdateSocialJobInput
+): Promise<{ job: SocialPostJob; dispatchedRender: boolean }> {
+  return withResourceLock(SOCIAL_LOCK_KEY, async () => {
+    const store = await readStore();
+    const job = store.jobs.find((j) => j.id === jobId);
+    if (!job) {
+      throw new SocialJobActionError(404, 'Social job not found');
+    }
+    if (job.status === 'published') {
+      throw new SocialJobActionError(400, 'Cannot edit a published social job');
+    }
+
+    const rawText = patch.copyText !== undefined ? patch.copyText : patch.text;
+    if (rawText !== undefined) {
+      job.copyText = validateStringField(rawText, 'copyText', 4000);
+    }
+
+    if (patch.tiktokTitle !== undefined) {
+      if (patch.tiktokTitle === null || patch.tiktokTitle === '') {
+        job.tiktokTitle = undefined;
+      } else {
+        job.tiktokTitle = validateStringField(patch.tiktokTitle, 'tiktokTitle', 150);
+      }
+    }
+
+    if (patch.hashtags !== undefined) {
+      job.hashtags = normalizeHashtagsInput(patch.hashtags);
+    }
+
+    if (patch.scheduledFor !== undefined) {
+      if (typeof patch.scheduledFor !== 'string' || !patch.scheduledFor.trim()) {
+        throw new SocialJobActionError(400, 'Invalid "scheduledFor"; expected ISO date string');
+      }
+      const parsedMs = Date.parse(patch.scheduledFor.trim());
+      if (Number.isNaN(parsedMs)) {
+        throw new SocialJobActionError(400, 'Invalid "scheduledFor"; expected valid ISO date string');
+      }
+      job.scheduledFor = new Date(parsedMs).toISOString();
+    }
+
+    if (patch.videoScenes !== undefined) {
+      job.videoScenes = normalizeVideoScenesInput(patch.videoScenes, job.videoScenes);
+    }
+
+    const nowIso = new Date().toISOString();
+    let dispatchedRender = false;
+
+    if (patch.rerender === true) {
+      job.mediaUrls = [];
+      job.videoUrl = null;
+      job.lastError = null;
+      job.status = 'queued';
+      job.attempts = 0;
+      if (store.config.autoTriggerGitHubRender) {
+        dispatchedRender = await triggerGitHubRenderWorkflow([job.id]);
+        if (dispatchedRender) {
+          store.lastRenderDispatchAt = nowIso;
+        }
+      }
+    }
+
+    job.updatedAt = nowIso;
+    await writeStore(store);
+    return { job, dispatchedRender };
+  });
+}
+
+/**
+ * Resets a non-published SocialPostJob back to `queued` (clearing stale rendered media)
+ * and dispatches the GitHub render workflow.
+ */
+export async function rerenderSocialJob(
+  jobId: string,
+  options?: { dispatch?: boolean }
+): Promise<{ job: SocialPostJob; dispatchedRender: boolean }> {
+  return withResourceLock(SOCIAL_LOCK_KEY, async () => {
+    const store = await readStore();
+    const job = store.jobs.find((j) => j.id === jobId);
+    if (!job) {
+      throw new SocialJobActionError(404, 'Social job not found');
+    }
+    if (job.status === 'published') {
+      throw new SocialJobActionError(400, 'Cannot re-render a published social job');
+    }
+
+    const nowIso = new Date().toISOString();
+    job.mediaUrls = [];
+    job.videoUrl = null;
+    job.lastError = null;
+    job.status = 'queued';
+    job.attempts = 0;
+    job.updatedAt = nowIso;
+
+    const shouldDispatch =
+      options?.dispatch === false
+        ? false
+        : options?.dispatch === true
+          ? true
+          : store.config.autoTriggerGitHubRender;
+
+    let dispatchedRender = false;
+    if (shouldDispatch) {
+      dispatchedRender = await triggerGitHubRenderWorkflow([job.id]);
+      if (dispatchedRender) {
+        store.lastRenderDispatchAt = nowIso;
+      }
+    }
+
+    await writeStore(store);
+    return { job, dispatchedRender };
+  });
+}
+
+function decodeBase64Payload(raw: unknown, fileIdx: number): Buffer {
+  if (typeof raw !== 'string' || !raw.trim()) {
+    throw new SocialJobActionError(400, `files[${fileIdx}].dataBase64 is required`);
+  }
+  const stripped = raw.trim().replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+  if (!stripped || stripped.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(stripped)) {
+    throw new SocialJobActionError(400, `files[${fileIdx}].dataBase64 is not valid base64`);
+  }
+  const buffer = Buffer.from(stripped, 'base64');
+  if (buffer.length === 0) {
+    throw new SocialJobActionError(400, `files[${fileIdx}].dataBase64 decoded to empty payload`);
+  }
+  return buffer;
+}
+
+function buildSafeCustomMediaFilename(rawFilename: unknown, ext: string, timestamp: number, idx: number): string {
+  const raw = typeof rawFilename === 'string' ? rawFilename.trim() : '';
+  const base = raw.split(/[\\/]/).pop() || '';
+  const stem = base
+    .replace(/\.[^.]+$/, '')
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .replace(/\.{2,}/g, '_')
+    .replace(/^[_.-]+|[_.-]+$/g, '')
+    .slice(0, 60);
+  const safeStem = stem || `media-${idx + 1}`;
+  return `custom-${timestamp}-${idx + 1}-${safeStem}.${ext}`;
+}
+
+/**
+ * Validates and uploads custom PNG/JPEG/WEBP slide(s) or an MP4 video from the admin UI
+ * into GCS under `social-media/<jobId>/custom-...` and marks the job `ready`.
+ */
+export async function uploadCustomMediaToSocialJob(
+  jobId: string,
+  input: UploadCustomMediaInput
+): Promise<{ job: SocialPostJob; uploadedUrls: string[] }> {
+  if (!SAFE_JOB_ID_SEGMENT_RE.test(jobId) || jobId.includes('..')) {
+    throw new SocialJobActionError(400, 'Invalid social job ID');
+  }
+
+  const rawFiles = input?.files;
+  if (!Array.isArray(rawFiles) || rawFiles.length === 0) {
+    throw new SocialJobActionError(400, 'At least one media file is required');
+  }
+
+  const replace = input?.replace !== false;
+  const prepared: Array<{
+    storedFilename: string;
+    mimeType: string;
+    buffer: Buffer;
+    isVideo: boolean;
+  }> = [];
+
+  let seenVideo = false;
+  let seenImage = false;
+  const timestamp = Date.now();
+
+  for (let i = 0; i < rawFiles.length; i++) {
+    const file = rawFiles[i];
+    if (!file || typeof file !== 'object') {
+      throw new SocialJobActionError(400, `Invalid files[${i}] entry`);
+    }
+    const mimeType = typeof file.mimeType === 'string' ? file.mimeType.trim().toLowerCase() : '';
+    const ext = ALLOWED_CUSTOM_MEDIA_MIMES[mimeType];
+    if (!ext) {
+      throw new SocialJobActionError(
+        400,
+        `Unsupported MIME type "${mimeType || 'unknown'}". Allowed: image/png, image/jpeg, image/webp, video/mp4`
+      );
+    }
+
+    const isVideo = mimeType === 'video/mp4';
+    if (isVideo) seenVideo = true;
+    else seenImage = true;
+
+    if (seenVideo && seenImage) {
+      throw new SocialJobActionError(400, 'Cannot mix images and video in a single upload');
+    }
+    if (seenVideo && rawFiles.length > 1) {
+      throw new SocialJobActionError(400, 'Only 1 MP4 video file can be uploaded per job');
+    }
+    if (seenImage && rawFiles.length > MAX_CUSTOM_IMAGE_COUNT) {
+      throw new SocialJobActionError(400, `Maximum of ${MAX_CUSTOM_IMAGE_COUNT} images allowed per job`);
+    }
+
+    const buffer = decodeBase64Payload(file.dataBase64, i);
+    const maxBytes = isVideo ? MAX_CUSTOM_VIDEO_BYTES : MAX_CUSTOM_IMAGE_BYTES;
+    if (buffer.length > maxBytes) {
+      throw new SocialJobActionError(
+        413,
+        isVideo
+          ? 'Video file exceeds maximum size of 25 MB'
+          : `Image files[${i}] exceeds maximum size of 10 MB`
+      );
+    }
+
+    prepared.push({
+      storedFilename: buildSafeCustomMediaFilename(file.filename, ext, timestamp, i),
+      mimeType,
+      buffer,
+      isVideo,
+    });
+  }
+
+  // Pre-check job state before uploading to GCS so invalid/published jobs never leave orphan blobs
+  const preStore = await readStore();
+  const preJob = preStore.jobs.find((j) => j.id === jobId);
+  if (!preJob) {
+    throw new SocialJobActionError(404, 'Social job not found');
+  }
+  if (preJob.status === 'published') {
+    throw new SocialJobActionError(400, 'Cannot replace media on a published social job');
+  }
+  if (seenImage && !replace && preJob.mediaUrls.length + prepared.length > MAX_CUSTOM_IMAGE_COUNT) {
+    throw new SocialJobActionError(
+      400,
+      `Carousel cannot exceed ${MAX_CUSTOM_IMAGE_COUNT} images (currently ${preJob.mediaUrls.length})`
+    );
+  }
+
+  const uploadedUrls: string[] = [];
+  for (const item of prepared) {
+    const objectPath = `social-media/${jobId}/${item.storedFilename}`;
+    const upload = await dataStore.uploadBinary(objectPath, item.buffer, item.mimeType, {
+      cacheControl: 'public, max-age=2592000',
+      makePublic: true,
+    });
+    if (!upload.uploaded || !upload.publicUrl) {
+      throw new SocialJobActionError(
+        503,
+        'Media upload failed (ensure GCS storage is enabled)'
+      );
+    }
+    uploadedUrls.push(
+      `https://pogoevents.app/api/social-media/${encodeURIComponent(jobId)}/${encodeURIComponent(item.storedFilename)}`
+    );
+  }
+
+  return withResourceLock(SOCIAL_LOCK_KEY, async () => {
+    const store = await readStore();
+    const job = store.jobs.find((j) => j.id === jobId);
+    if (!job) {
+      throw new SocialJobActionError(404, 'Social job not found');
+    }
+    if (job.status === 'published') {
+      throw new SocialJobActionError(400, 'Cannot replace media on a published social job');
+    }
+
+    if (seenVideo) {
+      job.videoUrl = uploadedUrls[0];
+      if (replace) {
+        job.mediaUrls = [];
+      }
+    } else {
+      if (replace) {
+        job.mediaUrls = uploadedUrls;
+        job.videoUrl = null;
+      } else {
+        const combined = [...job.mediaUrls, ...uploadedUrls];
+        if (combined.length > MAX_CUSTOM_IMAGE_COUNT) {
+          throw new SocialJobActionError(
+            400,
+            `Carousel cannot exceed ${MAX_CUSTOM_IMAGE_COUNT} images`
+          );
+        }
+        job.mediaUrls = combined;
+      }
+    }
+
+    job.status = 'ready';
+    job.lastError = null;
+    job.updatedAt = new Date().toISOString();
+    await writeStore(store);
+    return { job, uploadedUrls };
   });
 }

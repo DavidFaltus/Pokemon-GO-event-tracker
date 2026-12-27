@@ -1192,4 +1192,437 @@ describe('Social Media Automation (Wave 1: IG EN, TikTok EN, X EN/JA)', () => {
       expect(res.enqueued.some((j) => j.eventID === futureEvent.eventID)).toBe(true);
     });
   });
+
+  describe('Job Preview, Edit, Re-render & Custom Media Upload API', () => {
+    function createTestServer() {
+      const app = express();
+      app.use((req, res, next) => {
+        if (/^\/api\/admin\/social\/jobs\/[^/]+\/upload-media$/.test(req.path)) {
+          return next();
+        }
+        return express.json({ limit: '1mb' })(req, res, next);
+      });
+      app.use(
+        '/api/admin/social',
+        createSocialRouter({
+          requireAuth: (req, res, next) => {
+            if (req.headers.authorization === 'Bearer admin-ok') return next();
+            return res.status(401).json({ error: 'Unauthorized' });
+          },
+          isAdminRequest: (req) => req.headers.authorization === 'Bearer admin-ok',
+          getEventsAndDetails: async () => ({ events: [SAMPLE_EVENT], detailsMap: {} }),
+        })
+      );
+      return http.createServer(app);
+    }
+
+    it('supports PATCH /jobs/:id (edit copy/hashtags/schedule/scenes, reject published, rerender: true)', async () => {
+      const prevGhToken = process.env.GITHUB_DISPATCH_TOKEN;
+      const prevGhRepo = process.env.GITHUB_REPOSITORY;
+      process.env.GITHUB_DISPATCH_TOKEN = 'test-gh-token';
+      process.env.GITHUB_REPOSITORY = 'owner/repo';
+
+      const dispatchBodies: string[] = [];
+      const originalFetch = globalThis.fetch;
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url === 'https://api.github.com/repos/owner/repo/dispatches') {
+          dispatchBodies.push(String(init?.body || ''));
+          return new Response(null, { status: 204 });
+        }
+        return originalFetch(input, init);
+      });
+
+      const server = createTestServer();
+      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+      const addr = server.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 0;
+      const baseUrl = `http://127.0.0.1:${port}`;
+
+      try {
+        const planned = await planSocialJobsForEvents([SAMPLE_EVENT], {}, [SAMPLE_EVENT.eventID], {
+          nowMs: Date.parse('2026-12-27T14:00:00.000Z'),
+          disableGemini: true,
+        });
+        const ttJob = planned.enqueued.find((j) => j.channel === 'tiktok_en')!;
+        const igJob = planned.enqueued.find((j) => j.channel === 'instagram_en')!;
+        dispatchBodies.length = 0;
+
+        // Pre-attach rendered media so we verify normal PATCH preserves media while rerender: true clears it
+        const attachRes = await fetch(`${baseUrl}/api/admin/social/jobs/${ttJob.id}/media`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            videoUrl: `https://pogoevents.app/api/social-media/${ttJob.id}/render.mp4`,
+            markReady: true,
+          }),
+        });
+        expect(attachRes.status).toBe(200);
+
+        // 1. Unauthorized rejected
+        const unauth = await fetch(`${baseUrl}/api/admin/social/jobs/${ttJob.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: 'Nope' }),
+        });
+        expect(unauth.status).toBe(401);
+
+        // 2. Missing job -> 404
+        const missing = await fetch(`${baseUrl}/api/admin/social/jobs/soc_nonexistent`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: 'Missing' }),
+        });
+        expect(missing.status).toBe(404);
+
+        // 3. Invalid scheduledFor / videoScenes rejected with 400
+        const badSchedule = await fetch(`${baseUrl}/api/admin/social/jobs/${ttJob.id}`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scheduledFor: 'not-a-date' }),
+        });
+        expect(badSchedule.status).toBe(400);
+
+        const badScene = await fetch(`${baseUrl}/api/admin/social/jobs/${ttJob.id}`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            videoScenes: [{ headline: 'Bad', slideIndex: -1 }],
+          }),
+        });
+        expect(badScene.status).toBe(400);
+
+        // 4. Happy path edit (keeps rendered videoUrl & status='ready' when rerender is false)
+        const originalSprites = ttJob.videoScenes?.[0]?.sprites || [];
+        const editRes = await fetch(`${baseUrl}/api/admin/social/jobs/${ttJob.id}`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: 'Updated caption for New Year 2027!',
+            hashtags: ['PokemonGO', '#PoGoEvents', '#pokemongo'],
+            scheduledFor: '2026-12-28T18:30:00Z',
+            videoScenes: [
+              {
+                slideIndex: 0,
+                headline: 'CUSTOM HOOK HEADLINE',
+                subline: 'Custom subline',
+                caption: 'Custom bottom caption',
+                voiceover: 'Custom voiceover script!',
+                durationSec: 4.5,
+              },
+            ],
+            rerender: false,
+          }),
+        });
+        expect(editRes.status).toBe(200);
+        const editJson: any = await editRes.json();
+        expect(editJson.success).toBe(true);
+        expect(editJson.dispatchedRender).toBe(false);
+        expect(editJson.job.copyText).toBe('Updated caption for New Year 2027!');
+        expect(editJson.job.hashtags).toEqual(['#PokemonGO', '#PoGoEvents']);
+        expect(editJson.job.scheduledFor).toBe('2026-12-28T18:30:00.000Z');
+        expect(editJson.job.status).toBe('ready');
+        expect(editJson.job.videoUrl).toBe(
+          `https://pogoevents.app/api/social-media/${ttJob.id}/render.mp4`
+        );
+        expect(editJson.job.videoScenes).toHaveLength(1);
+        expect(editJson.job.videoScenes[0].headline).toBe('CUSTOM HOOK HEADLINE');
+        expect(editJson.job.videoScenes[0].durationSec).toBe(4.5);
+        expect(editJson.job.videoScenes[0].sprites).toEqual(originalSprites);
+        expect(dispatchBodies).toHaveLength(0);
+
+        // 5. PATCH with rerender: true clears stale media, resets queued & attempts=0, dispatches GitHub render
+        const rerenderPatchRes = await fetch(`${baseUrl}/api/admin/social/jobs/${ttJob.id}`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            copyText: 'Edited & queued for fresh video!',
+            rerender: true,
+          }),
+        });
+        expect(rerenderPatchRes.status).toBe(200);
+        const rerenderPatchJson: any = await rerenderPatchRes.json();
+        expect(rerenderPatchJson.success).toBe(true);
+        expect(rerenderPatchJson.dispatchedRender).toBe(true);
+        expect(rerenderPatchJson.job.status).toBe('queued');
+        expect(rerenderPatchJson.job.attempts).toBe(0);
+        expect(rerenderPatchJson.job.videoUrl).toBeNull();
+        expect(rerenderPatchJson.job.mediaUrls).toEqual([]);
+        expect(rerenderPatchJson.job.lastError).toBeNull();
+        expect(dispatchBodies).toHaveLength(1);
+
+        // 6. Reject editing published jobs
+        await publishSingleJobNow(igJob.id, { forceDryRun: true });
+        const pubEditRes = await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ copyText: 'Should fail' }),
+        });
+        expect(pubEditRes.status).toBe(400);
+      } finally {
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+        fetchSpy.mockRestore();
+        if (prevGhToken !== undefined) process.env.GITHUB_DISPATCH_TOKEN = prevGhToken;
+        else delete process.env.GITHUB_DISPATCH_TOKEN;
+        if (prevGhRepo !== undefined) process.env.GITHUB_REPOSITORY = prevGhRepo;
+        else delete process.env.GITHUB_REPOSITORY;
+      }
+    });
+
+    it('supports POST /jobs/:id/rerender with dispatch control and published-job guard', async () => {
+      const prevGhToken = process.env.GITHUB_DISPATCH_TOKEN;
+      const prevGhRepo = process.env.GITHUB_REPOSITORY;
+      process.env.GITHUB_DISPATCH_TOKEN = 'test-gh-token';
+      process.env.GITHUB_REPOSITORY = 'owner/repo';
+
+      const dispatchBodies: string[] = [];
+      const originalFetch = globalThis.fetch;
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url === 'https://api.github.com/repos/owner/repo/dispatches') {
+          dispatchBodies.push(String(init?.body || ''));
+          return new Response(null, { status: 204 });
+        }
+        return originalFetch(input, init);
+      });
+
+      const server = createTestServer();
+      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+      const addr = server.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 0;
+      const baseUrl = `http://127.0.0.1:${port}`;
+
+      try {
+        const planned = await planSocialJobsForEvents([SAMPLE_EVENT], {}, [SAMPLE_EVENT.eventID], {
+          nowMs: Date.parse('2026-12-27T14:00:00.000Z'),
+          disableGemini: true,
+        });
+        const igJob = planned.enqueued.find((j) => j.channel === 'instagram_en')!;
+        const xJob = planned.enqueued.find((j) => j.channel === 'x_en')!;
+        dispatchBodies.length = 0;
+
+        await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}/media`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mediaUrls: [`https://pogoevents.app/api/social-media/${igJob.id}/slide-1.png`],
+            markReady: true,
+          }),
+        });
+
+        // Rerender with dispatch: false clears media without calling GitHub
+        const noDispatchRes = await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}/rerender`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dispatch: false }),
+        });
+        expect(noDispatchRes.status).toBe(200);
+        const noDispatchJson: any = await noDispatchRes.json();
+        expect(noDispatchJson.dispatchedRender).toBe(false);
+        expect(noDispatchJson.job.status).toBe('queued');
+        expect(noDispatchJson.job.mediaUrls).toEqual([]);
+        expect(noDispatchJson.job.attempts).toBe(0);
+        expect(dispatchBodies).toHaveLength(0);
+
+        // Rerender with default dispatch triggers GitHub workflow
+        const dispatchRes = await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}/rerender`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        });
+        expect(dispatchRes.status).toBe(200);
+        const dispatchJson: any = await dispatchRes.json();
+        expect(dispatchJson.dispatchedRender).toBe(true);
+        expect(dispatchBodies).toHaveLength(1);
+        expect(dispatchBodies[0]).toContain(igJob.id);
+
+        // Published job cannot be re-rendered
+        await publishSingleJobNow(xJob.id, { forceDryRun: true });
+        const pubRes = await fetch(`${baseUrl}/api/admin/social/jobs/${xJob.id}/rerender`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        });
+        expect(pubRes.status).toBe(400);
+      } finally {
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+        fetchSpy.mockRestore();
+        if (prevGhToken !== undefined) process.env.GITHUB_DISPATCH_TOKEN = prevGhToken;
+        else delete process.env.GITHUB_DISPATCH_TOKEN;
+        if (prevGhRepo !== undefined) process.env.GITHUB_REPOSITORY = prevGhRepo;
+        else delete process.env.GITHUB_REPOSITORY;
+      }
+    });
+
+    it('supports POST /jobs/:id/upload-media with strict MIME/size/count validation and GCS upload', async () => {
+      const uploadedPaths: Array<{ path: string; contentType: string; bytes: number }> = [];
+      const uploadSpy = vi
+        .spyOn(dataStore, 'uploadBinary')
+        .mockImplementation(async (objectPath, buffer, contentType) => {
+          uploadedPaths.push({ path: objectPath, contentType, bytes: buffer.length });
+          return {
+            uploaded: true,
+            bucketName: 'test-bucket',
+            objectPath,
+            publicUrl: `https://storage.googleapis.com/test-bucket/${objectPath}`,
+          };
+        });
+
+      const server = createTestServer();
+      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+      const addr = server.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 0;
+      const baseUrl = `http://127.0.0.1:${port}`;
+
+      try {
+        const planned = await planSocialJobsForEvents([SAMPLE_EVENT], {}, [SAMPLE_EVENT.eventID], {
+          nowMs: Date.parse('2026-12-27T14:00:00.000Z'),
+          disableGemini: true,
+        });
+        const igJob = planned.enqueued.find((j) => j.channel === 'instagram_en')!;
+        const ttJob = planned.enqueued.find((j) => j.channel === 'tiktok_en')!;
+        const xJob = planned.enqueued.find((j) => j.channel === 'x_en')!;
+
+        const smallPngB64 = Buffer.from('fake-png-content').toString('base64');
+        const smallMp4B64 = Buffer.from('fake-mp4-content').toString('base64');
+
+        // 1. Unauthorized rejected
+        const unauth = await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}/upload-media`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: [{ filename: 's1.png', mimeType: 'image/png', dataBase64: smallPngB64 }],
+          }),
+        });
+        expect(unauth.status).toBe(401);
+
+        // 2. Disallowed MIME type rejected
+        const badMime = await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}/upload-media`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: [{ filename: 'xss.svg', mimeType: 'image/svg+xml', dataBase64: smallPngB64 }],
+          }),
+        });
+        expect(badMime.status).toBe(400);
+
+        // 3. Mixing image + video rejected
+        const mixed = await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}/upload-media`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: [
+              { filename: 's1.png', mimeType: 'image/png', dataBase64: smallPngB64 },
+              { filename: 'v1.mp4', mimeType: 'video/mp4', dataBase64: smallMp4B64 },
+            ],
+          }),
+        });
+        expect(mixed.status).toBe(400);
+
+        // 4. Too many images (> 10) rejected
+        const tooMany = await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}/upload-media`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: Array.from({ length: 11 }, (_, i) => ({
+              filename: `s${i}.png`,
+              mimeType: 'image/png',
+              dataBase64: smallPngB64,
+            })),
+          }),
+        });
+        expect(tooMany.status).toBe(400);
+
+        // 5. Image exceeding 10 MB decoded size cap rejected with 413
+        const oversizedImageB64 = Buffer.alloc(10 * 1024 * 1024 + 64, 0x42).toString('base64');
+        const tooBigImg = await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}/upload-media`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: [{ filename: 'huge.png', mimeType: 'image/png', dataBase64: oversizedImageB64 }],
+          }),
+        });
+        expect(tooBigImg.status).toBe(413);
+        expect(uploadedPaths).toHaveLength(0);
+
+        // 6. Happy path: upload 2 PNG/WEBP carousel slides (supports data URI prefix)
+        const imgRes = await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}/upload-media`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: [
+              {
+                filename: '../slide 1.png',
+                mimeType: 'image/png',
+                dataBase64: `data:image/png;base64,${smallPngB64}`,
+              },
+              {
+                filename: 'slide-2.webp',
+                mimeType: 'image/webp',
+                dataBase64: smallPngB64,
+              },
+            ],
+            replace: true,
+          }),
+        });
+        expect(imgRes.status).toBe(200);
+        const imgJson: any = await imgRes.json();
+        expect(imgJson.success).toBe(true);
+        expect(imgJson.job.status).toBe('ready');
+        expect(imgJson.job.lastError).toBeNull();
+        expect(imgJson.job.videoUrl).toBeNull();
+        expect(imgJson.job.mediaUrls).toHaveLength(2);
+        expect(imgJson.job.mediaUrls[0]).toMatch(
+          new RegExp(`^https://pogoevents\\.app/api/social-media/${igJob.id}/custom-\\d+-1-slide_1\\.png$`)
+        );
+        expect(uploadedPaths[0].path).toMatch(
+          new RegExp(`^social-media/${igJob.id}/custom-\\d+-1-slide_1\\.png$`)
+        );
+
+        // 7. Append another slide with replace: false
+        const appendRes = await fetch(`${baseUrl}/api/admin/social/jobs/${igJob.id}/upload-media`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: [{ filename: 'slide-3.jpg', mimeType: 'image/jpeg', dataBase64: smallPngB64 }],
+            replace: false,
+          }),
+        });
+        expect(appendRes.status).toBe(200);
+        const appendJson: any = await appendRes.json();
+        expect(appendJson.job.mediaUrls).toHaveLength(3);
+
+        // 8. Happy path: upload MP4 video to TikTok job
+        const vidRes = await fetch(`${baseUrl}/api/admin/social/jobs/${ttJob.id}/upload-media`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: [{ filename: 'promo.mp4', mimeType: 'video/mp4', dataBase64: smallMp4B64 }],
+          }),
+        });
+        expect(vidRes.status).toBe(200);
+        const vidJson: any = await vidRes.json();
+        expect(vidJson.success).toBe(true);
+        expect(vidJson.job.status).toBe('ready');
+        expect(vidJson.job.mediaUrls).toEqual([]);
+        expect(vidJson.job.videoUrl).toMatch(
+          new RegExp(`^https://pogoevents\\.app/api/social-media/${ttJob.id}/custom-\\d+-1-promo\\.mp4$`)
+        );
+
+        // 9. Reject upload on published job
+        await publishSingleJobNow(xJob.id, { forceDryRun: true });
+        const pubUpload = await fetch(`${baseUrl}/api/admin/social/jobs/${xJob.id}/upload-media`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: [{ filename: 'v.mp4', mimeType: 'video/mp4', dataBase64: smallMp4B64 }],
+          }),
+        });
+        expect(pubUpload.status).toBe(400);
+      } finally {
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+        uploadSpy.mockRestore();
+      }
+    });
+  });
 });

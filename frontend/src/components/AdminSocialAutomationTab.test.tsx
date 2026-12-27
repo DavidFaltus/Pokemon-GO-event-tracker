@@ -299,4 +299,300 @@ describe('AdminSocialAutomationTab (Periodic Summaries + Queue Filtering & Sorti
     fireEvent.change(screen.getByLabelText('Řazení:'), { target: { value: 'scheduled_desc' } });
     expect(getRenderedJobNames()[0]).toBe('Monthly highlights for January 2027!');
   });
+
+  it('opens Preview & Edit modal for video job, edits caption/hashtags/schedule/scenes, saves PATCH (rerender false & true), and triggers POST /rerender', async () => {
+    const statusWithScenes = {
+      ...MOCK_STATUS,
+      jobs: MOCK_STATUS.jobs.map((j) =>
+        j.id === 'job-soonest'
+          ? {
+              ...j,
+              hashtags: ['#PokemonGO', '#MaxMonday'],
+              videoScenes: [
+                {
+                  id: 'scene-1',
+                  slideIndex: 0,
+                  badge: 'INTRO',
+                  headline: 'Dynamax Magikarp',
+                  subline: 'Max Monday Preview',
+                  caption: 'Magikarp arrives in Max Battles',
+                  voiceover: 'Get ready for Dynamax Magikarp!',
+                  accent: '#38bdf8',
+                  sprites: [],
+                  stats: [],
+                  aiPrompt: '',
+                },
+              ],
+            }
+          : j
+      ),
+    };
+
+    const apiSpy = vi.spyOn(config, 'apiFetch').mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path === '/api/admin/social/status') {
+        return { ok: true, status: 200, json: async () => statusWithScenes } as Response;
+      }
+      if (path === '/api/admin/social/jobs/job-soonest' && init?.method === 'PATCH') {
+        const body = JSON.parse(String(init.body || '{}'));
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            dispatchedRender: Boolean(body.rerender),
+            job: {
+              ...statusWithScenes.jobs[1],
+              copyText: body.copyText ?? body.text,
+              hashtags: body.hashtags,
+              scheduledFor: body.scheduledFor,
+              videoScenes: body.videoScenes,
+              ...(body.rerender ? { status: 'queued', videoUrl: null, mediaUrls: [] } : {}),
+            },
+          }),
+        } as Response;
+      }
+      if (path === '/api/admin/social/jobs/job-soonest/rerender' && init?.method === 'POST') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            dispatchedRender: true,
+            job: {
+              ...statusWithScenes.jobs[1],
+              status: 'queued',
+              videoUrl: null,
+              mediaUrls: [],
+            },
+          }),
+        } as Response;
+      }
+      return { ok: true, status: 200, json: async () => ({}) } as Response;
+    });
+
+    const { container } = render(<AdminSocialAutomationTab token="adm-token" lang="cs" events={[]} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Dynamax Magikarp Max Monday')).toBeInTheDocument();
+    });
+
+    // Queue card shows MP4 ready badge
+    expect(screen.getByText('MP4 připraveno')).toBeInTheDocument();
+
+    // Open Preview & Edit modal on Dynamax Magikarp (2nd card in scheduled_asc order)
+    const previewButtons = screen.getAllByRole('button', { name: /Náhled & Upravit/i });
+    fireEvent.click(previewButtons[1]);
+
+    // Video player & direct link appear
+    const dialog = screen.getByRole('dialog');
+    const videoEl = dialog.querySelector('video');
+    expect(videoEl).not.toBeNull();
+    expect(videoEl).toHaveAttribute('src', 'https://storage.googleapis.com/pogo/magikarp.mp4');
+    expect(screen.getByRole('link', { name: /Otevřít video/i })).toHaveAttribute(
+      'href',
+      'https://storage.googleapis.com/pogo/magikarp.mp4'
+    );
+
+    // X 280-char warning activates on long caption
+    const captionInput = screen.getByLabelText(/Popisek \/ Text příspěvku/i);
+    fireEvent.change(captionInput, { target: { value: 'A'.repeat(290) } });
+    expect(screen.getByText(/290 \/ 280 — překročen limit X!/i)).toBeInTheDocument();
+
+    // Update caption, hashtags, schedule, and scene fields
+    fireEvent.change(captionInput, { target: { value: 'Updated Magikarp X post!' } });
+    fireEvent.change(screen.getByLabelText(/Hashtagy/i), {
+      target: { value: 'PokemonGO, #MaxBattles, #ShinyMagikarp' },
+    });
+    fireEvent.change(screen.getByLabelText(/Naplánovaný čas publikace/i), {
+      target: { value: '2027-02-15T18:30' },
+    });
+    fireEvent.change(screen.getByLabelText(/Nadpis \(headline\)/i), {
+      target: { value: 'Shiny Dynamax Magikarp' },
+    });
+    fireEvent.change(screen.getByLabelText(/Hlasový komentář/i), {
+      target: { value: 'Updated TTS voiceover script.' },
+    });
+
+    // Click "Uložit změny" -> PATCH with rerender: false
+    fireEvent.click(screen.getByRole('button', { name: /^Uložit změny$/i }));
+
+    await waitFor(() => {
+      const patchCall = apiSpy.mock.calls.find(
+        ([p, i]) => p === '/api/admin/social/jobs/job-soonest' && i?.method === 'PATCH'
+      );
+      expect(patchCall).toBeDefined();
+      const body = JSON.parse(String(patchCall![1]!.body));
+      expect(body.copyText).toBe('Updated Magikarp X post!');
+      expect(body.text).toBe('Updated Magikarp X post!');
+      expect(body.hashtags).toEqual(['#PokemonGO', '#MaxBattles', '#ShinyMagikarp']);
+      expect(body.rerender).toBe(false);
+      expect(body.scheduledFor).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/);
+      expect(body.videoScenes[0].headline).toBe('Shiny Dynamax Magikarp');
+      expect(body.videoScenes[0].voiceover).toBe('Updated TTS voiceover script.');
+    });
+
+    // Click "Znovu vyrenderovat" -> POST /rerender
+    fireEvent.click(screen.getByRole('button', { name: /^Znovu vyrenderovat$/i }));
+    await waitFor(() => {
+      expect(apiSpy).toHaveBeenCalledWith(
+        '/api/admin/social/jobs/job-soonest/rerender',
+        expect.objectContaining({ method: 'POST' })
+      );
+    });
+
+    // After rerender clears videoUrl, live iframe preview appears automatically
+    await waitFor(() => {
+      const iframe = container.querySelector('iframe.social-preview-iframe');
+      expect(iframe).not.toBeNull();
+      expect(iframe!.getAttribute('src')).toBe(
+        '/render/infographic?event=dynamax-magikarp-max-monday&lang=en&slide=0'
+      );
+    });
+
+    // Click "Uložit & Znovu vyrenderovat" -> PATCH with rerender: true
+    fireEvent.click(screen.getByRole('button', { name: /Uložit & Znovu vyrenderovat/i }));
+    await waitFor(() => {
+      const patchCalls = apiSpy.mock.calls.filter(
+        ([p, i]) => p === '/api/admin/social/jobs/job-soonest' && i?.method === 'PATCH'
+      );
+      expect(patchCalls.length).toBeGreaterThanOrEqual(2);
+      const lastBody = JSON.parse(String(patchCalls[patchCalls.length - 1][1]!.body));
+      expect(lastBody.rerender).toBe(true);
+    });
+
+    // Escape closes modal
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('supports IG carousel slide navigation, live summary iframe preview, custom media upload, published lock, and editor jump callback', async () => {
+    const carouselJob = {
+      id: 'job-ig-carousel',
+      eventID: 'cd-piplup-2027',
+      eventName: 'Piplup Community Day',
+      channel: 'instagram_en',
+      lang: 'en',
+      wave: 'pre_event',
+      mediaFormat: 'infographic_carousel',
+      status: 'ready',
+      scheduledFor: isoOffsetHours(2),
+      createdAt: isoOffsetHours(-2),
+      copyText: 'Piplup CD carousel!',
+      hashtags: ['#Piplup'],
+      targetUrl: 'https://pogoevents.app/en/events/cd-piplup-2027',
+      mediaUrls: [
+        'https://pogoevents.app/api/social-media/job-ig-carousel/slide-1.png',
+        'https://pogoevents.app/api/social-media/job-ig-carousel/slide-2.png',
+      ],
+      videoUrl: null,
+      qualityScore: 94,
+      attempts: 0,
+      lastError: null,
+      remotePostId: null,
+      remotePostUrl: null,
+      publishedAt: null,
+    };
+
+    const publishedJob = {
+      ...MOCK_STATUS.jobs[0],
+      id: 'job-published',
+      status: 'published',
+      publishedAt: isoOffsetHours(-1),
+    };
+
+    const customStatus = {
+      ...MOCK_STATUS,
+      jobs: [carouselJob, MOCK_STATUS.jobs[0], publishedJob],
+    };
+
+    const apiSpy = vi.spyOn(config, 'apiFetch').mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path === '/api/admin/social/status') {
+        return { ok: true, status: 200, json: async () => customStatus } as Response;
+      }
+      if (path === '/api/admin/social/jobs/job-ig-carousel/upload-media' && init?.method === 'POST') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            uploadedUrls: ['https://pogoevents.app/api/social-media/job-ig-carousel/custom-1.png'],
+            job: {
+              ...carouselJob,
+              status: 'ready',
+              mediaUrls: ['https://pogoevents.app/api/social-media/job-ig-carousel/custom-1.png'],
+            },
+          }),
+        } as Response;
+      }
+      return { ok: true, status: 200, json: async () => ({}) } as Response;
+    });
+
+    const onOpenEditor = vi.fn();
+    render(
+      <AdminSocialAutomationTab
+        token="adm-token"
+        lang="cs"
+        events={[]}
+        onOpenInInfographicEditor={onOpenEditor}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Piplup Community Day')).toBeInTheDocument();
+    });
+
+    // Queue card shows slide badge & clickable thumbnail
+    expect(screen.getByText('2 slidy PNG')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Náhled & Upravit: Piplup Community Day/i }));
+
+    // Carousel viewer shows 1 / 2 and switches to 2 / 2 on next arrow click
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Další slide' }));
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+
+    // Custom PNG upload triggers POST /upload-media with base64 payload & updates preview immediately
+    const fileInput = screen.getByTestId('social-job-media-file-input');
+    const mockFile = new File(['fake-png-bytes'], 'custom-poster.png', { type: 'image/png' });
+    fireEvent.change(fileInput, { target: { files: [mockFile] } });
+
+    await waitFor(() => {
+      const uploadCall = apiSpy.mock.calls.find(
+        ([p, i]) => p === '/api/admin/social/jobs/job-ig-carousel/upload-media' && i?.method === 'POST'
+      );
+      expect(uploadCall).toBeDefined();
+      const body = JSON.parse(String(uploadCall![1]!.body));
+      expect(body.replace).toBe(true);
+      expect(body.files).toHaveLength(1);
+      expect(body.files[0].filename).toBe('custom-poster.png');
+      expect(body.files[0].mimeType).toBe('image/png');
+      expect(body.files[0].dataBase64.length).toBeGreaterThan(0);
+      expect(screen.getByText('1 / 1')).toBeInTheDocument();
+    });
+
+    // Jump to Infographic Editor callback fires and closes modal
+    fireEvent.click(screen.getByRole('button', { name: /Otevřít v editoru infografik/i }));
+    expect(onOpenEditor).toHaveBeenCalledTimes(1);
+    expect(onOpenEditor.mock.calls[0][0].id).toBe('job-ig-carousel');
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    // Open queued monthly summary job -> live scaled iframe points to ?mode=monthly&date=2027-01-01
+    const previewBtns = screen.getAllByRole('button', { name: /^Náhled & Upravit$/i });
+    fireEvent.click(previewBtns[1]);
+    const summaryIframe = document.querySelector('iframe.social-preview-iframe');
+    expect(summaryIframe).not.toBeNull();
+    expect(summaryIframe!.getAttribute('src')).toBe(
+      '/render/infographic?mode=monthly&date=2027-01-01&lang=en&slide=0'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Další slide' }));
+    expect(document.querySelector('iframe.social-preview-iframe')!.getAttribute('src')).toBe(
+      '/render/infographic?mode=monthly&date=2027-01-01&lang=en&slide=1'
+    );
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    // Open published job -> read-only banner shown and inputs disabled
+    fireEvent.click(previewBtns[2]);
+    expect(screen.getByText(/Tento příspěvek již byl publikován/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Popisek \/ Text příspěvku/i)).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /^Uložit změny$/i })).toBeNull();
+  });
 });

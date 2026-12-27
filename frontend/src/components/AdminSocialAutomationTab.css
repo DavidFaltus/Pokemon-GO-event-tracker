@@ -279,7 +279,120 @@
   color: var(--text-primary);
 }
 
+/* Queue Card Media Preview Entry & Badges */
+.admin-queue-card-body-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.admin-queue-media-thumb {
+  width: 48px;
+  height: 60px;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  background: #0b0d14;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.admin-queue-media-thumb:hover {
+  transform: translateY(-1px) scale(1.03);
+  border-color: var(--accent-color, #a855f7);
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.32);
+}
+
+.admin-queue-media-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-media-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+}
+
+.admin-media-status-badge.ready-video {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+}
+
+.admin-media-status-badge.ready-image {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.4);
+  color: #4ade80;
+}
+
+.admin-media-status-badge.pending {
+  background: rgba(250, 204, 21, 0.12);
+  border-color: rgba(250, 204, 21, 0.35);
+  color: #facc15;
+}
+
+.admin-queue-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  background: rgba(168, 85, 247, 0.16);
+  color: #e9d5ff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.admin-queue-preview-btn:hover {
+  background: rgba(168, 85, 247, 0.28);
+  border-color: rgba(168, 85, 247, 0.7);
+  transform: translateY(-1px);
+}
+
 /* ── Light Mode Overrides (AGENTS.md §2C) ── */
+body.light-mode .admin-media-status-badge.ready-video {
+  background: #e0f2fe !important;
+  border-color: rgba(2, 132, 199, 0.35) !important;
+  color: #0369a1 !important;
+}
+
+body.light-mode .admin-media-status-badge.ready-image {
+  background: #dcfce7 !important;
+  border-color: rgba(22, 163, 74, 0.35) !important;
+  color: #166534 !important;
+}
+
+body.light-mode .admin-media-status-badge.pending {
+  background: #fef9c3 !important;
+  border-color: rgba(202, 138, 4, 0.35) !important;
+  color: #a16207 !important;
+}
+
+body.light-mode .admin-queue-preview-btn {
+  background: #f3e8ff !important;
+  border-color: rgba(126, 34, 206, 0.4) !important;
+  color: #6b21a8 !important;
+}
+
+body.light-mode .admin-queue-preview-btn:hover {
+  background: #e9d5ff !important;
+}
+
 body.light-mode .admin-social-summary-panel,
 body.light-mode .admin-queue-controls {
   background: #f1f5f9 !important;

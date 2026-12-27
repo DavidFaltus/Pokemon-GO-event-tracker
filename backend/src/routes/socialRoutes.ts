@@ -16,10 +16,14 @@ import {
   planSocialJobsForEvents,
   processDueSocialJobs,
   publishSingleJobNow,
+  rerenderSocialJob,
   retrySocialJob,
+  SocialJobActionError,
   triggerGitHubRenderWorkflow,
   updateSocialAutomationConfig,
+  updateSocialJob,
   uploadAndAttachWorkerBinary,
+  uploadCustomMediaToSocialJob,
 } from '../services/socialQueueService';
 import {
   buildOAuthStartUrl,
@@ -301,6 +305,67 @@ export function createSocialRouter(deps: SocialRouterDeps): express.Router {
       res.status(500).json({ error: safeSocialError(err, 'Failed to publish social job') });
     }
   });
+
+  // PATCH /api/admin/social/jobs/:id — edit caption/hashtags/schedule/videoScenes (and optionally re-render)
+  router.patch('/jobs/:id', requireAuth, async (req, res) => {
+    try {
+      const result = await updateSocialJob(req.params.id, req.body || {});
+      return res.json({
+        success: true,
+        job: result.job,
+        dispatchedRender: result.dispatchedRender,
+      });
+    } catch (err) {
+      if (err instanceof SocialJobActionError) {
+        return res.status(err.statusCode).json({ error: err.message });
+      }
+      return res.status(500).json({ error: safeSocialError(err, 'Failed to update social job') });
+    }
+  });
+
+  // POST /api/admin/social/jobs/:id/rerender — reset rendered media & dispatch fresh render
+  router.post('/jobs/:id/rerender', requireAuth, async (req, res) => {
+    try {
+      const dispatch =
+        typeof req.body?.dispatch === 'boolean' ? req.body.dispatch : undefined;
+      const result = await rerenderSocialJob(req.params.id, { dispatch });
+      return res.json({
+        success: true,
+        job: result.job,
+        dispatchedRender: result.dispatchedRender,
+      });
+    } catch (err) {
+      if (err instanceof SocialJobActionError) {
+        return res.status(err.statusCode).json({ error: err.message });
+      }
+      return res.status(500).json({ error: safeSocialError(err, 'Failed to re-render social job') });
+    }
+  });
+
+  // POST /api/admin/social/jobs/:id/upload-media — admin uploads custom PNG/JPEG/WEBP slide(s) or MP4 video
+  router.post(
+    '/jobs/:id/upload-media',
+    requireAuth,
+    express.json({ limit: '35mb' }),
+    async (req, res) => {
+      try {
+        const result = await uploadCustomMediaToSocialJob(req.params.id, {
+          files: req.body?.files,
+          replace: req.body?.replace,
+        });
+        return res.json({
+          success: true,
+          job: result.job,
+          uploadedUrls: result.uploadedUrls,
+        });
+      } catch (err) {
+        if (err instanceof SocialJobActionError) {
+          return res.status(err.statusCode).json({ error: err.message });
+        }
+        return res.status(500).json({ error: safeSocialError(err, 'Failed to upload custom media') });
+      }
+    }
+  );
 
   // POST /api/admin/social/jobs/:id/retry
   router.post('/jobs/:id/retry', requireAuth, async (req, res) => {

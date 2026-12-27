@@ -17,6 +17,7 @@ import type { EventData } from '../EventCard';
 import { EventInfographicRouter } from '../EventInfographicRouter';
 import { MonthSummaryInfographic } from '../MonthSummaryInfographic';
 import { AdminSocialAutomationTab } from '../AdminSocialAutomationTab';
+import type { SocialPostJob } from './AdminSocialJobPreviewModal';
 import { useDynamicEventDetails } from '../../hooks/useDynamicEventDetails';
 import { resolveSpecialEventDetails } from '../../data/specialEvents';
 import { copyTextToClipboard } from '../../utils/clipboard';
@@ -254,6 +255,38 @@ export const AdminSocialTab: React.FC<AdminSocialTabProps> = ({
   const [filterStatus, setFilterStatus] = useState<'all' | 'upcoming' | 'active' | 'past'>('all');
   const [copied, setCopied] = useState<boolean>(false);
   const [captionText, setCaptionText] = useState<string>('');
+  const [summaryEditorTarget, setSummaryEditorTarget] = useState<{
+    mode: 'weekly' | 'monthly';
+    referenceDate?: string;
+    nonce: number;
+  } | null>(null);
+
+  const handleOpenInInfographicEditor = (job: SocialPostJob) => {
+    const isSummary =
+      job.wave === 'weekly_summary' ||
+      job.wave === 'monthly_summary' ||
+      Boolean(job.summaryMeta);
+
+    if (isSummary) {
+      const mode: 'weekly' | 'monthly' =
+        job.summaryMeta?.kind || (job.wave === 'monthly_summary' ? 'monthly' : 'weekly');
+      setSummaryEditorTarget({
+        mode,
+        referenceDate: job.summaryMeta?.referenceDate || job.scheduledFor?.slice(0, 10),
+        nonce: Date.now(),
+      });
+      setSocialSubTab('summary');
+      return;
+    }
+
+    setSearchQuery('');
+    setFilterMonth('all');
+    setFilterYear('all');
+    setFilterType('all');
+    setFilterStatus('all');
+    setSelectedEventId(job.eventID);
+    setSocialSubTab('single');
+  };
 
   const availableYears = useMemo(() => {
     const years = new Set<string>();
@@ -592,12 +625,24 @@ export const AdminSocialTab: React.FC<AdminSocialTabProps> = ({
 
         {socialSubTab === 'summary' && (
           <div className="admin-workspace-stack">
-            <MonthSummaryInfographic events={events} lang={lang} isAdmin={true} />
+            <MonthSummaryInfographic
+              key={summaryEditorTarget ? `${summaryEditorTarget.mode}-${summaryEditorTarget.referenceDate}-${summaryEditorTarget.nonce}` : 'default-summary'}
+              events={events}
+              lang={lang}
+              initialMode={summaryEditorTarget?.mode}
+              referenceDate={summaryEditorTarget?.referenceDate}
+              isAdmin={true}
+            />
           </div>
         )}
 
         {socialSubTab === 'automation' && (
-          <AdminSocialAutomationTab token={token} lang={lang} events={events} />
+          <AdminSocialAutomationTab
+            token={token}
+            lang={lang}
+            events={events}
+            onOpenInInfographicEditor={handleOpenInInfographicEditor}
+          />
         )}
       </div>
     </div>

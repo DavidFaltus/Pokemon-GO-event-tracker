@@ -23,25 +23,24 @@ import {
   SlidersHorizontal,
   ArrowUpDown,
   X,
+  Eye,
 } from 'lucide-react';
 import { apiFetch } from '../config';
 import type { Language } from '../data/translations';
 import type { EventData } from './EventCard';
+import {
+  AdminSocialJobPreviewModal,
+  getJobMediaPreviewInfo,
+  isSafeMediaUrl,
+  type SocialChannelKey,
+  type SocialPostJob,
+  type SocialWaveKey,
+} from './admin/AdminSocialJobPreviewModal';
 import './AdminSocialAutomationTab.css';
 
-type SocialChannelKey = 'instagram_en' | 'tiktok_en' | 'x_en' | 'x_ja';
 type SocialAutopostMode = 'dry_run' | 'live' | 'paused';
-type SocialWaveKey = 'breaking' | 'pre_event' | 'weekly_summary' | 'monthly_summary';
 type QueueSortKey = 'scheduled_asc' | 'scheduled_desc' | 'created_desc' | 'event_asc';
 type QueueTimeWindow = 'all' | 'today' | 'next_48h' | 'upcoming' | 'past_due';
-
-interface SocialSummaryMeta {
-  kind: 'weekly' | 'monthly';
-  periodKey: string;
-  referenceDate: string;
-  eventCount: number;
-  headlineEvents: string[];
-}
 
 interface SocialAutomationConfig {
   mode: SocialAutopostMode;
@@ -65,31 +64,6 @@ interface ChannelCredStatus {
   accountId?: string | null;
 }
 
-interface SocialPostJob {
-  id: string;
-  eventID: string;
-  eventName: string;
-  channel: SocialChannelKey;
-  lang: string;
-  wave: SocialWaveKey | string;
-  mediaFormat: string;
-  status: string;
-  scheduledFor: string;
-  createdAt?: string;
-  copyText: string;
-  targetUrl: string;
-  mediaUrls: string[];
-  videoUrl: string | null;
-  qualityScore: number;
-  attempts: number;
-  lastError: string | null;
-  remotePostId: string | null;
-  remotePostUrl: string | null;
-  dryRunSimulated?: boolean;
-  summaryMeta?: SocialSummaryMeta;
-  publishedAt: string | null;
-}
-
 interface SocialStatusPayload {
   config: SocialAutomationConfig;
   credentials: ChannelCredStatus[];
@@ -106,6 +80,7 @@ interface AdminSocialAutomationTabProps {
   token: string;
   lang: Language;
   events: EventData[];
+  onOpenInInfographicEditor?: (job: SocialPostJob) => void;
 }
 
 const CHANNEL_LABELS: Record<SocialChannelKey, string> = {
@@ -143,6 +118,11 @@ const SOCIAL_UI_COPY: Record<
     noFilteredJobs: string;
     eventsCountLabel: (n: number) => string;
     summaryEnqueuedFeedback: (kind: 'weekly' | 'monthly', periodKey: string, count: number, dispatched: boolean) => string;
+    previewEditBtn: string;
+    mediaMp4Ready: string;
+    mediaSlidesReady: (n: number) => string;
+    mediaAwaitingRender: string;
+    openPreviewTooltip: string;
   }
 > = {
   cs: {
@@ -194,6 +174,11 @@ const SOCIAL_UI_COPY: Record<
     eventsCountLabel: (n) => `${n} eventů`,
     summaryEnqueuedFeedback: (kind, periodKey, count, dispatched) =>
       `${kind === 'weekly' ? 'Týdenní' : 'Měsíční'} souhrn (${periodKey}): naplánováno ${count} jobů (render dispatch: ${dispatched ? 'ANO' : 'NE'}).`,
+    previewEditBtn: 'Náhled & Upravit',
+    mediaMp4Ready: 'MP4 připraveno',
+    mediaSlidesReady: (n) => (n === 1 ? '1 slide PNG' : n < 5 ? `${n} slidy PNG` : `${n} slidů PNG`),
+    mediaAwaitingRender: 'Čeká na render',
+    openPreviewTooltip: 'Otevřít náhled a upravit příspěvek',
   },
   en: {
     periodicTitle: 'Automated Periodic Summaries (Weekly & Monthly)',
@@ -244,6 +229,11 @@ const SOCIAL_UI_COPY: Record<
     eventsCountLabel: (n) => `${n} events`,
     summaryEnqueuedFeedback: (kind, periodKey, count, dispatched) =>
       `${kind === 'weekly' ? 'Weekly' : 'Monthly'} summary (${periodKey}): enqueued ${count} jobs (render dispatch: ${dispatched ? 'YES' : 'NO'}).`,
+    previewEditBtn: 'Preview & Edit',
+    mediaMp4Ready: 'MP4 Ready',
+    mediaSlidesReady: (n) => `${n} PNG slide${n === 1 ? '' : 's'}`,
+    mediaAwaitingRender: 'Awaiting Render',
+    openPreviewTooltip: 'Open preview & edit post',
   },
   ja: {
     periodicTitle: '定期まとめ自動投稿（週間・月間）',
@@ -294,6 +284,11 @@ const SOCIAL_UI_COPY: Record<
     eventsCountLabel: (n) => `${n}件`,
     summaryEnqueuedFeedback: (kind, periodKey, count, dispatched) =>
       `${kind === 'weekly' ? '週間' : '月間'}まとめ (${periodKey}): ${count}件を予約しました (レンダー起動: ${dispatched ? 'YES' : 'NO'})。`,
+    previewEditBtn: 'プレビュー・編集',
+    mediaMp4Ready: 'MP4準備完了',
+    mediaSlidesReady: (n) => `PNG ${n}枚`,
+    mediaAwaitingRender: 'レンダー待ち',
+    openPreviewTooltip: 'プレビューと編集を開く',
   },
   ru: {
     periodicTitle: 'Автоматические сводки (Неделя и Месяц)',
@@ -344,6 +339,11 @@ const SOCIAL_UI_COPY: Record<
     eventsCountLabel: (n) => `${n} соб.`,
     summaryEnqueuedFeedback: (kind, periodKey, count, dispatched) =>
       `${kind === 'weekly' ? 'Недельная' : 'Месячная'} сводка (${periodKey}): добавлено ${count} задач (рендер: ${dispatched ? 'ДА' : 'НЕТ'}).`,
+    previewEditBtn: 'Просмотр и правка',
+    mediaMp4Ready: 'MP4 готово',
+    mediaSlidesReady: (n) => `${n} слайд. PNG`,
+    mediaAwaitingRender: 'Ожидает рендера',
+    openPreviewTooltip: 'Открыть предпросмотр и редактирование',
   },
 };
 
@@ -366,6 +366,7 @@ export const AdminSocialAutomationTab: React.FC<AdminSocialAutomationTabProps> =
   token,
   lang,
   events,
+  onOpenInInfographicEditor,
 }) => {
   const ui = SOCIAL_UI_COPY[lang] || SOCIAL_UI_COPY.en;
 
@@ -376,6 +377,7 @@ export const AdminSocialAutomationTab: React.FC<AdminSocialAutomationTabProps> =
   const [selectedEventId, setSelectedEventId] = useState<string>('');
   const [selectedWave, setSelectedWave] = useState<'breaking' | 'pre_event'>('pre_event');
   const [igManualToken, setIgManualToken] = useState<string>('');
+  const [previewJob, setPreviewJob] = useState<SocialPostJob | null>(null);
 
   // Queue search, sort & filter state (default: soonest scheduled first)
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -503,6 +505,22 @@ export const AdminSocialAutomationTab: React.FC<AdminSocialAutomationTabProps> =
       setBusyAction(null);
     }
   };
+
+  const handleJobUpdated = useCallback((updatedJob: SocialPostJob, feedbackText?: string) => {
+    setPreviewJob((prev) => (prev && prev.id === updatedJob.id ? updatedJob : prev));
+    setStatus((prev) => {
+      if (!prev) return prev;
+      const nextJobs = prev.jobs.map((j) => (j.id === updatedJob.id ? updatedJob : j));
+      const counts: Record<string, number> = {};
+      for (const j of nextJobs) {
+        counts[j.status] = (counts[j.status] || 0) + 1;
+      }
+      return { ...prev, jobs: nextJobs, counts };
+    });
+    if (feedbackText) {
+      setNotice({ tone: 'ok', text: feedbackText });
+    }
+  }, []);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -1157,157 +1175,201 @@ export const AdminSocialAutomationTab: React.FC<AdminSocialAutomationTabProps> =
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {filteredAndSortedJobs.map((job) => (
-              <div
-                key={job.id}
-                className="admin-social-channel-card"
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <span
-                      className={`admin-pill-badge ${
-                        job.status === 'published'
-                          ? 'success'
-                          : job.status === 'failed'
-                            ? 'danger'
-                            : job.status === 'ready'
-                              ? 'info'
-                              : 'warning'
-                      }`}
-                    >
-                      {job.status.toUpperCase()}
-                      {job.dryRunSimulated ? ' (DRY)' : ''}
-                    </span>
-                    <span className={`admin-wave-badge ${getWaveBadgeClass(job.wave)}`}>
-                      {(job.wave === 'weekly_summary' || job.wave === 'monthly_summary') && <Calendar size={11} />}
-                      <span>{getWaveLabel(job.wave, ui)}</span>
-                    </span>
-                    {job.summaryMeta?.periodKey && (
-                      <span className="admin-summary-meta-pill">
-                        {job.summaryMeta.periodKey} • {ui.eventsCountLabel(job.summaryMeta.eventCount)}
-                      </span>
-                    )}
-                    <strong style={{ fontSize: '0.88rem', color: 'var(--text-primary)' }}>{job.eventName}</strong>
-                    <span className="admin-muted-text">
-                      {CHANNEL_LABELS[job.channel]}
-                    </span>
-                  </div>
-
-                  <div className="admin-muted-text" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Clock size={13} />
-                    <span>{new Date(job.scheduledFor).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}</span>
-                  </div>
-                </div>
-
-                <p className="admin-social-copy-box">
-                  {job.copyText}
-                </p>
-
-                {job.lastError && (
-                  <div style={{ fontSize: '0.76rem', color: '#dc2626', fontWeight: 600 }}>
-                    Chyba: {job.lastError}
-                  </div>
-                )}
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                  <div className="admin-muted-text" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    {job.mediaFormat === 'video_format_b' ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <Film size={13} />
-                        {job.videoUrl ? 'MP4 Ready' : 'Čeká na Format B Video'}
-                      </span>
-                    ) : (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <ImageIcon size={13} />
-                        {job.mediaUrls.length > 0 ? `${job.mediaUrls.length} PNG Ready` : 'Čeká na render PNG'}
-                      </span>
-                    )}
-                    {job.remotePostUrl && (
-                      <a
-                        href={job.remotePostUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ color: '#0284c7', display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'none' }}
+            {filteredAndSortedJobs.map((job) => {
+              const mediaInfo = getJobMediaPreviewInfo(job);
+              const firstThumb = mediaInfo.imageUrls[0] || null;
+              return (
+                <div
+                  key={job.id}
+                  className="admin-social-channel-card"
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <span
+                        className={`admin-pill-badge ${
+                          job.status === 'published'
+                            ? 'success'
+                            : job.status === 'failed'
+                              ? 'danger'
+                              : job.status === 'ready'
+                                ? 'info'
+                                : 'warning'
+                        }`}
                       >
-                        <span>Otevřít post</span>
-                        <ExternalLink size={12} />
-                      </a>
-                    )}
+                        {job.status.toUpperCase()}
+                        {job.dryRunSimulated ? ' (DRY)' : ''}
+                      </span>
+                      <span className={`admin-wave-badge ${getWaveBadgeClass(job.wave)}`}>
+                        {(job.wave === 'weekly_summary' || job.wave === 'monthly_summary') && <Calendar size={11} />}
+                        <span>{getWaveLabel(job.wave, ui)}</span>
+                      </span>
+                      {job.summaryMeta?.periodKey && (
+                        <span className="admin-summary-meta-pill">
+                          {job.summaryMeta.periodKey} • {ui.eventsCountLabel(job.summaryMeta.eventCount)}
+                        </span>
+                      )}
+                      <strong style={{ fontSize: '0.88rem', color: 'var(--text-primary)' }}>{job.eventName}</strong>
+                      <span className="admin-muted-text">
+                        {CHANNEL_LABELS[job.channel]}
+                      </span>
+                    </div>
+
+                    <div className="admin-muted-text" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Clock size={13} />
+                      <span>{new Date(job.scheduledFor).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}</span>
+                    </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '6px' }}>
-                    {job.status !== 'published' && (
+                  <div className="admin-queue-card-body-row">
+                    {firstThumb && (
+                      <button
+                        type="button"
+                        className="admin-queue-media-thumb"
+                        onClick={() => setPreviewJob(job)}
+                        title={ui.openPreviewTooltip}
+                        aria-label={`${ui.previewEditBtn}: ${job.eventName}`}
+                      >
+                        <img src={firstThumb} alt={job.eventName} />
+                      </button>
+                    )}
+                    <p className="admin-social-copy-box" style={{ flex: 1, margin: 0 }}>
+                      {job.copyText}
+                    </p>
+                  </div>
+
+                  {job.lastError && (
+                    <div style={{ fontSize: '0.76rem', color: '#dc2626', fontWeight: 600 }}>
+                      Chyba: {job.lastError}
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                    <div className="admin-muted-text" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      {mediaInfo.videoUrl ? (
+                        <span className="admin-media-status-badge ready-video">
+                          <Film size={12} />
+                          <span>{ui.mediaMp4Ready}</span>
+                        </span>
+                      ) : mediaInfo.imageUrls.length > 0 ? (
+                        <span className="admin-media-status-badge ready-image">
+                          <ImageIcon size={12} />
+                          <span>{ui.mediaSlidesReady(mediaInfo.imageUrls.length)}</span>
+                        </span>
+                      ) : (
+                        <span className="admin-media-status-badge pending">
+                          {mediaInfo.isVideoChannel ? <Film size={12} /> : <ImageIcon size={12} />}
+                          <span>{ui.mediaAwaitingRender}</span>
+                        </span>
+                      )}
+                      {isSafeMediaUrl(job.remotePostUrl) && (
+                        <a
+                          href={job.remotePostUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: '#0284c7', display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'none' }}
+                        >
+                          <span>Otevřít post</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="admin-queue-preview-btn"
+                        onClick={() => setPreviewJob(job)}
+                        title={ui.openPreviewTooltip}
+                      >
+                        <Eye size={13} />
+                        <span>{ui.previewEditBtn}</span>
+                      </button>
+                      {job.status !== 'published' && (
+                        <button
+                          type="button"
+                          disabled={busyAction !== null}
+                          onClick={() => runAction(`pub-${job.id}`, `/api/admin/social/jobs/${job.id}/publish-now`, {})}
+                          style={{
+                            padding: '5px 10px',
+                            borderRadius: '8px',
+                            border: '1px solid rgba(74, 222, 128, 0.4)',
+                            background: 'rgba(34, 197, 94, 0.14)',
+                            color: '#16a34a',
+                            fontSize: '0.74rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <Send size={12} />
+                          <span>{cfg?.mode === 'dry_run' ? 'Simulovat teď' : 'Publikovat teď'}</span>
+                        </button>
+                      )}
+                      {job.status === 'failed' && (
+                        <button
+                          type="button"
+                          disabled={busyAction !== null}
+                          onClick={() => runAction(`retry-${job.id}`, `/api/admin/social/jobs/${job.id}/retry`, {})}
+                          style={{
+                            padding: '5px 10px',
+                            borderRadius: '8px',
+                            border: '1px solid rgba(56, 189, 248, 0.4)',
+                            background: 'rgba(56, 189, 248, 0.14)',
+                            color: '#0284c7',
+                            fontSize: '0.74rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <RotateCcw size={12} />
+                          <span>Znovu</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={busyAction !== null}
-                        onClick={() => runAction(`pub-${job.id}`, `/api/admin/social/jobs/${job.id}/publish-now`, {})}
+                        onClick={() => runAction(`del-${job.id}`, `/api/admin/social/jobs/${job.id}`, undefined, 'DELETE')}
                         style={{
-                          padding: '5px 10px',
+                          padding: '5px 9px',
                           borderRadius: '8px',
-                          border: '1px solid rgba(74, 222, 128, 0.4)',
-                          background: 'rgba(34, 197, 94, 0.14)',
-                          color: '#16a34a',
+                          border: '1px solid rgba(239, 68, 68, 0.35)',
+                          background: 'rgba(239, 68, 68, 0.12)',
+                          color: '#dc2626',
                           fontSize: '0.74rem',
-                          fontWeight: 700,
                           cursor: 'pointer',
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: '4px',
                         }}
+                        title="Smazat z fronty"
                       >
-                        <Send size={12} />
-                        <span>{cfg?.mode === 'dry_run' ? 'Simulovat teď' : 'Publikovat teď'}</span>
+                        <Trash2 size={12} />
                       </button>
-                    )}
-                    {job.status === 'failed' && (
-                      <button
-                        type="button"
-                        disabled={busyAction !== null}
-                        onClick={() => runAction(`retry-${job.id}`, `/api/admin/social/jobs/${job.id}/retry`, {})}
-                        style={{
-                          padding: '5px 10px',
-                          borderRadius: '8px',
-                          border: '1px solid rgba(56, 189, 248, 0.4)',
-                          background: 'rgba(56, 189, 248, 0.14)',
-                          color: '#0284c7',
-                          fontSize: '0.74rem',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
-                      >
-                        <RotateCcw size={12} />
-                        <span>Znovu</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      disabled={busyAction !== null}
-                      onClick={() => runAction(`del-${job.id}`, `/api/admin/social/jobs/${job.id}`, undefined, 'DELETE')}
-                      style={{
-                        padding: '5px 9px',
-                        borderRadius: '8px',
-                        border: '1px solid rgba(239, 68, 68, 0.35)',
-                        background: 'rgba(239, 68, 68, 0.12)',
-                        color: '#dc2626',
-                        fontSize: '0.74rem',
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                      }}
-                      title="Smazat z fronty"
-                    >
-                      <Trash2 size={12} />
-                    </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
+
+      {previewJob && (
+        <AdminSocialJobPreviewModal
+          job={previewJob}
+          token={token}
+          lang={lang}
+          channelLabel={CHANNEL_LABELS[previewJob.channel] || previewJob.channel}
+          waveLabel={getWaveLabel(previewJob.wave, ui)}
+          onClose={() => setPreviewJob(null)}
+          onJobUpdated={handleJobUpdated}
+          onOpenInInfographicEditor={onOpenInInfographicEditor}
+        />
+      )}
     </div>
   );
 };

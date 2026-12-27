@@ -44,6 +44,8 @@ export interface SocialVideoSceneSpec {
   id: string;
   /** Optional 0-indexed infographic slide to display during this scene */
   slideIndex?: number;
+  /** Optional scene duration override in seconds */
+  durationSec?: number;
   badge: string;
   headline: string;
   subline: string;
