@@ -11,17 +11,25 @@
 
 /* HERO CARD */
 .contest-hero-card {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(135deg, rgba(28, 22, 48, 0.92) 0%, rgba(16, 18, 28, 0.94) 100%);
   border: 1px solid rgba(42, 117, 187, 0.28);
   border-radius: 18px;
-  padding: 22px 24px;
+  padding: 20px 20px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'top top'
+    'heading logo'
+    'lower lower';
+  gap: 14px 14px;
+  align-items: start;
 }
 
 .contest-hero-top-row {
+  grid-area: top;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -75,15 +83,21 @@
 }
 
 .contest-hero-heading {
+  grid-area: heading;
   display: flex;
   align-items: flex-start;
-  gap: 16px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.contest-hero-heading-text {
+  min-width: 0;
 }
 
 .contest-hero-icon-wrap {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
   background: var(--accent-gradient);
   color: #ffffff;
   display: flex;
@@ -95,7 +109,7 @@
 
 .contest-hero-title {
   margin: 0 0 6px 0;
-  font-size: 1.6rem;
+  font-size: 1.38rem;
   font-weight: 850;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -103,9 +117,120 @@
 
 .contest-hero-subtitle {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
   line-height: 1.5;
+}
+
+.contest-hero-logo-wrap {
+  grid-area: logo;
+  align-self: center;
+  justify-self: end;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 2px;
+}
+
+.contest-hero-logo-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.22) 0%,
+    rgba(250, 204, 21, 0.12) 48%,
+    rgba(168, 85, 247, 0) 74%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.contest-hero-logo-img {
+  position: relative;
+  z-index: 1;
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.42))
+    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+}
+
+.contest-hero-logo-wrap:hover .contest-hero-logo-img {
+  transform: scale(1.04) rotate(-1.5deg);
+  filter: drop-shadow(0 0 2px rgba(147, 212, 255, 0.6))
+    drop-shadow(0 12px 28px rgba(0, 0, 0, 0.62));
+}
+
+.contest-hero-lower {
+  grid-area: lower;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (min-width: 480px) {
+  .contest-hero-card {
+    padding: 22px 24px;
+  }
+
+  .contest-hero-heading {
+    gap: 16px;
+  }
+
+  .contest-hero-icon-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+  }
+
+  .contest-hero-title {
+    font-size: 1.6rem;
+  }
+
+  .contest-hero-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .contest-hero-logo-img {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+@media (min-width: 720px) {
+  .contest-hero-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'top logo'
+      'heading logo'
+      'lower logo';
+    gap: 16px 28px;
+    padding: 24px 28px;
+  }
+
+  .contest-hero-logo-wrap {
+    padding: 4px 2px;
+  }
+
+  .contest-hero-logo-img {
+    width: 156px;
+    height: 156px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .contest-hero-logo-img {
+    width: 172px;
+    height: 172px;
+  }
 }
 
 .contest-announcement-bar {
@@ -976,6 +1101,26 @@ body.light-mode .contest-hero-card {
   background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%) !important;
   border-color: rgba(42, 117, 187, 0.22) !important;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme='light'] .contest-hero-logo-wrap::before,
+body.light-mode .contest-hero-logo-wrap::before {
+  background: radial-gradient(
+    circle,
+    rgba(42, 117, 187, 0.16) 0%,
+    rgba(250, 204, 21, 0.14) 50%,
+    rgba(255, 255, 255, 0) 75%
+  ) !important;
+}
+
+[data-theme='light'] .contest-hero-logo-img,
+body.light-mode .contest-hero-logo-img {
+  filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.18)) !important;
+}
+
+[data-theme='light'] .contest-hero-logo-wrap:hover .contest-hero-logo-img,
+body.light-mode .contest-hero-logo-wrap:hover .contest-hero-logo-img {
+  filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.24)) !important;
 }
 
 [data-theme='light'] .contest-private-pill,

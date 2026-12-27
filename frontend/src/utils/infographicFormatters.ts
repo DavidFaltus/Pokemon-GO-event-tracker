@@ -21,7 +21,12 @@ export function formatEventDateRange(
   lang: Language
 ): { dateStr: string; timeStr: string; isMultiDay: boolean } {
   const start = new Date(startInput);
-  const end = new Date(endInput);
+  if (Number.isNaN(start.getTime())) {
+    return { dateStr: '', timeStr: '', isMultiDay: false };
+  }
+  const rawEnd = new Date(endInput);
+  const hasValidEnd = !Number.isNaN(rawEnd.getTime());
+  const end = hasValidEnd ? rawEnd : start;
 
   const isSameDay =
     start.getFullYear() === end.getFullYear() &&

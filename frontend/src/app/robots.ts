@@ -6,6 +6,8 @@ export default function robots(): MetadataRoute.Robots {
   const disallowed = [
     '/admin',
     '/*/admin',
+    '/render',
+    '/render/',
     '/api/private/',
     '/*/soutez',
     '/*/soutez/',

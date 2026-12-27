@@ -77,6 +77,11 @@ export interface BinaryUploadResult {
   publicUrl: string | null;
 }
 
+export interface BinaryDownloadResult {
+  buffer: Buffer;
+  contentType: string;
+}
+
 export interface DataStore {
   get<T>(key: string, options?: DataStoreOptions): Promise<T | null>;
   set<T>(key: string, data: T, options?: DataStoreOptions): Promise<boolean>;
@@ -90,6 +95,7 @@ export interface DataStore {
     contentType: string,
     options?: { cacheControl?: string; makePublic?: boolean }
   ): Promise<BinaryUploadResult>;
+  downloadBinary(objectPath: string): Promise<BinaryDownloadResult | null>;
 }
 
 interface CacheEntry<T> {
@@ -621,6 +627,41 @@ export function createDataStore(options?: {
         lastGcsError = err.message;
         console.error(`[DataStore] Failed to upload binary ${fullObjectPath} to GCS:`, err.message);
         return { uploaded: false, bucketName: activeBucket, objectPath: fullObjectPath, publicUrl: null };
+      }
+    },
+
+    async downloadBinary(objectPath: string): Promise<BinaryDownloadResult | null> {
+      if (!isValidBinaryObjectPath(objectPath)) {
+        return null;
+      }
+      const cleanPath = objectPath.replace(/^\/+/, '');
+      const fullObjectPath = cleanPath.startsWith(gcsPrefix) ? cleanPath : `${gcsPrefix}${cleanPath}`;
+      if (!gcs) return null;
+
+      const activeBucket = await resolveGcsBucketName();
+      if (!activeBucket) return null;
+
+      try {
+        const bucket = gcs.bucket(activeBucket);
+        const file = bucket.file(fullObjectPath);
+        const [exists] = await file.exists();
+        if (!exists) return null;
+        const [metadata] = await file.getMetadata().catch(() => [{} as any]);
+        const [buffer] = await file.download();
+        const contentType =
+          (metadata && typeof metadata.contentType === 'string' && metadata.contentType) ||
+          (cleanPath.endsWith('.mp4')
+            ? 'video/mp4'
+            : cleanPath.endsWith('.png')
+              ? 'image/png'
+              : cleanPath.endsWith('.webp')
+                ? 'image/webp'
+                : 'application/octet-stream');
+        return { buffer, contentType };
+      } catch (err: any) {
+        lastGcsError = err.message;
+        console.error(`[DataStore] Failed to download binary ${fullObjectPath} from GCS:`, err.message);
+        return null;
       }
     }
   };

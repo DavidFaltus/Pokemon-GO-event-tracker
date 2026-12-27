@@ -1,9 +1,169 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Pencil, Eye, RotateCcw, Camera, Upload, Search, Link, X, Check, Sparkles } from 'lucide-react';
+import { Pencil, Eye, RotateCcw, Camera, Upload, Search, Link, X, Sparkles } from 'lucide-react';
 import { getPokemonIconUrl } from '../utils/imageResolver';
 import { Language } from '../data/translations';
 import { THEMATIC_BACKGROUNDS } from '../utils/thematicBackgroundResolver';
 import './InfographicEditable.css';
+
+const EDIT_LABELS: Record<
+  Language,
+  {
+    edit: string;
+    preview: string;
+    editModeTitle: string;
+    previewModeTitle: string;
+    background: string;
+    changeBackgroundTitle: string;
+    reset: string;
+    resetTitle: string;
+    editImage: string;
+    searchTab: string;
+    urlTab: string;
+    uploadTab: string;
+    pokemonPlaceholder: string;
+    shiny: string;
+    cancel: string;
+    apply: string;
+    selectBgTitle: string;
+    autoDetect: string;
+    pureDark: string;
+    seasonalBgs: string;
+    customUrlLabel: string;
+    customUrlPlaceholder: string;
+    useUrl: string;
+    invalidUrl: string;
+  }
+> = {
+  cs: {
+    edit: 'Upravit',
+    preview: 'Náhled',
+    editModeTitle: 'Režim úprav',
+    previewModeTitle: 'Režim náhledu',
+    background: 'Pozadí',
+    changeBackgroundTitle: 'Změnit pozadí',
+    reset: 'Reset',
+    resetTitle: 'Obnovit všechny změny',
+    editImage: 'Upravit obrázek',
+    searchTab: 'Hledat',
+    urlTab: 'URL',
+    uploadTab: 'Nahrát',
+    pokemonPlaceholder: 'Název Pokémona (např. pikachu)',
+    shiny: 'Shiny',
+    cancel: 'Zrušit',
+    apply: 'Použít',
+    selectBgTitle: 'Vybrat pozadí infografiky',
+    autoDetect: '🔄 Automaticky',
+    pureDark: '⬛ Čistý tmavý gradient',
+    seasonalBgs: 'Sezónní a tématická pozadí:',
+    customUrlLabel: 'Vlastní URL obrázku:',
+    customUrlPlaceholder: 'https://... nebo /backgrounds/...',
+    useUrl: 'Použít',
+    invalidUrl: 'Povoleny jsou pouze bezpečné https://, / nebo obrázkové data: URL.',
+  },
+  en: {
+    edit: 'Edit',
+    preview: 'Preview',
+    editModeTitle: 'Edit Mode',
+    previewModeTitle: 'Preview Mode',
+    background: 'Background',
+    changeBackgroundTitle: 'Change Background',
+    reset: 'Reset',
+    resetTitle: 'Reset all changes',
+    editImage: 'Edit Image',
+    searchTab: 'Search',
+    urlTab: 'URL',
+    uploadTab: 'Upload',
+    pokemonPlaceholder: 'Pokémon name (e.g. pikachu)',
+    shiny: 'Shiny',
+    cancel: 'Cancel',
+    apply: 'Apply',
+    selectBgTitle: 'Select Infographic Background',
+    autoDetect: '🔄 Auto-detect',
+    pureDark: '⬛ Pure Dark Gradient',
+    seasonalBgs: 'Season & Event Backgrounds:',
+    customUrlLabel: 'Custom Image URL:',
+    customUrlPlaceholder: 'https://... or /backgrounds/...',
+    useUrl: 'Apply',
+    invalidUrl: 'Only safe https://, relative /, or image data: URLs are allowed.',
+  },
+  ja: {
+    edit: '編集',
+    preview: 'プレビュー',
+    editModeTitle: '編集モード',
+    previewModeTitle: 'プレビューモード',
+    background: '背景',
+    changeBackgroundTitle: '背景を変更',
+    reset: 'リセット',
+    resetTitle: 'すべての変更をリセット',
+    editImage: '画像を編集',
+    searchTab: '検索',
+    urlTab: 'URL',
+    uploadTab: 'アップロード',
+    pokemonPlaceholder: 'ポケモン名（例: pikachu）',
+    shiny: '色違い',
+    cancel: 'キャンセル',
+    apply: '適用',
+    selectBgTitle: 'インフォグラフィックの背景を選択',
+    autoDetect: '🔄 自動検出',
+    pureDark: '⬛ ダークグラデーションのみ',
+    seasonalBgs: 'シーズン＆テーマ背景:',
+    customUrlLabel: 'カスタム画像URL:',
+    customUrlPlaceholder: 'https://... または /backgrounds/...',
+    useUrl: '適用',
+    invalidUrl: '安全な https://、相対パス /、または画像 data: URL のみ許可されています。',
+  },
+  ru: {
+    edit: 'Править',
+    preview: 'Просмотр',
+    editModeTitle: 'Режим редактирования',
+    previewModeTitle: 'Режим просмотра',
+    background: 'Фон',
+    changeBackgroundTitle: 'Изменить фон',
+    reset: 'Сброс',
+    resetTitle: 'Сбросить все изменения',
+    editImage: 'Изменить изображение',
+    searchTab: 'Поиск',
+    urlTab: 'URL',
+    uploadTab: 'Загрузить',
+    pokemonPlaceholder: 'Имя покемона (напр. pikachu)',
+    shiny: 'Shiny',
+    cancel: 'Отмена',
+    apply: 'Применить',
+    selectBgTitle: 'Выбор фона инфографики',
+    autoDetect: '🔄 Автовыбор',
+    pureDark: '⬛ Чистый тёмный градиент',
+    seasonalBgs: 'Сезонные и тематические фоны:',
+    customUrlLabel: 'Свой URL изображения:',
+    customUrlPlaceholder: 'https://... или /backgrounds/...',
+    useUrl: 'Применить',
+    invalidUrl: 'Разрешены только безопасные https://, относительные / или data:image/ URL.',
+  },
+};
+
+function sanitizeImageInputUrl(raw: string): string | null {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return null;
+  for (let i = 0; i < trimmed.length; i++) {
+    const code = trimmed.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return null;
+  }
+  if (trimmed.startsWith('//') || trimmed.startsWith('/\\') || trimmed.startsWith('\\')) {
+    return null;
+  }
+  if (trimmed.startsWith('/')) return trimmed;
+  if (/^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml);base64,/i.test(trimmed)) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 export const EditableText = ({
   value,
@@ -102,29 +262,54 @@ export const PokemonImagePicker = ({
   onClose,
   onSelect,
   currentUrl,
-  initialPokemonName = ''
+  initialPokemonName = '',
+  lang = 'en',
 }: {
   isOpen: boolean;
   onClose: () => void;
   onSelect: (url: string) => void;
   currentUrl: string;
   initialPokemonName?: string;
+  lang?: Language;
 }) => {
   const [tab, setTab] = useState<'search' | 'url' | 'upload'>('search');
   const [searchName, setSearchName] = useState(initialPokemonName);
   const [isShiny, setIsShiny] = useState(false);
   const [customUrl, setCustomUrl] = useState('');
+  const [urlError, setUrlError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState(currentUrl);
+  const t = EDIT_LABELS[lang] || EDIT_LABELS.en;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (tab === 'search') {
+      setUrlError(null);
       if (searchName) {
         setPreviewUrl(getPokemonIconUrl(searchName, isShiny));
       }
     } else if (tab === 'url') {
-      setPreviewUrl(customUrl || currentUrl);
+      if (!customUrl.trim()) {
+        setUrlError(null);
+        setPreviewUrl(currentUrl);
+      } else {
+        const safe = sanitizeImageInputUrl(customUrl);
+        if (safe) {
+          setUrlError(null);
+          setPreviewUrl(safe);
+        } else {
+          setUrlError(t.invalidUrl);
+        }
+      }
     }
-  }, [tab, searchName, isShiny, customUrl, currentUrl]);
+  }, [tab, searchName, isShiny, customUrl, currentUrl, t.invalidUrl]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -132,6 +317,7 @@ export const PokemonImagePicker = ({
       const reader = new FileReader();
       reader.onload = (event) => {
         if (event.target?.result) {
+          setUrlError(null);
           setPreviewUrl(event.target.result as string);
         }
       };
@@ -141,18 +327,29 @@ export const PokemonImagePicker = ({
 
   if (!isOpen) return null;
 
+  const handleApply = () => {
+    const safe = sanitizeImageInputUrl(previewUrl);
+    if (!safe) {
+      setUrlError(t.invalidUrl);
+      return;
+    }
+    onSelect(safe);
+  };
+
   return (
-    <div className="pokemon-picker-modal">
-      <div className="pokemon-picker-content">
+    <div className="pokemon-picker-modal" onClick={onClose}>
+      <div className="pokemon-picker-content" onClick={(e) => e.stopPropagation()}>
         <div className="pokemon-picker-header">
-          <h3>Edit Image</h3>
-          <button onClick={onClose} className="close-btn"><X size={20} /></button>
+          <h3>{t.editImage}</h3>
+          <button type="button" onClick={onClose} className="close-btn" aria-label={t.cancel}>
+            <X size={20} />
+          </button>
         </div>
         
         <div className="pokemon-picker-tabs">
-          <button className={tab === 'search' ? 'active' : ''} onClick={() => setTab('search')}><Search size={16}/> Search</button>
-          <button className={tab === 'url' ? 'active' : ''} onClick={() => setTab('url')}><Link size={16}/> URL</button>
-          <button className={tab === 'upload' ? 'active' : ''} onClick={() => setTab('upload')}><Upload size={16}/> Upload</button>
+          <button type="button" className={tab === 'search' ? 'active' : ''} onClick={() => setTab('search')}><Search size={16}/> {t.searchTab}</button>
+          <button type="button" className={tab === 'url' ? 'active' : ''} onClick={() => setTab('url')}><Link size={16}/> {t.urlTab}</button>
+          <button type="button" className={tab === 'upload' ? 'active' : ''} onClick={() => setTab('upload')}><Upload size={16}/> {t.uploadTab}</button>
         </div>
 
         <div className="pokemon-picker-body">
@@ -167,24 +364,27 @@ export const PokemonImagePicker = ({
                   type="text" 
                   value={searchName} 
                   onChange={(e) => setSearchName(e.target.value)}
-                  placeholder="Pokemon name (e.g. pikachu)"
+                  placeholder={t.pokemonPlaceholder}
                   className="pokemon-picker-search-input"
                 />
                 <label className="pokemon-picker-shiny-toggle">
                   <input type="checkbox" checked={isShiny} onChange={(e) => setIsShiny(e.target.checked)} />
-                  <Sparkles size={16} /> Shiny
+                  <Sparkles size={16} /> {t.shiny}
                 </label>
               </>
             )}
             
             {tab === 'url' && (
-              <input 
-                type="text" 
-                value={customUrl} 
-                onChange={(e) => setCustomUrl(e.target.value)}
-                placeholder="https://..."
-                className="pokemon-picker-search-input"
-              />
+              <>
+                <input 
+                  type="text" 
+                  value={customUrl} 
+                  onChange={(e) => setCustomUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="pokemon-picker-search-input"
+                />
+                {urlError && <div className="pokemon-picker-error">{urlError}</div>}
+              </>
             )}
 
             {tab === 'upload' && (
@@ -199,8 +399,10 @@ export const PokemonImagePicker = ({
         </div>
 
         <div className="pokemon-picker-footer">
-          <button className="btn-cancel" onClick={onClose}>Cancel</button>
-          <button className="btn-apply" onClick={() => onSelect(previewUrl)}>Apply</button>
+          <button type="button" className="btn-cancel" onClick={onClose}>{t.cancel}</button>
+          <button type="button" className="btn-apply" onClick={handleApply} disabled={Boolean(urlError)}>
+            {t.apply}
+          </button>
         </div>
       </div>
     </div>
@@ -215,7 +417,8 @@ export const EditableImage = ({
   className = '',
   style = {},
   onError,
-  pokemonName
+  pokemonName,
+  lang = 'en',
 }: {
   src: string;
   alt: string;
@@ -225,6 +428,7 @@ export const EditableImage = ({
   style?: React.CSSProperties;
   onError?: React.ReactEventHandler<HTMLImageElement>;
   pokemonName?: string;
+  lang?: Language;
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -250,6 +454,7 @@ export const EditableImage = ({
           }}
           currentUrl={src}
           initialPokemonName={pokemonName}
+          lang={lang}
         />
       )}
     </>
@@ -260,135 +465,127 @@ export const BackgroundPickerModal = ({
   isOpen,
   onClose,
   onSelect,
-  currentUrl
+  currentUrl,
+  lang = 'en',
 }: {
   isOpen: boolean;
   onClose: () => void;
   onSelect: (url: string | undefined) => void;
   currentUrl?: string;
+  lang?: Language;
 }) => {
   const [customUrl, setCustomUrl] = useState('');
+  const [urlError, setUrlError] = useState<string | null>(null);
+  const t = EDIT_LABELS[lang] || EDIT_LABELS.en;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
   
   if (!isOpen) return null;
 
+  const handleApplyCustomUrl = () => {
+    const safe = sanitizeImageInputUrl(customUrl);
+    if (!safe) {
+      setUrlError(t.invalidUrl);
+      return;
+    }
+    setUrlError(null);
+    onSelect(safe);
+    onClose();
+  };
+
   return (
     <div className="pokemon-picker-modal" onClick={onClose}>
-      <div className="pokemon-picker-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '580px' }}>
+      <div className="pokemon-picker-content bg-picker-modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="pokemon-picker-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Sparkles size={18} color="#38bdf8" />
-            <h3 style={{ margin: 0 }}>Vyber pozadí infografiky / Select Background</h3>
+            <h3 style={{ margin: 0 }}>{t.selectBgTitle}</h3>
           </div>
-          <button className="btn-close" onClick={onClose}><X size={18} /></button>
+          <button type="button" className="close-btn" onClick={onClose} aria-label={t.cancel}>
+            <X size={18} />
+          </button>
         </div>
 
         <div className="pokemon-picker-body">
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
+          <div className="bg-picker-mode-tabs">
             <button
               type="button"
-              className={`picker-tab ${!currentUrl ? 'active' : ''}`}
+              className={`bg-picker-mode-btn ${!currentUrl ? 'active' : ''}`}
               onClick={() => { onSelect(undefined); onClose(); }}
-              style={{ flex: 1, padding: '8px 12px', fontSize: '0.8rem' }}
             >
-              🔄 Automatické / Auto-detect
+              {t.autoDetect}
             </button>
             <button
               type="button"
-              className={`picker-tab ${currentUrl === 'none' ? 'active' : ''}`}
+              className={`bg-picker-mode-btn ${currentUrl === 'none' ? 'active' : ''}`}
               onClick={() => { onSelect('none'); onClose(); }}
-              style={{ flex: 1, padding: '8px 12px', fontSize: '0.8rem' }}
             >
-              ⬛ Pouze čistý gradient / Pure Dark
+              {t.pureDark}
             </button>
           </div>
 
-          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#94a3b8', marginBottom: '8px' }}>
-            Sezónní a tématická pozadí (Season & Event Backgrounds):
+          <div className="bg-picker-section-label">
+            {t.seasonalBgs}
           </div>
 
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
-            gap: '8px',
-            maxHeight: '260px',
-            overflowY: 'auto',
-            paddingRight: '4px'
-          }}>
+          <div className="bg-picker-grid">
             {THEMATIC_BACKGROUNDS.map((bg) => {
               const isSelected = currentUrl === bg.url;
               return (
-                <div
+                <button
+                  type="button"
                   key={bg.id}
                   onClick={() => { onSelect(bg.url); onClose(); }}
-                  style={{
-                    cursor: 'pointer',
-                    borderRadius: '10px',
-                    border: isSelected ? '2px solid #38bdf8' : '1px solid rgba(255,255,255,0.12)',
-                    overflow: 'hidden',
-                    background: 'rgba(0,0,0,0.4)',
-                    transition: 'all 0.2s ease',
-                    position: 'relative'
-                  }}
+                  className={`bg-picker-card ${isSelected ? 'selected' : ''}`}
                   title={bg.name}
                 >
                   <img
                     src={bg.url}
                     alt={bg.name}
-                    style={{ width: '100%', height: '80px', objectFit: 'cover', display: 'block' }}
+                    className="bg-picker-card-img"
                     loading="lazy"
                   />
-                  <div style={{
-                    padding: '4px 6px',
-                    fontSize: '0.7rem',
-                    fontWeight: 700,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    background: 'rgba(13,17,23,0.9)',
-                    color: isSelected ? '#38bdf8' : '#e2e8f0'
-                  }}>
+                  <div className="bg-picker-card-label">
                     {bg.name}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
 
-          <div style={{ marginTop: '14px' }}>
-            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#94a3b8', marginBottom: '4px' }}>
-              Vlastní URL obrázku (Custom URL):
+          <div className="bg-picker-custom-row">
+            <div className="bg-picker-section-label">
+              {t.customUrlLabel}
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
               <input
                 type="text"
-                placeholder="https://... nebo /backgrounds/..."
+                placeholder={t.customUrlPlaceholder}
                 value={customUrl}
-                onChange={(e) => setCustomUrl(e.target.value)}
-                style={{
-                  flex: 1,
-                  background: 'rgba(0,0,0,0.3)',
-                  border: '1px solid rgba(255,255,255,0.15)',
-                  borderRadius: '8px',
-                  padding: '6px 10px',
-                  color: '#fff',
-                  fontSize: '0.8rem'
+                onChange={(e) => {
+                  setCustomUrl(e.target.value);
+                  setUrlError(null);
                 }}
+                className="pokemon-picker-search-input"
               />
               <button
                 type="button"
                 className="btn-apply"
-                onClick={() => {
-                  if (customUrl.trim()) {
-                    onSelect(customUrl.trim());
-                    onClose();
-                  }
-                }}
+                onClick={handleApplyCustomUrl}
                 disabled={!customUrl.trim()}
-                style={{ padding: '6px 14px', fontSize: '0.8rem' }}
+                style={{ padding: '6px 14px', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
               >
-                Použít
+                {t.useUrl}
               </button>
             </div>
+            {urlError && <div className="pokemon-picker-error">{urlError}</div>}
           </div>
         </div>
       </div>
@@ -414,38 +611,42 @@ export const EditToolbar = ({
   onSelectBackground?: (bg: string | undefined) => void;
 }) => {
   const [isBgModalOpen, setIsBgModalOpen] = useState(false);
+  const t = EDIT_LABELS[lang] || EDIT_LABELS.en;
 
   return (
     <>
       <div className="edit-toolbar">
         <button 
+          type="button"
           className={`edit-toolbar-btn ${isEditing ? 'active' : ''}`}
           onClick={onToggleEdit}
-          title={isEditing ? "Preview Mode" : "Edit Mode"}
+          title={isEditing ? t.previewModeTitle : t.editModeTitle}
         >
           {isEditing ? <Eye size={16} /> : <Pencil size={16} />}
-          {isEditing ? " Preview" : " Edit"}
+          <span>{isEditing ? t.preview : t.edit}</span>
         </button>
 
         {isEditing && onSelectBackground && (
           <button
+            type="button"
             className="edit-toolbar-btn bg-picker-btn"
             onClick={() => setIsBgModalOpen(true)}
-            title="Změnit pozadí / Change Background"
+            title={t.changeBackgroundTitle}
           >
             <Sparkles size={15} />
-            <span>Pozadí</span>
+            <span>{t.background}</span>
           </button>
         )}
         
         {hasOverrides && (
           <button 
+            type="button"
             className="edit-toolbar-btn reset-btn"
             onClick={onReset}
-            title="Reset all changes"
+            title={t.resetTitle}
           >
             <RotateCcw size={16} />
-            Reset
+            <span>{t.reset}</span>
           </button>
         )}
       </div>
@@ -456,6 +657,7 @@ export const EditToolbar = ({
           onClose={() => setIsBgModalOpen(false)}
           onSelect={onSelectBackground}
           currentUrl={currentBackground}
+          lang={lang}
         />
       )}
     </>

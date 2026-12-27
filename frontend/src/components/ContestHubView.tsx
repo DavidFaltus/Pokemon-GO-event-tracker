@@ -934,7 +934,7 @@ export const ContestHubView: React.FC = () => {
           <div className="contest-hero-icon-wrap">
             <Trophy size={30} />
           </div>
-          <div>
+          <div className="contest-hero-heading-text">
             <h1 className="tab-seo-title contest-hero-title">
               {settings.hubTitle || DEFAULT_SETTINGS.hubTitle}
             </h1>
@@ -946,54 +946,68 @@ export const ContestHubView: React.FC = () => {
           </div>
         </div>
 
-        {settings.announcement && (
-          <div className="contest-announcement-bar">
-            <Megaphone size={16} />
-            <span>{settings.announcement}</span>
-          </div>
-        )}
+        <div className="contest-hero-logo-wrap">
+          <img
+            src="/images/soutez-hk-poklop-logo.webp"
+            alt="Oficiální logo Pokémon GO Hradec Králové"
+            className="contest-hero-logo-img"
+            width={172}
+            height={172}
+            loading="eager"
+            decoding="async"
+          />
+        </div>
 
-        <div className="contest-hero-footer">
-          <div className="contest-tab-pills" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'current'}
-              className={`contest-pill-btn ${activeTab === 'current' ? 'active' : ''}`}
-              onClick={() => setActiveTab('current')}
-            >
-              <Sparkles size={15} />
-              <span>Aktivní &amp; Nadcházející</span>
-              <span className="contest-pill-count">{currentContests.length}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'archive'}
-              className={`contest-pill-btn ${activeTab === 'archive' ? 'active' : ''}`}
-              onClick={() => setActiveTab('archive')}
-            >
-              <Archive size={15} />
-              <span>Archiv &amp; Výherci</span>
-              <span className="contest-pill-count">{archivedContests.length}</span>
-            </button>
-          </div>
+        <div className="contest-hero-lower">
+          {settings.announcement && (
+            <div className="contest-announcement-bar">
+              <Megaphone size={16} />
+              <span>{settings.announcement}</span>
+            </div>
+          )}
 
-          {(() => {
-            const safeCommunityUrl = sanitizeExternalUrl(settings.communityUrl);
-            if (!safeCommunityUrl) return null;
-            return (
-              <a
-                href={safeCommunityUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contest-community-link"
+          <div className="contest-hero-footer">
+            <div className="contest-tab-pills" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'current'}
+                className={`contest-pill-btn ${activeTab === 'current' ? 'active' : ''}`}
+                onClick={() => setActiveTab('current')}
               >
-                <span>{settings.communityLabel || 'Otevřít skupinu'}</span>
-                <ExternalLink size={14} />
-              </a>
-            );
-          })()}
+                <Sparkles size={15} />
+                <span>Aktivní &amp; Nadcházející</span>
+                <span className="contest-pill-count">{currentContests.length}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'archive'}
+                className={`contest-pill-btn ${activeTab === 'archive' ? 'active' : ''}`}
+                onClick={() => setActiveTab('archive')}
+              >
+                <Archive size={15} />
+                <span>Archiv &amp; Výherci</span>
+                <span className="contest-pill-count">{archivedContests.length}</span>
+              </button>
+            </div>
+
+            {(() => {
+              const safeCommunityUrl = sanitizeExternalUrl(settings.communityUrl);
+              if (!safeCommunityUrl) return null;
+              return (
+                <a
+                  href={safeCommunityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contest-community-link"
+                >
+                  <span>{settings.communityLabel || 'Otevřít skupinu'}</span>
+                  <ExternalLink size={14} />
+                </a>
+              );
+            })()}
+          </div>
         </div>
       </section>
 

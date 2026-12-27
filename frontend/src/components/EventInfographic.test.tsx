@@ -406,4 +406,83 @@ describe('EventInfographic Phase 2 visual-first redesign', () => {
     expect(screen.getByText('Gible')).toBeInTheDocument();
     expect(screen.getByText('Earth Power')).toBeInTheDocument();
   });
+
+  it('localizes download button part names, badge labels, and exposes data-slide-index on slide tabs only', () => {
+    const { container } = render(
+      <EventInfographic event={sampleSpecialEvent} lang="cs" specialDetails={sampleSpecialDetails} />
+    );
+
+    // Overview download button uses Czech label ("Přehled"), never raw "overview"
+    expect(screen.getByRole('button', { name: /Stáhnout tuto část \(Přehled\)/i })).toBeInTheDocument();
+
+    // Switch to spawns tab -> Czech label ("Spawny"), never raw "spawns"
+    fireEvent.click(screen.getByRole('button', { name: /2\. Spawny & Habitaty/i }));
+    expect(screen.getByRole('button', { name: /Stáhnout tuto část \(Spawny\)/i })).toBeInTheDocument();
+
+    // Only actual slides carry data-slide-index (0..3), NOT the "all" tab
+    const slideBtns = container.querySelectorAll('.ei-part-btn[data-slide-index]');
+    expect(slideBtns.length).toBe(4);
+    expect(container.querySelector('.ei-part-btn[data-part="all"]')?.hasAttribute('data-slide-index')).toBe(false);
+  });
+
+  it('renders localized Catch Mastery & Harvest widgets without English leaks in ja/cs/ru', () => {
+    const catchEvent: EventData = {
+      ...sampleSpecialEvent,
+      eventID: 'catch-mastery-test',
+      name: 'Catch Mastery: Ice',
+      eventType: 'catch-mastery',
+    };
+    const { rerender } = render(
+      <EventInfographic event={catchEvent} lang="ja" specialDetails={{ bonuses: sampleSpecialDetails.bonuses }} />
+    );
+    expect(screen.getByText('キャッチマスター')).toBeInTheDocument();
+    expect(screen.getByText('ナイス')).toBeInTheDocument();
+    expect(screen.getByText('エクセレント')).toBeInTheDocument();
+    expect(screen.getByText('アメ+3 • 確定XL')).toBeInTheDocument();
+
+    const harvestEvent: EventData = {
+      ...sampleSpecialEvent,
+      eventID: 'harvest-test',
+      name: 'Harvest Festival',
+      eventType: 'harvest-festival',
+    };
+    rerender(
+      <EventInfographic event={harvestEvent} lang="cs" specialDetails={{ bonuses: sampleSpecialDetails.bonuses }} />
+    );
+    expect(screen.getByText('DOŽÍNKOVÝ FESTIVAL')).toBeInTheDocument();
+    expect(screen.getByText('Malá')).toBeInTheDocument();
+    expect(screen.getByText('Střední')).toBeInTheDocument();
+    expect(screen.getByText('Velká')).toBeInTheDocument();
+  });
+
+  it('renders a graceful visual fallback card when an event has zero structured details, and renders GO Pass summary when present', () => {
+    const emptyEvent: EventData = {
+      eventID: 'brand-new-event-2026',
+      name: 'Mystery Event 2026',
+      eventType: 'event',
+      heading: 'Event',
+      link: 'https://pokemongo.com/en/news/mystery',
+      image: '/images/banners/default.svg',
+      start: '2026-09-01T10:00:00Z',
+      end: '2026-09-05T20:00:00Z',
+    };
+    const { container, rerender } = render(<EventInfographic event={emptyEvent} lang="cs" />);
+    expect(container.querySelector('.ei-no-data')).not.toBeNull();
+    expect(screen.getByText('Podrobnosti události se připravují')).toBeInTheDocument();
+
+    rerender(
+      <EventInfographic
+        event={emptyEvent}
+        lang="en"
+        specialDetails={{
+          goPass: {
+            featuredEncounter: 'Victini',
+            ranks: [{ rank: 100, deluxeReward: { name: 'Victini' } }],
+          },
+        }}
+      />
+    );
+    expect(container.querySelector('.ei-gopass-box')).not.toBeNull();
+    expect(screen.getByText('Rank 100')).toBeInTheDocument();
+  });
 });

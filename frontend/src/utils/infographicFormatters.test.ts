@@ -58,4 +58,16 @@ describe('formatEventDateRange (4-language support)', () => {
     const cross = formatEventDateRange(multiCrossMonthStart, multiCrossMonthEnd, 'ru');
     expect(cross.dateStr).toBe('28 ноя – 3 дек 2026');
   });
+
+  it('handles invalid or missing dates gracefully without producing NaN or undefined', () => {
+    const invalidBoth = formatEventDateRange('not-a-date', 'also-bad', 'en');
+    expect(invalidBoth.dateStr).toBe('');
+    expect(invalidBoth.timeStr).toBe('');
+    expect(invalidBoth.isMultiDay).toBe(false);
+
+    const missingEnd = formatEventDateRange(singleStart, '', 'cs');
+    expect(missingEnd.isMultiDay).toBe(false);
+    expect(missingEnd.dateStr).toBe('Čt, 10 pro 2026');
+    expect(missingEnd.timeStr).toBe('18:00 – 18:00');
+  });
 });

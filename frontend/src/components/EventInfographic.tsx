@@ -81,7 +81,8 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentGlow: 'rgba(95,214,160,0.32)',
       badge: 'rgba(95,214,160,0.20)',
       icon: <Sparkles size={13} />,
-      badgeLabel: () => 'COMMUNITY DAY',
+      badgeLabel: (lang) =>
+        lang === 'ja' ? 'コミュニティ・デイ' : lang === 'ru' ? 'ДЕНЬ СООБЩЕСТВА' : 'COMMUNITY DAY',
     };
   }
   if (name.includes('catch mastery') || type === 'catch-mastery') {
@@ -91,7 +92,14 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentGlow: 'rgba(79,195,247,0.30)',
       badge: 'rgba(79,195,247,0.18)',
       icon: <Sparkles size={13} />,
-      badgeLabel: () => 'CATCH MASTERY',
+      badgeLabel: (lang) =>
+        lang === 'cs'
+          ? 'MISTROVSTVÍ CHYTÁNÍ'
+          : lang === 'ja'
+            ? 'キャッチマスター'
+            : lang === 'ru'
+              ? 'МАСТЕРСТВО ПОИМКИ'
+              : 'CATCH MASTERY',
     };
   }
   if (name.includes('harvest') || type === 'harvest-festival') {
@@ -101,7 +109,14 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentGlow: 'rgba(52,211,153,0.30)',
       badge: 'rgba(52,211,153,0.18)',
       icon: <Leaf size={13} />,
-      badgeLabel: () => 'HARVEST FESTIVAL',
+      badgeLabel: (lang) =>
+        lang === 'cs'
+          ? 'DOŽÍNKOVÝ FESTIVAL'
+          : lang === 'ja'
+            ? 'ハーベストフェスティバル'
+            : lang === 'ru'
+              ? 'ФЕСТИВАЛЬ УРОЖАЯ'
+              : 'HARVEST FESTIVAL',
     };
   }
   if (type === 'hatch-day' || name.includes('hatch')) {
@@ -111,7 +126,14 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentGlow: 'rgba(251,146,60,0.28)',
       badge: 'rgba(251,146,60,0.18)',
       icon: <Egg size={13} />,
-      badgeLabel: () => 'HATCH DAY',
+      badgeLabel: (lang) =>
+        lang === 'cs'
+          ? 'DEN LÍHNUTÍ'
+          : lang === 'ja'
+            ? 'ふかの日'
+            : lang === 'ru'
+              ? 'ДЕНЬ ВЫЛУПЛЕНИЯ'
+              : 'HATCH DAY',
     };
   }
   if (type === 'limited-research' || type === 'research-day' || name.includes('research day') || name.includes('limited research')) {
@@ -121,7 +143,14 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentGlow: 'rgba(52,211,153,0.25)',
       badge: 'rgba(52,211,153,0.15)',
       icon: <Search size={13} />,
-      badgeLabel: () => 'RESEARCH DAY',
+      badgeLabel: (lang) =>
+        lang === 'cs'
+          ? 'DEN VÝZKUMU'
+          : lang === 'ja'
+            ? 'リサーチデイ'
+            : lang === 'ru'
+              ? 'ДЕНЬ ИССЛЕДОВАНИЙ'
+              : 'RESEARCH DAY',
     };
   }
   if (type === 'showcase' || name.includes('showcase')) {
@@ -131,7 +160,12 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentGlow: 'rgba(167,139,250,0.25)',
       badge: 'rgba(167,139,250,0.15)',
       icon: <Star size={13} />,
-      badgeLabel: () => 'POKÉSTOP SHOWCASE',
+      badgeLabel: (lang) =>
+        lang === 'ja'
+          ? 'ポケストップおひろめ'
+          : lang === 'ru'
+            ? 'ВИТРИНА ПОКЕСТОПА'
+            : 'POKÉSTOP SHOWCASE',
     };
   }
   if (type === 'raid-day' || name.includes('raid day') || name.includes('mega raid')) {
@@ -141,7 +175,8 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentGlow: 'rgba(248,113,113,0.25)',
       badge: 'rgba(248,113,113,0.15)',
       icon: <Swords size={13} />,
-      badgeLabel: () => 'RAID DAY',
+      badgeLabel: (lang) =>
+        lang === 'ja' ? 'レイド・デイ' : lang === 'ru' ? 'ДЕНЬ РЕЙДОВ' : 'RAID DAY',
     };
   }
   if (type === 'pokemon-go-tour' || name.includes('go tour')) {
@@ -151,7 +186,8 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentGlow: 'rgba(250,204,21,0.28)',
       badge: 'rgba(250,204,21,0.16)',
       icon: <Sparkles size={13} />,
-      badgeLabel: () => 'POKÉMON GO TOUR',
+      badgeLabel: (lang) =>
+        lang === 'ja' ? 'ポケモンGO ツアー' : 'POKÉMON GO TOUR',
     };
   }
   if (type === 'go-fest' || name.includes('go fest')) {
@@ -161,7 +197,8 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
       accentGlow: 'rgba(255,203,5,0.32)',
       badge: 'rgba(255,203,5,0.18)',
       icon: <Sparkles size={13} />,
-      badgeLabel: () => 'POKÉMON GO FEST',
+      badgeLabel: (lang) =>
+        lang === 'ja' ? 'ポケモンGO フェスト' : 'POKÉMON GO FEST',
     };
   }
   return {
@@ -170,7 +207,14 @@ function getEventTheme(eventType: string, eventName: string): EventTheme {
     accentGlow: 'rgba(56,189,248,0.25)',
     badge: 'rgba(56,189,248,0.15)',
     icon: <Sparkles size={13} />,
-    badgeLabel: () => 'POKÉMON GO EVENT',
+    badgeLabel: (lang) =>
+      lang === 'cs'
+        ? 'POKÉMON GO UDÁLOST'
+        : lang === 'ja'
+          ? 'ポケモンGO イベント'
+          : lang === 'ru'
+            ? 'СОБЫТИЕ POKÉMON GO'
+            : 'POKÉMON GO EVENT',
   };
 }
 
@@ -249,6 +293,24 @@ const EI_LABELS: Record<
     daySpawnsHeading: string;
     dayMovesHeading: string;
     dayBonusesHeading: string;
+    partShortLabels: Record<Exclude<InfographicPart, 'all'>, string>;
+    dayFallback: (n: number) => string;
+    scopeSwitcherAria: string;
+    valueMeterAria: string;
+    throwNice: string;
+    throwGreat: string;
+    throwExcellent: string;
+    throwNiceSub: string;
+    throwGreatSub: string;
+    throwExcellentSub: string;
+    sizeSmall: string;
+    sizeAverage: string;
+    sizeLarge: string;
+    sizeSuper: string;
+    sizeShowcase: string;
+    detailsComingSoonTitle: string;
+    detailsComingSoonBody: string;
+    goPassRankPrefix: string;
   }
 > = {
   cs: {
@@ -285,6 +347,29 @@ const EI_LABELS: Record<
     daySpawnsHeading: 'Hlavní Pokémoni tohoto dne',
     dayMovesHeading: 'Exkluzivní útoky dne',
     dayBonusesHeading: 'Aktivní bonusy',
+    partShortLabels: {
+      overview: 'Přehled',
+      spawns: 'Spawny',
+      raids: 'Raidy',
+      research: 'Výzkum',
+    },
+    dayFallback: (n) => `Den ${n}`,
+    scopeSwitcherAria: 'Rozsah rozvrhu události',
+    valueMeterAria: 'Hodnocení události',
+    throwNice: 'Nice',
+    throwGreat: 'Great',
+    throwExcellent: 'Excellent',
+    throwNiceSub: '+1 Candy',
+    throwGreatSub: '+2 Candy • XL',
+    throwExcellentSub: '+3 Candy • 100% XL',
+    sizeSmall: 'Malá',
+    sizeAverage: 'Střední',
+    sizeLarge: 'Velká',
+    sizeSuper: 'Super 🏆',
+    sizeShowcase: 'Showcase',
+    detailsComingSoonTitle: 'Podrobnosti události se připravují',
+    detailsComingSoonBody: 'Aktuální spawny, bonusy a raidy průběžně doplňujeme na pogoevents.app.',
+    goPassRankPrefix: 'Rank',
   },
   en: {
     wildSpawnsDefault: 'Wild Spawns',
@@ -320,6 +405,29 @@ const EI_LABELS: Record<
     daySpawnsHeading: 'Featured Pokémon Today',
     dayMovesHeading: 'Featured Moves',
     dayBonusesHeading: 'Active Bonuses',
+    partShortLabels: {
+      overview: 'Overview',
+      spawns: 'Spawns',
+      raids: 'Raids',
+      research: 'Research',
+    },
+    dayFallback: (n) => `Day ${n}`,
+    scopeSwitcherAria: 'Event Schedule Scope',
+    valueMeterAria: 'Event Value Meter',
+    throwNice: 'Nice',
+    throwGreat: 'Great',
+    throwExcellent: 'Excellent',
+    throwNiceSub: '+1 Candy',
+    throwGreatSub: '+2 Candy • XL',
+    throwExcellentSub: '+3 Candy • 100% XL',
+    sizeSmall: 'Small',
+    sizeAverage: 'Average',
+    sizeLarge: 'Large',
+    sizeSuper: 'Super 🏆',
+    sizeShowcase: 'Showcase',
+    detailsComingSoonTitle: 'Event Details Coming Soon',
+    detailsComingSoonBody: 'Spawns, bonuses, and raid rotations update automatically at pogoevents.app.',
+    goPassRankPrefix: 'Rank',
   },
   ja: {
     wildSpawnsDefault: '野生出現',
@@ -355,6 +463,29 @@ const EI_LABELS: Record<
     daySpawnsHeading: '本日の対象ポケモン',
     dayMovesHeading: '特別なわざ',
     dayBonusesHeading: '開催ボーナス',
+    partShortLabels: {
+      overview: '概要',
+      spawns: '出現',
+      raids: 'レイド',
+      research: 'リサーチ',
+    },
+    dayFallback: (n) => `${n}日目`,
+    scopeSwitcherAria: 'イベント日程切替',
+    valueMeterAria: 'イベント評価メーター',
+    throwNice: 'ナイス',
+    throwGreat: 'グレート',
+    throwExcellent: 'エクセレント',
+    throwNiceSub: 'アメ+1',
+    throwGreatSub: 'アメ+2 • XL',
+    throwExcellentSub: 'アメ+3 • 確定XL',
+    sizeSmall: 'ちいさい',
+    sizeAverage: 'ふつう',
+    sizeLarge: 'おおきい',
+    sizeSuper: 'とくだい 🏆',
+    sizeShowcase: 'おひろめ',
+    detailsComingSoonTitle: 'イベント詳細は順次公開予定',
+    detailsComingSoonBody: '出現ポケモン・ボーナス・レイド情報は pogoevents.app で随時更新されます。',
+    goPassRankPrefix: 'ランク',
   },
   ru: {
     wildSpawnsDefault: 'Дикие спавны',
@@ -390,6 +521,29 @@ const EI_LABELS: Record<
     daySpawnsHeading: 'Покемоны этого дня',
     dayMovesHeading: 'Особые атаки дня',
     dayBonusesHeading: 'Активные бонусы',
+    partShortLabels: {
+      overview: 'Обзор',
+      spawns: 'Спавны',
+      raids: 'Рейды',
+      research: 'Задания',
+    },
+    dayFallback: (n) => `День ${n}`,
+    scopeSwitcherAria: 'Выбор дня события',
+    valueMeterAria: 'Оценка события',
+    throwNice: 'Nice',
+    throwGreat: 'Great',
+    throwExcellent: 'Excellent',
+    throwNiceSub: '+1 конфета',
+    throwGreatSub: '+2 конфеты • XL',
+    throwExcellentSub: '+3 конфеты • 100% XL',
+    sizeSmall: 'Малый',
+    sizeAverage: 'Средний',
+    sizeLarge: 'Большой',
+    sizeSuper: 'Супер 🏆',
+    sizeShowcase: 'Витрина',
+    detailsComingSoonTitle: 'Подробности события скоро появятся',
+    detailsComingSoonBody: 'Спавны, бонусы и рейды обновляются на pogoevents.app.',
+    goPassRankPrefix: 'Ранг',
   },
 };
 
@@ -776,10 +930,18 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
         : 'overview';
 
   const [activePart, setActivePart] = useState<InfographicPart>(defaultInitialPart);
+  const availablePartsKey = availableParts.join(',');
 
   useEffect(() => {
     setActivePart(defaultInitialPart);
   }, [event.eventID]);
+
+  // Recover cleanly if async specialDetails hydration changes which slides are populated
+  useEffect(() => {
+    if (activePart !== 'all' && availableParts.length > 0 && !availableParts.includes(activePart)) {
+      setActivePart(defaultInitialPart);
+    }
+  }, [availablePartsKey, activePart, defaultInitialPart]);
 
   // ── Deterministic Per-Slide Adaptive Density Engine ───────────────────────
   const hasValueMeter = Boolean(
@@ -1037,18 +1199,51 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
     : [];
   const activeDaySpawnsGrid = getAdaptiveTileGrid(activeDaySpawns.length, 8, false);
   const activeDayLabel = activeDaySchedule
-    ? getLocalizedText(activeDaySchedule.label, lang) || `Day ${activeDaySchedule.dayIndex}`
+    ? getLocalizedText(activeDaySchedule.label, lang) || t.dayFallback(activeDaySchedule.dayIndex)
     : '';
   const activeDaySubtitle = activeDaySchedule?.subtitle
     ? getLocalizedText(activeDaySchedule.subtitle, lang)
     : '';
+  const activeDaySectionCount =
+    (activeDaySpawns.length > 0 ? 1 : 0) +
+    (activeDayRaids.length > 0 ? 1 : 0) +
+    (activeDayAttacks.length > 0 ? 1 : 0) +
+    (activeDayBonuses.length > 0 ? 1 : 0);
+  const activeDayDensity: PosterDensity =
+    activeDaySectionCount <= 1 || (activeDaySectionCount === 2 && activeDaySpawns.length <= 4)
+      ? 'sparse'
+      : activeDaySectionCount >= 3 || activeDaySpawns.length >= 7
+        ? 'dense'
+        : 'balanced';
+
+  const hasGoPassVisual = Boolean(
+    goPass &&
+      (goPass.featuredEncounter ||
+        (Array.isArray(goPass.ranks) && goPass.ranks.length > 0) ||
+        (Array.isArray(goPass.milestones) && goPass.milestones.length > 0))
+  );
+  const isOverviewBodyEmpty =
+    priorityTargets.length === 0 &&
+    overviewBonusPills.length === 0 &&
+    allPoolItems.length === 0 &&
+    !isCatchMastery &&
+    !isHarvest &&
+    !hasGoPassVisual;
+  const isActiveSlideEmpty =
+    !activeDaySchedule &&
+    ((activePart === 'overview' && isOverviewBodyEmpty) ||
+      (activePart === 'all' &&
+        isOverviewBodyEmpty &&
+        !hasSpawns &&
+        !hasRaids &&
+        !hasResearch));
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="ei-wrapper">
       {/* Top Scope Switcher (Full Summary vs Per-Day Breakdown for multi-day events like December CD) */}
       {hasDaySchedules && (
-        <div className="ei-scope-switcher" role="tablist" aria-label="Event Schedule Scope">
+        <div className="ei-scope-switcher" role="tablist" aria-label={t.scopeSwitcherAria}>
           <button
             type="button"
             role="tab"
@@ -1060,7 +1255,7 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
             <span>{t.scopeSummary}</span>
           </button>
           {daySchedules.map((day) => {
-            const label = getLocalizedText(day.label, lang) || `Day ${day.dayIndex}`;
+            const label = getLocalizedText(day.label, lang) || t.dayFallback(day.dayIndex);
             const hrs = day.startTime && day.endTime ? `${day.startTime}–${day.endTime}` : '';
             const isSelected = selectedScope === day.dayIndex;
             return (
@@ -1084,54 +1279,77 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
       {/* Multi-Part Tab Bar (Overall Summary Mode — 100% preserved) */}
       {!activeDaySchedule && isExtensive && (
         <div className="ei-parts-nav">
-          {hasOverview && (
-            <button
-              type="button"
-              className={`ei-part-btn ${activePart === 'overview' ? 'active' : ''}`}
-              onClick={() => setActivePart('overview')}
-            >
-              <Gift size={13} />
-              <span>{t.tabOverview}</span>
-              <span className="ei-part-badge">{displayBonuses.length}</span>
-            </button>
-          )}
-          {hasSpawns && (
-            <button
-              type="button"
-              className={`ei-part-btn ${activePart === 'spawns' ? 'active' : ''}`}
-              onClick={() => setActivePart('spawns')}
-            >
-              <Leaf size={13} />
-              <span>{t.tabSpawns}</span>
-              <span className="ei-part-badge">{displaySpawns.length + displayDebuts.length}</span>
-            </button>
-          )}
-          {hasRaids && (
-            <button
-              type="button"
-              className={`ei-part-btn ${activePart === 'raids' ? 'active' : ''}`}
-              onClick={() => setActivePart('raids')}
-            >
-              <Swords size={13} />
-              <span>{t.tabRaids}</span>
-              <span className="ei-part-badge">{megaRaids.length + otherRaids.length}</span>
-            </button>
-          )}
-          {hasResearch && (
-            <button
-              type="button"
-              className={`ei-part-btn ${activePart === 'research' ? 'active' : ''}`}
-              onClick={() => setActivePart('research')}
-            >
-              <Egg size={13} />
-              <span>{t.tabResearch}</span>
-              <span className="ei-part-badge">
-                {displayEggs.length + displayResearch.length + displayFeaturedAttacks.length}
-              </span>
-            </button>
-          )}
+          {availableParts.map((part, slideIdx) => {
+            if (part === 'overview') {
+              const overviewCount =
+                overviewBonusPills.length > 0 ? overviewBonusPills.length : priorityTargets.length;
+              return (
+                <button
+                  key={part}
+                  type="button"
+                  data-part={part}
+                  data-slide-index={slideIdx}
+                  className={`ei-part-btn ${activePart === 'overview' ? 'active' : ''}`}
+                  onClick={() => setActivePart('overview')}
+                >
+                  <Gift size={13} />
+                  <span>{t.tabOverview}</span>
+                  {overviewCount > 0 && <span className="ei-part-badge">{overviewCount}</span>}
+                </button>
+              );
+            }
+            if (part === 'spawns') {
+              return (
+                <button
+                  key={part}
+                  type="button"
+                  data-part={part}
+                  data-slide-index={slideIdx}
+                  className={`ei-part-btn ${activePart === 'spawns' ? 'active' : ''}`}
+                  onClick={() => setActivePart('spawns')}
+                >
+                  <Leaf size={13} />
+                  <span>{t.tabSpawns}</span>
+                  <span className="ei-part-badge">{displaySpawns.length + displayDebuts.length}</span>
+                </button>
+              );
+            }
+            if (part === 'raids') {
+              return (
+                <button
+                  key={part}
+                  type="button"
+                  data-part={part}
+                  data-slide-index={slideIdx}
+                  className={`ei-part-btn ${activePart === 'raids' ? 'active' : ''}`}
+                  onClick={() => setActivePart('raids')}
+                >
+                  <Swords size={13} />
+                  <span>{t.tabRaids}</span>
+                  <span className="ei-part-badge">{megaRaids.length + otherRaids.length}</span>
+                </button>
+              );
+            }
+            return (
+              <button
+                key={part}
+                type="button"
+                data-part={part}
+                data-slide-index={slideIdx}
+                className={`ei-part-btn ${activePart === 'research' ? 'active' : ''}`}
+                onClick={() => setActivePart('research')}
+              >
+                <Egg size={13} />
+                <span>{t.tabResearch}</span>
+                <span className="ei-part-badge">
+                  {displayEggs.length + displayResearch.length + displayFeaturedAttacks.length}
+                </span>
+              </button>
+            );
+          })}
           <button
             type="button"
+            data-part="all"
             className={`ei-part-btn ${activePart === 'all' ? 'active' : ''}`}
             onClick={() => setActivePart('all')}
           >
@@ -1143,11 +1361,13 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
 
       {/* 4:5 Poster Canvas */}
       <div
-        className={`ei-poster ${isExporting ? 'is-exporting' : ''}`}
+        className={`ei-poster ${activeBgImage ? 'has-thematic-bg' : ''} ${isExporting ? 'is-exporting' : ''}`}
         ref={posterRef}
         style={{
-          background: typeStyle.gradientBackground || '#0d1117',
-          borderColor: typeStyle.borderColor || `${theme.accent}55`,
+          background:
+            typeStyle.gradientBackground ||
+            'linear-gradient(165deg, #17325A 0%, #0F1A2B 55%, #0B1120 100%)',
+          borderColor: typeStyle.borderColor || '#2F456B',
         }}
       >
         {activeBgImage && (
@@ -1252,7 +1472,7 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
               valueMeter.pveScore > 0 ||
               valueMeter.pvpScore > 0 ||
               valueMeter.farmScore > 0) && (
-              <div className="ei-value-meter-bar" aria-label="Event Value Meter">
+              <div className="ei-value-meter-bar" aria-label={t.valueMeterAria}>
                 {valueMeter.shinyScore > 0 && (
                   <span className="ei-vm-pill vm-shiny">
                     <img src="/images/items/shiny-sparkle.svg" alt="" className="ei-vm-icon" />
@@ -1284,8 +1504,8 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
 
         {/* ── Poster Body ── */}
         <div
-          className={`ei-body ei-density-${activeDaySchedule ? 'dense' : slideDensity} ei-part-${activeDaySchedule ? 'day' : activePart}`}
-          data-density={activeDaySchedule ? 'dense' : slideDensity}
+          className={`ei-body ei-density-${activeDaySchedule ? activeDayDensity : slideDensity} ei-part-${activeDaySchedule ? 'day' : activePart}`}
+          data-density={activeDaySchedule ? activeDayDensity : slideDensity}
         >
           {/* ════════════════════════════════════════════════════════════════════════
               PER-DAY 4:5 POSTER VIEW (e.g. December Community Day — Day 1 / Day 2)
@@ -1439,19 +1659,19 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                   </div>
                   <div className="ei-throw-matrix">
                     <div className="ei-throw-cell">
-                      <span className="ei-throw-label nice">Nice</span>
+                      <span className="ei-throw-label nice">{t.throwNice}</span>
                       <span className="ei-throw-value">2× XP</span>
-                      <span className="ei-throw-sub">+1 Candy</span>
+                      <span className="ei-throw-sub">{t.throwNiceSub}</span>
                     </div>
                     <div className="ei-throw-cell">
-                      <span className="ei-throw-label great">Great</span>
+                      <span className="ei-throw-label great">{t.throwGreat}</span>
                       <span className="ei-throw-value">2× XP</span>
-                      <span className="ei-throw-sub">+2 Candy • XL</span>
+                      <span className="ei-throw-sub">{t.throwGreatSub}</span>
                     </div>
                     <div className="ei-throw-cell">
-                      <span className="ei-throw-label excellent">Excellent</span>
+                      <span className="ei-throw-label excellent">{t.throwExcellent}</span>
                       <span className="ei-throw-value">2× XP</span>
-                      <span className="ei-throw-sub">+3 Candy • 100% XL</span>
+                      <span className="ei-throw-sub">{t.throwExcellentSub}</span>
                     </div>
                   </div>
                 </div>
@@ -1462,24 +1682,68 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                 <div className="ei-harvest-box">
                   <div className="ei-pumpkaboo-sizes">
                     <div className="ei-size-card">
-                      <span className="ei-size-title">Small</span>
+                      <span className="ei-size-title">{t.sizeSmall}</span>
                       <span className="ei-size-tag">0.3m</span>
                     </div>
                     <div className="ei-size-card">
-                      <span className="ei-size-title">Average</span>
+                      <span className="ei-size-title">{t.sizeAverage}</span>
                       <span className="ei-size-tag">0.4m</span>
                     </div>
                     <div className="ei-size-card">
-                      <span className="ei-size-title">Large</span>
+                      <span className="ei-size-title">{t.sizeLarge}</span>
                       <span className="ei-size-tag">0.5m</span>
                     </div>
                     <div className="ei-size-card best-showcase">
                       <span className="ei-size-title" style={{ color: '#facc15' }}>
-                        Super 🏆
+                        {t.sizeSuper}
                       </span>
-                      <span className="ei-size-tag gold">Showcase</span>
+                      <span className="ei-size-tag gold">{t.sizeShowcase}</span>
                     </div>
                   </div>
+                </div>
+              )}
+
+              {/* Compact GO Pass Progression Card (when event carries goPass data) */}
+              {hasGoPassVisual && (
+                <div className="ei-gopass-box">
+                  <div className="ei-gopass-header">
+                    <span>🎟️ {t.goPassTitle}</span>
+                    {goPass.featuredEncounter && (
+                      <span>{getPokemonName(goPass.featuredEncounter, lang)}</span>
+                    )}
+                  </div>
+                  {Array.isArray(goPass.ranks) && goPass.ranks.length > 0 && (
+                    <div className="ei-gopass-ranks-grid">
+                      {goPass.ranks.slice(0, 3).map((rk: any, rIdx: number) => (
+                        <div key={rIdx} className="ei-gopass-rank-pill">
+                          <span className="ei-gopass-rank-num">
+                            {t.goPassRankPrefix} {rk.rank}
+                          </span>
+                          <span className="ei-gopass-rank-reward">
+                            {rk.deluxeReward?.name || rk.freeReward?.name || '—'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Graceful Visual Fallback when freshly announced event has no structured data yet */}
+              {isActiveSlideEmpty && (
+                <div className="ei-no-data">
+                  <img
+                    src={resolveImage(event.image, event.eventType, displayTitle)}
+                    alt={displayTitle}
+                    className="ei-no-data-img"
+                    onError={(e) => {
+                      const img = e.target as HTMLImageElement;
+                      img.onerror = null;
+                      img.src = '/images/items/poke-ball.svg';
+                    }}
+                  />
+                  <div className="ei-no-data-title">{t.detailsComingSoonTitle}</div>
+                  <p className="ei-no-data-body">{t.detailsComingSoonBody}</p>
                 </div>
               )}
 
@@ -1976,9 +2240,12 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                                 <span className="ei-reward-chip">
                                   {r.image && (
                                     <img
-                                      src={r.image}
+                                      src={resolveImage(r.image, 'event', rewardText)}
                                       alt=""
                                       className="ei-reward-chip-img"
+                                      onError={(e) =>
+                                        handlePokemonImageError(e.target as HTMLImageElement, rewardText)
+                                      }
                                     />
                                   )}
                                   <span className="ei-reward-chip-name">{rewardText}</span>
@@ -2060,7 +2327,7 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
               {activeDaySchedule
                 ? t.downloadPart(activeDayLabel)
                 : isExtensive && activePart !== 'all'
-                  ? t.downloadPart(activePart)
+                  ? t.downloadPart(t.partShortLabels[activePart])
                   : t.downloadInfographic}
             </>
           )}

@@ -68,6 +68,11 @@ import { checkAndSyncPvPokeGamemaster } from './services/pvpokeGamemasterService
 import { generateRankings } from './scripts/generateRankings';
 import { createContestRouter } from './routes/contestRoutes';
 import { createRotationRouter } from './routes/rotationRoutes';
+import { createSocialRouter } from './routes/socialRoutes';
+import {
+  planSocialJobsForEvents,
+  processDueSocialJobs,
+} from './services/socialQueueService';
 import { populateSpecialEventDetailsImages, resolveCleanPokemonSprite } from './ingest/pokemonStatsEngine';
 import { isProhibitedAssetUrl, setCustomCostumeOverrides } from './assets/assetResolver';
 import {
@@ -286,6 +291,20 @@ app.use('/api', (req, res, next) => {
 // Dedicated local community contests API (/api/contests/*)
 app.use('/api/contests', createContestRouter(rateLimit));
 
+// Automated social media distribution API (/api/admin/social/*)
+app.use(
+  '/api/admin/social',
+  createSocialRouter({
+    requireAuth,
+    isAdminRequest,
+    getEventsAndDetails: async () => {
+      const events = (await loadEventsListCache()) || [];
+      const detailsMap = await buildEventDetailsSnapshotMap(events).catch(() => ({}));
+      return { events, detailsMap };
+    },
+  })
+);
+
 // Rotation Manager Admin CRUD & Phase 5 Crowdsourcing API (/api/admin/rotations/* & /api/rotations/report)
 app.use(
   '/api',
@@ -305,6 +324,47 @@ app.use(
       }
     }
   })
+);
+
+// Public read-only proxy for rendered social media assets (PNG/MP4) stored in GCS
+// Avoids 403 on Uniform Bucket-Level Access GCS buckets and serves under verified pogoevents.app domain
+const SAFE_SOCIAL_SEGMENT_RE = /^[a-zA-Z0-9._-]+$/;
+app.get('/api/social-media/:jobId/:filename', async (req, res) => {
+  const { jobId, filename } = req.params;
+  if (
+    !SAFE_SOCIAL_SEGMENT_RE.test(jobId) ||
+    !SAFE_SOCIAL_SEGMENT_RE.test(filename) ||
+    jobId.includes('..') ||
+    filename.includes('..')
+  ) {
+    return res.status(400).json({ error: 'Invalid media path' });
+  }
+  try {
+    const downloaded = await dataStore.downloadBinary(`social-media/${jobId}/${filename}`);
+    if (!downloaded) {
+      return res.status(404).json({ error: 'Media asset not found' });
+    }
+    res.setHeader('Content-Type', downloaded.contentType);
+    res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
+    res.setHeader('Content-Length', String(downloaded.buffer.length));
+    return res.status(200).send(downloaded.buffer);
+  } catch (err: any) {
+    return res.status(500).json({ error: safeServerErrorMessage(err, 'Failed serving social media asset', 'GET /api/social-media') });
+  }
+});
+
+// TikTok Developers URL Prefix verification file (serves exact verification token on root & /api/* prefixes)
+app.get(
+  [
+    '/tiktokiadDPhwnM0Cgpz7yB1XJzMO1dTQkqnDY.txt',
+    '/api/tiktokiadDPhwnM0Cgpz7yB1XJzMO1dTQkqnDY.txt',
+    '/api/admin/social/oauth/tiktok_en/tiktokiadDPhwnM0Cgpz7yB1XJzMO1dTQkqnDY.txt',
+  ],
+  (_req, res) => {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.status(200).send('tiktok-developers-site-verification=iadDPhwnM0Cgpz7yB1XJzMO1dTQkqnDY');
+  }
 );
 
 // Serve sitemaps (index and sub-sitemaps) directly with fast streaming
@@ -675,6 +735,20 @@ async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = '
       `[Scheduler] ✅ Done — total: ${events.length}, scraped: ${eventsToScrape.length}, ` +
       `ok: ${successCount}, failed: ${failCount}, next: ${nextScrapeAt}\n`
     );
+
+    // ── 7. Non-blocking social automation planning (Wave 1 breaking + Wave 2 pre-event) ──
+    try {
+      const detailsMap = await buildEventDetailsSnapshotMap(events).catch(() => ({}));
+      const socialPlan = await planSocialJobsForEvents(events, detailsMap, newEventIDs);
+      if (socialPlan.enqueued.length > 0) {
+        console.log(
+          `[SocialAuto] Queued ${socialPlan.enqueued.length} social post jobs ` +
+          `(renderDispatched=${socialPlan.dispatchedRender})`
+        );
+      }
+    } catch (socialErr: any) {
+      console.warn('[SocialAuto] Post-scrape social planning failed:', socialErr?.message || socialErr);
+    }
 
   } catch (err: any) {
     console.error('[Scheduler] ❌ Scrape error:', err.message);
@@ -1970,6 +2044,29 @@ app.post('/api/cron/scrape', async (req, res) => {
   }
 });
 
+// Cloud Scheduler endpoint for automated social media planning + publishing (recommended: `*/15 * * * *`)
+app.post('/api/cron/social-tick', async (req, res) => {
+  if (!isAuthorizedCronRequest(req)) {
+    return res.status(401).json({ error: 'Unauthorized social cron trigger' });
+  }
+  try {
+    const events = (await loadEventsListCache()) || [];
+    const detailsMap = await buildEventDetailsSnapshotMap(events).catch(() => ({}));
+    const planned = await planSocialJobsForEvents(events, detailsMap, []);
+    const processed = await processDueSocialJobs();
+    return res.json({
+      success: true,
+      enqueuedCount: planned.enqueued.length,
+      dispatchedRender: planned.dispatchedRender,
+      ...processed,
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      error: safeServerErrorMessage(err, 'Scheduled social tick failed', 'POST /api/cron/social-tick'),
+    });
+  }
+});
+
 // Lightweight Cloud Scheduler endpoint dedicated to raid lineup refresh (recommended every 2h: `50 */2 * * *` UTC)
 let raidsCronRunning = false;
 let lastRaidsCronAtMs = 0;
@@ -2902,6 +2999,27 @@ if (require.main === module) {
         })
       );
       console.log('[Cron] Scheduled: PvPoke rankings check daily at 04:00');
+
+      // Social automation planner (Wave 2) + due publisher tick every 15 minutes
+      scheduledCronTasks.push(
+        cron.schedule('*/15 * * * *', async () => {
+          try {
+            const events = (await loadEventsListCache()) || [];
+            const detailsMap = await buildEventDetailsSnapshotMap(events).catch(() => ({}));
+            await planSocialJobsForEvents(events, detailsMap, []);
+            const processed = await processDueSocialJobs();
+            if (processed.processed > 0) {
+              console.log(
+                `[Cron][Social] Processed ${processed.processed} due jobs ` +
+                `(published=${processed.published}, failed=${processed.failed})`
+              );
+            }
+          } catch (err) {
+            console.error('[Cron] Social automation tick error:', err);
+          }
+        })
+      );
+      console.log('[Cron] Scheduled: social automation tick every 15 minutes (*/15 * * * *)');
     }
 
     // Run initial scrape on startup if cache is stale (older than SCRAPE_INTERVAL_HOURS) or missing

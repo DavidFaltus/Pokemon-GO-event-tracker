@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useInfographicExport } from '../hooks/useInfographicExport';
-import { Download, Layers, Trophy, Calendar, Gift, Star, Sparkles } from 'lucide-react';
+import { Download, Layers, Trophy, Calendar, Gift, Star, Sparkles, Check } from 'lucide-react';
 import type { EventData } from './EventCard';
 import { getLocalizedText } from './EventCard';
 import type { Language } from '../data/translations';
@@ -50,7 +50,7 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
     (seasonEvent?.name || '').toLowerCase().includes('battle pass');
 
   const [activeSlide, setActiveSlide] = useState<1 | 2>(isGoPass ? 2 : 1);
-  const { posterRef, isExporting, exportAsPng } = useInfographicExport();
+  const { posterRef, isExporting, exportSuccess, exportAsPng } = useInfographicExport();
   const editorKey = `${seasonEvent?.eventID || 'season'}_${activeSlide}`;
   const editor = useInfographicEditor(editorKey, 'seasonSummary');
   const isEditing = isAdmin && editor.isEditing;
@@ -241,9 +241,12 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
 
   const handleDownload = async () => {
     editor.setIsExporting(true);
-    const slugPart = (seasonEvent?.eventID || 'season').replace(/[^a-z0-9-_]/gi, '_');
-    await exportAsPng(`pogo_${slugPart}_${activeSlide === 1 ? 'overview' : 'gopass'}_4x5`, { lang });
-    editor.setIsExporting(false);
+    try {
+      const slugPart = (seasonEvent?.eventID || 'season').replace(/[^a-z0-9-_]/gi, '_');
+      await exportAsPng(`pogo_${slugPart}_${activeSlide === 1 ? 'overview' : 'gopass'}_4x5`, { lang });
+    } finally {
+      editor.setIsExporting(false);
+    }
   };
 
   const tab1Label =
@@ -264,21 +267,38 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
           ? '2. GO Pass и награды'
           : '2. GO Pass & Rewards';
 
-  const downloadLabel = isExporting
+  const downloadLabel = exportSuccess
     ? lang === 'cs'
-      ? 'Generuji...'
+      ? 'Uloženo PNG!'
       : lang === 'ja'
-        ? '書き出し中...'
+        ? 'PNGを保存しました！'
         : lang === 'ru'
-          ? 'Экспорт...'
-          : 'Exporting...'
-    : lang === 'cs'
-      ? 'Stáhnout PNG (4:5)'
+          ? 'PNG сохранён!'
+          : 'Saved PNG!'
+    : isExporting
+      ? lang === 'cs'
+        ? 'Generuji...'
+        : lang === 'ja'
+          ? '書き出し中...'
+          : lang === 'ru'
+            ? 'Экспорт...'
+            : 'Exporting...'
+      : lang === 'cs'
+        ? 'Stáhnout PNG (4:5)'
+        : lang === 'ja'
+          ? 'PNGを保存 (4:5)'
+          : lang === 'ru'
+            ? 'Скачать PNG (4:5)'
+            : 'Download PNG (4:5)';
+
+  const rankRangeLabel =
+    lang === 'cs'
+      ? 'Úroveň 1 – 100'
       : lang === 'ja'
-        ? 'PNGを保存 (4:5)'
+        ? 'ランク 1 – 100'
         : lang === 'ru'
-          ? 'Скачать PNG (4:5)'
-          : 'Download PNG (4:5)';
+          ? 'Ранг 1 – 100'
+          : 'Rank 1 – 100';
 
   return (
     <div className="ssi-wrapper">
@@ -306,11 +326,11 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
         <div className="ssi-download-actions">
           <button
             type="button"
-            className="ssi-download-btn"
+            className={`ssi-download-btn ${exportSuccess ? 'success' : ''}`}
             onClick={handleDownload}
             disabled={isExporting}
           >
-            <Download size={14} />
+            {exportSuccess ? <Check size={14} /> : <Download size={14} />}
             <span>{downloadLabel}</span>
           </button>
         </div>
@@ -453,7 +473,7 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
                   <div className="ssi-track-row">
                     <div className="ssi-track-title free">
                       <span>{labels.goPassFreeTrack}</span>
-                      <span>Rank 1 – 100</span>
+                      <span>{rankRangeLabel}</span>
                     </div>
                     <div className="ssi-track-milestones">
                       {goPassRanks.map((r: any, idx: number) => (
@@ -533,19 +553,31 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
                   />
                 )}
 
-                <div
-                  className={`ssi-bonuses-grid ${slide2Bonuses.length === 1 ? 'count-1' : slide2Bonuses.length === 2 ? 'count-2' : ''}`}
-                >
-                  {slide2Bonuses.map((b: any, idx: number) => (
-                    <BonusIconPill
-                      key={idx}
-                      bonus={b}
-                      lang={lang}
-                      theme="poster"
-                      tierOverride={deluxeOrTicketBonuses.length > 0 ? b?.tier || 'deluxe' : undefined}
-                    />
-                  ))}
-                </div>
+                {slide2Bonuses.length > 0 ? (
+                  <div
+                    className={`ssi-bonuses-grid ${slide2Bonuses.length === 1 ? 'count-1' : slide2Bonuses.length === 2 ? 'count-2' : ''}`}
+                  >
+                    {slide2Bonuses.map((b: any, idx: number) => (
+                      <BonusIconPill
+                        key={idx}
+                        bonus={b}
+                        lang={lang}
+                        theme="poster"
+                        tierOverride={deluxeOrTicketBonuses.length > 0 ? b?.tier || 'deluxe' : undefined}
+                      />
+                    ))}
+                  </div>
+                ) : !deluxeHighlightText ? (
+                  <div className="ssi-empty-note">
+                    {lang === 'cs'
+                      ? 'Perky a odměny GO Pass budou doplněny dle oficiálního oznámení.'
+                      : lang === 'ja'
+                        ? 'GOパスの特典・リワードは公式発表後に順次更新されます。'
+                        : lang === 'ru'
+                          ? 'Перки и награды GO Pass обновляются по мере официальных анонсов.'
+                          : 'GO Pass perks & rewards update automatically when announced.'}
+                  </div>
+                ) : null}
               </div>
             </div>
           )}
@@ -553,15 +585,28 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
 
         {/* Poster Footer */}
         <div className="ssi-footer">
-          <span className="ssi-footer-brand">pogoevents.app</span>
-          <span>
-            {lang === 'cs'
-              ? 'Aktuální přehled událostí a IV CP na pogoevents.app'
-              : lang === 'ja'
-                ? '最新のイベント情報とIV CP早見表：pogoevents.app'
-                : lang === 'ru'
-                  ? 'Актуальные события и IV CP на pogoevents.app'
-                  : 'Live events & IV CP tracker at pogoevents.app'}
+          <span className="ssi-footer-brand">
+            <EditableText
+              value={editor.getTextOverride('footerBrand', 'pogoevents.app')}
+              onChange={(v) => editor.setTextOverride('footerBrand', v)}
+              isEditing={isEditing}
+            />
+          </span>
+          <span className="ssi-footer-note">
+            <EditableText
+              value={editor.getTextOverride(
+                'footerNote',
+                lang === 'cs'
+                  ? 'Aktuální přehled událostí a IV CP na pogoevents.app'
+                  : lang === 'ja'
+                    ? '最新のイベント情報とIV CP早見表：pogoevents.app'
+                    : lang === 'ru'
+                      ? 'Актуальные события и IV CP на pogoevents.app'
+                      : 'Live events & IV CP tracker at pogoevents.app'
+              )}
+              onChange={(v) => editor.setTextOverride('footerNote', v)}
+              isEditing={isEditing}
+            />
           </span>
         </div>
       </div>

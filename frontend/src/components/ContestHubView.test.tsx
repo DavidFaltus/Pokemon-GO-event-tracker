@@ -94,6 +94,12 @@ describe('Local Community Contests (/cs/soutez & /cs/soutez/admin)', () => {
       expect(screen.getByRole('heading', { name: 'Výzva statistik trenéra' })).toBeInTheDocument();
     });
 
+    // Official Hradec Králové Poké Lid logo rendered in the hero header
+    const officialLogo = screen.getByRole('img', {
+      name: /Oficiální logo Pokémon GO Hradec Králové/i,
+    });
+    expect(officialLogo).toHaveAttribute('src', '/images/soutez-hk-poklop-logo.webp');
+
     // Open Stats Delta form and verify NO file upload input exists in Stats Delta
     fireEvent.click(screen.getByRole('button', { name: /Zadat statistiky/i }));
     await waitFor(() => {

@@ -89,7 +89,7 @@
 
 .slide-tab-btn.active {
   background: var(--accent-color, #38bdf8);
-  color: #090d16;
+  color: #0F1A2B;
 }
 
 .download-actions-flex {
@@ -134,23 +134,24 @@
 
 /* 4:5 Aspect Ratio Main Poster Container */
 .raid-poster-container-4x5 {
+  --accent-color: #38bdf8;
   position: relative;
   width: 100%;
   max-width: 480px;
   min-width: 0;
   aspect-ratio: 4 / 5;
-  background: linear-gradient(135deg, #090d16 0%, #0d1117 50%, #1e1b4b 100%);
+  background: linear-gradient(165deg, #17325A 0%, #0F1A2B 55%, #0B1120 100%);
   border: 1px solid rgba(42, 117, 187, 0.3);
   border-radius: 20px;
   padding: 16px 18px 12px;
-  color: #f0f6fc;
+  color: #FFFFFF;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
   overflow: hidden;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Figtree', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .raid-poster-glow-top {
@@ -206,11 +207,18 @@
   flex-shrink: 0;
 }
 
+.raid-form-badge-svg {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .raid-poster-time-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: rgba(22, 27, 34, 0.85);
+  background: rgba(24, 37, 61, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.12);
   padding: 4px 12px;
   border-radius: 20px;
@@ -385,9 +393,11 @@
   margin-bottom: 6px;
 }
 
-/* Grid Layout for 3 Combined Bosses: 2 Top, 1 Bottom Centered */
+/* Grid Layout for 3 Combined Bosses: 2 Top, 1 Bottom Centered; 4 Bosses: 2x2 */
 .slide1-bosses-expanded.multi-3-grid,
-.max-sprites-grid.multi-3-grid {
+.max-sprites-grid.multi-3-grid,
+.slide1-bosses-expanded.multi-4-grid,
+.max-sprites-grid.multi-4-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 4px;
@@ -673,6 +683,25 @@
   border: 1px solid rgba(56, 189, 248, 0.2);
 }
 
+.cp-line-item.cp-tba-note {
+  justify-content: center;
+  font-size: 0.7rem;
+  color: #cbd5e1;
+  padding: 6px 8px;
+}
+
+.slide3-empty-counters {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 20px;
+}
+
 .cp-line-label {
   font-size: 0.68rem;
   color: #94a3b8;
@@ -930,27 +959,109 @@
   white-space: nowrap;
 }
 
-/* Light Mode Overrides for Infographic Toolbar */
+/* Light Mode Overrides for Infographic Toolbar & Dark Poster Isolation */
 body.light-mode .boss-switcher-tabs,
-body.light-mode .slide-tabs.flex-row {
+body.light-mode .slide-tabs.flex-row,
+[data-theme='light'] .boss-switcher-tabs,
+[data-theme='light'] .slide-tabs.flex-row {
   background: #EEF3FA !important;
   border-color: #CBD7EA !important;
 }
 
 body.light-mode .boss-tab-btn,
-body.light-mode .slide-tab-btn {
+body.light-mode .slide-tab-btn,
+[data-theme='light'] .boss-tab-btn,
+[data-theme='light'] .slide-tab-btn {
   color: #475569 !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
 }
 
 body.light-mode .boss-tab-btn:hover,
-body.light-mode .slide-tab-btn:hover {
+body.light-mode .slide-tab-btn:hover,
+[data-theme='light'] .boss-tab-btn:hover,
+[data-theme='light'] .slide-tab-btn:hover {
   background: #e2e8f0 !important;
   color: #0f172a !important;
 }
 
 body.light-mode .slide-tab-btn.active,
-body.light-mode .boss-tab-btn.active {
-  background: var(--pkm-active-gradient) !important;
+body.light-mode .boss-tab-btn.active,
+[data-theme='light'] .slide-tab-btn.active,
+[data-theme='light'] .boss-tab-btn.active {
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%)) !important;
+  border: 2px solid var(--pkm-yellow, #FFCB05) !important;
   color: #ffffff !important;
+}
+
+body.light-mode .raid-poster-container-4x5,
+[data-theme='light'] .raid-poster-container-4x5 {
+  --accent-color: #38bdf8;
+  color: #ffffff;
+}
+
+body.light-mode .raid-poster-container-4x5 h2,
+body.light-mode .raid-poster-container-4x5 h3,
+[data-theme='light'] .raid-poster-container-4x5 h2,
+[data-theme='light'] .raid-poster-container-4x5 h3 {
+  color: #ffffff;
+}
+
+body.light-mode .raid-poster-container-4x5 p,
+[data-theme='light'] .raid-poster-container-4x5 p {
+  color: #cbd5e1;
+}
+
+/* ── Mobile Responsive Breakpoints ── */
+@media (max-width: 600px) {
+  .raid-poster-container-4x5 {
+    padding: 12px 12px 10px;
+    border-radius: 16px;
+  }
+  .raid-poster-title {
+    font-size: 19px;
+  }
+  .boss-sprite-giant-max,
+  .boss-max-sprite-giant {
+    width: 145px;
+    height: 145px;
+    max-width: 145px;
+    max-height: 145px;
+  }
+  .boss-sprite-combined-2 {
+    width: 100px;
+    height: 100px;
+    max-width: 100px;
+    max-height: 100px;
+  }
+  .download-actions-flex {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .raid-poster-title {
+    font-size: 17px;
+  }
+  .boss-sprite-giant-max,
+  .boss-max-sprite-giant {
+    width: 120px;
+    height: 120px;
+    max-width: 120px;
+    max-height: 120px;
+  }
+  .boss-sprite-combined-2 {
+    width: 84px;
+    height: 84px;
+    max-width: 84px;
+    max-height: 84px;
+  }
+  .boss-sprite-grid-3 {
+    width: 62px;
+    height: 62px;
+    max-width: 62px;
+    max-height: 62px;
+  }
+  .shiny-card-single-text {
+    white-space: normal;
+  }
 }

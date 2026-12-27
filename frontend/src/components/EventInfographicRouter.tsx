@@ -63,6 +63,7 @@ export function isMultiFeatureCommunityDay(
 
   if (
     specialDetails?.daySchedules?.length >= 2 ||
+    event.extraData?.daySchedules?.length >= 2 ||
     event.extraData?.summaryPreview?.daySummaries?.length >= 2 ||
     specialDetails?.spawns?.length >= 4 ||
     specialDetails?.featuredAttacks?.length >= 4 ||
@@ -112,6 +113,25 @@ export function resolveInfographicArchetype(
     return isMultiFeatureCommunityDay(event, specialDetails) ? 'special-event' : 'community-day';
   }
 
+  // Explicit multi-feature festival / special-event types always route to EventInfographic
+  // even if their title mentions "raid", "max", "rocket", or "season" (e.g. "GO Fest: Raid Finale")
+  if (
+    type === 'go-fest' ||
+    type === 'pokemon-go-tour' ||
+    type === 'wild-area' ||
+    type === 'go-wild-area' ||
+    type === 'safari-zone' ||
+    type === 'city-safari' ||
+    type === 'hatch-day' ||
+    type === 'research-day' ||
+    type === 'limited-research' ||
+    type === 'catch-mastery' ||
+    type === 'showcase' ||
+    type === 'pokestop-showcase'
+  ) {
+    return 'special-event';
+  }
+
   // Team GO Rocket Takeover / Rocket events (before generic raid check so "Taken Over" routes properly)
   if (
     type.includes('rocket') ||
@@ -158,6 +178,7 @@ export function resolveInfographicArchetype(
   }
 
   // Season / GO Pass / Ticket events
+  // Avoid matching incidental "season" in unrelated titles like "Holiday Season Celebration"
   if (
     type === 'season' ||
     type === 'go-pass' ||
@@ -165,7 +186,7 @@ export function resolveInfographicArchetype(
     name.includes('go pass') ||
     name.includes('battle pass') ||
     name.startsWith('season:') ||
-    /\bseason\b/.test(name)
+    /^season\s+(?:of\s+|\d+)/i.test(name)
   ) {
     return 'season-gopass';
   }

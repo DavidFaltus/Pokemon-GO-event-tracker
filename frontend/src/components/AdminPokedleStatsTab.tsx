@@ -232,19 +232,18 @@ export const AdminPokedleStatsTab: React.FC<AdminPokedleStatsTabProps> = ({ toke
           {/* Top KPI Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', alignItems: 'start' }}>
             {[
-              { label: isCs ? 'Celkem odehráno' : 'Total Played', val: stats.totals.played, color: '#e2e8f0' },
-              { label: isCs ? 'Uhodnuto' : 'Guessed (Won)', val: stats.totals.won, color: '#4ade80' },
-              { label: isCs ? 'Vzdáno' : 'Gave Up', val: stats.totals.gaveUp, color: '#f87171' },
+              { label: isCs ? 'Celkem odehráno' : 'Total Played', val: stats.totals.played, color: 'var(--text-primary)' },
+              { label: isCs ? 'Uhodnuto' : 'Guessed (Won)', val: stats.totals.won, color: '#22c55e' },
+              { label: isCs ? 'Vzdáno' : 'Gave Up', val: stats.totals.gaveUp, color: '#ef4444' },
               { label: isCs ? 'Úspěšnost' : 'Win Rate', val: `${stats.totals.winRate}%`, color: '#38bdf8' },
-              { label: isCs ? 'Průměr pokusů' : 'Avg Attempts', val: stats.totals.avgAttempts || '—', color: '#facc15' },
+              { label: isCs ? 'Průměr pokusů' : 'Avg Attempts', val: stats.totals.avgAttempts || '—', color: '#eab308' },
             ].map((kpi) => (
               <div
                 key={kpi.label}
+                className="admin-surface-card"
                 style={{
                   padding: '16px',
                   borderRadius: '14px',
-                  background: 'var(--bg-card)',
-                  border: '1px solid var(--border-color)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '4px',
@@ -307,7 +306,7 @@ export const AdminPokedleStatsTab: React.FC<AdminPokedleStatsTabProps> = ({ toke
                       return (
                         <div key={b} style={{ display: 'grid', gridTemplateColumns: '26px 1fr 30px', alignItems: 'center', gap: '8px', fontSize: '0.72rem' }}>
                           <span style={{ color: 'var(--text-muted)', fontWeight: 700 }}>{b}</span>
-                          <div style={{ height: '10px', borderRadius: '6px', background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
+                          <div className="admin-histogram-track">
                             <div
                               style={{
                                 width: `${val > 0 ? Math.max(6, pct) : 0}%`,
@@ -340,10 +339,17 @@ export const AdminPokedleStatsTab: React.FC<AdminPokedleStatsTabProps> = ({ toke
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {stats.hardestPokemon.map((p) => (
-                    <div key={p.pokemonId} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', padding: '6px 8px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)' }}>
-                      <img src={getSprite(p.pokemonId)} alt="" width={26} height={26} style={{ objectFit: 'contain' }} />
+                    <div key={p.pokemonId} className="admin-pokedle-row">
+                      <img
+                        src={getSprite(p.pokemonId)}
+                        alt=""
+                        width={26}
+                        height={26}
+                        style={{ objectFit: 'contain' }}
+                        onError={(e) => { (e.target as HTMLImageElement).src = '/images/items/poke-ball.svg'; }}
+                      />
                       <strong style={{ flexGrow: 1 }}>{renderPokeLabel(p.pokemonId)}</strong>
-                      <span style={{ color: '#f87171', fontWeight: 800 }}>{p.winRate}%</span>
+                      <span style={{ color: '#ef4444', fontWeight: 800 }}>{p.winRate}%</span>
                       <span style={{ color: 'var(--text-muted)' }}>({p.won}/{p.played})</span>
                     </div>
                   ))}
@@ -362,10 +368,17 @@ export const AdminPokedleStatsTab: React.FC<AdminPokedleStatsTabProps> = ({ toke
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {stats.easiestPokemon.map((p) => (
-                    <div key={p.pokemonId} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', padding: '6px 8px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)' }}>
-                      <img src={getSprite(p.pokemonId)} alt="" width={26} height={26} style={{ objectFit: 'contain' }} />
+                    <div key={p.pokemonId} className="admin-pokedle-row">
+                      <img
+                        src={getSprite(p.pokemonId)}
+                        alt=""
+                        width={26}
+                        height={26}
+                        style={{ objectFit: 'contain' }}
+                        onError={(e) => { (e.target as HTMLImageElement).src = '/images/items/poke-ball.svg'; }}
+                      />
                       <strong style={{ flexGrow: 1 }}>{renderPokeLabel(p.pokemonId)}</strong>
-                      <span style={{ color: '#4ade80', fontWeight: 800 }}>{p.winRate}%</span>
+                      <span style={{ color: '#22c55e', fontWeight: 800 }}>{p.winRate}%</span>
                       <span style={{ color: 'var(--text-muted)' }}>⌀ {p.avgAttempts}</span>
                     </div>
                   ))}
@@ -384,10 +397,17 @@ export const AdminPokedleStatsTab: React.FC<AdminPokedleStatsTabProps> = ({ toke
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {stats.topFirstGuesses.map((fg) => (
-                    <div key={fg.pokemonId} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', padding: '6px 8px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)' }}>
-                      <img src={getSprite(fg.pokemonId)} alt="" width={26} height={26} style={{ objectFit: 'contain' }} />
+                    <div key={fg.pokemonId} className="admin-pokedle-row">
+                      <img
+                        src={getSprite(fg.pokemonId)}
+                        alt=""
+                        width={26}
+                        height={26}
+                        style={{ objectFit: 'contain' }}
+                        onError={(e) => { (e.target as HTMLImageElement).src = '/images/items/poke-ball.svg'; }}
+                      />
                       <strong style={{ flexGrow: 1 }}>{renderPokeLabel(fg.pokemonId)}</strong>
-                      <span style={{ color: '#38bdf8', fontWeight: 800 }}>{fg.count}×</span>
+                      <span style={{ color: '#0284c7', fontWeight: 800 }}>{fg.count}×</span>
                       <span style={{ color: 'var(--text-muted)' }}>({fg.sharePct}%)</span>
                     </div>
                   ))}
@@ -421,11 +441,11 @@ export const AdminPokedleStatsTab: React.FC<AdminPokedleStatsTabProps> = ({ toke
                 </thead>
                 <tbody>
                   {stats.recentDays.map((day) => (
-                    <tr key={day.dateKey} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                    <tr key={day.dateKey} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '7px 8px', fontFamily: 'monospace', fontWeight: 700 }}>{day.dateKey}</td>
                       <td style={{ padding: '7px 8px' }}>{day.played}</td>
-                      <td style={{ padding: '7px 8px', color: '#4ade80', fontWeight: 700 }}>{day.won}</td>
-                      <td style={{ padding: '7px 8px', color: '#38bdf8', fontWeight: 700 }}>{day.winRate}%</td>
+                      <td style={{ padding: '7px 8px', color: '#22c55e', fontWeight: 700 }}>{day.won}</td>
+                      <td style={{ padding: '7px 8px', color: '#0284c7', fontWeight: 700 }}>{day.winRate}%</td>
                       <td style={{ padding: '7px 8px' }}>{day.avgAttempts || '—'}</td>
                       <td style={{ padding: '7px 8px' }}>{day.byMode.classic.won}/{day.byMode.classic.played}</td>
                       <td style={{ padding: '7px 8px' }}>{day.byMode.lore.won}/{day.byMode.lore.played}</td>

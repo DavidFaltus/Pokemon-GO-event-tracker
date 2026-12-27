@@ -33,7 +33,7 @@ const DAY_NAMES_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'F
  * Removes redundant suffix / prefix text from event names to clean them up.
  */
 export const cleanEventName = (name: string): string => {
-  return name
+  return (name || '')
     .replace(/\s+in\s+5-Star\s+Raid\s+Battles/gi, '')
     .replace(/\s+in\s+Mega\s+Raids/gi, '')
     .replace(/\s+in\s+Shadow\s+Raids/gi, '')
@@ -97,12 +97,14 @@ export const filterEventsForMonth = (events: EventData[], monthIndex: number, ye
 
   return events.filter((e) => {
     const start = new Date(e.start);
-    const end = new Date(e.end);
+    if (Number.isNaN(start.getTime())) return false;
+    const rawEnd = new Date(e.end);
+    const end = Number.isNaN(rawEnd.getTime()) ? start : rawEnd;
     
     const overlaps = start <= endOfMonth && end >= startOfMonth;
     if (!overlaps) return false;
 
-    const nameLower = e.name.toLowerCase();
+    const nameLower = (e.name || '').toLowerCase();
     const isPvP =
       (e.extraData as any)?.isPvP ||
       e.eventType === 'gbl' ||
@@ -130,10 +132,16 @@ export const categorizeMonthlyEvents = (events: EventData[]): CategorizedEvents 
   const other: EventData[] = [];
 
   events.forEach((e) => {
-    const nameLower = e.name.toLowerCase();
+    const nameLower = (e.name || '').toLowerCase();
     const type = (e.eventType || '').toLowerCase();
 
-    if (type === 'ticket-event' || type === 'go-pass' || nameLower.includes('ticket') || nameLower.includes('pass') || nameLower.includes('bounty')) {
+    if (
+      type === 'ticket-event' ||
+      type === 'go-pass' ||
+      nameLower.includes('ticket') ||
+      /\bpass\b/.test(nameLower) ||
+      nameLower.includes('bounty')
+    ) {
       goPass.push(e);
     }
     else if (type === 'max-mondays' || nameLower.includes('dynamax') || nameLower.includes('gigantamax') || nameLower.includes('max battle') || type.startsWith('max-')) {
@@ -238,7 +246,9 @@ export const generateWeeklyTimeline = (
       }
 
       const s = new Date(e.start);
-      const end = new Date(e.end);
+      if (Number.isNaN(s.getTime())) return;
+      const rawEnd = new Date(e.end);
+      const end = Number.isNaN(rawEnd.getTime()) ? s : rawEnd;
       const isActiveToday = s <= dayEnd && end >= dayStart;
       if (!isActiveToday) return;
 

@@ -1,0 +1,64 @@
+.render-infographic-canvas {
+  width: 1080px;
+  height: 1350px;
+  overflow: hidden;
+  background: #0f1a2b;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+/* Strip centering margins/padding/gaps from infographic wrappers so poster aligns cleanly at (0,0) */
+.render-infographic-canvas .ei-wrapper,
+.render-infographic-canvas .cd-infographic-wrapper,
+.render-infographic-canvas .spotlight-infographic-wrapper,
+.render-infographic-canvas .raid-infographic-wrapper,
+.render-infographic-canvas .max-infographic-wrapper,
+.render-infographic-canvas .rocket-infographic-wrapper,
+.render-infographic-canvas .ssi-wrapper {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  max-width: none !important;
+  align-items: flex-start !important;
+}
+
+/* Hide ALL interactive controls, export buttons, toolbars, and slide selectors when headless-capturing */
+.render-infographic-canvas .infographic-controls,
+.render-infographic-canvas .infographic-actions,
+.render-infographic-canvas .infographic-toolbar,
+.render-infographic-canvas .edit-toolbar,
+.render-infographic-canvas .slide-switcher,
+.render-infographic-canvas .carousel-controls,
+.render-infographic-canvas .ei-scope-switcher,
+.render-infographic-canvas .ei-parts-nav,
+.render-infographic-canvas .ei-actions,
+.render-infographic-canvas .ei-actions-row,
+.render-infographic-canvas .raid-carousel-toolbar,
+.render-infographic-canvas .download-actions-flex,
+.render-infographic-canvas .cd-infographic-actions,
+.render-infographic-canvas .spotlight-infographic-actions,
+.render-infographic-canvas .max-infographic-actions,
+.render-infographic-canvas .rocket-infographic-actions,
+.render-infographic-canvas .ssi-toolbar,
+.render-infographic-canvas .ssi-download-actions,
+.render-infographic-canvas .month-summary-controls-wrapper,
+.render-infographic-canvas .export-btn,
+.render-infographic-canvas button[class*='export'],
+.render-infographic-canvas button[class*='download'],
+.render-infographic-canvas .editable-image-overlay,
+.render-infographic-canvas .editable-text-icon {
+  display: none !important;
+}
+
+.render-infographic-error {
+  width: 1080px;
+  height: 1350px;
+  background: #060709;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+}

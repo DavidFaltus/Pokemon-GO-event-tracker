@@ -1,0 +1,45 @@
+name: Social Media Render Worker (IG / TikTok / X)
+
+on:
+  repository_dispatch:
+    types: [social-render]
+  workflow_dispatch:
+  schedule:
+    # Poll for any newly queued social render jobs every 30 minutes
+    - cron: '*/30 * * * *'
+
+permissions: {}
+
+concurrency:
+  group: social-render-worker
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render Pending Social Media Assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Verify Chrome & FFmpeg availability
+        run: |
+          google-chrome --version || chromium --version
+          ffmpeg -version | head -n 1
+
+      - name: Run Social Render Worker
+        env:
+          BACKEND_URL: ${{ secrets.SOCIAL_BACKEND_URL || 'https://pogo-tracker-backend-1084389140873.europe-west3.run.app' }}
+          SITE_URL: 'https://pogoevents.app'
+          SOCIAL_WORKER_SECRET: ${{ secrets.SOCIAL_WORKER_SECRET || secrets.CRON_SECRET }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MAX_JOBS_PER_RUN: '6'
+        run: node scripts/social-render-worker.mjs

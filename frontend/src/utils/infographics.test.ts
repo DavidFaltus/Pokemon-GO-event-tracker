@@ -8,6 +8,7 @@ import {
   getSpotlightBonus,
   getWeekMondayToSundayRange
 } from './infographics';
+import { inferBonusVisual } from './infographicLabels';
 
 // Mock data helper
 const createMockEvent = (id: string, name: string, type: string, start: string, end: string, extraData?: any): EventData => ({
@@ -182,6 +183,38 @@ describe('Infographics Utilities', () => {
 
       expect(sun?.event?.eventID).toBe('community-day-december-2026');
       expect(sun?.daySummary?.dayIndex).toBe(2);
+    });
+
+    it('does not misclassify Nosepass Spotlight Hour into goPass and handles missing end dates', () => {
+      const nosepass = createMockEvent(
+        'sh-nosepass',
+        'Nosepass Spotlight Hour',
+        'pokemon-spotlight-hour',
+        '2026-08-11T18:00:00Z',
+        ''
+      );
+      const cats = categorizeMonthlyEvents([nosepass]);
+      expect(cats.spotlights.events.map((e) => e.eventID)).toContain('sh-nosepass');
+      expect(cats.goPass.events.map((e) => e.eventID)).not.toContain('sh-nosepass');
+
+      const filtered = filterEventsForMonth([nosepass], 7, 2026);
+      expect(filtered.map((e) => e.eventID)).toContain('sh-nosepass');
+    });
+  });
+
+  describe('inferBonusVisual', () => {
+    it('does not parse XP amounts like "500 XP" as a multiplier badge and strips leading ASCII 2x cleanly', () => {
+      const xpFlat = inferBonusVisual('500 XP per PokéStop spin', 'en');
+      expect(xpFlat.valueBadge).toBeUndefined();
+      expect(xpFlat.iconAsset).toBe('/images/items/xp-badge.svg');
+
+      const doubled = inferBonusVisual('2x Catch Candy', 'en');
+      expect(doubled.valueBadge).toBe('2×');
+      expect(doubled.shortLabel).toBe('Catch Candy');
+
+      const halfHatch = inferBonusVisual('1/2 Hatch Distance', 'en');
+      expect(halfHatch.valueBadge).toBe('½');
+      expect(halfHatch.shortLabel).toBe('Hatch Distance');
     });
   });
 });

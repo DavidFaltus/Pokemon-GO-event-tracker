@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import { useInfographicExport } from '../hooks/useInfographicExport';
 import { Download, Sparkles, Clock, Calendar, Zap, Check, ShieldCheck, Star } from 'lucide-react';
 import type { EventData } from './EventCard';
@@ -21,67 +21,160 @@ interface SpotlightInfographicProps {
   isAdmin?: boolean;
 }
 
+const SPOTLIGHT_COPY: Record<
+  Language,
+  {
+    fallbackName: string;
+    normalTag: string;
+    shinyTag: string;
+    bonusHeader: string;
+    bonusDesc: string;
+    shinyAvailable: string;
+    shinyUnavailable: string;
+    bonuses: {
+      stardust: string;
+      evolveXp: string;
+      catchXp: string;
+      transferCandy: string;
+      catchCandy: string;
+      defaultBonus: string;
+    };
+  }
+> = {
+  cs: {
+    fallbackName: 'Spotlight Pokémon',
+    normalTag: 'Běžný',
+    shinyTag: '✨ Shiny',
+    bonusHeader: 'BONUS AKTIVNÍ HODINY',
+    bonusDesc: 'Platí po celou hodinu Spotlight eventu.',
+    shinyAvailable: 'ŠANCE NA SHINY: ~1 z 500 (0,2% šance) ✨',
+    shinyUnavailable: 'SHINY: Není k dispozici 🚫',
+    bonuses: {
+      stardust: '2× Stardust za chycení',
+      evolveXp: '2× XP za vývoj',
+      catchXp: '2× XP za chycení',
+      transferCandy: '2× Candy za přenos',
+      catchCandy: '2× Candy za chycení',
+      defaultBonus: '2× Bonus za chycení',
+    },
+  },
+  en: {
+    fallbackName: 'Spotlight Pokémon',
+    normalTag: 'Normal',
+    shinyTag: '✨ Shiny',
+    bonusHeader: 'ACTIVE HOUR BONUS',
+    bonusDesc: 'Active throughout the entire 1-hour Spotlight event.',
+    shinyAvailable: 'SHINY RATE: ~1 in 500 (0.2% Chance) ✨',
+    shinyUnavailable: 'SHINY RATE: Not Available 🚫',
+    bonuses: {
+      stardust: '2× Catch Stardust',
+      evolveXp: '2× Evolve XP',
+      catchXp: '2× Catch XP',
+      transferCandy: '2× Transfer Candy',
+      catchCandy: '2× Catch Candy',
+      defaultBonus: '2× Catch Bonus',
+    },
+  },
+  ja: {
+    fallbackName: 'スポットライトポケモン',
+    normalTag: '通常',
+    shinyTag: '✨ 色違い',
+    bonusHeader: '開催1時間限定ボーナス',
+    bonusDesc: 'スポットライトアワー開催中の1時間適用されます。',
+    shinyAvailable: '色違い確率：約1/500（0.2%）✨',
+    shinyUnavailable: '色違い：未実装 🚫',
+    bonuses: {
+      stardust: '捕獲時のほしのすな2倍',
+      evolveXp: '進化時のXP 2倍',
+      catchXp: '捕獲時のXP 2倍',
+      transferCandy: '博士に送るアメ2倍',
+      catchCandy: '捕獲時のアメ2倍',
+      defaultBonus: '捕獲ボーナス2倍',
+    },
+  },
+  ru: {
+    fallbackName: 'Покемон часа',
+    normalTag: 'Обычный',
+    shinyTag: '✨ Shiny',
+    bonusHeader: 'БОНУС АКТИВНОГО ЧАСА',
+    bonusDesc: 'Действует на протяжении всего часа события.',
+    shinyAvailable: 'ШАНС SHINY: ~1 из 500 (0,2%) ✨',
+    shinyUnavailable: 'SHINY: Недоступен 🚫',
+    bonuses: {
+      stardust: '2× Звёздная пыль за поимку',
+      evolveXp: '2× Опыт за эволюцию',
+      catchXp: '2× Опыт за поимку',
+      transferCandy: '2× Конфеты за передачу',
+      catchCandy: '2× Конфеты за поимку',
+      defaultBonus: '2× Бонус события',
+    },
+  },
+};
+
 export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ event, lang = 'en', isAdmin = false }) => {
   const editor = useInfographicEditor(event.eventID, 'spotlight');
   const { posterRef, isExporting, exportSuccess, exportAsPng } = useInfographicExport();
   const isEditing = isAdmin && editor.isEditing;
+  const copy = SPOTLIGHT_COPY[lang] || SPOTLIGHT_COPY.en;
 
   const spotlightData = event.extraData?.spotlight;
-  const pokeName = spotlightData?.name || event.name.replace(/spotlight\s*hour/gi, '').trim();
+  const cleanedName = event.name.replace(/spotlight\s*hour/gi, '').trim();
+  const pokeName = spotlightData?.name || cleanedName || copy.fallbackName;
   const pokemonImg = spotlightData?.image || getPokemonImage(pokeName);
   const canBeShiny = spotlightData?.canBeShiny ?? true;
   const rawBonus = spotlightData?.bonus || '';
 
-  // Format dates & times cleanly
-  const { dateStr, timeStr, isMultiDay } = formatEventDateRange(event.start, event.end, lang);
+  // Format dates & times cleanly with valid-date guard
+  const hasValidDates =
+    Boolean(event.start) &&
+    Boolean(event.end) &&
+    !Number.isNaN(Date.parse(event.start)) &&
+    !Number.isNaN(Date.parse(event.end));
+  const { dateStr, timeStr, isMultiDay } = hasValidDates
+    ? formatEventDateRange(event.start, event.end, lang)
+    : { dateStr: '', timeStr: '', isMultiDay: false };
 
-  // Translate bonus details
+  // Translate bonus details across CS, EN, JA, RU with compliant local SVG icons
   const getBonusText = (b: string) => {
     const lower = b.toLowerCase();
     if (lower.includes('stardust')) {
       return {
-        title: lang === 'cs' ? '2× Stardust za chycení' : '2× Catch Stardust',
+        title: copy.bonuses.stardust,
         iconUrl: '/images/items/stardust.svg',
-        iconEmoji: '🧪',
         color: '#f39c12'
       };
     }
     if (lower.includes('xp') && lower.includes('evolve')) {
       return {
-        title: lang === 'cs' ? '2× XP za vývoj' : '2× Evolve XP',
+        title: copy.bonuses.evolveXp,
         iconUrl: '/images/items/evolve-badge.svg',
-        iconEmoji: '⚡',
         color: '#9b59b6'
       };
     }
     if (lower.includes('xp')) {
       return {
-        title: lang === 'cs' ? '2× XP za chycení' : '2× Catch XP',
+        title: copy.bonuses.catchXp,
         iconUrl: '/images/items/xp-badge.svg',
-        iconEmoji: '⭐',
         color: '#3498db'
       };
     }
     if (lower.includes('candy') && lower.includes('transfer')) {
       return {
-        title: lang === 'cs' ? '2× Candy za přenos' : '2× Transfer Candy',
-        iconUrl: '',
-        iconEmoji: '🍬',
+        title: copy.bonuses.transferCandy,
+        iconUrl: '/images/items/rare-candy.svg',
         color: '#e67e22'
       };
     }
     if (lower.includes('candy')) {
       return {
-        title: lang === 'cs' ? '2× Candy za chycení' : '2× Catch Candy',
-        iconUrl: '',
-        iconEmoji: '🍬',
+        title: copy.bonuses.catchCandy,
+        iconUrl: '/images/items/rare-candy.svg',
         color: '#e67e22'
       };
     }
     return {
-      title: b || (lang === 'cs' ? '2× Bonus za chycení' : '2× Catch Bonus'),
-      iconUrl: '',
-      iconEmoji: '🎁',
+      title: b || copy.bonuses.defaultBonus,
+      iconUrl: '/images/items/star-piece.svg',
       color: '#f1c40f'
     };
   };
@@ -99,8 +192,12 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
   // Download handler
   const handleDownload = async () => {
     editor.setIsExporting(true);
-    await exportAsPng(`pogo_spotlight_${pokeName.toLowerCase()}_4x5`);
-    editor.setIsExporting(false);
+    try {
+      const slug = pokeName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'pokemon';
+      await exportAsPng(`pogo_spotlight_${slug}_4x5`, { lang });
+    } finally {
+      editor.setIsExporting(false);
+    }
   };
 
   return (
@@ -154,21 +251,23 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
               <Star size={13} className="spotlight-star-icon" fill="currentColor" />
               <EditableText value={editor.getTextOverride('badge', 'SPOTLIGHT HOUR')} onChange={(v) => editor.setTextOverride('badge', v)} isEditing={isEditing} />
             </div>
-            <div className="spotlight-poster-time-pill">
-              <div className="spotlight-time-item">
-                <Calendar size={13} />
-                <EditableText value={editor.getTextOverride('date', dateStr)} onChange={(v) => editor.setTextOverride('date', v)} isEditing={editor.isEditing} />
-              </div>
-              {!isMultiDay && timeStr && (
-                <>
-                  <div className="spotlight-time-divider">•</div>
+            {(dateStr || (!isMultiDay && timeStr)) && (
+              <div className="spotlight-poster-time-pill">
+                {dateStr && (
+                  <div className="spotlight-time-item">
+                    <Calendar size={13} />
+                    <EditableText value={editor.getTextOverride('date', dateStr)} onChange={(v) => editor.setTextOverride('date', v)} isEditing={isEditing} />
+                  </div>
+                )}
+                {dateStr && !isMultiDay && timeStr && <div className="spotlight-time-divider">•</div>}
+                {!isMultiDay && timeStr && (
                   <div className="spotlight-time-item">
                     <Clock size={13} />
-                    <EditableText value={editor.getTextOverride('time', timeStr)} onChange={(v) => editor.setTextOverride('time', v)} isEditing={editor.isEditing} />
+                    <EditableText value={editor.getTextOverride('time', timeStr)} onChange={(v) => editor.setTextOverride('time', v)} isEditing={isEditing} />
                   </div>
-                </>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </div>
           <EditableText value={editor.getTextOverride('title', getPokemonName(pokeName, lang))} onChange={(v) => editor.setTextOverride('title', v)} isEditing={isEditing} as="h2" className="spotlight-poster-title" />
         </div>
@@ -183,12 +282,12 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
                   src={editor.getImageOverride('normalSprite', resolveImage(pokemonImg, event.eventType, pokeName, false))}
                   alt={pokeName}
                   onChange={(url) => editor.setImageOverride('normalSprite', url)}
-                  isEditing={editor.isEditing}
+                  isEditing={isEditing}
                   className="spotlight-poke-sprite"
                   onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, pokeName, false)}
                   pokemonName={pokeName}
                 />
-                <EditableText value={editor.getTextOverride('normalTag', 'Normal')} onChange={(v) => editor.setTextOverride('normalTag', v)} isEditing={editor.isEditing} as="span" className="sprite-tag" />
+                <EditableText value={editor.getTextOverride('normalTag', copy.normalTag)} onChange={(v) => editor.setTextOverride('normalTag', v)} isEditing={isEditing} as="span" className="sprite-tag" />
               </div>
               {canBeShiny && (
                 <div className="spotlight-sprite-box">
@@ -196,12 +295,12 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
                     src={editor.getImageOverride('shinySprite', resolveImage(pokemonImg, event.eventType, pokeName, true))}
                     alt={`${pokeName} Shiny`}
                     onChange={(url) => editor.setImageOverride('shinySprite', url)}
-                    isEditing={editor.isEditing}
+                    isEditing={isEditing}
                     className="spotlight-poke-sprite shiny-glow"
                     onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, pokeName, true)}
                     pokemonName={pokeName}
                   />
-                  <EditableText value={editor.getTextOverride('shinyTag', '✨ Shiny')} onChange={(v) => editor.setTextOverride('shinyTag', v)} isEditing={editor.isEditing} as="span" className="sprite-tag shiny" />
+                  <EditableText value={editor.getTextOverride('shinyTag', copy.shinyTag)} onChange={(v) => editor.setTextOverride('shinyTag', v)} isEditing={isEditing} as="span" className="sprite-tag shiny" />
                 </div>
               )}
             </div>
@@ -213,24 +312,20 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
               <Zap size={16} style={{ color: bonusInfo.color }} />
               <span>
                 <EditableText 
-                  value={editor.getTextOverride('bonusHeader', lang === 'cs' ? 'BONUS AKTIVNÍ HODINY' : 'ACTIVE HOUR BONUS')} 
+                  value={editor.getTextOverride('bonusHeader', copy.bonusHeader)} 
                   onChange={(v) => editor.setTextOverride('bonusHeader', v)} 
-                  isEditing={editor.isEditing} 
+                  isEditing={isEditing} 
                 />
               </span>
             </div>
             <div className="spotlight-bonus-val-box" style={{ backgroundColor: `${bonusInfo.color}18` }}>
-              {bonusInfo.iconUrl ? (
-                <img src={bonusInfo.iconUrl} alt={bonusInfo.title} className="spotlight-bonus-img" />
-              ) : (
-                <span className="spotlight-bonus-emoji">{bonusInfo.iconEmoji}</span>
-              )}
-              <EditableText value={editor.getTextOverride('bonusTitle', bonusInfo.title)} onChange={(v) => editor.setTextOverride('bonusTitle', v)} isEditing={editor.isEditing} as="div" className="spotlight-bonus-title" style={{ color: bonusInfo.color }} />
+              <img src={bonusInfo.iconUrl} alt="" aria-hidden="true" className="spotlight-bonus-img" />
+              <EditableText value={editor.getTextOverride('bonusTitle', bonusInfo.title)} onChange={(v) => editor.setTextOverride('bonusTitle', v)} isEditing={isEditing} as="div" className="spotlight-bonus-title" style={{ color: bonusInfo.color }} />
             </div>
             <EditableText 
-              value={editor.getTextOverride('bonusDesc', lang === 'cs' ? 'Platí po celou hodinu pro všechny chycené Pokémony.' : 'Applies during the entire hour for all caught Pokémon.')} 
+              value={editor.getTextOverride('bonusDesc', copy.bonusDesc)} 
               onChange={(v) => editor.setTextOverride('bonusDesc', v)} 
-              isEditing={editor.isEditing} 
+              isEditing={isEditing} 
               as="div" 
               className="spotlight-bonus-desc" 
             />
@@ -240,11 +335,9 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
           <div className="spotlight-shiny-rate-card">
             <Sparkles size={15} style={{ color: '#fbbf24' }} />
             <EditableText 
-              value={editor.getTextOverride('shinyRate', canBeShiny 
-                ? (lang === 'cs' ? 'ŠANCE NA SHINY: ~1 z 500 (0,2% šance) ✨' : 'SHINY RATE: ~1 in 500 (0.2% Chance) ✨')
-                : (lang === 'cs' ? 'SHINY: Není k dispozici 🚫' : 'SHINY RATE: Not Available 🚫'))} 
+              value={editor.getTextOverride('shinyRate', canBeShiny ? copy.shinyAvailable : copy.shinyUnavailable)} 
               onChange={(v) => editor.setTextOverride('shinyRate', v)} 
-              isEditing={editor.isEditing} 
+              isEditing={isEditing} 
               as="span" 
             />
           </div>
@@ -254,9 +347,9 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
         <div className="spotlight-poster-footer">
           <div className="spotlight-footer-left">
             <ShieldCheck size={16} className="spotlight-shield-icon" />
-            <EditableText value={editor.getTextOverride('footerBrand', 'pogoevents.app')} onChange={(v) => editor.setTextOverride('footerBrand', v)} isEditing={editor.isEditing} />
+            <EditableText value={editor.getTextOverride('footerBrand', 'pogoevents.app')} onChange={(v) => editor.setTextOverride('footerBrand', v)} isEditing={isEditing} />
           </div>
-          <EditableText value={editor.getTextOverride('footerRight', 'Pokémon GO Event Tracker')} onChange={(v) => editor.setTextOverride('footerRight', v)} isEditing={editor.isEditing} />
+          <EditableText value={editor.getTextOverride('footerRight', 'Pokémon GO Event Tracker')} onChange={(v) => editor.setTextOverride('footerRight', v)} isEditing={isEditing} />
         </div>
       </div>
 
@@ -269,17 +362,17 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
           {exportSuccess ? (
             <>
               <Check size={18} />
-              Saved PNG!
+              {{ cs: 'Uloženo PNG!', en: 'Saved PNG!', ja: 'PNGを保存しました！', ru: 'PNG сохранён!' }[lang] || 'Saved PNG!'}
             </>
           ) : isExporting ? (
             <>
               <div className="btn-spinner"></div>
-              Generating Image (4:5)...
+              {{ cs: 'Generuji obrázek (4:5)...', en: 'Generating Image (4:5)...', ja: '画像を生成中 (4:5)...', ru: 'Создание изображения (4:5)...' }[lang] || 'Generating Image (4:5)...'}
             </>
           ) : (
             <>
               <Download size={18} />
-              Download Infographic (4:5)
+              {{ cs: 'Stáhnout infografiku (4:5)', en: 'Download Infographic (4:5)', ja: 'インフォグラフィック保存 (4:5)', ru: 'Скачать инфографику (4:5)' }[lang] || 'Download Infographic (4:5)'}
             </>
           )}
         </button>

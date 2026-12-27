@@ -36,6 +36,21 @@ describe('EventInfographicRouter — resolveInfographicArchetype', () => {
     expect(resolveInfographicArchetype({ eventID: 'fest-1', eventType: 'go-fest', name: 'Pokémon GO Fest 2026: Global' })).toBe('special-event');
     // Ensure bare "max" inside unrelated title does not false-match max battles
     expect(resolveInfographicArchetype({ eventID: 'ev-max', eventType: 'event', name: 'Maximize Your Stardust Weekend' })).toBe('special-event');
+    // Explicit festival/special types never get hijacked by "Raid", "Max", "Rocket", or "Season" in title
+    expect(resolveInfographicArchetype({ eventID: 'fest-raid', eventType: 'go-fest', name: 'Pokémon GO Fest 2026: Raid Finale' })).toBe('special-event');
+    expect(resolveInfographicArchetype({ eventID: 'wa-max', eventType: 'wild-area', name: 'Wild Area: Max Battle Finale' })).toBe('special-event');
+    expect(resolveInfographicArchetype({ eventID: 'hd-max', eventType: 'hatch-day', name: 'Dynamax Hatch Day' })).toBe('special-event');
+    // Incidental "Season" in a regular event title does not false-match season-gopass
+    expect(resolveInfographicArchetype({ eventID: 'ev-season', eventType: 'event', name: 'Holiday Season Celebration' })).toBe('special-event');
+    // Multi-day Community Day via extraData.daySchedules routes to special-event
+    expect(
+      resolveInfographicArchetype({
+        eventID: 'cd-extra-days',
+        eventType: 'community-day',
+        name: 'Community Day Weekend',
+        extraData: { daySchedules: [{ dayIndex: 1 }, { dayIndex: 2 }] },
+      })
+    ).toBe('special-event');
   });
 });
 

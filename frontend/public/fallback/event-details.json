@@ -1197,412 +1197,6 @@
     },
     "enrichmentVersion": 3
   },
-  "gbl-2026-12-15-ultra-league-mega-edition": {
-    "eventID": "gbl-2026-12-15-ultra-league-mega-edition",
-    "officialLink": "https://pokemongo.com/en/news/go-battle-league-daydream-destinations",
-    "localizedName": {
-      "cs": "GO Battle League: Ultra League: Mega Edition & Holiday Cup: Great League Edition",
-      "en": "GO Battle League: Ultra League: Mega Edition & Holiday Cup: Great League Edition",
-      "ja": "GOバトルリーグ：Ultra League: Mega Edition & Holiday Cup: Great League Edition",
-      "ru": "Лига Боевых Тренеров: Ultra League: Mega Edition & Holiday Cup: Great League Edition"
-    },
-    "editorialSummary": {
-      "cs": "Týdenní rotace GO Battle League (December 15 - December 22) otevírá formáty Ultra League: Mega Edition & Holiday Cup: Great League Edition.\n\nPřipravte si týmy optimalizované pro aktuální CP limit a typová omezení poháru, abyste maximalizovali postup v žebříčku.",
-      "en": "This weekly GO Battle League rotation (December 15 - December 22) features Ultra League: Mega Edition & Holiday Cup: Great League Edition.\n\nBuild teams tailored to the active CP cap and cup eligibility rules to climb the seasonal ranking ladder efficiently.",
-      "ja": "今週のGOバトルリーグ（December 15 - December 22）では Ultra League: Mega Edition & Holiday Cup: Great League Edition が開催されます。\n\n対象リーグのCP上限と参加ルールに合わせてパーティを調整し、ランクアップを目指しましょう。",
-      "ru": "Еженедельная ротация GO Battle League (December 15 - December 22) включает форматы: Ultra League: Mega Edition & Holiday Cup: Great League Edition.\n\nПодготовьте сбалансированные команды под актуальный лимит CP и правила кубка для быстрого продвижения по рангу."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "Standardní rotace lig a pohárů GO Battle League"
-      ],
-      "en": [
-        "Standard GO Battle League cup rotation"
-      ],
-      "ja": [
-        "GOバトルリーグ通常ローテーション"
-      ],
-      "ru": [
-        "Стандартная ротация лиг и кубков GBL"
-      ]
-    },
-    "bonuses": [
-      {
-        "text": {
-          "cs": "Standardní rotace lig a pohárů GO Battle League",
-          "en": "Standard GO Battle League cup rotation",
-          "ja": "GOバトルリーグ通常ローテーション",
-          "ru": "Стандартная ротация лиг и кубков GBL"
-        },
-        "icon": "🎁",
-        "category": "general",
-        "iconAsset": "/images/items/poke-ball.svg",
-        "shortLabel": {
-          "cs": "Event bonus",
-          "en": "Event Bonus",
-          "ja": "イベント特典",
-          "ru": "Бонус события"
-        },
-        "tier": "free"
-      }
-    ],
-    "debuts": [],
-    "spawns": [],
-    "eggs": [],
-    "research": [],
-    "raids": [],
-    "featuredAttacks": [],
-    "showcases": [],
-    "sourcesMerged": [
-      "OfficialNews",
-      "ScheduleSynthesizer"
-    ],
-    "highlights": {
-      "pveTopPicks": [],
-      "pvpTopPicks": [],
-      "mustDoBonuses": [],
-      "grindScore": "C",
-      "priorityTargets": [],
-      "valueMeter": {
-        "shinyScore": 0,
-        "pvpScore": 0,
-        "pveScore": 0,
-        "farmScore": 0,
-        "shinyCount": 0,
-        "debutCount": 0
-      }
-    },
-    "summaryArchetype": "seasonal-mini",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
-    "enrichmentVersion": 3
-  },
-  "raid-rotation-5-2026-12-16-ho-oh": {
-    "eventID": "raid-rotation-5-2026-12-16-ho-oh",
-    "officialLink": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "localizedName": {
-      "cs": "Ho-Oh v 5★ Raidech",
-      "en": "Ho-Oh in 5-Star Raid Battles",
-      "ja": "伝説レイドバトル：Ho-Oh",
-      "ru": "Ho-Oh в 5★ рейдах"
-    },
-    "editorialSummary": {
-      "cs": "Ho-Oh se objevuje v 5★ Raidech od 2026-12-16 do 2026-12-22.\n\nZkontrolujte nejlepší typové countery v sekci Raidy a využijte denní bezplatné Raid Passy.",
-      "en": "Ho-Oh features in 5-Star Raid Battles from 2026-12-16 to 2026-12-22.\n\nCheck optimal type counters in the Raids tab and maximize your daily free Raid Passes.",
-      "ja": "2026-12-16〜2026-12-22の期間中、伝説レイドバトルに Ho-Oh が登場します。\n\nレイド対策ポケモンを準備して高個体値や色違いを狙いましょう。",
-      "ru": "Ho-Oh появляется в 5★ рейдах с 2026-12-16 по 2026-12-22.\n\nПодберите лучших контр-покемонов во вкладке Рейды и используйте ежедневные бесплатные пассы."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "Aktivní rotace: Ho-Oh (5★ Raidech)"
-      ],
-      "en": [
-        "Active rotation: Ho-Oh (5-Star Raid Battles)"
-      ],
-      "ja": [
-        "登場ボス：Ho-Oh（伝説レイドバトル）"
-      ],
-      "ru": [
-        "Активная ротация: Ho-Oh (5★ рейдах)"
-      ]
-    },
-    "bonuses": [
-      {
-        "text": {
-          "cs": "Aktivní rotace: Ho-Oh (5★ Raidech)",
-          "en": "Active rotation: Ho-Oh (5-Star Raid Battles)",
-          "ja": "登場ボス：Ho-Oh（伝説レイドバトル）",
-          "ru": "Активная ротация: Ho-Oh (5★ рейдах)"
-        },
-        "icon": "🎟️",
-        "category": "general",
-        "iconAsset": "/images/items/poke-ball.svg",
-        "shortLabel": {
-          "cs": "Event bonus",
-          "en": "Event Bonus",
-          "ja": "イベント特典",
-          "ru": "Бонус события"
-        },
-        "tier": "free"
-      }
-    ],
-    "debuts": [],
-    "spawns": [],
-    "eggs": [],
-    "research": [],
-    "raids": [
-      {
-        "tier": "5",
-        "list": [
-          {
-            "name": "Ho-Oh",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png",
-            "canBeShiny": true,
-            "meta": {
-              "dexId": 250,
-              "types": [
-                "Fire",
-                "Flying"
-              ],
-              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/250.png",
-              "hundoCp": {
-                "l20": 2207,
-                "l25": 2759
-              },
-              "pve": {
-                "tier": "S",
-                "type": "Fire",
-                "typeRank": 20,
-                "dps": 46.9
-              },
-              "pvp": {
-                "league": "ML",
-                "rank": 19,
-                "score": 89.7
-              },
-              "raidDifficulty": {
-                "tier": "trio",
-                "players": "3-5",
-                "topCounters": [
-                  "Mega Diancie",
-                  "Shadow Glimmora"
-                ]
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "featuredAttacks": [],
-    "showcases": [],
-    "sourcesMerged": [
-      "OfficialNews",
-      "ScheduleSynthesizer"
-    ],
-    "highlights": {
-      "pveTopPicks": [
-        "Ho-Oh (S-Tier Fire #20)"
-      ],
-      "pvpTopPicks": [
-        "Ho-Oh (ML #19)"
-      ],
-      "mustDoBonuses": [],
-      "grindScore": "A",
-      "priorityTargets": [
-        {
-          "name": "Ho-Oh",
-          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png",
-          "isShinyAvailable": true,
-          "source": "raid",
-          "reasonTag": "pve-top",
-          "meta": {
-            "dexId": 250,
-            "types": [
-              "Fire",
-              "Flying"
-            ],
-            "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/250.png",
-            "hundoCp": {
-              "l20": 2207,
-              "l25": 2759
-            },
-            "pve": {
-              "tier": "S",
-              "type": "Fire",
-              "typeRank": 20,
-              "dps": 46.9
-            },
-            "pvp": {
-              "league": "ML",
-              "rank": 19,
-              "score": 89.7
-            },
-            "raidDifficulty": {
-              "tier": "trio",
-              "players": "3-5",
-              "topCounters": [
-                "Mega Diancie",
-                "Shadow Glimmora"
-              ]
-            }
-          }
-        }
-      ],
-      "valueMeter": {
-        "shinyScore": 1,
-        "pvpScore": 2,
-        "pveScore": 2,
-        "farmScore": 0,
-        "shinyCount": 1,
-        "debutCount": 0
-      }
-    },
-    "summaryArchetype": "raid-max",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
-    "enrichmentVersion": 3
-  },
-  "raid-rotation-mega-2026-12-16-mega-skarmory": {
-    "eventID": "raid-rotation-mega-2026-12-16-mega-skarmory",
-    "officialLink": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "localizedName": {
-      "cs": "Mega Skarmory v Mega Raidech",
-      "en": "Mega Skarmory in Mega Raids",
-      "ja": "メガレイド：Mega Skarmory",
-      "ru": "Mega Skarmory в Мега-рейдах"
-    },
-    "editorialSummary": {
-      "cs": "Mega Skarmory se objevuje v Mega Raidech od 2026-12-16 do 2026-12-22.\n\nSbírejte Mega Energy pro aktivaci Mega evoluce a posílení útoků i Candy bonusů celého týmu.",
-      "en": "Mega Skarmory features in Mega Raids from 2026-12-16 to 2026-12-22.\n\nFarm Mega Energy to unlock Mega Evolution boosts for both raid damage and extra Catch Candy.",
-      "ja": "2026-12-16〜2026-12-22の期間中、メガレイドに Mega Skarmory が登場します。\n\nレイド対策ポケモンを準備して高個体値や色違いを狙いましょう。",
-      "ru": "Mega Skarmory появляется в Мега-рейдах с 2026-12-16 по 2026-12-22.\n\nПодберите лучших контр-покемонов во вкладке Рейды и используйте ежедневные бесплатные пассы."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "Aktivní rotace: Mega Skarmory (Mega Raidech)"
-      ],
-      "en": [
-        "Active rotation: Mega Skarmory (Mega Raids)"
-      ],
-      "ja": [
-        "登場ボス：Mega Skarmory（メガレイド）"
-      ],
-      "ru": [
-        "Активная ротация: Mega Skarmory (Мега-рейдах)"
-      ]
-    },
-    "bonuses": [
-      {
-        "text": {
-          "cs": "Aktivní rotace: Mega Skarmory (Mega Raidech)",
-          "en": "Active rotation: Mega Skarmory (Mega Raids)",
-          "ja": "登場ボス：Mega Skarmory（メガレイド）",
-          "ru": "Активная ротация: Mega Skarmory (Мега-рейдах)"
-        },
-        "icon": "🎟️",
-        "category": "general",
-        "iconAsset": "/images/items/poke-ball.svg",
-        "shortLabel": {
-          "cs": "Event bonus",
-          "en": "Event Bonus",
-          "ja": "イベント特典",
-          "ru": "Бонус события"
-        },
-        "tier": "free"
-      }
-    ],
-    "debuts": [],
-    "spawns": [],
-    "eggs": [],
-    "research": [],
-    "raids": [
-      {
-        "tier": "mega",
-        "list": [
-          {
-            "name": "Mega Skarmory",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10284.png",
-            "canBeShiny": true,
-            "meta": {
-              "dexId": 227,
-              "types": [
-                "Steel",
-                "Flying"
-              ],
-              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/10284.png",
-              "formBadge": "mega",
-              "hundoCp": {
-                "l20": 1204,
-                "l25": 1506
-              },
-              "pve": {
-                "tier": "S",
-                "type": "Flying",
-                "typeRank": 8,
-                "dps": 52.1
-              },
-              "raidDifficulty": {
-                "tier": "duo",
-                "players": "2-3",
-                "topCounters": [
-                  "Shadow Blacephalon",
-                  "Mega Chandelure"
-                ]
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "featuredAttacks": [],
-    "showcases": [],
-    "sourcesMerged": [
-      "OfficialNews",
-      "ScheduleSynthesizer"
-    ],
-    "highlights": {
-      "pveTopPicks": [
-        "Mega Skarmory (S-Tier Flying #8)"
-      ],
-      "pvpTopPicks": [],
-      "mustDoBonuses": [],
-      "grindScore": "B",
-      "priorityTargets": [
-        {
-          "name": "Mega Skarmory",
-          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10284.png",
-          "isShinyAvailable": true,
-          "source": "raid",
-          "reasonTag": "pve-top",
-          "meta": {
-            "dexId": 227,
-            "types": [
-              "Steel",
-              "Flying"
-            ],
-            "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/10284.png",
-            "formBadge": "mega",
-            "hundoCp": {
-              "l20": 1204,
-              "l25": 1506
-            },
-            "pve": {
-              "tier": "S",
-              "type": "Flying",
-              "typeRank": 8,
-              "dps": 52.1
-            },
-            "raidDifficulty": {
-              "tier": "duo",
-              "players": "2-3",
-              "topCounters": [
-                "Shadow Blacephalon",
-                "Mega Chandelure"
-              ]
-            }
-          }
-        }
-      ],
-      "valueMeter": {
-        "shinyScore": 1,
-        "pvpScore": 0,
-        "pveScore": 2,
-        "farmScore": 0,
-        "shinyCount": 1,
-        "debutCount": 0
-      }
-    },
-    "summaryArchetype": "raid-max",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
-    "enrichmentVersion": 3
-  },
   "winter-holiday-2026": {
     "eventID": "winter-holiday-2026",
     "officialLink": "https://pokemongo.com/en/news/winter-holiday-2026",
@@ -2891,295 +2485,6 @@
       }
     },
     "summaryArchetype": "raid-max",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
-    "enrichmentVersion": 3
-  },
-  "raid-hour-2026-12-23-lugia": {
-    "eventID": "raid-hour-2026-12-23-lugia",
-    "officialLink": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "localizedName": {
-      "cs": "Raid Hour: Lugia",
-      "en": "Lugia Raid Hour",
-      "ja": "レイドアワー：Lugia",
-      "ru": "Час рейдов: Lugia"
-    },
-    "editorialSummary": {
-      "cs": "Středeční Raid Hour (2026-12-23, 18:00–19:00) přináší zvýšený výskyt 5★ Raidů s Lugia na většině Gymů.\n\nIdeální příležitost pro rychlé farmení XL Candy a 100% IV s lokální komunitou nebo Party Play bonusem.",
-      "en": "Wednesday's Raid Hour (2026-12-23, 6:00 p.m. – 7:00 p.m. local time) spawns 5-Star Raids featuring Lugia across almost every Gym.\n\nTeam up with local trainers and activate Party Play to chain raids quickly for XL Candy and Hundo hunting.",
-      "ja": "水曜日のレイドアワー（2026-12-23 18:00〜19:00）では、ほとんどのジムに Lugia の伝説レイドが出現します。\n\nチームコラボを活用して高個体値とアメXLを効率よく狙いましょう。",
-      "ru": "Час рейдов по средам (2026-12-23, 18:00–19:00) открывает массовые 5★ рейды на Lugia почти на всех гимах.\n\nОтличная возможность быстро пофармить XL-конфеты и 100% IV в компании с Party Play."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "Zvýšený počet 5★ Raidů na Gymech mezi 18:00 a 19:00"
-      ],
-      "en": [
-        "Increased 5-Star Raids on Gyms from 6:00 p.m. to 7:00 p.m."
-      ],
-      "ja": [
-        "18:00〜19:00の間、伝説レイドが大量発生"
-      ],
-      "ru": [
-        "Повышенное количество 5★ рейдов с 18:00 до 19:00"
-      ]
-    },
-    "bonuses": [
-      {
-        "text": {
-          "cs": "Zvýšený počet 5★ Raidů na Gymech mezi 18:00 a 19:00",
-          "en": "Increased 5-Star Raids on Gyms from 6:00 p.m. to 7:00 p.m.",
-          "ja": "18:00〜19:00の間、伝説レイドが大量発生",
-          "ru": "Повышенное количество 5★ рейдов с 18:00 до 19:00"
-        },
-        "icon": "🎟️",
-        "category": "general",
-        "iconAsset": "/images/items/poke-ball.svg",
-        "shortLabel": {
-          "cs": "Event bonus",
-          "en": "Event Bonus",
-          "ja": "イベント特典",
-          "ru": "Бонус события"
-        },
-        "tier": "free"
-      }
-    ],
-    "debuts": [],
-    "spawns": [],
-    "eggs": [],
-    "research": [],
-    "raids": [
-      {
-        "tier": "5",
-        "list": [
-          {
-            "name": "Lugia",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png",
-            "canBeShiny": true,
-            "meta": {
-              "dexId": 249,
-              "types": [
-                "Psychic",
-                "Flying"
-              ],
-              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/249.png",
-              "hundoCp": {
-                "l20": 2115,
-                "l25": 2645
-              },
-              "pve": {
-                "tier": "S",
-                "type": "Flying",
-                "typeRank": 23,
-                "dps": 45.8
-              },
-              "pvp": {
-                "league": "ML",
-                "rank": 10,
-                "score": 92
-              },
-              "raidDifficulty": {
-                "tier": "trio",
-                "players": "3-5",
-                "topCounters": [
-                  "Dawn Wings Necrozma",
-                  "Mega Chandelure"
-                ]
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "featuredAttacks": [],
-    "showcases": [],
-    "sourcesMerged": [
-      "OfficialNews",
-      "ScheduleSynthesizer"
-    ],
-    "highlights": {
-      "pveTopPicks": [
-        "Lugia (S-Tier Flying #23)"
-      ],
-      "pvpTopPicks": [
-        "Lugia (ML #10)"
-      ],
-      "mustDoBonuses": [],
-      "grindScore": "A",
-      "priorityTargets": [
-        {
-          "name": "Lugia",
-          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png",
-          "isShinyAvailable": true,
-          "source": "raid",
-          "reasonTag": "pve-top",
-          "meta": {
-            "dexId": 249,
-            "types": [
-              "Psychic",
-              "Flying"
-            ],
-            "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/249.png",
-            "hundoCp": {
-              "l20": 2115,
-              "l25": 2645
-            },
-            "pve": {
-              "tier": "S",
-              "type": "Flying",
-              "typeRank": 23,
-              "dps": 45.8
-            },
-            "pvp": {
-              "league": "ML",
-              "rank": 10,
-              "score": 92
-            },
-            "raidDifficulty": {
-              "tier": "trio",
-              "players": "3-5",
-              "topCounters": [
-                "Dawn Wings Necrozma",
-                "Mega Chandelure"
-              ]
-            }
-          }
-        }
-      ],
-      "valueMeter": {
-        "shinyScore": 1,
-        "pvpScore": 2,
-        "pveScore": 2,
-        "farmScore": 0,
-        "shinyCount": 1,
-        "debutCount": 0
-      }
-    },
-    "summaryArchetype": "raid-max",
-    "scope": {
-      "type": "global",
-      "ticketMode": "free"
-    },
-    "enrichmentVersion": 3
-  },
-  "spotlight-2026-12-24-delibird": {
-    "eventID": "spotlight-2026-12-24-delibird",
-    "officialLink": "https://pokemongo.com/en/news/monthly-content-update-dec2026",
-    "localizedName": {
-      "cs": "Spotlight Hour: Delibird",
-      "en": "Delibird Spotlight Hour",
-      "ja": "スポットライトアワー：Delibird",
-      "ru": "Час спавна: Delibird"
-    },
-    "editorialSummary": {
-      "cs": "[object Object] Pokémon Spotlight Hour (2026-12-24, 18:00–19:00) výrazně navyšuje výskyt Delibird v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× XP za chytání Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
-      "en": "Thursday's Pokémon Spotlight Hour (2026-12-24, 6:00 p.m. – 7:00 p.m. local time) boosts wild spawns of Delibird for one full hour.\n\nFeatured bonus: 2× Catch XP. Activate a matching-type Mega Evolution for extra Catch Candy/XL Candy and pair the hour with Star Pieces or Lucky Eggs if relevant.",
-      "ja": "木曜日のスポットライトアワー（2026-12-24 18:00〜19:00）では Delibird が野生で大量発生します。\n\nボーナスは「ポケモン捕獲時のXP2倍」です。同タイプのメガシンカを発動してアメとアメXLの獲得効率を高めましょう。",
-      "ru": "Час спавна (2026-12-24, 18:00–19:00) значительно увеличивает появление Delibird в дикой природе на один час.\n\nБонус часа: 2× XP за поимку. Активируйте подходящую Мега-эволюцию для дополнительных конфет и XL-конфет."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "2× XP za chytání Pokémonů"
-      ],
-      "en": [
-        "2× Catch XP"
-      ],
-      "ja": [
-        "ポケモン捕獲時のXP2倍"
-      ],
-      "ru": [
-        "2× XP за поимку"
-      ]
-    },
-    "bonuses": [
-      {
-        "text": {
-          "cs": "2× XP za chytání Pokémonů",
-          "en": "2× Catch XP",
-          "ja": "ポケモン捕獲時のXP2倍",
-          "ru": "2× XP за поимку"
-        },
-        "icon": "⚡",
-        "category": "xp",
-        "iconAsset": "/images/items/xp-badge.svg",
-        "valueBadge": "2×",
-        "shortLabel": {
-          "cs": "XP za chytání",
-          "en": "Catch XP",
-          "ja": "捕獲XP",
-          "ru": "XP за поимку"
-        },
-        "tier": "free"
-      }
-    ],
-    "debuts": [],
-    "spawns": [
-      {
-        "name": "Delibird",
-        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/225.png",
-        "isShinyAvailable": true,
-        "isHighPriority": true,
-        "meta": {
-          "dexId": 225,
-          "types": [
-            "Ice",
-            "Flying"
-          ],
-          "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/225.png",
-          "hundoCp": {
-            "l50": 1237
-          }
-        }
-      }
-    ],
-    "eggs": [],
-    "research": [],
-    "raids": [],
-    "featuredAttacks": [],
-    "showcases": [],
-    "sourcesMerged": [
-      "OfficialNews",
-      "ScheduleSynthesizer"
-    ],
-    "highlights": {
-      "pveTopPicks": [],
-      "pvpTopPicks": [],
-      "mustDoBonuses": [
-        "⚡ 2× XP za chytání Pokémonů"
-      ],
-      "grindScore": "B",
-      "priorityTargets": [
-        {
-          "name": "Delibird",
-          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/225.png",
-          "isShinyAvailable": true,
-          "source": "wild",
-          "reasonTag": "xl-farm",
-          "meta": {
-            "dexId": 225,
-            "types": [
-              "Ice",
-              "Flying"
-            ],
-            "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/225.png",
-            "hundoCp": {
-              "l50": 1237
-            }
-          }
-        }
-      ],
-      "valueMeter": {
-        "shinyScore": 1,
-        "pvpScore": 0,
-        "pveScore": 0,
-        "farmScore": 1,
-        "shinyCount": 1,
-        "debutCount": 0
-      }
-    },
-    "summaryArchetype": "single-feature",
     "scope": {
       "type": "global",
       "ticketMode": "free"
@@ -11797,72 +11102,72 @@
     "localizedName": {
       "cs": "PokéXciting! Manila 2027",
       "en": "PokéXciting! Manila 2027",
-      "ja": "PokéXciting! マニラ 2027",
-      "ru": "PokéXciting! Манила 2027"
+      "ja": "PokéXciting! Manila 2027",
+      "ru": "PokéXciting! Manila 2027"
     },
     "editorialSummary": {
-      "cs": "Oslavte PokéXciting! v Manile v SM Mall of Asia. Získejte setkání s PokéXciting! Pikachu (Red) prostřednictvím stamp rally, užijte si 2× XP a Gigantamax souboje.",
-      "en": "Celebrate PokéXciting! at SM Mall of Asia in Manila. Complete stamp rallies to encounter PokéXciting! Pikachu (Red), and take on Gigantamax Battles.",
-      "ja": "SMモール・オブ・アジアで開催されるPokéXciting!イベント。スタンプラリーで赤い衣装のピカチュウに出会い、キョダイマックスバトルに挑戦しよう。",
-      "ru": "Празднуйте PokéXciting! в SM Mall of Asia в Маниле. Собирайте печати для встречи с Пикачу (Красным) и участвуйте в битвах Gigantamax."
+      "cs": "Navštivte SM Mall of Asia v Manile na PokéXciting! 2027. Užijte si debut PokéXciting! Pikachu (Red) s pozadím lokace, gigantamaxové souboje, stamp rally a bonusy jako 2× XP a poloviční prach na výměny.",
+      "en": "Visit SM Mall of Asia in Manila for PokéXciting! 2027. Enjoy the debut of PokéXciting! Pikachu (Red) with a Location Background, Gigantamax Battles, GO Stamp Rallies, and bonuses including 2× XP and half trade Stardust.",
+      "ja": "マニラのSMモール・オブ・アジアで開催される「PokéXciting! 2027」に参加しよう。ロケーション背景付きの赤いピカチュウのデビュー、キョダイマックスバトル、スタンプラリー、XP2倍などのボーナスを楽しもう。",
+      "ru": "Посетите SM Mall of Asia в Маниле на PokéXciting! 2027. Вас ждет дебют Пикачу (Красный) с фоном локации, Гигантамакс-битвы, ралли марок и бонусы, включая 2× опыта и сниженную пыль на обмен."
     },
     "localizedBonuses": {
       "cs": [
-        "2× XP za točení PokéStopů.",
-        "2× XP za chytání Pokémonů s hody Nice, Great a Excellent.",
-        "1/2 Stardust cost for trades.",
-        "2 additional Special Trades.",
-        "Lure Modules last for one hour."
+        "2× XP za točení PokéStopů",
+        "2× XP za chytání Pokémonů s Nice, Great a Excellent hody",
+        "1/2 nákladů na Stardust při výměnách",
+        "2 dodatečné Speciální výměny denně",
+        "Lure moduly vydrží jednu hodinu"
       ],
       "en": [
-        "2× XP for spinning PokéStops.",
-        "2× XP for catching Pokémon with Nice, Great, and Excellent Throws.",
-        "1/2 Stardust cost for trades.",
-        "2 additional Special Trades.",
-        "Lure Modules last for one hour."
+        "2× XP for spinning PokéStops",
+        "2× XP for catching Pokémon with Nice, Great, and Excellent Throws",
+        "1/2 Stardust cost for trades",
+        "2 additional Special Trades",
+        "Lure Modules active for one hour"
       ],
       "ja": [
-        "ポケストップを回した際のXPが2倍になります。",
-        "ナイス、グレート、エクセレントスローでの捕獲時XPが2倍になります。",
-        "ポケモン交換に必要なほしのすなが半分になります。",
-        "特別な交換が1日に追加で2回行えます。",
-        "ルアーモジュールの効果が1時間に延長されます。"
+        "ポケストップを回した時のXPが2倍",
+        "ナイス、グレート、エクセレントスローでポケモンを捕まえるとXPが2倍",
+        "交換時のほしのすなの量が半分",
+        "特別な交換が追加で2回可能に",
+        "ルアーモジュールの効果が1時間に延長"
       ],
       "ru": [
-        "2× XP за вращение PokéStop.",
-        "2× XP за поимку с бросками Nice, Great и Excellent.",
-        "1/2 стоимости звездной пыли на обмен.",
-        "Дополнительно 2 специальных обмена.",
-        "Модули приманки действуют один час."
+        "2× опыта за вращение покестопов",
+        "2× опыта за поимку покемонов с бросками Nice, Great и Excellent",
+        "Сниженная вдвое стоимость звездной пыли на обмен",
+        "2 дополнительных специальных обмена",
+        "Модули приманок действуют один час"
       ]
     },
-    "contentHash": "8979a2a612f4bd565ae6d7d05ddb837300b68624dd67b25adb2d79f06888a797",
+    "contentHash": "b74dc6c74c807b2e7e7a822ea2301361ea30c24ff3245cbc71e09f84257eec61",
     "bonuses": [
       {
         "text": {
-          "cs": "2× XP za točení PokéStopů.",
-          "en": "2× XP for spinning PokéStops.",
-          "ja": "ポケストップを回した際のXPが2倍になります。",
-          "ru": "2× XP за вращение PokéStop."
+          "cs": "2× XP za točení PokéStopů",
+          "en": "2× XP for spinning PokéStops",
+          "ja": "ポケストップを回した時のXPが2倍",
+          "ru": "2× опыта за вращение покестопов"
         },
         "icon": "🎁",
         "valueBadge": "2×",
         "category": "xp",
         "tier": "free",
         "shortLabel": {
-          "cs": "2× XP z PokéStopů",
-          "en": "2× PokéStop XP",
+          "cs": "2× XP za PokéStopy",
+          "en": "2× XP for PokéStops",
           "ja": "ポケストップXP2倍",
-          "ru": "2× XP за PokéStop"
+          "ru": "2× опыта за покестопы"
         },
         "iconAsset": "/images/items/xp-badge.svg"
       },
       {
         "text": {
-          "cs": "2× XP za chytání Pokémonů s hody Nice, Great a Excellent.",
-          "en": "2× XP for catching Pokémon with Nice, Great, and Excellent Throws.",
-          "ja": "ナイス、グレート、エクセレントスローでの捕獲時XPが2倍になります。",
-          "ru": "2× XP за поимку с бросками Nice, Great и Excellent."
+          "cs": "2× XP za chytání Pokémonů s Nice, Great a Excellent hody",
+          "en": "2× XP for catching Pokémon with Nice, Great, and Excellent Throws",
+          "ja": "ナイス、グレート、エクセレントスローでポケモンを捕まえるとXPが2倍",
+          "ru": "2× опыта за поимку покемонов с бросками Nice, Great и Excellent"
         },
         "icon": "🎁",
         "valueBadge": "2×",
@@ -11870,37 +11175,37 @@
         "tier": "free",
         "shortLabel": {
           "cs": "2× XP za hody",
-          "en": "2× Catch XP",
-          "ja": "捕獲XP2倍",
-          "ru": "2× XP за поимку"
+          "en": "2× XP for Throws",
+          "ja": "ナイススロー等でXP2倍",
+          "ru": "2× опыта за броски"
         },
         "iconAsset": "/images/items/xp-badge.svg"
       },
       {
         "text": {
-          "cs": "1/2 Stardust cost for trades.",
-          "en": "1/2 Stardust cost for trades.",
-          "ja": "ポケモン交換に必要なほしのすなが半分になります。",
-          "ru": "1/2 стоимости звездной пыли на обмен."
+          "cs": "1/2 nákladů na Stardust při výměnách",
+          "en": "1/2 Stardust cost for trades",
+          "ja": "交換時のほしのすなの量が半分",
+          "ru": "Сниженная вдвое стоимость звездной пыли на обмен"
         },
         "icon": "✨",
         "valueBadge": "½",
         "category": "trade",
         "tier": "free",
         "shortLabel": {
-          "cs": "Poloviční prach na výměny",
-          "en": "1/2 Stardust Trade",
-          "ja": "交換ほしのすな半減",
-          "ru": "1/2 пыли на обмен"
+          "cs": "Poloviční prach",
+          "en": "1/2 Stardust cost",
+          "ja": "ほしのすな半分",
+          "ru": "Половина звездной пыли"
         },
         "iconAsset": "/images/items/trade-badge.svg"
       },
       {
         "text": {
-          "cs": "2 additional Special Trades.",
-          "en": "2 additional Special Trades.",
-          "ja": "特別な交換が1日に追加で2回行えます。",
-          "ru": "Дополнительно 2 специальных обмена."
+          "cs": "2 dodatečné Speciální výměny denně",
+          "en": "2 additional Special Trades",
+          "ja": "特別な交換が追加で2回可能に",
+          "ru": "2 дополнительных специальных обмена"
         },
         "icon": "✨",
         "valueBadge": "+2",
@@ -11916,17 +11221,17 @@
       },
       {
         "text": {
-          "cs": "Lure Modules last for one hour.",
-          "en": "Lure Modules last for one hour.",
-          "ja": "ルアーモジュールの効果が1時間に延長されます。",
-          "ru": "Модули приманки действуют один час."
+          "cs": "Lure moduly vydrží jednu hodinu",
+          "en": "Lure Modules active for one hour",
+          "ja": "ルアーモジュールの効果が1時間に延長",
+          "ru": "Модули приманок действуют один час"
         },
         "icon": "🟣",
         "valueBadge": "1h",
         "category": "lure",
         "tier": "free",
         "shortLabel": {
-          "cs": "Lure moduly na 1h",
+          "cs": "Lury na 1 hodinu",
           "en": "1-hour Lures",
           "ja": "ルアーモジュール1時間",
           "ru": "Приманки на 1 час"
@@ -11940,10 +11245,10 @@
         "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
         "debutKind": "costume",
         "description": {
-          "cs": "Debut speciálního Pikachu v červeném provedení.",
-          "en": "Debut of PokéXciting! Pikachu (Red) with location background.",
-          "ja": "特別な赤い衣装をまとったピカチュウが初登場。",
-          "ru": "Дебют специального Пикачу (Красного)."
+          "cs": "Debut PokéXciting! Pikachu v červeném provedení.",
+          "en": "Debut of PokéXciting! Pikachu in Red.",
+          "ja": "赤い衣装を着たPokéXciting! ピカチュウが初登場。",
+          "ru": "Дебют Пикачу (Красный) в рамках PokéXciting!"
         },
         "meta": {
           "dexId": 25,
@@ -11967,7 +11272,116 @@
     ],
     "spawns": [],
     "eggs": [],
-    "research": [],
+    "research": [
+      {
+        "task": {
+          "cs": "Cross-Region GO Stamp Rally v SM Mall of Asia",
+          "en": "Cross-Region GO Stamp Rally at SM Mall of Asia",
+          "ja": "SMモール・オブ・アジアでの地域間GOスタンプラリー",
+          "ru": "Межрегиональное ралли марок GO в SM Mall of Asia"
+        },
+        "reward": "PokéXciting! Pikachu (Red)",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+        "isShinyAvailable": true,
+        "rewardItems": [
+          {
+            "name": "PokéXciting! Pikachu (Red)",
+            "kind": "pokemon",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+            "isShinyAvailable": true,
+            "l15MaxCp": 402,
+            "meta": {
+              "dexId": 25,
+              "types": [
+                "Electric"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/25.png",
+              "hundoCp": {
+                "l15": 402
+              },
+              "pve": {
+                "tier": "S",
+                "type": "Electric",
+                "typeRank": 4,
+                "dps": 55.5,
+                "evolvedFrom": "Raichu"
+              }
+            }
+          }
+        ],
+        "meta": {
+          "dexId": 25,
+          "types": [
+            "Electric"
+          ],
+          "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/25.png",
+          "hundoCp": {
+            "l15": 402
+          },
+          "pve": {
+            "tier": "S",
+            "type": "Electric",
+            "typeRank": 4,
+            "dps": 55.5,
+            "evolvedFrom": "Raichu"
+          }
+        }
+      },
+      {
+        "task": {
+          "cs": "Regional GO Stamp Rally v SM Mall of Asia",
+          "en": "Regional GO Stamp Rally at SM Mall of Asia",
+          "ja": "SMモール・オブ・アジアでの地域限定GOスタンプラリー",
+          "ru": "Региональное ралли марок GO в SM Mall of Asia"
+        },
+        "reward": "PokéXciting! Pikachu (Red)",
+        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+        "isShinyAvailable": true,
+        "rewardItems": [
+          {
+            "name": "PokéXciting! Pikachu (Red)",
+            "kind": "pokemon",
+            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+            "isShinyAvailable": true,
+            "l15MaxCp": 402,
+            "meta": {
+              "dexId": 25,
+              "types": [
+                "Electric"
+              ],
+              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/25.png",
+              "hundoCp": {
+                "l15": 402
+              },
+              "pve": {
+                "tier": "S",
+                "type": "Electric",
+                "typeRank": 4,
+                "dps": 55.5,
+                "evolvedFrom": "Raichu"
+              }
+            }
+          }
+        ],
+        "meta": {
+          "dexId": 25,
+          "types": [
+            "Electric"
+          ],
+          "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/25.png",
+          "hundoCp": {
+            "l15": 402
+          },
+          "pve": {
+            "tier": "S",
+            "type": "Electric",
+            "typeRank": 4,
+            "dps": 55.5,
+            "evolvedFrom": "Raichu"
+          }
+        }
+      }
+    ],
     "raids": [
       {
         "tier": "gigantamax",
@@ -12073,31 +11487,6 @@
                 ]
               }
             }
-          },
-          {
-            "name": "Toxtricity",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/849.png",
-            "canBeShiny": true,
-            "meta": {
-              "dexId": 849,
-              "types": [
-                "Electric",
-                "Poison"
-              ],
-              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/849.png",
-              "hundoCp": {
-                "l20": 1486,
-                "l25": 1858
-              },
-              "raidDifficulty": {
-                "tier": "hard-group",
-                "players": "8+",
-                "topCounters": [
-                  "Primal Groudon",
-                  "Mega Garchomp"
-                ]
-              }
-            }
           }
         ]
       }
@@ -12129,10 +11518,10 @@
         "Blastoise (UL #35)"
       ],
       "mustDoBonuses": [
-        "⚡ 2× XP za točení PokéStopů.",
-        "⚡ 2× XP za chytání Pokémonů s hody Nice, Great a Excellent.",
-        "✨ 1/2 Stardust cost for trades. (Vynikající pro farmení prachu)",
-        "🤝 2 additional Special Trades."
+        "⚡ 2× XP za točení PokéStopů",
+        "⚡ 2× XP za chytání Pokémonů s Nice, Great a Excellent hody",
+        "✨ 1/2 nákladů na Stardust při výměnách (Vynikající pro farmení prachu)",
+        "🤝 2 dodatečné Speciální výměny denně"
       ],
       "grindScore": "S",
       "priorityTargets": [
@@ -12275,7 +11664,7 @@
         "pvpScore": 1,
         "pveScore": 3,
         "farmScore": 3,
-        "shinyCount": 5,
+        "shinyCount": 4,
         "debutCount": 1
       }
     },

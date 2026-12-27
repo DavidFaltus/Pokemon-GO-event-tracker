@@ -89,24 +89,29 @@
   cursor: not-allowed;
 }
 
+.ssi-download-btn.success {
+  background: linear-gradient(135deg, #10b981, #059669);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
 /* 4:5 Poster Container */
 .ssi-poster {
   position: relative;
   width: 100%;
   max-width: 480px;
   aspect-ratio: 4 / 5;
-  background: linear-gradient(145deg, #090d16 0%, #0d1117 50%, #151c2e 100%);
+  background: linear-gradient(165deg, #17325A 0%, #0F1A2B 55%, #0B1120 100%);
   border: 1px solid rgba(56, 189, 248, 0.3);
   border-radius: 20px;
   padding: 16px 18px 12px;
-  color: #f0f6fc;
+  color: #FFFFFF;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
   overflow: hidden;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Figtree', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .ssi-bg-layer {
@@ -211,11 +216,17 @@
 }
 
 .ssi-title {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 850;
   color: #FFFFFF;
   margin: 2px 0 0;
   letter-spacing: -0.01em;
+  line-height: 1.18;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Body & Adaptive Density Distribution */
@@ -535,19 +546,29 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding-top: 8px;
   margin-top: 6px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: #94a3b8;
 }
 
 .ssi-footer-brand {
   font-weight: 800;
   color: #38bdf8;
+  flex-shrink: 0;
 }
 
-/* ── Light Mode Overrides (External toolbar/tabs only; exported .ssi-poster stays dark) ── */
+.ssi-footer-note {
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* ── Light Mode Overrides (External toolbar/tabs + dark poster text isolation) ── */
 body.light-mode .ssi-tabs-row,
 [data-theme='light'] .ssi-tabs-row {
   background: #EEF3FA !important;
@@ -567,6 +588,45 @@ body.light-mode .ssi-tab-btn:hover,
 
 body.light-mode .ssi-tab-btn.active,
 [data-theme='light'] .ssi-tab-btn.active {
-  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%)) !important;
+  border: 2px solid var(--pkm-yellow, #FFCB05) !important;
   color: #ffffff !important;
+}
+
+body.light-mode .ssi-poster,
+[data-theme='light'] .ssi-poster {
+  color: #ffffff;
+}
+
+body.light-mode .ssi-poster h2,
+body.light-mode .ssi-poster h3,
+body.light-mode .ssi-poster .ssi-title,
+[data-theme='light'] .ssi-poster h2,
+[data-theme='light'] .ssi-poster h3,
+[data-theme='light'] .ssi-poster .ssi-title {
+  color: #ffffff;
+}
+
+body.light-mode .ssi-poster p,
+body.light-mode .ssi-poster .ssi-tagline,
+[data-theme='light'] .ssi-poster p,
+[data-theme='light'] .ssi-poster .ssi-tagline {
+  color: #cbd5e1;
+}
+
+@media (max-width: 480px) {
+  .ssi-poster {
+    padding: 12px 12px 10px;
+    border-radius: 16px;
+  }
+  .ssi-tabs-row {
+    flex-wrap: wrap;
+  }
+  .ssi-tab-btn {
+    font-size: 0.74rem;
+    padding: 7px 8px;
+  }
+  .ssi-title {
+    font-size: 1.05rem;
+  }
 }

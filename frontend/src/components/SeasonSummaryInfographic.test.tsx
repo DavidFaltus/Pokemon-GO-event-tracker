@@ -146,4 +146,36 @@ describe('SeasonSummaryInfographic visual upgrade', () => {
     expect(denseBody?.getAttribute('data-density')).toBe('dense');
     expect(container.querySelectorAll('.ssi-targets-grid .pst-spotlight').length).toBe(3);
   });
+
+  it('localizes GO Pass rank range and empty perks fallback cleanly across JA and RU', () => {
+    const { rerender } = render(
+      <SeasonSummaryInfographic
+        event={goPassEvent}
+        specialDetails={{
+          goPass: {
+            ranks: [{ rank: 100, freeReward: { name: 'Kyurem' }, deluxeReward: { name: 'Kyurem' } }],
+          },
+        }}
+        lang="ja"
+      />
+    );
+
+    expect(screen.getByText('ランク 1 – 100')).toBeInTheDocument();
+    expect(screen.getByText(/GOパスの特典・リワードは公式発表後/)).toBeInTheDocument();
+
+    rerender(
+      <SeasonSummaryInfographic
+        event={goPassEvent}
+        specialDetails={{
+          goPass: {
+            ranks: [{ rank: 100, freeReward: { name: 'Kyurem' }, deluxeReward: { name: 'Kyurem' } }],
+          },
+        }}
+        lang="ru"
+      />
+    );
+
+    expect(screen.getByText('Ранг 1 – 100')).toBeInTheDocument();
+    expect(screen.getByText(/Перки и награды GO Pass обновляются/)).toBeInTheDocument();
+  });
 });

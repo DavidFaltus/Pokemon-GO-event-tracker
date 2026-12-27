@@ -56,6 +56,288 @@ export interface GuideArticle {
 
 export const GUIDES_DATA: GuideArticle[] = [
   {
+    "id": "pokemon-go-tour-alola-2027-guide",
+    "slug": "pokemon-go-tour-alola-2027-guide",
+    "iconName": "Globe",
+    "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/791.png",
+    "featured": true,
+    "author": "David Faltus",
+    "readTime": "12 min",
+    "updatedAt": "2026-12-27",
+    "category": {
+      "cs": "Velké události & GO Tour 2027",
+      "en": "Major Events & GO Tour 2027",
+      "ja": "大型イベント＆GO Tour 2027",
+      "ru": "Крупные ивенты и GO Tour 2027"
+    },
+    "title": {
+      "cs": "Pokémon GO Tour: Alola 2027 – Termíny, Type: Null, Shiny & tipy",
+      "en": "Pokémon GO Tour: Alola 2027 Guide: Dates, Silvally & Sun/Moon",
+      "ja": "Pokémon GO Tour：アローラ2027完全攻略｜タイプ：ヌル・太陽/月分岐",
+      "ru": "Pokémon GO Tour: Alola 2027 — даты, Type: Null, Солнце и Луна"
+    },
+    "subtitle": {
+      "cs": "Kompletní průvodce Pokémon GO Tour: Alola 2027 (Los Angeles, Kaohsiung 19.–21. února a Global 27.–28. února): Type: Null a Silvally s Multi-Attack, Shiny Poipole, Shiny Comfey, 4 ostrovní habitaty a výběr cesty Slunce vs. Měsíc.",
+      "en": "Complete guide to Pokémon GO Tour: Alola 2027 (Los Angeles & Kaohsiung Feb 19–21; Global Feb 27–28): Type: Null & Silvally debut with Multi-Attack, Shiny Poipole Masterwork, Shiny Comfey 10 km Eggs, 4 island habitats, and Sun vs. Moon path strategy.",
+      "ja": "Pokémon GO Tour：アローラ2027（ロサンゼルス・高雄2月19〜21日／グローバル2月27〜28日）完全攻略。タイプ：ヌル＆シルヴァディ（マルチアタック）、色違いベベノム、色違いキュワワー、4島ローテーション、太陽・月ルート選択を網羅。",
+      "ru": "Полный гайд по Pokémon GO Tour: Alola 2027 (Лос-Анджелес и Гаосюн 19–21 февраля; Global 27–28 февраля): дебют Type: Null и Silvally с Multi-Attack, Shiny Poipole, Shiny Comfey из яиц 10 км, 4 островных биома и выбор ветки Солнца или Луны."
+    },
+    "sections": [
+      {
+        "id": "alola-tour-schedule-and-format",
+        "pokemon": [
+          "Solgaleo",
+          "Lunala",
+          "Type: Null",
+          "Silvally",
+          "Poipole",
+          "Pikachu"
+        ],
+        "heading": {
+          "cs": "1. Přehled, termíny a formát: In-Person (LA & Kaohsiung) vs. Global",
+          "en": "1. Overview, Schedule & Format: In-Person (LA & Kaohsiung) vs. Global",
+          "ja": "1. 開催概要・日程・形式：リアルイベント（LA・高雄） vs グローバル",
+          "ru": "1. Обзор, расписание и формат: очные ивенты (LA и Гаосюн) vs Global"
+        },
+        "content": {
+          "cs": "Pokémon GO Tour: Alola 2027 je hlavní zimní oslavou 7. generace (region Alola) a poprvé přináší globální debut umělého legendárního Pokémona **Type: Null** a jeho evoluce **Silvally**, společně se Shiny premiérou **Poipole** a havajského regionála **Comfey**.\n\n**Oficiálně potvrzené termíny a lokality:**\n• **In-Person akce (19.–21. února 2027, 9:00–17:00 místního času):**\n  – **Los Angeles, Kalifornie (USA):** Rose Bowl Stadium a Brookside Golf Course + večerní doplněk *Ultra Night* (18:00–20:00).\n  – **Kaohsiung, Tchaj-wan:** Love River Bay a Pier-2 Art Center + večerní doplněk *Ultra Night* (17:00–19:00).\n  – Denní vstupenky vyjdou zhruba na **$30/den (LA)**, resp. **NT$818 (Kaohsiung)**, s volitelnými add-ony *Raid Lover*, *Egg-thusiast* a *Ultra Night*.\n• **Pokémon GO Tour: Alola – Global (27.–28. února 2027, 10:00–18:00 místního času oba dny):**\n  – Základní globální hraní je **zdarma pro všechny trenéry po celém světě** (všechny 4 rotující hodinové habitaty, 5★ raidy i 10km vajíčka).\n  – Volitelný placený **Global Ticket ($14.99 v Pokémon GO Web Store)** odemyká neexpirující **Masterwork Research na Shiny Poipole**, zvýšenou Shiny šanci, **2× délku Incense**, až **9 bezplatných denních Raid Passů** z Gymů a větvící se **Sun vs. Moon Timed Research**.\n\n**Co zatím není oficiálně potvrzeno:** Přesná kompletní sestava globálních Ultra Beast 5★ raidů mimo *Ultra Night* a detailní mimoticketová dostupnost všech 4 stylů Oricorio během Global víkendu podléhají finálnímu globálnímu rozpisu.",
+          "en": "Pokémon GO Tour: Alola 2027 is the flagship winter celebration of Generation 7 (the Alola region), headlined by the worldwide debut of **Type: Null** and **Silvally**, alongside the Shiny debuts of **Poipole** and Hawaii regional **Comfey**.\n\n**Officially Confirmed Dates & Venues:**\n• **In-Person Events (February 19–21, 2027, 9:00–17:00 local time):**\n  – **Los Angeles, CA (USA):** Rose Bowl Stadium & Brookside Golf Course, plus the evening *Ultra Night* add-on (18:00–20:00).\n  – **Kaohsiung, Taiwan:** Love River Bay & Pier-2 Art Center, plus the evening *Ultra Night* add-on (17:00–19:00).\n  – Paid daily tickets are priced around **US $30/day (LA)** or **NT$818 (Kaohsiung)**, with optional *Raid Lover*, *Egg-thusiast*, and *Ultra Night* add-ons.\n• **Pokémon GO Tour: Alola – Global (February 27–28, 2027, 10:00–18:00 local time both days):**\n  – Core Global gameplay is **free worldwide** (all four rotating hourly island habitats, 5★ raids, and 10 km event Eggs).\n  – The optional **Global Ticket (US $14.99 on the Web Store)** unlocks non-expiring **Shiny Poipole Masterwork Research**, boosted Shiny odds, **2× Incense duration**, up to **9 free daily Raid Passes** from Gym Photo Discs, and the branching **Sun vs. Moon Timed Research**.\n\n**Not Yet Officially Confirmed:** Exact Global 5★ Ultra Beast rotations outside *Ultra Night* and exact Global non-ticket spawn/egg rates for all four Oricorio styles remain subject to the final Global schedule.",
+          "ja": "「Pokémon GO Tour：アローラ2027」は第7世代（アローラ地方）を総括する大型イベントです。目玉として**タイプ：ヌル**＆**シルヴァディ**が色違い対応で初実装されるほか、**色違いベベノム**およびハワイ地域限定**キュワワー**の色違いがグローバル解禁されます。\n\n**公式発表済みの開催日程・会場：**\n• **リアルイベント（2027年2月19日〜21日、現地時間 9:00〜17:00）：**\n  – **アメリカ・ロサンゼルス：** ローズボウル・スタジアム＆ブルックサイド・ゴルフコース（夜間追加「ウルトラナイト」18:00〜20:00）。\n  – **台湾・高雄：** 愛河湾＆駁二芸術特区（夜間追加「ウルトラナイト」17:00〜19:00）。\n  – 1日チケットはLA約**$30**／高雄**NT$818**前後で、「レイド大好き」「タマゴ名人」「ウルトラナイト」の各アドオンが選択可能です。\n• **GO Tour：アローラ – グローバル（2027年2月27日〜28日、両日 10:00〜18:00）：**\n  – 基本プレイは**全世界無料**（4つの島ローテーション生息地、伝説レイド、10kmタマゴ）。\n  – 有料の**グローバルチケット（Web Store価格 US $14.99）**で、期限なしの**色違いベベノム続行リサーチ**、色違い確率アップ、おこう効果時間2倍、ジムからの無料レイドパス最大9枚／日、**太陽・月分岐タイムチャレンジ**が解放されます。\n\n**未発表・今後の続報待ち項目：** グローバル週末におけるウルトラビーストの5★レイド詳細枠や、オドリドリ全4スタイルの無課金向け正確な出現枠は最終グローバル発表待ちです。",
+          "ru": "Pokémon GO Tour: Alola 2027 — главный зимний фестиваль 7-го поколения (регион Алола), в центре которого мировой дебют **Type: Null** и **Silvally**, а также премьера **Shiny Poipole** и гавайского регионала **Shiny Comfey**.\n\n**Официально подтверждённые даты и города:**\n• **Очные фестивали (19–21 февраля 2027, 9:00–17:00 по местному времени):**\n  – **Лос-Анджелес, США:** Rose Bowl Stadium и Brookside Golf Course + вечерний аддон *Ultra Night* (18:00–20:00).\n  – **Гаосюн, Тайвань:** Love River Bay и Pier-2 Art Center + вечерний аддон *Ultra Night* (17:00–19:00).\n  – Билеты стоят около **$30/день (LA)** или **NT$818 (Гаосюн)**, доступны дополнения *Raid Lover*, *Egg-thusiast* и *Ultra Night*.\n• **GO Tour: Alola – Global (27–28 февраля 2027, 10:00–18:00 оба дня):**\n  – Базовый ивент **бесплатен по всему миру** (все 4 часовых биома, рейды 5★ и яйца 10 км).\n  – Платный **Global Ticket ($14.99 в Web Store)** открывает бессрочный **Masterwork Research на Shiny Poipole**, повышенный шанс Shiny, **2× длительность Incense**, до **9 бесплатных рейд-пассов в день** с Гимов и ветвящийся квест **Sun vs. Moon**.\n\n**Пока не подтверждено официально:** Точный состав глобальных 5★ рейдов с Ультра-зверями за пределами *Ultra Night* и точные шансы спавна/яиц всех 4 форм Oricorio для игроков без билета уточняются перед глобальным стартом."
+        },
+        "tips": {
+          "cs": [
+            "Pokud jedete do LA nebo Kaohsiungu, kupujte si vstupenky a add-on *Ultra Night* co nejdříve — večerní sloty se tradičně vyprodávají jako první.",
+            "Global víkend 27.–28. února si naplánujte v centru města s hustými PokéStopy a Gymy: mezi 10:00 a 18:00 se čtyři ostrovní habitaty točí po hodinách."
+          ],
+          "en": [
+            "Attending Los Angeles or Kaohsiung? Lock in your event day and *Ultra Night* add-on early, as evening add-on windows historically sell out first.",
+            "Plan your Feb 27–28 Global weekend in a dense downtown loop with clustered Gyms and PokéStops so you maximize every 1-hour island habitat rotation between 10:00 and 18:00."
+          ],
+          "ja": [
+            "LA・高雄の現地参戦組は、夕方の「ウルトラナイト」アドオン枠が真っ先に完売しやすいため早めの確保が鉄則です。",
+            "2月27〜28日のグローバルは10:00〜18:00の1時間ごとの生息地切替に合わせて、ジムとポケストップが密集するエリアを周回しましょう。"
+          ],
+          "ru": [
+            "Если планируете поездку в Лос-Анджелес или Гаосюн, бронируйте билеты и аддон *Ultra Night* заранее — вечерние слоты раскупают первыми.",
+            "На Global-выходные 27–28 февраля выберите маршрут с плотной застройкой Гимов и Покестопов, чтобы выжать максимум из каждой часовой ротации островов."
+          ]
+        }
+      },
+      {
+        "id": "alola-legendaries-ultra-beasts-shiny-debuts",
+        "pokemon": [
+          "Type: Null",
+          "Silvally",
+          "Poipole",
+          "Naganadel",
+          "Tapu Koko",
+          "Tapu Lele",
+          "Tapu Bulu",
+          "Tapu Fini"
+        ],
+        "heading": {
+          "cs": "2. Legendární Pokémoni, debut Type: Null & Silvally, Ultra Beasts a Shiny novinky",
+          "en": "2. Featured Legendaries, Type: Null & Silvally Debut, Ultra Beasts & Shiny Debuts",
+          "ja": "2. 伝説・タイプ：ヌル＆シルヴァディ初実装・ウルトラビースト・色違い新登場",
+          "ru": "2. Легендарные боссы, дебют Type: Null и Silvally, Ультра-звери и новые Shiny"
+        },
+        "content": {
+          "cs": "**Potvrzené hlavní debuty a nové mechaniky:**\n• **Type: Null (#772) a Silvally (#773) — Shiny od prvního dne!** Type: Null přichází do **5★ Raidů** a vyvíjí se do Silvally po získání **20 Buddy srdíček + 50 Candy**.\n• **Memory Shards & Memory Discs:** Jakmile chytíte Type: Null, začnete z chytání, raidů a líhnutí získávat typové **Memory Shards** (neexistují Normal shardy; dvou-typový Normal Pokémon dává svůj druhý typ). U profesora Willowa je směníte za **Memory Discs**, kterými měníte Silvally mezi všemi **17 netypově-Normal typy** (návrat na Normal stojí Stardust).\n• **5★ Raidy během akce:** **Type: Null**, **Lunala** (hlavní sobotní boss), **Solgaleo** (hlavní nedělní boss) a všichni čtyři ostrovní strážci (**Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini**). V **1★ Raidech** debutují kostýmoví **Pikachu** s čepicemi Elia a Selene.\n• **Potvrzené Shiny debuty:** **Shiny Poipole (#803)** (vyvíjí se v **Shiny Naganadel #804**) z neexpirujícího **Masterwork Research** pro držitele vstupenky, **Shiny Comfey (#764)** z 10km vajec a **Shiny Type: Null / Silvally** z 5★ raidů.\n\n**Důležité upřesnění — co ZATÍM NENÍ oficiálně potvrzeno:**\n• **Shiny Solgaleo a Shiny Lunala:** Niantic/Scopely jejich Shiny debut pro tento event dosud oficiálně nepotvrdil — berte je jako nepotvrzené do finálního oznámení.\n• **Ultra Necrozma / Ultra Burst:** Pouze komunitní spekulace a datamining — není potvrzen pro GO Tour: Alola 2027. Dusk Mane a Dawn Wings Necrozma debutovali na GO Fest 2024; návrat Solar/Lunar Fusion Energy přes raidy nebo výzkum je očekávaný/možný, ale dosud nepotvrzený napříč všemi tiery.\n• **Zeraora (#807), Magearna (#801) a Marshadow (#802):** Nejsou potvrzeni pro GO Tour: Alola 2027 (hlavním Masterworkem je Shiny Poipole; Magearna a Marshadow zůstávají v hlavních hrách shiny-locked).",
+          "en": "**Confirmed Headline Debuts & Mechanics:**\n• **Type: Null (#772) & Silvally (#773) — Shiny-eligible at launch!** Type: Null headlines **5★ Raids** and evolves into Silvally via **20 Buddy Hearts + 50 Candy**.\n• **Memory Shards & Memory Discs:** After catching Type: Null, catches, raids, and hatches drop type-specific **Memory Shards** (there are no Normal shards; dual-Normal Pokémon drop their secondary type). Exchange them with Professor Willow for **Memory Discs** to shift Silvally across all **17 non-Normal types** (spending Stardust reverts Silvally to Normal).\n• **Confirmed 5★ & 1★ Raids:** **Type: Null**, **Lunala** (featured Saturday), **Solgaleo** (featured Sunday), and all four Island Guardians (**Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini**), alongside costumed **Pikachu** wearing Elio's and Selene's hats/beanies in **1★ Raids**.\n• **Confirmed Shiny Debuts:** **Shiny Poipole (#803)** (evolves into **Shiny Naganadel #804**) via ticketed non-expiring **Masterwork Research**, **Shiny Comfey (#764)** globally in 10 km Eggs, and **Shiny Type: Null / Silvally** in 5★ Raids.\n\n**Fact-Check — Unconfirmed / Expected Items (Not Yet Officially Announced):**\n• **Shiny Solgaleo & Shiny Lunala:** Not yet officially confirmed as shiny debuts — treat as unconfirmed pending final event notes.\n• **Ultra Necrozma / Ultra Burst:** Community speculation/datamine only — NOT confirmed for GO Tour: Alola weekend. Dusk Mane and Dawn Wings Necrozma debuted at GO Fest 2024; while a Solar/Lunar Fusion Energy return via raids or research is possible/expected, it is not officially confirmed across all tiers.\n• **Zeraora (#807), Magearna (#801) & Marshadow (#802):** NOT confirmed for GO Tour: Alola 2027 (the ticketed Masterwork is Shiny Poipole, and Magearna/Marshadow remain shiny-locked in the mainline series).",
+          "ja": "**公式発表済みの目玉実装・新システム：**\n• **タイプ：ヌル（#772）＆シルヴァディ（#773）初実装（色違い対応）：** タイプ：ヌルは**伝説レイド（5★）**に登場し、**相棒ハート20個＋アメ50個**でシルヴァディへ進化します。\n• **メモリのかけら＆メモリディスク：** タイプ：ヌル捕獲後、捕獲・レイド・タマゴ孵化から各タイプの**メモリのかけら**を獲得可能（ノーマルのかけらは存在せず、ノーマル複合タイプは副タイプのかけらをドロップ）。ウィロー博士と交換して**メモリディスク**を入手すれば、ノーマル以外の**全17タイプ**へ自由にフォルムチェンジできます（ノーマルへの戻しはほしのすな消費）。\n• **確認済みレイド枠：** 5★に**タイプ：ヌル**、**ルナアーラ**（土曜ピックアップ）、**ソルガレオ**（日曜ピックアップ）、**カプ4体（コケコ・テテフ・ブルル・レヒレ）**。1★レイドにはヨウ・ミヅキの帽子・ニット帽をかぶった**衣装ピカチュウ**が出現します。\n• **確認済み色違い初実装：** チケット購入者向け期限なし続行リサーチの**色違いベベノム（#803 → アーゴヨン #804）**、10kmタマゴの**色違いキュワワー（#764）**、5★レイドの**色違いタイプ：ヌル／シルヴァディ**。\n\n**未確定・予想扱い（公式未発表の注意点）：**\n• **色違いソルガレオ／色違いルナアーラ：** 現時点で公式の色違い解禁発表はありません。\n• **ウルトラネクロズマ／ウルトラバースト：** コミュニティ予想・解析段階のみでGO Tour実装は未発表です（日食・月食ネクロズマはGO Fest 2024実装済み。サン／ムーンエナジー再配布は期待されるものの全枠確定ではありません）。\n• **ゼラオラ（#807）・マギアナ（#801）・マーシャドー（#802）：** 今大会での実装は未発表（続行リサーチ枠は色違いベベノム確定）。",
+          "ru": "**Официально подтверждённые дебюты и механики:**\n• **Type: Null (#772) и Silvally (#773) — сразу с шансом Shiny!** Type: Null появляется в **рейдах 5★** и эволюционирует в Silvally за **20 сердец Бадди + 50 конфет**.\n• **Memory Shards и Memory Discs:** После поимки Type: Null за поимку, рейды и вылупление яиц падают типовые **Memory Shards** (осколков Normal нет; покемоны с двойным Normal-типом дают второй тип). Обменивайте их у профессора Уиллоу на **Memory Discs**, чтобы переключать Silvally между всеми **17 не-Normal типами** (возврат к Normal стоит Звёздную пыль).\n• **Подтверждённые рейды:** В **5★** — **Type: Null**, **Lunala** (фокус субботы), **Solgaleo** (фокус воскресенья) и все 4 стража островов (**Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini**). В **1★** — костюмированные **Pikachu** в шапках Элио и Селены.\n• **Подтверждённые Shiny-дебюты:** **Shiny Poipole (#803)** (эволюция в **Shiny Naganadel #804**) из бессрочного **Masterwork Research**, **Shiny Comfey (#764)** из яиц 10 км и **Shiny Type: Null / Silvally** из 5★ рейдов.\n\n**Важно — что ПОКА НЕ подтверждено официально:**\n• **Shiny Solgaleo и Shiny Lunala:** Их Shiny-формы пока официально не объявлены — ждём финальных деталей.\n• **Ultra Necrozma / Ultra Burst:** Пока только слухи и датамайн — не подтверждены на GO Tour: Alola 2027 (Dusk Mane и Dawn Wings вышли на GO Fest 2024; возвращение Solar/Lunar Fusion Energy возможно и ожидаемо, но ещё не подтверждено для всех уровней).\n• **Zeraora (#807), Magearna (#801) и Marshadow (#802):** Не подтверждены на GO Tour: Alola 2027 (главный Masterwork — Shiny Poipole)."
+        },
+        "tips": {
+          "cs": [
+            "Lovíte Memory Shards konkrétního typu (např. Dragon, Fairy nebo Steel)? Soustřeďte chytání na odpovídající hodinový habitat a 5★ raidy.",
+            "Sledujte rozdělení sobota = Lunala, neděle = Solgaleo, abyste si ušetřili raid passy přesně na ten den, ze kterého potřebujete Candy XL."
+          ],
+          "en": [
+            "Targeting specific Memory Shards (such as Dragon, Fairy, or Steel)? Match your grinding bursts to the corresponding hourly habitat and 5★ raid bosses.",
+            "Budget your Raid Passes around the confirmed weekend split: Lunala headlines Saturday raids while Solgaleo headlines Sunday raids."
+          ],
+          "ja": [
+            "狙いのタイプ（ドラゴン・フェアリー・はがね等）のメモリのかけらを集める際は、該当タイプが多い生息地アワーと5★レイドに集中しましょう。",
+            "レイドパス配分は「土曜＝ルナアーラ」「日曜＝ソルガレオ」のピックアップ日程を基準に計画するのが効率的です。"
+          ],
+          "ru": [
+            "Чтобы быстрее собрать нужные Memory Shards (например, Dragon, Fairy или Steel), планируйте активный фарм на соответствующий часовой биом и 5★ рейды.",
+            "Распределите рейд-пассы с учётом графика: Lunala в фокусе субботы, а Solgaleo — в фокусе воскресенья."
+          ]
+        }
+      },
+      {
+        "id": "alola-four-island-habitats-and-regionals",
+        "pokemon": [
+          "Comfey",
+          "Oricorio",
+          "Mimikyu",
+          "Jangmo-o",
+          "Alolan Marowak",
+          "Alolan Raichu",
+          "Rockruff",
+          "Salandit"
+        ],
+        "heading": {
+          "cs": "3. Čtyři rotující ostrovní habitaty Aloly, regionálové a vajíčka",
+          "en": "3. Four Alola Island Habitats, Regional Exclusives & Egg Pools",
+          "ja": "3. アローラ4島ローテーション生息地・地域限定・タマゴ一覧",
+          "ru": "3. Четыре островных биома Алолы, регионалы и пулы яиц"
+        },
+        "content": {
+          "cs": "Během akce se každou hodinu střídají **4 tematické habitaty** inspirované čtyřmi ostrovy regionu Alola (Melemele, Akala, Ula'ula, Poni). Všichni tři alolští startéři (**Rowlet, Litten, Popplio**) se objevují napříč všemi čtyřmi zónami:\n\n1. **Masterful Training Ground (Ostrov Melemele):** Alolan Rattata, Alolan Grimer, Alolan Marowak, Pikipek, Yungoos, Crabrawler, Stufful, Passimian, Komala (+ startéři).\n2. **Abundant Rocky Reef (Ostrov Akala):** Alolan Geodude, Alolan Marowak, Rockruff, Mareanie, Dewpider, Fomantis, Wimpod, Bruxish (+ startéři).\n3. **Uncanny Mini Mart (Ostrov Ula'ula):** Alolan Raichu, Alolan Sandshrew, Alolan Vulpix, Alolan Meowth, Grubbin, Sandygast, Togedemaru, Mimikyu (+ startéři).\n4. **Paradise Surf Shack (Ostrov Poni):** Alolan Raichu, Alolan Diglett, Alolan Exeggutor, Cutiefly, Mudbray, Morelull, Bounsweet, Oranguru, Jangmo-o (+ startéři).\n\n**Regionální exkluzivity a vajíčka:**\n• **10km vajíčka:** **Comfey (#764)** slaví globální **Shiny debut** a poprvé je dostupný trenérům mimo Havaj! Spolu s ním se v eventových poolech objevují alolští regionálové včetně forem **Oricorio** (Baile, Pom-Pom, Pa'u, Sensu — odpovídající 4 ostrovům; finální globální bezplatné šance podléhají konečnému Global oznámení).\n• **2km a 5km vajíčka:** Alolské formy (**Alolan Sandshrew, Vulpix, Geodude, Grimer**), **Rockruff** (včetně šance na Dusk Form), **Salandit** (lovte samičku pro Salazzle), **Turtonator** a **Drampa**.",
+          "en": "Event spawns rotate every hour through **4 themed habitats** honoring the four islands of Alola (Melemele, Akala, Ula'ula, and Poni). All three Alola starters (**Rowlet, Litten, Popplio**) appear in every rotation:\n\n1. **Masterful Training Ground (Melemele Island):** Alolan Rattata, Alolan Grimer, Alolan Marowak, Pikipek, Yungoos, Crabrawler, Stufful, Passimian, Komala (+ starters).\n2. **Abundant Rocky Reef (Akala Island):** Alolan Geodude, Alolan Marowak, Rockruff, Mareanie, Dewpider, Fomantis, Wimpod, Bruxish (+ starters).\n3. **Uncanny Mini Mart (Ula'ula Island):** Alolan Raichu, Alolan Sandshrew, Alolan Vulpix, Alolan Meowth, Grubbin, Sandygast, Togedemaru, Mimikyu (+ starters).\n4. **Paradise Surf Shack (Poni Island):** Alolan Raichu, Alolan Diglett, Alolan Exeggutor, Cutiefly, Mudbray, Morelull, Bounsweet, Oranguru, Jangmo-o (+ starters).\n\n**Regional Exclusives & Event Egg Pools:**\n• **10 km Eggs:** Hawaii-exclusive **Comfey (#764)** makes its global **Shiny debut** alongside regional Alola hatches. **Oricorio** styles (Baile, Pom-Pom, Pa'u, Sensu — mirroring the four islands) are featured in event pools, though exact non-ticket Global spawn/egg rates remain subject to final Global details.\n• **2 km & 5 km Eggs:** Alolan regional variants (**Sandshrew, Vulpix, Geodude, Grimer**), **Rockruff**, **Salandit** (hunt females for Salazzle), **Turtonator**, and **Drampa**.",
+          "ja": "イベント中はアローラ4島（メレメレ・アーカラ・ウラウラ・ポニ）をテーマにした**4つの生息地**が1時間ごとにローテーションします。御三家（**モクロー・ニャビー・アシマリ**）は全時間帯で共通出現します：\n\n1. **Masterful Training Ground（メレメレ島）：** アローラコラッタ、アローラベトベター、アローラガラガラ、ツツケラ、ヤングース、マケンカニ、ヌイコグマ、ナゲツケサル、ネッコアラ。\n2. **Abundant Rocky Reef（アーカラ島）：** アローライシツブテ、アローラガラガラ、イワンコ、ヒドイデ、シズクモ、カリキリ、コソクムシ、ハギギシリ。\n3. **Uncanny Mini Mart（ウラウラ島）：** アローラライチュウ、アローラサンド、アローラロコン、アローラニャース、アゴジムシ、スナバァ、トゲデマル、ミミッキュ。\n4. **Paradise Surf Shack（ポニ島）：** アローラライチュウ、アローラディグダ、アローラナッシー、アブリー、ドロバンコ、ネマシュ、アマカジ、ヤレユータン、ジャラコ。\n\n**地域限定＆タマゴ枠：**\n• **10kmタマゴ：** ハワイ限定の**キュワワー（#764）**が色違い対応で全世界解禁！イベント枠では**オドリドリ**（めらめら・ぱちぱち・ふらふら・まいまい）も登場しますが、グローバル無課金時の正確な入手経路・確率は最終発表待ちです。\n• **2km／5kmタマゴ：** アローラ姿（サンド・ロコン・イシツブテ・ベトベター）、**イワンコ**、**ヤトウモリ**（エンニュート進化用のメス狙い）、**バクガメス**、**ジジーロン**。",
+          "ru": "Каждый час сменяются **4 тематических биома**, посвящённых четырём островам Алолы (Мелемеле, Акала, Улаула, Пони). Стартовики Алолы (**Rowlet, Litten, Popplio**) встречаются во всех четырёх зонах:\n\n1. **Masterful Training Ground (Мелемеле):** Alolan Rattata, Alolan Grimer, Alolan Marowak, Pikipek, Yungoos, Crabrawler, Stufful, Passimian, Komala.\n2. **Abundant Rocky Reef (Акала):** Alolan Geodude, Alolan Marowak, Rockruff, Mareanie, Dewpider, Fomantis, Wimpod, Bruxish.\n3. **Uncanny Mini Mart (Улаула):** Alolan Raichu, Alolan Sandshrew, Alolan Vulpix, Alolan Meowth, Grubbin, Sandygast, Togedemaru, Mimikyu.\n4. **Paradise Surf Shack (Пони):** Alolan Raichu, Alolan Diglett, Alolan Exeggutor, Cutiefly, Mudbray, Morelull, Bounsweet, Oranguru, Jangmo-o.\n\n**Регионалы и пулы яиц:**\n• **Яйца 10 км:** Гавайский эксклюзив **Comfey (#764)** дебютирует в **Shiny-версии** по всему миру вместе с регионалами Алолы. Формы **Oricorio** (Baile, Pom-Pom, Pa'u, Sensu — по числу 4 островов) также входят в ивентовые пулы (точные глобальные шансы без билета будут подтверждены перед стартом Global).\n• **Яйца 2 км и 5 км:** Алольские формы (**Sandshrew, Vulpix, Geodude, Grimer**), **Rockruff**, **Salandit** (нужна самка для Salazzle), **Turtonator** и **Drampa**."
+        },
+        "tips": {
+          "cs": [
+            "Ula'ula (Mimikyu, Alolan Vulpix, Alolan Sandshrew, Grubbin) a Poni (Jangmo-o, Morelull se 500 Stardustu za chycení!) jsou nejhodnotnější hodiny pro PvP i farmu Stardustu.",
+            "V pátek večer vyprázdněte co nejvíce slotů na vajíčka a v sobotu před 10:00 netočíte PokéStopy — všechna volná místa si schovejte na 10km vajíčka s Shiny Comfey."
+          ],
+          "en": [
+            "Prioritize Ula'ula (Mimikyu, Alolan Vulpix, Alolan Sandshrew, Grubbin) and Poni (Jangmo-o plus Morelull's boosted 500 base Stardust per catch!) for top PvP and Stardust value.",
+            "Clear your Egg inventory Friday night and do NOT spin PokéStops Saturday before 10:00 AM so every open slot grabs event 10 km Eggs for Shiny Comfey."
+          ],
+          "ja": [
+            "ウラウラ（ミミッキュ・アローラロコン・アローラサンド）とポニ（ジャラコ＋ほしのすな500のネマシュ）の時間帯はPvP・砂稼ぎの最重要アワーです。",
+            "金曜夜までにタマゴ枠を極力空け、土曜10:00開始までポケストップを回さず待機することで、色違いキュワワー狙いの10kmタマゴを最大化できます。"
+          ],
+          "ru": [
+            "Максимум пользы дают часы Улаула (Mimikyu, Alolan Vulpix, Alolan Sandshrew) и Пони (Jangmo-o и Morelull с бонусной пылью 500 за поимку!).",
+            "Освободите слоты яиц в пятницу вечером и не крутите Покестопы в субботу до 10:00, чтобы сразу заполнить инвентарь яйцами 10 км ради Shiny Comfey."
+          ]
+        }
+      },
+      {
+        "id": "sun-vs-moon-paths-and-adventure-effects",
+        "pokemon": [
+          "Solgaleo",
+          "Lunala",
+          "Dusk Mane Necrozma",
+          "Dawn Wings Necrozma",
+          "Silvally",
+          "Cosmog"
+        ],
+        "heading": {
+          "cs": "4. Cesta Slunce vs. Měsíc, Special Research a Adventure Effects",
+          "en": "4. Sun vs. Moon Version Paths, Branching Research & Adventure Effects",
+          "ja": "4. 太陽（サン）vs 月（ムーン）ルート選択＆フィールド効果攻略",
+          "ru": "4. Выбор ветки Солнце vs Луна, спецадания и Adventure Effects"
+        },
+        "content": {
+          "cs": "Držitelé vstupenky si v rámci větveného **Timed Research** zvolí jednu ze dvou verzí — **Sun Version (Slunce)** nebo **Moon Version (Měsíc)**. Volbu nelze vzít zpět, proto porovnejte všechny potvrzené bonusy:\n\n☀️ **Sun Version (Slunce / Solgaleo):**\n• Setkání se **Solgaleo (#791)** se **Special Background**.\n• **+5 bonusových Candy** z každého vyhraného raidu na Solgalea.\n• **2× delší trvání** Adventure Effectu **Sunsteel Strike** u Dusk Mane Necrozmy (základ: 3 000 Stardust + 3 Necrozma Candy za 10 min → s bonusem **20 min**). Přitahuje denní Pokémony a odemyká denní evoluce (Midday Lycanroc, Espeon, Tyrantrum) i v noci.\n\n🌙 **Moon Version (Měsíc / Lunala):**\n• Setkání s **Lunalou (#792)** se **Special Background**.\n• **+5 bonusových Candy** z každého vyhraného raidu na Lunalu.\n• **2× delší trvání** Adventure Effectu **Moongeist Beam** u Dawn Wings Necrozmy (základ: 3 000 Stardust + 3 Necrozma Candy za 10 min → s bonusem **20 min**). Přitahuje noční Pokémony a **simuluje úplněk** pro okamžitý vývoj Ursaring → Ursaluna kdykoli v měsíci.\n\n⚡ **Nový Adventure Effect — Silvally `Multi-Attack`:**\nSilvally získá útok **Multi-Attack** ihned po evoluci a jeho typ se automaticky přizpůsobuje vloženému Memory Discu. Aktivací (za Type: Null Candy + Memory Shards, u Normal formy za Stardust) zvýšíte **šanci na chycení Pokémonů shodného typu** a získáte **bonusové poškození v raidech proti Ultra Beasts a Necrozmovi**. Kompletní tabulku efektů najdete v našem [průvodci Adventure Effects](/guides/adventure-effects-master-guide).",
+          "en": "Ticketed trainers choose between two irreversible branches in the event's **Timed Research** — **Sun Version** or **Moon Version**. Compare every confirmed bonus before locking in your path:\n\n☀️ **Sun Version (Solgaleo Focus):**\n• Featured **Solgaleo (#791)** encounter carrying an event **Special Background**.\n• **+5 extra Candy** awarded from Solgaleo 5★ raids.\n• **2× duration** for Dusk Mane Necrozma's **Sunsteel Strike** Adventure Effect (base: 3,000 Stardust + 3 Necrozma Candy for 10 min → **20 min**). Attracts diurnal spawns and enables daytime-only evolutions (Midday Lycanroc, Espeon, Tyrantrum) even at night.\n\n🌙 **Moon Version (Lunala Focus):**\n• Featured **Lunala (#792)** encounter carrying an event **Special Background**.\n• **+5 extra Candy** awarded from Lunala 5★ raids.\n• **2× duration** for Dawn Wings Necrozma's **Moongeist Beam** Adventure Effect (base: 3,000 Stardust + 3 Necrozma Candy for 10 min → **20 min**). Attracts nocturnal spawns and **simulates a Full Moon** for on-demand Ursaring → Ursaluna evolutions.\n\n⚡ **New Adventure Effect — Silvally's `Multi-Attack`:**\nLearned automatically upon evolving Type: Null into Silvally, **Multi-Attack** dynamically matches your active Memory Disc type. Activating it (Type: Null Candy + Memory Shards, or Stardust for Normal) boosts **catch odds for matching-type Pokémon** and boosts **raid damage against Ultra Beasts and Necrozma**. See our [Adventure Effects Master Guide](/guides/adventure-effects-master-guide) for full cost matrices.",
+          "ja": "チケット購入者向けの分岐**タイムチャレンジ**では、やり直し不可の**太陽（サン）ルート**または**月（ムーン）ルート**を選びます。確定ボーナスを比較して決めましょう：\n\n☀️ **太陽ルート（ソルガレオ重視）：**\n• **スペシャル背景付きソルガレオ（#791）**との遭遇。\n• ソルガレオの5★レイド勝利時に**アメ+5個**ボーナス。\n• 日食ネクロズマのフィールド効果**「メテオドライブ」の効果時間2倍**（通常：砂3,000＋アメ3個で10分 → **20分**）。昼出現ポケモンを誘引し、夜間でもまひるルガルガンやエーフィへ進化可能。\n\n🌙 **月ルート（ルナアーラ重視）：**\n• **スペシャル背景付きルナアーラ（#792）**との遭遇。\n• ルナアーラの5★レイド勝利時に**アメ+5個**ボーナス。\n• 月食ネクロズマのフィールド効果**「シャドーレイ」の効果時間2倍**（通常：砂3,000＋アメ3個で10分 → **20分**）。夜出現ポケモンを誘引し、現実の満月を待たずにリングマ→ガチグマ進化が可能。\n\n⚡ **新フィールド効果 — シルヴァディ「マルチアタック」：**\n進化時に習得し、装着中のメモリディスクに応じてタイプが変化します。発動（タイプ：ヌルのアメ＋メモリのかけら、ノーマルはほしのすな）すると、**同タイプポケモンの捕獲率アップ**に加え、**ウルトラビーストとネクロズマへのレイド与ダメージが上昇**します。詳細は[フィールド効果完全ガイド](/guides/adventure-effects-master-guide)も参照してください。",
+          "ru": "Обладатели билета выбирают одну из двух необратимых веток **Timed Research** — **Sun Version (Солнце)** или **Moon Version (Луна)**. Сравните все подтверждённые бонусы перед выбором:\n\n☀️ **Ветка Солнца (Solgaleo):**\n• Встреча с **Solgaleo (#791)** со **Special Background**.\n• **+5 дополнительных конфет** за каждый 5★ рейд на Solgaleo.\n• **2× длительность** Adventure Effect **Sunsteel Strike** у Dusk Mane Necrozma (база: 3 000 пыли + 3 конфеты за 10 мин → **20 мин**). Притягивает дневные спавны и позволяет дневные эволюции (Midday Lycanroc, Espeon, Tyrantrum) даже ночью.\n\n🌙 **Ветка Луны (Lunala):**\n• Встреча с **Lunala (#792)** со **Special Background**.\n• **+5 дополнительных конфет** за каждый 5★ рейд на Lunala.\n• **2× длительность** Adventure Effect **Moongeist Beam** у Dawn Wings Necrozma (база: 3 000 пыли + 3 конфеты за 10 мин → **20 мин**). Притягивает ночные спавны и **симулирует полнолуние** для мгновенной эволюции Ursaring → Ursaluna.\n\n⚡ **Новый Adventure Effect — `Multi-Attack` у Silvally:**\nОткрывается при эволюции Type: Null и меняет тип под активный Memory Disc. Активация (конфеты Type: Null + Memory Shards или пыль для Normal) повышает **шанс поимки покемонов того же типа** и увеличивает **урон в рейдах против Ультра-зверей и Necrozma**. Полную таблицу смотрите в [гайде по Adventure Effects](/guides/adventure-effects-master-guide)."
+        },
+        "tips": {
+          "cs": [
+            "Zvolte **Sun Version**, pokud budujete Solgalea pro Master League (nebo chcete farmit Solgaleo Candy pro fúzi Dusk Mane Necrozmy) a využijete 2× Sunsteel Strike.",
+            "Zvolte **Moon Version**, pokud upřednostňujete Lunalu / Dawn Wings Necrozmu, nemáte ještě Ursalunu (Moongeist Beam obchází čekání na úplněk) nebo raidujete hlavně v sobotu."
+          ],
+          "en": [
+            "Pick **Sun Version** if you want extra Solgaleo Candy for Master League or Dusk Mane Necrozma builds and value 2× Sunsteel Strike uptime.",
+            "Pick **Moon Version** if you prioritize Lunala / Dawn Wings Necrozma, want on-demand Full Moon Ursaluna evolutions via Moongeist Beam, or plan to raid heaviest on Saturday."
+          ],
+          "ja": [
+            "マスターリーグ用ソルガレオや日食ネクロズマ向けアメを優先するなら**太陽ルート**、日曜中心にレイドを回る人にも好相性です。",
+            "月食ネクロズマ・ルナアーラ重視、または満月待ち不要のガチグマ進化（シャドーレイ）を活用したいなら**月ルート**を選びましょう。"
+          ],
+          "ru": [
+            "Выбирайте **Sun Version**, если качаете Solgaleo для Master League или Dusk Mane Necrozma и планируете активно рейдить в воскресенье.",
+            "Выбирайте **Moon Version**, если в приоритете Lunala / Dawn Wings Necrozma, нужна эволюция Ursaluna без ожидания полнолуния или ваш главный рейдовый день — суббота."
+          ]
+        }
+      },
+      {
+        "id": "alola-pvp-and-raid-meta-priorities",
+        "pokemon": [
+          "Solgaleo",
+          "Lunala",
+          "Tapu Fini",
+          "Tapu Bulu",
+          "Kartana",
+          "Xurkitree",
+          "Toxapex",
+          "Kommo-o"
+        ],
+        "heading": {
+          "cs": "5. PvE Raid & PvP Meta priority: Do koho investovat Candy XL a Stardust",
+          "en": "5. PvP & Raid Meta Priorities: Top Attackers, Leagues & XL Farming",
+          "ja": "5. レイド＆PvPメタ優先度：アメXL・ほしのすな投資先ランキング",
+          "ru": "5. Приоритеты PvE-рейдов и PvP: во что вкладывать Candy XL и пыль"
+        },
+        "content": {
+          "cs": "Region Alola patří k nejsilnějším generacím v celém Pokémon GO — ať už stavíte špičkové raidové týmy, nebo cílíte na Legend rank v GO Battle League:\n\n**Top PvE / Raid priority:**\n• **Dusk Mane & Dawn Wings Necrozma:** Absolutní světová jednička mezi Steel (Sunsteel Strike) a Ghost (Moongeist Beam) raidovými útočníky. Využijte víkend k farmě Cosmog/Solgaleo/Lunala Candy pro fúze (návrat Solar/Lunar Fusion Energy je očekávaný, ale sledujte finální potvrzení pro všechny raidové tiery).\n• **Ultra Beasts (při výskytu v *Ultra Night* / rotacích):** **Kartana** (#1 non-Mega Grass DPS), **Xurkitree** (špičkový Electric DPS), **Nihilego** (top Poison) a **Blacephalon** (extrémní Fire/Ghost DPS). Aktivní **Silvally Multi-Attack** zrychlí jejich raidy.\n• **Tapu Bulu & Tapu Koko:** S exkluzivním útokem *Nature's Madness* představují silné univerzální útočníky (Grass/Fairy a Electric/Fairy).\n\n**Top PvP priority podle lig:**\n• **Master League:** **Solgaleo** (elitní Steel/Psychic core breaker s Fire Spin + Psychic Fangs), **Dusk Mane / Dawn Wings Necrozma**, **Tapu Bulu**, **Tapu Lele**, **Kommo-o** (lovte Jangmo-o v Poni habitatu!) a **Primarina** (Popplio ve všech zónách).\n• **Ultra & Great League:** **Tapu Fini** (špička Ultra League — na Great League pod 1 500 CP ji vyměňte s přítelem pro snížení Attack IV!), **Toxapex** (Mareanie v Akala), **Alolan Sandslash** a **Alolan Ninetales** (Ula'ula), **Alolan Marowak** (Melemele & Akala), **Golisopod** (Wimpod v Akala), **Charjabug** (Grubbin v Ula'ula), **Araquanid** (Dewpider v Akala) a **Togedemaru** (Ula'ula).",
+          "en": "Alola is one of the highest-impact generations in Pokémon GO across both raid DPS charts and GO Battle League:\n\n**Top PvE / Raid Attackers:**\n• **Dusk Mane & Dawn Wings Necrozma:** Undisputed #1 Steel (*Sunsteel Strike*) and #1 Ghost (*Moongeist Beam*) raid attackers. Stockpile Solgaleo and Lunala Candy/XL over the weekend (note: a Solar/Lunar Fusion Energy return is possible/expected, though not officially confirmed for all tiers).\n• **Ultra Beasts (featured in *Ultra Night* & UB rotations):** **Kartana** (#1 non-Mega Grass DPS), **Xurkitree** (premier Electric), **Nihilego** (top Poison), and **Blacephalon** (glass-cannon Ghost/Fire). Pair with **Silvally's Multi-Attack** to push faster raid clears.\n• **Tapu Bulu & Tapu Koko:** With *Nature's Madness*, both excel as durable Fairy/Grass and Fairy/Electric raid contributors.\n\n**Top PvP Priorities by League:**\n• **Master League:** **Solgaleo** (meta-defining Steel/Psychic anchor with Psychic Fangs), **Dusk Mane & Dawn Wings Necrozma**, **Tapu Bulu**, **Tapu Lele**, **Kommo-o** (grind Jangmo-o during Poni hours!), and **Primarina** (Popplio across all habitats).\n• **Great & Ultra League:** **Tapu Fini** (Ultra League staple — trade with a lower-tier friend to slip under 1,500 CP for Great League!), **Toxapex** (Mareanie in Akala), **Alolan Sandslash** & **Alolan Ninetales** (Ula'ula), **Alolan Marowak** (Melemele & Akala), **Golisopod** (Wimpod in Akala), **Charjabug** (Grubbin in Ula'ula), **Araquanid** (Dewpider in Akala), and **Togedemaru** (Ula'ula).",
+          "ja": "アローラ地方はレイドアタッカー・GOバトルリーグ双方でトップメタが密集する屈指の当たり世代です。\n\n**PvE（レイド）最優先ターゲット：**\n• **日食／月食ネクロズマ：** はがね最強（メテオドライブ）＆ゴースト最強（シャドーレイ）の不動の頂点。週末のソルガレオ・ルナアーラ戦で合体用のアメとXLを確保しましょう（合体エナジー再登場は期待されますが全枠未確定）。\n• **ウルトラビースト（ウルトラナイト等での登場時）：** **カミツルギ**（メガ除くくさ最強）、**デンジュモク**（でんき筆頭）、**ウツロイド**（どく最強）、**ズガドーン**（超火力ゴースト・ほのお）。シルヴァディの**マルチアタック**併用で討伐速度が大幅に伸びます。\n• **カプ・ブルル＆カプ・コケコ：** 専用技「しぜんのいかり」込みで高水準の火力と耐性を発揮します。\n\n**PvPリーグ別おすすめ育成枠：**\n• **マスターリーグ：** **ソルガレオ**（はがね／エスパーの要）、**日食・月食ネクロズマ**、**カプ・ブルル**、**カプ・テテフ**、**ジャラランガ**（ポニ島のジャラコ狙い）、**アシレーヌ**。\n• **スーパー／ハイパーリーグ：** **カプ・レヒレ**（ハイパー環境トップ。スーパーCP1500以下はフレンド交換で攻撃下げ必須！）、**ドヒドイデ**（アーカラのヒドイデ）、**アローラサンドパン＆アローラキュウコン**（ウラウラ）、**アローラガラガラ**、**グソクムシャ**、**デンヂムシ**、**オニシズクモ**、**トゲデマル**。",
+          "ru": "Алола — одно из самых сильных поколений в Pokémon GO как по урону в рейдах, так и в GO Battle League:\n\n**Топ PvE / Рейд-атакеры:**\n• **Dusk Mane и Dawn Wings Necrozma:** Безоговорочные лидеры Стального (*Sunsteel Strike*) и Призрачного (*Moongeist Beam*) типов. Фармите конфеты и XL для Solgaleo и Lunala (возвращение Solar/Lunar Fusion Energy ожидаемо, но пока не подтверждено для всех уровней).\n• **Ультра-звери (в *Ultra Night* и ротациях):** **Kartana** (#1 Травяной DPS без Мег), **Xurkitree** (топ Электричества), **Nihilego** (топ Яда) и **Blacephalon** (сверхвысокий Огонь/Призрак DPS). Активация **Multi-Attack** у Silvally ускорит их закрытие.\n• **Tapu Bulu и Tapu Koko:** С эксклюзивной атакой *Nature's Madness* — сильные и живучие рейдеры.\n\n**Топ PvP-приоритеты по лигам:**\n• **Master League:** **Solgaleo** (ключевой Сталь/Психик с Psychic Fangs), **Dusk Mane / Dawn Wings Necrozma**, **Tapu Bulu**, **Tapu Lele**, **Kommo-o** (ловите Jangmo-o в часы Пони!) и **Primarina**.\n• **Great и Ultra League:** **Tapu Fini** (столп Ultra League; для Great League до 1500 CP нужен обмен с другом для снижения IV атаки!), **Toxapex** (Mareanie в Акале), **Alolan Sandslash** и **Alolan Ninetales** (Улаула), **Alolan Marowak** (Мелемеле/Акала), **Golisopod**, **Charjabug**, **Araquanid** и **Togedemaru**."
+        },
+        "tips": {
+          "cs": [
+            "Při raidech na Solgalea a Lunalu mějte aktivní **Mega Level 3 Psychic Pokémona** (např. Mega Gardevoir, Mega Alakazam nebo Mega Latios/Latias) pro maximální šanci na Candy XL.",
+            "Chycené Tapu Fini s horším IV si schovejte na Special Trade s přítelem na úrovni Good/Great Friend — jen tak srazíte CP pod limit 1 500 pro Great League."
+          ],
+          "en": [
+            "Run a **Mega Level 3 Psychic Pokémon** (Mega Gardevoir, Mega Alakazam, or Mega Latios/Latias) during Saturday Lunala and Sunday Solgaleo raids to maximize Candy XL drops.",
+            "Save low-IV Tapu Fini catches for Special Trades with a Good or Great Friend — trading is the only way to roll below the 1,500 CP Great League cap."
+          ],
+          "ja": [
+            "ルナアーラ・ソルガレオ戦では**メガレベル3のエスパー枠**（メガサーナイト・メガフーディン・メガラティオス等）を常時発動してアメXLを最大化しましょう。",
+            "低個体値のカプ・レヒレは博士に送らず、仲良し度低めのフレンドと特別な交換を行ってスーパーリーグ（CP1500以下）個体を狙ってください。"
+          ],
+          "ru": [
+            "Во время рейдов на Lunala и Solgaleo держите активной **Мегу 3-го уровня Психического типа** (Mega Gardevoir, Mega Alakazam или Mega Latios) для максимума Candy XL.",
+            "Не удаляйте Tapu Fini с низким IV — обменяйте их с другом невысокого уровня дружбы, чтобы получить CP ниже 1 500 для Great League."
+          ]
+        }
+      },
+      {
+        "id": "alola-prep-checklist-storage-and-tickets",
+        "pokemon": [
+          "Comfey",
+          "Poipole",
+          "Type: Null",
+          "Alolan Vulpix",
+          "Mareanie",
+          "Jangmo-o"
+        ],
+        "heading": {
+          "cs": "6. Přípravný checklist, správa batohu/úložiště a vyhodnocení hodnoty vstupenek",
+          "en": "6. Preparation Checklist, Bag/Storage Management & Ticket Value Strategy",
+          "ja": "6. 事前準備チェックリスト・ボックス整理・チケット費用対効果ガイド",
+          "ru": "6. Чек-лист подготовки, чистка хранилища и оценка выгоды билетов"
+        },
+        "content": {
+          "cs": "Rozdíl mezi chaotickým víkendem a rekordním úlovkem rozhoduje příprava ještě před sobotní desátou hodinou:\n\n**1. Úložiště a batoh (týden předem):**\n• Uvolněte alespoň **500–1 000 volných slotů** v Pokémon boxu pomocí našeho bezpečného Trash Stringu z [průvodce vyhledávacími řetězci](/guides/pokemon-go-search-strings-master-guide).\n• Nasbírejte **500+ Ultra/Great Ballů**, **150+ Pinap a Golden Razz Berries**, **10–15× Star Piece & Lucky Egg** a nezapomeňte na powerbanku (10 000–20 000 mAh).\n• Vyprázdněte sloty na vajíčka v pátek večer, abyste ihned v sobotu v 10:00 nabrali 10km vajíčka na Shiny Comfey.\n\n**2. Buddy a Mega Level 3 příprava:**\n• Evolution požadavek Type: Null (**20 Buddy srdíček**) zvládnete za jediný den s Poffinem nebo metodou Excitement — postup najdete v [průvodci Best Buddy & Excite](/guides/pokemon-go-buddy-best-buddy-excite-guide).\n• Připravte si zdarma Mega-evolvovatelné Mega Level 3 Pokémony: **Primal Groudon / Kyogre / Mega Rayquaza** pokrývají 3 typy najednou pro široké habitaty, zatímco Psychic Mega maximalizuje XL z Lunaly a Solgalea.\n\n**3. Vyplatí se Global Ticket ($14.99) a In-Person add-ony?**\n• **Hraní zdarma (Global):** Stále získáte všechny 4 habitaty, 5★ raidy (Type: Null, Lunala, Solgaleo, Tapus), 10km Comfey vajíčka i Memory Discs pro Silvally.\n• **Global Ticket ($14.99 Web Store):** Vysoká hodnota pro aktivní víkendové hráče — samotných **až 18 bezplatných Raid Passů** (9 za sobotu + 9 za neděli) vyrovná cenu vstupenky, a navíc dostanete **Shiny Poipole Masterwork**, boosted Shiny odds po celých 16 hodin, 2× Incense a Sun/Moon Special Background setkání.\n• **In-Person Add-ony (LA / Kaohsiung):** *Raid Lover* se vyplatí lovcům XL Candy (Solgaleo/Lunala/Type: Null), *Egg-thusiast* je klíčový pro lov Shiny Comfey z 10km vajec a *Ultra Night* prodlužuje akci o večerní Ultra Beast / noční hraní.",
+          "en": "The gap between a stressful weekend and a record-breaking haul comes down to pre-event logistics finished before 10:00 AM Saturday:\n\n**1. Storage & Item Bag Prep (1 Week Out):**\n• Clear **500–1,000 open Pokémon storage slots** using our safe Trash String from the [Search Strings Master Guide](/guides/pokemon-go-search-strings-master-guide).\n• Stock **500+ Ultra/Great Balls**, **150+ Pinap & Golden Razz Berries**, **10–15 Star Pieces & Lucky Eggs**, plus a 10,000–20,000 mAh power bank.\n• Incubate out existing eggs Friday night so your egg tray is empty at 10:00 AM Saturday for maximum 10 km Shiny Comfey pickups.\n\n**2. Buddy & Mega Level 3 Readiness:**\n• Type: Null's **20 Buddy Hearts** evolution requirement can be completed in a single day using a Poffin or the manual Excitement cycle — follow our [Best Buddy & Excite Guide](/guides/pokemon-go-buddy-best-buddy-excite-guide).\n• Queue free Mega Level 3 evolutions: **Primal Groudon, Primal Kyogre, or Mega Rayquaza** boost three types simultaneously across habitats, while a Level 3 Psychic Mega maximizes Lunala & Solgaleo Candy XL.\n\n**3. Ticket & Add-On Value Verdict:**\n• **Free-to-Play Global:** You still get all 4 rotating habitats, 5★ raids (Type: Null, Lunala, Solgaleo, Tapus), 10 km Comfey Eggs, and Silvally Memory Discs.\n• **Global Ticket ($14.99 Web Store):** Strong value if you play both days — up to **18 free Gym Raid Passes** (9/day) alone roughly match the ticket price, on top of **Shiny Poipole Masterwork Research**, 16 hours of boosted Shiny odds, 2× Incense, and the Sun/Moon Special Background encounter.\n• **In-Person Add-Ons (LA / Kaohsiung):** *Raid Lover* delivers the best ROI for 5★ XL grinders, *Egg-thusiast* is the #1 pick for Shiny Comfey 10 km hunters, and *Ultra Night* extends play with evening Ultra Beast / nocturnal energy.",
+          "ja": "イベント当日の成果は土曜10:00前の事前準備で9割決まります。\n\n**1. ボックス＆バッグ準備（1週間前〜前夜）：**\n• [検索文字列完全ガイド](/guides/pokemon-go-search-strings-master-guide)の安全な一括整理文字列を使い、ポケモンボックスに**500〜1,000枠**の空きを確保。\n• **ハイパー／スーパーボール500個以上**、**パイル＆きんのズリのみ150個以上**、ほしのかけら・しあわせタマゴ各10〜15個、大容量モバイルバッテリーを準備。\n• 金曜夜までに手持ちタマゴを割り切り、土曜10:00から10kmタマゴ（色違いキュワワー）を一気に回収できる状態に。\n\n**2. 相棒＆メガレベル3対策：**\n• タイプ：ヌルの進化条件（**相棒ハート20個**）はポフィンまたは大喜びテクニックで1日で達成可能（[相棒・大喜び完全ガイド](/guides/pokemon-go-buddy-best-buddy-excite-guide)参照）。\n• 生息地周回には3タイプ同時ブーストの**ゲンシグラードン／ゲンシカイオーガ／メガレックウザ**（メガレベル3）、ルナアーラ・ソルガレオ戦にはエスパー枠のメガレベル3を待機させましょう。\n\n**3. チケット＆アドオンの費用対効果：**\n• **無課金グローバル：** 4島生息地、5★レイド、10kmキュワワー、シルヴァディのメモリディスクまで基本要素は無料で体験可能。\n• **グローバルチケット（Web Store $14.99）：** 土日フル参戦なら高コスパ。2日間で最大**無料レイドパス18枚（9枚/日）**だけでも元が取れ、さらに**色違いベベノム続行リサーチ**、16時間の色違い確率アップ、太陽・月背景個体が付属します。\n• **現地アドオン（LA・高雄）：** 伝説XL厳選なら「レイド大好き」、色違いキュワワー最優先なら「タマゴ名人」、夜の延長戦を楽しむなら「ウルトラナイト」が最適です。",
+          "ru": "Успех выходных GO Tour на 90% зависит от подготовки до 10:00 субботы:\n\n**1. Хранилище и рюкзак (за неделю до старта):**\n• Освободите **500–1 000 слотов** в хранилище покемонов с помощью безопасного Trash String из [гайда по поисковым строкам](/guides/pokemon-go-search-strings-master-guide).\n• Запасите **500+ Ultra/Great Ball**, **150+ Pinap и Golden Razz**, **10–15 Star Piece и Lucky Egg**, а также пауэрбанк на 10 000–20 000 мА·ч.\n• Освободите слоты яиц в пятницу вечером, чтобы в субботу ровно в 10:00 начать собирать 10-км яйца ради Shiny Comfey.\n\n**2. Подготовка Бадди и Мега 3-го уровня:**\n• Условие эволюции Type: Null (**20 сердец Бадди**) закрывается за один день через Poffin или механику Excitement — смотрите [гайд по Best Buddy и Excite](/guides/pokemon-go-buddy-best-buddy-excite-guide).\n• Подготовьте бесплатные Мега-эволюции 3-го уровня: **Primal Groudon, Primal Kyogre или Mega Rayquaza** усиливают сразу 3 типа в биомах, а Психическая Мега даст максимум Candy XL с Lunala и Solgaleo.\n\n**3. Оценка выгоды билетов и аддонов:**\n• **Бесплатный Global:** Доступны все 4 биома, рейды 5★ (Type: Null, Lunala, Solgaleo, Tapus), 10-км яйца с Comfey и Memory Discs для Silvally.\n• **Global Ticket ($14.99 в Web Store):** Отличная окупаемость при игре оба дня — одни только **до 18 бесплатных рейд-пассов** (по 9 в день) практически покрывают цену, плюс вы получаете **Masterwork на Shiny Poipole**, повышенный шанс Shiny на 16 часов, 2× Incense и встречу со Special Background.\n• **Очные аддоны (LA / Гаосюн):** *Raid Lover* — лучший выбор для фарма 5★ Candy XL, *Egg-thusiast* — для охоты на Shiny Comfey из 10-км яиц, *Ultra Night* — для вечерних Ультра-зверей и ночных спавнов."
+        },
+        "tips": {
+          "cs": [
+            "Využijte interaktivní plánovač výše v tomto článku k výpočtu potřebných Raid Passů, Super Incubatorů a zaškrtnutí prioritních Shiny cílů napříč 4 ostrovy.",
+            "Pokud kupujete Global Ticket, pořiďte ho přes oficiální Pokémon GO Web Store — obvykle přidává bonusové předměty (např. extra Raid Passy nebo Incubatory) za stejnou cenu."
+          ],
+          "en": [
+            "Use the interactive companion widget above to compare Sun vs. Moon perks, pin your 4-island Shiny targets, and calculate exact Raid Pass and Incubator budgets.",
+            "Buy the Global Ticket through the official Pokémon GO Web Store rather than in-app whenever available — Web Store bundles typically include bonus items at the same $14.99 price."
+          ],
+          "ja": [
+            "記事上部のインタラクティブ・ツールで太陽／月比較、4島の色違いターゲット管理、必要なレイドパス＆ふかそうち数を事前にシミュレーションしておきましょう。",
+            "グローバルチケットはアプリ内より公式Pokémon GO Web Store経由での購入がお得です（同額で追加アイテム特典が付くケースが多いため）。"
+          ],
+          "ru": [
+            "Используйте интерактивный виджет выше, чтобы сравнить ветки Солнце/Луна, отметить приоритетные Shiny-цели по 4 островам и рассчитать запас пассов и инкубаторов.",
+            "Покупайте Global Ticket через официальный Pokémon GO Web Store — за ту же цену $14.99 там обычно дают бонусные предметы."
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "galarian-birds-encounter-catch-guide",
     "slug": "galarian-birds-encounter-catch-guide",
     "iconName": "Target",

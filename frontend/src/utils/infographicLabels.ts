@@ -198,14 +198,14 @@ export function getScopeBadgeLabel(scope: EventScope | undefined, lang: Language
   if (!scope) return null;
   if (scope.type === 'in-person') {
     const region = scope.regions?.[0];
-    return region ? `📍 ${region}` : `📍 ${SCOPE_LABELS['in-person'][lang]}`;
+    return region ? `📍 ${region}` : `📍 ${SCOPE_LABELS['in-person'][lang] || SCOPE_LABELS['in-person'].en}`;
   }
   if (scope.type === 'regional') {
     const region = scope.regions?.[0];
-    return region ? `🌍 ${region}` : `🌍 ${SCOPE_LABELS.regional[lang]}`;
+    return region ? `🌍 ${region}` : `🌍 ${SCOPE_LABELS.regional[lang] || SCOPE_LABELS.regional.en}`;
   }
   if (scope.ticketMode === 'ticket-only') {
-    return `🎟️ ${SCOPE_LABELS['ticket-only'][lang]}`;
+    return `🎟️ ${SCOPE_LABELS['ticket-only'][lang] || SCOPE_LABELS['ticket-only'].en}`;
   }
   return null;
 }
@@ -243,7 +243,8 @@ export function inferBonusVisual(rawText: string, lang: Language, categoryHint?:
   const lower = clean.toLowerCase();
 
   // Extract multiplier / numeric token (e.g. 2×, 3x, 1/2, 1/4, +5, 3h, 20)
-  const multMatch = clean.match(/(\d+(?:[.,]\d+)?\s*[×x])/i);
+  // Guard against matching "500 XP" as "500×" by requiring x/× NOT be followed by a letter.
+  const multMatch = clean.match(/\b(\d+(?:[.,]\d+)?\s*[×x])(?![a-zA-Z])/i);
   const fracMatch = clean.match(/(1\/2|1\/4|½|¼)/);
   const hoursMatch = clean.match(/(\d+)\s*(?:h\b|hr|hour|hodin|時間|час)/i);
   const plusMatch = clean.match(/\+\s*(\d+)/);
@@ -323,8 +324,17 @@ export function inferBonusVisual(rawText: string, lang: Language, categoryHint?:
   let shortLabel = clean;
   if (clean.length > 26) {
     shortLabel = SHORT_CATEGORY_LABELS[category]?.[lang] || clean.slice(0, 25).trim() + '…';
-  } else if (valueBadge && shortLabel.startsWith(valueBadge)) {
-    const stripped = shortLabel.slice(valueBadge.length).trim();
+  } else if (valueBadge) {
+    // Strip leading multiplier/fraction even when ASCII 'x' or '1/2' was normalized to '×' or '½'
+    const leadingBadgeRe = new RegExp(
+      `^(?:${valueBadge
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/×/g, '[×x]')
+        .replace(/½/g, '(?:½|1\\/2)')
+        .replace(/¼/g, '(?:¼|1\\/4)')})\\s*`,
+      'i'
+    );
+    const stripped = shortLabel.replace(leadingBadgeRe, '').trim();
     if (stripped.length >= 2) shortLabel = stripped;
   }
 

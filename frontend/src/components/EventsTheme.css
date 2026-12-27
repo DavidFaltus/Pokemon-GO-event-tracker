@@ -1565,6 +1565,271 @@ body.light-mode .events-page-theme .filter-pill.max-pill.active {
   opacity: 1 !important;
 }
 
+/* ── 11. Unified Infographic Posters & Controls (L2 Dark + M2 Light Chrome) */
+
+/* Poster canvases: crisp L2 Twilight collector-card shell, Figtree font, subtle orbital arcs & Blue/Yellow top foil strip */
+.ei-poster,
+.cd-poster-container,
+.spotlight-poster-container,
+.raid-poster-container-4x5,
+.max-poster-container,
+.rocket-poster-container,
+.ssi-poster,
+.month-summary-poster {
+  font-family: var(--font-figtree), 'Figtree', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  border: 1.5px solid #2F456B !important;
+  box-shadow: inset 0 3px 0 #2A75BB, 0 14px 36px rgba(11, 17, 32, 0.38) !important;
+}
+
+.ei-poster:not(.has-thematic-bg),
+.cd-poster-container:not(.has-thematic-bg),
+.spotlight-poster-container,
+.raid-poster-container-4x5:not(.has-thematic-bg),
+.max-poster-container:not(.has-thematic-bg),
+.rocket-poster-container:not(.has-thematic-bg),
+.ssi-poster:not(.has-thematic-bg),
+.month-summary-poster {
+  background-color: #0F1A2B !important;
+  background-image:
+    repeating-radial-gradient(circle at 100% 0, rgba(79, 195, 247, 0.08) 0 2px, transparent 2px 62px),
+    radial-gradient(circle at 86% 0%, rgba(42, 117, 187, 0.28), transparent 420px),
+    linear-gradient(165deg, #17325A 0%, #0F1A2B 55%, #0B1120 100%) !important;
+}
+
+/* Uniform high-visibility poster cards & pills (zero fade-out) */
+.ei-poster .ei-time-pill,
+.cd-poster-container .cd-poster-time-pill,
+.spotlight-poster-container .spotlight-poster-time-pill,
+.raid-poster-container-4x5 .raid-poster-time-pill,
+.max-poster-container .max-poster-time-pill,
+.rocket-poster-container .rocket-poster-time-pill,
+.ssi-poster .ssi-date-pill {
+  background: rgba(24, 37, 61, 0.90) !important;
+  border: 1px solid #2F456B !important;
+  color: #F4F6FB !important;
+}
+
+/* Primary PNG download buttons across ALL 8 infographics — iconic Pokémon Blue + Yellow */
+.ei-download-btn,
+.cd-download-btn,
+.spotlight-download-btn,
+.raid-download-btn,
+.max-download-btn,
+.rocket-download-btn,
+.ssi-download-btn {
+  font-family: var(--font-sans) !important;
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%)) !important;
+  border: 2px solid var(--pkm-yellow, #FFCB05) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(42, 117, 187, 0.34) !important;
+}
+
+.ei-download-btn:hover:not(:disabled),
+.cd-download-btn:hover:not(:disabled),
+.spotlight-download-btn:hover:not(:disabled),
+.raid-download-btn:hover:not(:disabled),
+.max-download-btn:hover:not(:disabled),
+.rocket-download-btn:hover:not(:disabled),
+.ssi-download-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 18px rgba(42, 117, 187, 0.44) !important;
+}
+
+/* Secondary bulk / download-all buttons — Pokémon Yellow CTA with Blue border & deep-blue ink */
+.raid-download-btn.bulk,
+.ei-download-btn.ei-download-all-btn,
+.ssi-download-btn.bulk {
+  background: var(--pkm-yellow-gradient, linear-gradient(135deg, #FFE047 0%, #FFCB05 100%)) !important;
+  border: 2px solid var(--pkm-blue, #2A75BB) !important;
+  color: var(--pkm-blue-ink, #0B254B) !important;
+  font-weight: 800 !important;
+}
+
+/* Active slide / part / boss / scope / month selector tabs — Pokémon Blue + Yellow */
+.ei-part-btn.active,
+.ei-scope-btn.active,
+.boss-tab-btn.active,
+.slide-tab-btn.active,
+.ssi-tab-btn.active,
+.month-select-btn.active {
+  background: var(--pkm-active-gradient, linear-gradient(135deg, #2468AD 0%, #164488 100%)) !important;
+  border: 2px solid var(--pkm-yellow, #FFCB05) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(42, 117, 187, 0.32) !important;
+}
+
+.ei-part-btn.active .ei-part-badge {
+  background: var(--pkm-yellow, #FFCB05) !important;
+  color: var(--pkm-blue-ink, #0B254B) !important;
+}
+
+/* Infographic toolbar & inactive tab chrome — adapts cleanly to L2 Dark & M2 Light */
+.boss-switcher-tabs,
+.slide-tabs.flex-row,
+.ssi-tabs-row,
+.infographic-toolbar,
+.ei-scope-switcher {
+  background: var(--surface-card) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.ei-part-btn:not(.active),
+.ei-scope-btn:not(.active),
+.boss-tab-btn:not(.active),
+.slide-tab-btn:not(.active),
+.ssi-tab-btn:not(.active),
+.month-select-btn:not(.active) {
+  background: var(--surface-control) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.ei-part-btn:not(.active):hover,
+.ei-scope-btn:not(.active):hover,
+.boss-tab-btn:not(.active):hover,
+.slide-tab-btn:not(.active):hover,
+.ssi-tab-btn:not(.active):hover,
+.month-select-btn:not(.active):hover {
+  background: var(--surface-control-hover) !important;
+  border-color: var(--pkm-yellow) !important;
+}
+
+body.light-mode .ei-part-btn:not(.active):hover,
+body.light-mode .ei-scope-btn:not(.active):hover,
+body.light-mode .boss-tab-btn:not(.active):hover,
+body.light-mode .slide-tab-btn:not(.active):hover,
+body.light-mode .ssi-tab-btn:not(.active):hover,
+body.light-mode .month-select-btn:not(.active):hover {
+  border-color: var(--pkm-blue) !important;
+}
+
+body.light-mode .ei-part-btn:not(.active) .ei-part-badge {
+  background: #EEF3FA !important;
+  color: #0F1A2B !important;
+}
+
+body.light-mode .boss-switcher-label {
+  color: #143B7A !important;
+}
+
+/* M2 Light outer frame shadow + strict L2 Dark theme isolation for all 8 shareable 4:5 posters.
+   Posters intentionally stay on the dark L2 Twilight collector-card canvas so high-contrast
+   gold/cyan stats and exported PNGs look identical in both Dark and Light modes. */
+:is(body.light-mode, html.light-mode, [data-theme='light']) :is(
+  .ei-poster,
+  .cd-poster-container,
+  .spotlight-poster-container,
+  .raid-poster-container-4x5,
+  .max-poster-container,
+  .rocket-poster-container,
+  .ssi-poster,
+  .month-summary-poster
+) {
+  /* Re-lock L2 Dark tokens inside dark poster canvases so var(--bg-card) / var(--text-primary) never leak M2 Light values */
+  --bg-body: #0F1A2B;
+  --bg-dark: #0F1A2B;
+  --bg-card: #18253D;
+  --bg-card-hover: #1E3354;
+  --surface-card: linear-gradient(160deg, #1E3354, #18253D);
+  --surface-recessed: #0F1A2B;
+  --surface-control: #1A2942;
+  --surface-control-hover: #22385B;
+  --border-color: #2F456B;
+  --text-primary: #FFFFFF;
+  --text-secondary: #F4F6FB;
+  --text-muted: #A9BAD6;
+  --accent-color: #4FC3F7;
+  --cyan-accent: #4FC3F7;
+  --tint-blue-bg: rgba(42, 117, 187, 0.22);
+  --tint-blue-border: rgba(79, 195, 247, 0.45);
+  --tint-yellow-bg: rgba(255, 203, 5, 0.20);
+  --tint-yellow-border: rgba(255, 203, 5, 0.48);
+  --tint-green-bg: rgba(95, 214, 160, 0.22);
+  --tint-green-border: rgba(95, 214, 160, 0.45);
+  --tint-coral-bg: rgba(255, 122, 133, 0.22);
+  --tint-coral-border: rgba(255, 122, 133, 0.45);
+  color: #F4F6FB;
+  border-color: #2A75BB !important;
+  box-shadow: inset 0 3px 0 #FFCB05, 0 14px 32px rgba(15, 26, 43, 0.16) !important;
+}
+
+/* Override global body.light-mode h1..h6 & p/label/td/th rules from index.css inside dark posters */
+:is(body.light-mode, html.light-mode, [data-theme='light']) :is(
+  .ei-poster,
+  .cd-poster-container,
+  .spotlight-poster-container,
+  .raid-poster-container-4x5,
+  .max-poster-container,
+  .rocket-poster-container,
+  .ssi-poster,
+  .month-summary-poster
+) :is(h1, h2, h3, h4, h5, h6) {
+  color: #FFFFFF;
+}
+
+:is(body.light-mode, html.light-mode, [data-theme='light']) :is(
+  .ei-poster,
+  .cd-poster-container,
+  .spotlight-poster-container,
+  .raid-poster-container-4x5,
+  .max-poster-container,
+  .rocket-poster-container,
+  .ssi-poster,
+  .month-summary-poster
+) :is(p, label, td, th) {
+  color: #CBD5E1;
+}
+
+/* Restore luminous gold 100% IV / Hundo text inside dark posters (reverses index.css dark-amber Light Mode override) */
+:is(body.light-mode, html.light-mode, [data-theme='light']) :is(
+  .ei-poster,
+  .cd-poster-container,
+  .spotlight-poster-container,
+  .raid-poster-container-4x5,
+  .max-poster-container,
+  .rocket-poster-container,
+  .ssi-poster,
+  .month-summary-poster
+) :is(.gold-hundo-text, .hundo-label, .hundo-label-boost) {
+  color: #fde047 !important;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef08a 45%, #f59e0b 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.45)) !important;
+}
+
+/* Lock PokemonSummaryTile inside dark posters so tiles never flip to white #FFFFFF in M2 Light Mode */
+:is(body.light-mode, html.light-mode, [data-theme='light']) :is(
+  .ei-poster,
+  .cd-poster-container,
+  .spotlight-poster-container,
+  .raid-poster-container-4x5,
+  .max-poster-container,
+  .rocket-poster-container,
+  .ssi-poster,
+  .month-summary-poster
+) .pst-tile:not(.pst-theme-web) {
+  background: #18253D !important;
+  border-color: #2F456B !important;
+  color: #F4F6FB !important;
+}
+
+:is(body.light-mode, html.light-mode, [data-theme='light']) :is(
+  .ei-poster,
+  .cd-poster-container,
+  .spotlight-poster-container,
+  .raid-poster-container-4x5,
+  .max-poster-container,
+  .rocket-poster-container,
+  .ssi-poster,
+  .month-summary-poster
+) .pst-tile:not(.pst-theme-web).is-debut {
+  background: linear-gradient(160deg, rgba(255, 203, 5, 0.14) 0%, #18253D 65%) !important;
+  border-color: rgba(255, 203, 5, 0.5) !important;
+}
+
 /* ── 10. Responsive Adjustments (Tablet & Mobile) ────────────────────────── */
 @media (max-width: 1023px) {
   .events-page-theme .events-header-text .tab-seo-title,

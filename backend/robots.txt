@@ -2,6 +2,8 @@ User-Agent: *
 Allow: /
 Disallow: /admin
 Disallow: /*/admin
+Disallow: /render
+Disallow: /render/
 Disallow: /api/private/
 Disallow: /*/soutez
 Disallow: /*/soutez/
@@ -27,6 +29,8 @@ Allow: /llms.txt
 Allow: /llms-full.txt
 Disallow: /admin
 Disallow: /*/admin
+Disallow: /render
+Disallow: /render/
 Disallow: /api/private/
 Disallow: /*/soutez
 Disallow: /*/soutez/

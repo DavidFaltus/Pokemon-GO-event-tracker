@@ -51,6 +51,16 @@
   },
   "overrides": {
     "glob": "^15.0.3",
-    "minimatch": "^11.0.12"
+    "minimatch": "^11.0.12",
+    "parse5": "^8.1.1",
+    "@capacitor/cli": {
+      "semver": "^7.8.6"
+    },
+    "@babel/core": {
+      "semver": "^6.3.2"
+    },
+    "@babel/helper-compilation-targets": {
+      "semver": "^6.3.2"
+    }
   }
 }

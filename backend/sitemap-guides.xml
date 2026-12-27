@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://pogoevents.app/cs/guides/pokemon-go-tour-alola-2027-guide</loc>
+    <lastmod>2026-12-27T12:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://pogoevents.app/cs/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pogoevents.app/en/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://pogoevents.app/ja/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://pogoevents.app/ru/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pogoevents.app/en/guides/pokemon-go-tour-alola-2027-guide"/>
+  </url>
+  <url>
     <loc>https://pogoevents.app/cs/guides/galarian-birds-encounter-catch-guide</loc>
     <lastmod>2026-10-23T12:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -373,6 +384,17 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://pogoevents.app/ja/guides/event-costume-pokemon-catalog"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://pogoevents.app/ru/guides/event-costume-pokemon-catalog"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pogoevents.app/en/guides/event-costume-pokemon-catalog"/>
+  </url>
+  <url>
+    <loc>https://pogoevents.app/en/guides/pokemon-go-tour-alola-2027-guide</loc>
+    <lastmod>2026-12-27T12:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://pogoevents.app/cs/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pogoevents.app/en/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://pogoevents.app/ja/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://pogoevents.app/ru/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pogoevents.app/en/guides/pokemon-go-tour-alola-2027-guide"/>
   </url>
   <url>
     <loc>https://pogoevents.app/en/guides/galarian-birds-encounter-catch-guide</loc>
@@ -749,6 +771,17 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pogoevents.app/en/guides/event-costume-pokemon-catalog"/>
   </url>
   <url>
+    <loc>https://pogoevents.app/ja/guides/pokemon-go-tour-alola-2027-guide</loc>
+    <lastmod>2026-12-27T12:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://pogoevents.app/cs/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pogoevents.app/en/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://pogoevents.app/ja/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://pogoevents.app/ru/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pogoevents.app/en/guides/pokemon-go-tour-alola-2027-guide"/>
+  </url>
+  <url>
     <loc>https://pogoevents.app/ja/guides/galarian-birds-encounter-catch-guide</loc>
     <lastmod>2026-10-23T12:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -1121,6 +1154,17 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://pogoevents.app/ja/guides/event-costume-pokemon-catalog"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://pogoevents.app/ru/guides/event-costume-pokemon-catalog"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pogoevents.app/en/guides/event-costume-pokemon-catalog"/>
+  </url>
+  <url>
+    <loc>https://pogoevents.app/ru/guides/pokemon-go-tour-alola-2027-guide</loc>
+    <lastmod>2026-12-27T12:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://pogoevents.app/cs/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pogoevents.app/en/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://pogoevents.app/ja/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://pogoevents.app/ru/guides/pokemon-go-tour-alola-2027-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pogoevents.app/en/guides/pokemon-go-tour-alola-2027-guide"/>
   </url>
   <url>
     <loc>https://pogoevents.app/ru/guides/galarian-birds-encounter-catch-guide</loc>

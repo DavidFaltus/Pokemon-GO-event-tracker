@@ -27,14 +27,32 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
     const stored = safeStorage.getItem(key);
     if (stored) {
       try {
-        setOverrides(JSON.parse(stored));
+        const parsed = JSON.parse(stored);
+        setOverrides({
+          textOverrides:
+            parsed?.textOverrides && typeof parsed.textOverrides === 'object'
+              ? parsed.textOverrides
+              : {},
+          imageOverrides:
+            parsed?.imageOverrides && typeof parsed.imageOverrides === 'object'
+              ? parsed.imageOverrides
+              : {},
+          listOverrides:
+            parsed?.listOverrides && typeof parsed.listOverrides === 'object'
+              ? parsed.listOverrides
+              : {},
+          backgroundOverride:
+            typeof parsed?.backgroundOverride === 'string'
+              ? parsed.backgroundOverride
+              : undefined,
+        });
       } catch (e) {
         console.error('Failed to parse infographic overrides from localStorage', e);
         setOverrides({
           textOverrides: {},
           imageOverrides: {},
           listOverrides: {},
-          backgroundOverride: undefined
+          backgroundOverride: undefined,
         });
       }
     } else {
@@ -166,21 +184,21 @@ export function useInfographicEditor(eventId: string, infographicType: string) {
 
   const resetField = useCallback((fieldKey: string) => {
     setOverrides((prev) => {
-      const newOverrides = { ...prev };
-      
-      if (newOverrides.textOverrides[fieldKey] !== undefined) {
-        delete newOverrides.textOverrides[fieldKey];
-      }
-      if (newOverrides.imageOverrides[fieldKey] !== undefined) {
-        delete newOverrides.imageOverrides[fieldKey];
-      }
-      if (newOverrides.listOverrides[fieldKey] !== undefined) {
-        delete newOverrides.listOverrides[fieldKey];
-      }
-      if (fieldKey === 'backgroundOverride') {
-        newOverrides.backgroundOverride = undefined;
-      }
-      
+      const nextText = { ...prev.textOverrides };
+      const nextImage = { ...prev.imageOverrides };
+      const nextList = { ...prev.listOverrides };
+      delete nextText[fieldKey];
+      delete nextImage[fieldKey];
+      delete nextList[fieldKey];
+
+      const newOverrides: InfographicOverrides = {
+        textOverrides: nextText,
+        imageOverrides: nextImage,
+        listOverrides: nextList,
+        backgroundOverride:
+          fieldKey === 'backgroundOverride' ? undefined : prev.backgroundOverride,
+      };
+
       safeStorage.setItem(getStorageKey(), JSON.stringify(newOverrides));
       return newOverrides;
     });

@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useInfographicExport } from '../hooks/useInfographicExport';
-import { Download, Sparkles, Clock, Calendar, Check, ShieldCheck, Swords, Shield, Trophy, Layers, Zap, Users, User, AlertTriangle, Crown } from 'lucide-react';
+import { Download, Sparkles, Clock, Calendar, Check, ShieldCheck, Swords, Shield, Layers, Zap, Users, User, AlertTriangle, Crown } from 'lucide-react';
 import type { EventData } from './EventCard';
 import type { Language } from '../data/translations';
-import { resolveImage, handlePokemonImageError, getBasePokemonNames } from '../utils/imageResolver';
+import { resolveImage, handlePokemonImageError, getBasePokemonNames, MEGA_ICON_URL, SHADOW_ICON_URL, PRIMAL_ICON_URL } from '../utils/imageResolver';
 import { getPokemonImage } from '../data/specialEvents';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import { getRegionalInfo } from '../utils/regionalHelper';
@@ -11,7 +11,6 @@ import { findRaidCounters } from '../data/raidCounters';
 import { TypeBadge } from './EventCard';
 import { TypeIcon } from './icons/TypeIcons';
 import { WeatherIcon } from './CounterItem';
-import { pokemonRankings } from '../data/pokemonRankings';
 import { formatEventDateRange } from '../utils/infographicFormatters';
 import { getPokemonTypesByName, getWeaknessesForPokemon, getPokemonRankingInfo, getAccurateRaidCounters } from '../utils/pokemonCountersHelper';
 import { getBossDifficultyInfo } from './RaidDifficultyBox';
@@ -28,6 +27,177 @@ interface RaidInfographicProps {
   showTabs?: boolean;
   isAdmin?: boolean;
 }
+
+const RAID_TYPE_LABELS: Record<string, Record<Language, string>> = {
+  Normal: { cs: 'Normální', en: 'Normal', ja: 'ノーマル', ru: 'Обычный' },
+  Fire: { cs: 'Ohnivý', en: 'Fire', ja: 'ほのお', ru: 'Огненный' },
+  Water: { cs: 'Vodní', en: 'Water', ja: 'みず', ru: 'Водный' },
+  Grass: { cs: 'Travní', en: 'Grass', ja: 'くさ', ru: 'Травяной' },
+  Electric: { cs: 'Elektrický', en: 'Electric', ja: 'でんき', ru: 'Электрический' },
+  Ice: { cs: 'Ledový', en: 'Ice', ja: 'こおり', ru: 'Ледяной' },
+  Fighting: { cs: 'Bojový', en: 'Fighting', ja: 'かくとう', ru: 'Боевой' },
+  Poison: { cs: 'Jedovatý', en: 'Poison', ja: 'どく', ru: 'Ядовитый' },
+  Ground: { cs: 'Zemní', en: 'Ground', ja: 'じめん', ru: 'Земляной' },
+  Flying: { cs: 'Létající', en: 'Flying', ja: 'ひこう', ru: 'Летающий' },
+  Psychic: { cs: 'Psychický', en: 'Psychic', ja: 'エスパー', ru: 'Психический' },
+  Bug: { cs: 'Hmyzí', en: 'Bug', ja: 'むし', ru: 'Насекомый' },
+  Rock: { cs: 'Kamenný', en: 'Rock', ja: 'いわ', ru: 'Каменный' },
+  Ghost: { cs: 'Duchový', en: 'Ghost', ja: 'ゴースト', ru: 'Призрачный' },
+  Dragon: { cs: 'Dračí', en: 'Dragon', ja: 'ドラゴン', ru: 'Драконий' },
+  Dark: { cs: 'Temný', en: 'Dark', ja: 'あく', ru: 'Тёмный' },
+  Steel: { cs: 'Ocelový', en: 'Steel', ja: 'はがね', ru: 'Стальной' },
+  Fairy: { cs: 'Vílí', en: 'Fairy', ja: 'フェアリー', ru: 'Волшебный' },
+};
+
+const RAID_COPY: Record<
+  Language,
+  {
+    selectPokemon: string;
+    tab1: string;
+    tab2: string;
+    tab3: string;
+    badge1: string;
+    badge2: string;
+    badge3: string;
+    normalTag: string;
+    shinyTag: string;
+    recParty: string;
+    typeWeaknesses: string;
+    cpTitle: string;
+    cpNormal: string;
+    cpBoosted: string;
+    cpTba: string;
+    boostedBy: string;
+    shinyRatePrefix: string;
+    shinyRate1in20: string;
+    shinyRate1in10: string;
+    shinyRate1in64: string;
+    shinyUnavailable: string;
+    top1Counter: string;
+    noCounters: string;
+    saved: string;
+    download: string;
+    downloadAll: string;
+    formatRankBadge: (rank: number, typeName: string, csFallback: string, enFallback: string) => string;
+  }
+> = {
+  cs: {
+    selectPokemon: 'Vyberte Pokémona:',
+    tab1: '1. Raidová rotace',
+    tab2: '2. Raid Hour',
+    tab3: '3. Nejlepší countery',
+    badge1: 'RAIDOVÁ ROTACE',
+    badge2: 'RAID HOUR',
+    badge3: 'NEJLEPŠÍ COUNTERY',
+    normalTag: 'Běžný',
+    shinyTag: '✨ Shiny',
+    recParty: 'DOPORUČENÁ SKUPINA',
+    typeWeaknesses: 'TYPOVÉ SLABOSTI',
+    cpTitle: 'ROZSAH CP PŘI CHYCENÍ',
+    cpNormal: 'Běžné (Lvl 20):',
+    cpBoosted: 'Počasí (Lvl 25):',
+    cpTba: 'Rozsah CP bude doplněn po potvrzení statistik',
+    boostedBy: 'Počasí:',
+    shinyRatePrefix: 'ŠANCE NA SHINY: ',
+    shinyRate1in20: '~1 z 20 (5% šance) ✨',
+    shinyRate1in10: '~1 z 10 (10% šance) ✨',
+    shinyRate1in64: '~1 ze 64 (1,6% šance) ✨',
+    shinyUnavailable: 'Není k dispozici 🚫',
+    top1Counter: 'TOP 1 COUNTER',
+    noCounters: 'Doporučené countery budou doplněny.',
+    saved: 'Uloženo!',
+    download: 'Stáhnout Infografiku',
+    downloadAll: 'Stáhnout všechny 3 infografiky (PNG)',
+    formatRankBadge: (_r, _t, csFallback) => csFallback,
+  },
+  en: {
+    selectPokemon: 'Select Pokémon:',
+    tab1: '1. Raid Rotation',
+    tab2: '2. Raid Hour',
+    tab3: '3. Top Counters',
+    badge1: 'RAID ROTATION',
+    badge2: 'RAID HOUR',
+    badge3: 'TOP COUNTERS',
+    normalTag: 'Normal',
+    shinyTag: '✨ Shiny',
+    recParty: 'RECOMMENDED PARTY',
+    typeWeaknesses: 'TYPE WEAKNESSES',
+    cpTitle: 'ENCOUNTER CP RANGES',
+    cpNormal: 'Normal (Lvl 20):',
+    cpBoosted: 'Boosted (Lvl 25):',
+    cpTba: 'Encounter CP range TBA once stats are finalized',
+    boostedBy: 'Boosted by:',
+    shinyRatePrefix: 'SHINY RATE: ',
+    shinyRate1in20: '~1 in 20 (5% Chance) ✨',
+    shinyRate1in10: '~1 in 10 (10% Chance) ✨',
+    shinyRate1in64: '~1 in 64 (1.6% Chance) ✨',
+    shinyUnavailable: 'Not Available 🚫',
+    top1Counter: 'TOP 1 COUNTER',
+    noCounters: 'Top raid counters will be updated soon.',
+    saved: 'Saved PNG!',
+    download: 'Download Infographic',
+    downloadAll: 'Download All 3 Infographics (PNG Package)',
+    formatRankBadge: (_r, _t, _cs, enFallback) => enFallback,
+  },
+  ja: {
+    selectPokemon: 'ポケモンを選択:',
+    tab1: '1. レイドローテーション',
+    tab2: '2. レイドアワー',
+    tab3: '3. おすすめ対策',
+    badge1: 'レイドローテーション',
+    badge2: 'レイドアワー',
+    badge3: 'おすすめ対策ポケモン',
+    normalTag: '通常',
+    shinyTag: '✨ 色違い',
+    recParty: '推奨人数',
+    typeWeaknesses: '弱点タイプ',
+    cpTitle: '捕獲時CP範囲（個体値100%）',
+    cpNormal: '通常 (PL20):',
+    cpBoosted: '天候ブースト (PL25):',
+    cpTba: 'CP範囲はステータス確定後に更新されます',
+    boostedBy: '天候ブースト:',
+    shinyRatePrefix: '色違い確率：',
+    shinyRate1in20: '約1/20（5%）✨',
+    shinyRate1in10: '約1/10（10%）✨',
+    shinyRate1in64: '約1/64（1.6%）✨',
+    shinyUnavailable: '未実装 🚫',
+    top1Counter: '最強対策 #1',
+    noCounters: '対策ポケモンデータは近日更新予定です。',
+    saved: '保存しました！',
+    download: 'インフォグラフィック保存',
+    downloadAll: '全3スライドを保存 (PNG)',
+    formatRankBadge: (rank, typeName) => `#${rank} ${RAID_TYPE_LABELS[typeName]?.ja || typeName}アタッカー`,
+  },
+  ru: {
+    selectPokemon: 'Выберите покемона:',
+    tab1: '1. Ротация рейдов',
+    tab2: '2. Час рейдов',
+    tab3: '3. Лучшие контры',
+    badge1: 'РОТАЦИЯ РЕЙДОВ',
+    badge2: 'ЧАС РЕЙДОВ',
+    badge3: 'ЛУЧШИЕ КОНТРЫ',
+    normalTag: 'Обычный',
+    shinyTag: '✨ Shiny',
+    recParty: 'РЕКОМ. ГРУППА',
+    typeWeaknesses: 'СЛАБОСТИ',
+    cpTitle: 'ДИАПАЗОН CP ПРИ ПОИМКЕ',
+    cpNormal: 'Обычный (Ур. 20):',
+    cpBoosted: 'Погода (Ур. 25):',
+    cpTba: 'Диапазон CP будет добавлен позже',
+    boostedBy: 'Погода:',
+    shinyRatePrefix: 'ШАНС SHINY: ',
+    shinyRate1in20: '~1 из 20 (5%) ✨',
+    shinyRate1in10: '~1 из 10 (10%) ✨',
+    shinyRate1in64: '~1 из 64 (1,6%) ✨',
+    shinyUnavailable: 'Недоступен 🚫',
+    top1Counter: 'ТОП 1 КОНТР',
+    noCounters: 'Список лучших контров скоро обновится.',
+    saved: 'Сохранено!',
+    download: 'Скачать инфографику',
+    downloadAll: 'Скачать все 3 инфографики (PNG)',
+    formatRankBadge: (rank, typeName) => `#${rank} ${(RAID_TYPE_LABELS[typeName]?.ru || typeName).toUpperCase()} АТАКЕР`,
+  },
+};
 
 // Helper component to display purely the type icon (NO text label like "Fire" or "Fighting")
 export const TypeIconOnly: React.FC<{ typeStr: string }> = ({ typeStr }) => {
@@ -87,6 +257,11 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
   const [isBulkExporting, setIsBulkExporting] = useState<boolean>(false);
   const [selectedBossIndex, setSelectedBossIndex] = useState<number>(0);
   const isEditing = isAdmin && editor.isEditing;
+  const copy = RAID_COPY[lang] || RAID_COPY.en;
+
+  useEffect(() => {
+    setSelectedBossIndex(0);
+  }, [event.eventID]);
 
   // Extract Bosses List
   const raidData = event.extraData?.raidbattles;
@@ -101,7 +276,7 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
         bossesList.push({
           name: bName,
           image: (typeof b === 'object' && b.image) ? b.image : getPokemonImage(bName),
-          canBeShiny: typeof b === 'object' ? b.canBeShiny : true
+          canBeShiny: typeof b === 'object' && typeof b.canBeShiny === 'boolean' ? b.canBeShiny : true
         });
       }
     });
@@ -123,7 +298,7 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
   }
 
   if (bossesList.length === 0) {
-    let fallbackName = event.name.replace(/raid\s*(hour|battles|rotation|day)/gi, "").trim() || "Raid Boss";
+    const fallbackName = event.name.replace(/raid\s*(hour|battles|rotation|day)/gi, '').trim() || 'Raid Boss';
     bossesList.push({
       name: fallbackName,
       image: getPokemonImage(fallbackName),
@@ -133,23 +308,50 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
 
   // Determine if bosses should be COMBINED (same type/counters e.g. Uxie/Mesprit/Azelf) or SEPARATE (different types e.g. Kyogre/Groudon)
   const isCombined = areBossesSimilar(bossesList);
+  const safeBossIndex = selectedBossIndex < bossesList.length ? selectedBossIndex : 0;
 
-  // Current active boss or all bosses
-  const activeBoss = isCombined ? bossesList[0] : bossesList[selectedBossIndex] || bossesList[0];
+  // Current active boss or all bosses (cap combined display to max 4 to prevent layout overflow)
+  const activeBoss = isCombined ? bossesList[0] : bossesList[safeBossIndex] || bossesList[0];
+  const visibleBosses = isCombined ? bossesList.slice(0, 4) : [activeBoss];
   const primaryBossName = activeBoss.name;
 
-  // Retrieve counter data & stats from raidCounters DB
+  // Retrieve counter data & stats from raidCounters DB (NEVER invent fake CP numbers when unknown!)
   const countersData = findRaidCounters(primaryBossName);
-  const weaknessesList = (countersData?.weaknesses && countersData.weaknesses.length > 0) 
-    ? countersData.weaknesses 
+  const weaknessesList = (countersData?.weaknesses && countersData.weaknesses.length > 0)
+    ? countersData.weaknesses
     : getWeaknessesForPokemon(primaryBossName);
-  const minCp = countersData?.minCp || 1669;
-  const maxCp = countersData?.maxCp || 1747;
-  const minBoostedCp = countersData?.minBoostedCp || 2087;
-  const maxBoostedCp = countersData?.maxBoostedCp || 2184;
-  const weatherBoostsList = countersData?.weatherBoosts || ['Windy'];
+  const hasKnownCp = Boolean(countersData?.minCp && countersData?.maxCp);
+  const minCp = countersData?.minCp ?? 0;
+  const maxCp = countersData?.maxCp ?? 0;
+  const hasKnownBoostedCp = Boolean(countersData?.minBoostedCp && countersData?.maxBoostedCp);
+  const minBoostedCp = countersData?.minBoostedCp ?? 0;
+  const maxBoostedCp = countersData?.maxBoostedCp ?? 0;
+  const weatherBoostsList = countersData?.weatherBoosts || [];
 
-  const bossTier = (activeBoss as any)?.tier || (event.eventType?.includes('mega') ? 'mega' : event.eventType?.includes('shadow') ? 'shadow-5' : '5');
+  const lowerBoss = primaryBossName.toLowerCase();
+  const lowerType = (event.eventType || '').toLowerCase();
+  const bossTier =
+    (activeBoss as any)?.tier ||
+    (lowerType.includes('mega') || lowerBoss.startsWith('mega ')
+      ? 'mega'
+      : lowerType.includes('shadow') || lowerBoss.startsWith('shadow ')
+        ? 'shadow-5'
+        : '5');
+
+  const formIconUrl = lowerBoss.startsWith('primal ')
+    ? PRIMAL_ICON_URL
+    : bossTier === 'mega' || lowerBoss.startsWith('mega ')
+      ? MEGA_ICON_URL
+      : bossTier === 'shadow-5' || lowerBoss.startsWith('shadow ')
+        ? SHADOW_ICON_URL
+        : null;
+
+  const shinyRateText = (() => {
+    if (activeBoss.canBeShiny === false) return copy.shinyUnavailable;
+    if (lowerType === 'raid-day' || event.name.toLowerCase().includes('raid day')) return copy.shinyRate1in10;
+    if (bossTier === 'mega') return copy.shinyRate1in64;
+    return copy.shinyRate1in20;
+  })();
 
   const diffInfo = getBossDifficultyInfo(
     primaryBossName,
@@ -175,22 +377,31 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
   // Assemble Top 7 Counters directly from pokemonRankings as Single Source of Truth
   const topCountersList = getAccurateRaidCounters(primaryBossName, 7);
 
-  // Format dates for Slide 1 (Raid Rotation)
-  const { dateStr, timeStr } = formatEventDateRange(event.start, event.end, lang);
+  // Format dates for Slide 1 (Raid Rotation) with valid-date guard
+  const hasValidDates =
+    Boolean(event.start) &&
+    Boolean(event.end) &&
+    !Number.isNaN(Date.parse(event.start)) &&
+    !Number.isNaN(Date.parse(event.end));
+  const { dateStr, timeStr } = hasValidDates
+    ? formatEventDateRange(event.start, event.end, lang)
+    : { dateStr: '', timeStr: '' };
 
   // Exact Raid Hour Date Calculation for Slide 2 (Raid Hour)
   const getRaidHourInfo = () => {
-    if ((event.extraData as any)?.raidHourDate) {
-      const { dateStr: rhDate, timeStr: rhTime } = formatEventDateRange(
-        (event.extraData as any).raidHourDate,
-        (event.extraData as any).raidHourEnd || (event.extraData as any).raidHourDate,
-        lang
-      );
-      return { dateStr: rhDate, timeStr: rhTime || '18:00 – 19:00' };
+    const rhStartRaw = (event.extraData as any)?.raidHourDate;
+    if (rhStartRaw && !Number.isNaN(Date.parse(rhStartRaw))) {
+      const rhEndRaw = (event.extraData as any).raidHourEnd || rhStartRaw;
+      const { dateStr: rhDate, timeStr: rhTime } = formatEventDateRange(rhStartRaw, rhEndRaw, lang);
+      return { dateStr: rhDate, timeStr: rhTime || (lang === 'en' ? '6:00 PM – 7:00 PM' : '18:00 – 19:00') };
     }
 
     if (event.eventType === 'raid-hour') {
-      return { dateStr, timeStr: timeStr || '18:00 – 19:00' };
+      return { dateStr, timeStr: timeStr || (lang === 'en' ? '6:00 PM – 7:00 PM' : '18:00 – 19:00') };
+    }
+
+    if (!hasValidDates) {
+      return { dateStr: '', timeStr: lang === 'en' ? '6:00 PM – 7:00 PM' : '18:00 – 19:00' };
     }
 
     // For multi-day raid rotation, calculate Wednesday 18:00 - 19:00
@@ -222,8 +433,11 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
   // Download Current Slide
   const handleDownloadCurrent = async () => {
     editor.setIsExporting(true);
-    await exportAsPng(`pogo_raid_${bossFileSlug}_slide${activeSlide}_4x5`, { lang });
-    editor.setIsExporting(false);
+    try {
+      await exportAsPng(`pogo_raid_${bossFileSlug}_slide${activeSlide}_4x5`, { lang });
+    } finally {
+      editor.setIsExporting(false);
+    }
   };
 
   // Bulk Download All 3 Slides Sequentially
@@ -258,15 +472,15 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
         <div className="raid-carousel-toolbar">
           {!isCombined && bossesList.length > 1 && (
             <div className="boss-switcher-tabs flex-row">
-              <span className="boss-switcher-label">Select Pokémon:</span>
+              <span className="boss-switcher-label">{copy.selectPokemon}</span>
               {bossesList.map((b, idx) => (
                 <button
-                  key={idx}
+                  key={`${b.name}-${idx}`}
                   type="button"
-                  className={`boss-tab-btn ${selectedBossIndex === idx ? 'active' : ''}`}
+                  className={`boss-tab-btn ${safeBossIndex === idx ? 'active' : ''}`}
                   onClick={() => setSelectedBossIndex(idx)}
                 >
-                  {getPokemonName(b.name, 'en')}
+                  {getPokemonName(b.name, lang)}
                 </button>
               ))}
             </div>
@@ -279,21 +493,21 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
                 className={`slide-tab-btn ${activeSlide === 1 ? 'active' : ''}`}
                 onClick={() => setActiveSlide(1)}
               >
-                {lang === 'cs' ? '1. Raidová rotace' : '1. Raid Rotation'}
+                {copy.tab1}
               </button>
               <button
                 type="button"
                 className={`slide-tab-btn ${activeSlide === 2 ? 'active' : ''}`}
                 onClick={() => setActiveSlide(2)}
               >
-                {lang === 'cs' ? '2. Raid Hour' : '2. Raid Hour'}
+                {copy.tab2}
               </button>
               <button
                 type="button"
                 className={`slide-tab-btn ${activeSlide === 3 ? 'active' : ''}`}
                 onClick={() => setActiveSlide(3)}
               >
-                {lang === 'cs' ? '3. Nejlepší countery' : '3. Top Counters'}
+                {copy.tab3}
               </button>
             </div>
           )}
@@ -347,14 +561,18 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
         <div className="raid-poster-header">
           <div className="raid-header-top-row">
             <div className="raid-poster-badge">
-              <Swords size={14} className="raid-swords-icon" />
+              {formIconUrl ? (
+                <img src={formIconUrl} alt="" aria-hidden="true" className="raid-form-badge-svg" />
+              ) : (
+                <Swords size={14} className="raid-swords-icon" />
+              )}
               <span>
                 <EditableText 
                   value={editor.getTextOverride(`slide${activeSlide}_badge`, activeSlide === 1 
-                    ? (lang === 'cs' ? 'RAIDOVÁ ROTACE' : 'RAID ROTATION') 
+                    ? copy.badge1 
                     : activeSlide === 2 
-                    ? 'RAID HOUR' 
-                    : (lang === 'cs' ? 'NEJLEPŠÍ COUNTERY' : 'TOP COUNTERS'))} 
+                    ? copy.badge2 
+                    : copy.badge3)} 
                   onChange={(v) => editor.setTextOverride(`slide${activeSlide}_badge`, v)} 
                   isEditing={isEditing} 
                 />
@@ -362,38 +580,38 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
             </div>
 
             {/* Date & Time Pill: Slide 1 = Rotation Date, Slide 2 = Raid Hour Date, Slide 3 = Removed */}
-            {activeSlide === 1 && (
+            {activeSlide === 1 && (dateStr || timeStr) && (
               <div className="raid-poster-time-pill">
-                <div className="raid-time-item">
-                  <Calendar size={13} />
-                  <span><EditableText value={editor.getTextOverride('slide1_date', dateStr)} onChange={(v) => editor.setTextOverride('slide1_date', v)} isEditing={editor.isEditing} /></span>
-                </div>
+                {dateStr && (
+                  <div className="raid-time-item">
+                    <Calendar size={13} />
+                    <span><EditableText value={editor.getTextOverride('slide1_date', dateStr)} onChange={(v) => editor.setTextOverride('slide1_date', v)} isEditing={isEditing} /></span>
+                  </div>
+                )}
+                {dateStr && timeStr && <div className="raid-time-divider">•</div>}
                 {timeStr && (
-                  <>
-                    <div className="raid-time-divider">•</div>
-                    <div className="raid-time-item">
-                      <Clock size={13} />
-                      <span><EditableText value={editor.getTextOverride('slide1_time', timeStr)} onChange={(v) => editor.setTextOverride('slide1_time', v)} isEditing={editor.isEditing} /></span>
-                    </div>
-                  </>
+                  <div className="raid-time-item">
+                    <Clock size={13} />
+                    <span><EditableText value={editor.getTextOverride('slide1_time', timeStr)} onChange={(v) => editor.setTextOverride('slide1_time', v)} isEditing={isEditing} /></span>
+                  </div>
                 )}
               </div>
             )}
 
-            {activeSlide === 2 && (
+            {activeSlide === 2 && (raidHourInfo.dateStr || raidHourInfo.timeStr) && (
               <div className="raid-poster-time-pill">
-                <div className="raid-time-item">
-                  <Calendar size={13} />
-                  <span><EditableText value={editor.getTextOverride('slide2_date', raidHourInfo.dateStr)} onChange={(v) => editor.setTextOverride('slide2_date', v)} isEditing={editor.isEditing} /></span>
-                </div>
+                {raidHourInfo.dateStr && (
+                  <div className="raid-time-item">
+                    <Calendar size={13} />
+                    <span><EditableText value={editor.getTextOverride('slide2_date', raidHourInfo.dateStr)} onChange={(v) => editor.setTextOverride('slide2_date', v)} isEditing={isEditing} /></span>
+                  </div>
+                )}
+                {raidHourInfo.dateStr && raidHourInfo.timeStr && <div className="raid-time-divider">•</div>}
                 {raidHourInfo.timeStr && (
-                  <>
-                    <div className="raid-time-divider">•</div>
-                    <div className="raid-time-item">
-                      <Clock size={13} />
-                      <span><EditableText value={editor.getTextOverride('slide2_time', raidHourInfo.timeStr)} onChange={(v) => editor.setTextOverride('slide2_time', v)} isEditing={editor.isEditing} /></span>
-                    </div>
-                  </>
+                  <div className="raid-time-item">
+                    <Clock size={13} />
+                    <span><EditableText value={editor.getTextOverride('slide2_time', raidHourInfo.timeStr)} onChange={(v) => editor.setTextOverride('slide2_time', v)} isEditing={isEditing} /></span>
+                  </div>
                 )}
               </div>
             )}
@@ -410,8 +628,8 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
                 />
               )}
               <span className="boss-title-text">
-                <EditableText value={editor.getTextOverride(`slide${activeSlide}_title`, isCombined && bossesList.length > 1 
-                    ? bossesList.map(b => getPokemonName(b.name, lang)).join(' • ')
+                <EditableText value={editor.getTextOverride(`slide${activeSlide}_title`, isCombined && visibleBosses.length > 1 
+                    ? visibleBosses.map(b => getPokemonName(b.name, lang)).join(' • ')
                     : getPokemonName(primaryBossName, lang))} onChange={(v) => editor.setTextOverride(`slide${activeSlide}_title`, v)} isEditing={isEditing} />
               </span>
             </div>
@@ -434,9 +652,12 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
                     <TypeIconOnly typeStr={rankItem.typeName} />
                     <span>
                       <EditableText
-                        value={editor.getTextOverride(`slide1_rank_badge_${rIdx}`, lang === 'cs' ? rankItem.badgeLabelCs : rankItem.badgeLabelEn)}
+                        value={editor.getTextOverride(
+                          `slide1_rank_badge_${rIdx}`,
+                          copy.formatRankBadge(rankItem.typeRank, rankItem.typeName, rankItem.badgeLabelCs, rankItem.badgeLabelEn)
+                        )}
                         onChange={(v) => editor.setTextOverride(`slide1_rank_badge_${rIdx}`, v)}
-                        isEditing={editor.isEditing}
+                        isEditing={isEditing}
                       />
                     </span>
                   </div>
@@ -444,32 +665,32 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
               </div>
             )}
 
-            <div className={`slide1-bosses-expanded ${isCombined && bossesList.length === 3 ? 'multi-3-grid' : isCombined && bossesList.length === 2 ? 'multi-2-grid' : ''}`}>
-              {(isCombined ? bossesList : [activeBoss]).map((boss, idx) => {
-                const count = isCombined ? bossesList.length : 1;
+            <div className={`slide1-bosses-expanded ${visibleBosses.length === 4 ? 'multi-4-grid' : visibleBosses.length === 3 ? 'multi-3-grid' : visibleBosses.length === 2 ? 'multi-2-grid' : ''}`}>
+              {visibleBosses.map((boss, idx) => {
+                const count = visibleBosses.length;
                 const spriteClass = count >= 3 ? 'boss-sprite-grid-3' : count === 2 ? 'boss-sprite-combined-2' : 'boss-sprite-giant-max';
 
                 return (
-                  <div key={idx} className="slide1-expanded-card">
+                  <div key={`${boss.name}-${idx}`} className="slide1-expanded-card">
                     {/* Name ABOVE the sprite pair */}
                     {count > 1 && (
                       <span className="boss-individual-name">
-                        <EditableText value={editor.getTextOverride(`slide1_boss_name_${idx}`, getPokemonName(boss.name, lang))} onChange={(v) => editor.setTextOverride(`slide1_boss_name_${idx}`, v)} isEditing={editor.isEditing} />
+                        <EditableText value={editor.getTextOverride(`slide1_boss_name_${idx}`, getPokemonName(boss.name, lang))} onChange={(v) => editor.setTextOverride(`slide1_boss_name_${idx}`, v)} isEditing={isEditing} />
                       </span>
                     )}
 
                     <div className="sprites-large-pair">
                       <div className="sprite-large-box">
-                        <EditableImage src={editor.getImageOverride(`slide1_boss_img_normal_${idx}`, resolveImage(boss.image, event.eventType, boss.name, false))} alt={boss.name} onChange={(url) => editor.setImageOverride(`slide1_boss_img_normal_${idx}`, url)} isEditing={editor.isEditing} className={spriteClass} onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, boss.name, false)} />
+                        <EditableImage src={editor.getImageOverride(`slide1_boss_img_normal_${idx}`, resolveImage(boss.image, event.eventType, boss.name, false))} alt={boss.name} onChange={(url) => editor.setImageOverride(`slide1_boss_img_normal_${idx}`, url)} isEditing={isEditing} className={spriteClass} onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, boss.name, false)} />
                         <span className="sprite-label">
-                          <EditableText value={editor.getTextOverride('slide1_sprite_label_normal', "Normal")} onChange={(v) => editor.setTextOverride('slide1_sprite_label_normal', v)} isEditing={editor.isEditing} />
+                          <EditableText value={editor.getTextOverride('slide1_sprite_label_normal', copy.normalTag)} onChange={(v) => editor.setTextOverride('slide1_sprite_label_normal', v)} isEditing={isEditing} />
                         </span>
                       </div>
                       {boss.canBeShiny && (
                         <div className="sprite-large-box">
-                          <EditableImage src={editor.getImageOverride(`slide1_boss_img_shiny_${idx}`, resolveImage(boss.image, event.eventType, boss.name, true))} alt={`${boss.name} Shiny`} onChange={(url) => editor.setImageOverride(`slide1_boss_img_shiny_${idx}`, url)} isEditing={editor.isEditing} className={`${spriteClass} shiny-glow`} onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, boss.name, true)} />
+                          <EditableImage src={editor.getImageOverride(`slide1_boss_img_shiny_${idx}`, resolveImage(boss.image, event.eventType, boss.name, true))} alt={`${boss.name} Shiny`} onChange={(url) => editor.setImageOverride(`slide1_boss_img_shiny_${idx}`, url)} isEditing={isEditing} className={`${spriteClass} shiny-glow`} onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, boss.name, true)} />
                           <span className="sprite-label shiny">
-                            <EditableText value={editor.getTextOverride('slide1_sprite_label_shiny', "✨ Shiny")} onChange={(v) => editor.setTextOverride('slide1_sprite_label_shiny', v)} isEditing={editor.isEditing} />
+                            <EditableText value={editor.getTextOverride('slide1_sprite_label_shiny', copy.shinyTag)} onChange={(v) => editor.setTextOverride('slide1_sprite_label_shiny', v)} isEditing={isEditing} />
                           </span>
                         </div>
                       )}
@@ -481,7 +702,7 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
                       return (
                         <div className="boss-meta-row">
                           <span className="regional-tag">
-                            {regInfo.shortLabel.en || regInfo.shortLabel.cs}
+                            {regInfo.shortLabel[lang] || regInfo.shortLabel.en || regInfo.shortLabel.cs}
                           </span>
                         </div>
                       );
@@ -502,7 +723,7 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
                   ) : (
                     <Users size={14} style={{ color: '#38bdf8' }} />
                   )}
-                  <span><EditableText value={editor.getTextOverride('slide1_rec_party_header', lang === 'cs' ? 'DOPORUČENÁ SKUPINA' : 'RECOMMENDED PARTY')} onChange={(v) => editor.setTextOverride('slide1_rec_party_header', v)} isEditing={editor.isEditing} /></span>
+                  <span><EditableText value={editor.getTextOverride('slide1_rec_party_header', copy.recParty)} onChange={(v) => editor.setTextOverride('slide1_rec_party_header', v)} isEditing={isEditing} /></span>
                 </div>
                 <div className="type-badges-row centered">
                   <span className={`diff-infographic-pill tier-${diffInfo.difficultyTier}`}>
@@ -513,7 +734,7 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
                     ) : (
                       <Users size={12} />
                     )}
-                    <EditableText value={editor.getTextOverride('slide1_diff_label', diffInfo.recLabel)} onChange={(v) => editor.setTextOverride('slide1_diff_label', v)} isEditing={editor.isEditing} />
+                    <EditableText value={editor.getTextOverride('slide1_diff_label', diffInfo.recLabel)} onChange={(v) => editor.setTextOverride('slide1_diff_label', v)} isEditing={isEditing} />
                   </span>
                 </div>
               </div>
@@ -521,7 +742,7 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
               <div className="slide1-weakness-card centered">
                 <div className="weakness-header centered">
                   <Zap size={14} style={{ color: '#f87171' }} />
-                  <span><EditableText value={editor.getTextOverride('slide1_type_weak_header', lang === 'cs' ? 'TYPOVÉ SLABOSTI' : 'TYPE WEAKNESSES')} onChange={(v) => editor.setTextOverride('slide1_type_weak_header', v)} isEditing={editor.isEditing} /></span>
+                  <span><EditableText value={editor.getTextOverride('slide1_type_weak_header', copy.typeWeaknesses)} onChange={(v) => editor.setTextOverride('slide1_type_weak_header', v)} isEditing={isEditing} /></span>
                 </div>
                 <div className="type-badges-row centered">
                   {weaknessesList.map((w) => (
@@ -537,22 +758,22 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
         {activeSlide === 2 && (
           <div className="slide-content-block slide2">
             <div className="slide2-boss-maximized">
-              <div className={`max-sprites-grid ${isCombined && bossesList.length === 3 ? 'multi-3-grid' : isCombined && bossesList.length === 2 ? 'multi-2-grid' : ''}`}>
-                {(isCombined ? bossesList : [activeBoss]).map((boss, idx) => {
-                  const count = isCombined ? bossesList.length : 1;
+              <div className={`max-sprites-grid ${visibleBosses.length === 4 ? 'multi-4-grid' : visibleBosses.length === 3 ? 'multi-3-grid' : visibleBosses.length === 2 ? 'multi-2-grid' : ''}`}>
+                {visibleBosses.map((boss, idx) => {
+                  const count = visibleBosses.length;
                   const spriteClass = count >= 3 ? 'boss-sprite-grid-3' : count === 2 ? 'boss-sprite-combined-2' : 'boss-max-sprite-giant';
 
                   return (
-                    <div key={idx} className="max-sprite-card-item">
+                    <div key={`${boss.name}-${idx}`} className="max-sprite-card-item">
                       {count > 1 && (
                         <span className="boss-individual-name">
-                          <EditableText value={editor.getTextOverride(`slide2_boss_name_${idx}`, getPokemonName(boss.name, lang))} onChange={(v) => editor.setTextOverride(`slide2_boss_name_${idx}`, v)} isEditing={editor.isEditing} />
+                          <EditableText value={editor.getTextOverride(`slide2_boss_name_${idx}`, getPokemonName(boss.name, lang))} onChange={(v) => editor.setTextOverride(`slide2_boss_name_${idx}`, v)} isEditing={isEditing} />
                         </span>
                       )}
                       <div className="max-sprite-pair-flex">
-                        <EditableImage src={editor.getImageOverride(`slide2_boss_img_normal_${idx}`, resolveImage(boss.image, event.eventType, boss.name, false))} alt={boss.name} onChange={(url) => editor.setImageOverride(`slide2_boss_img_normal_${idx}`, url)} isEditing={editor.isEditing} className={spriteClass} onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, boss.name, false)} />
+                        <EditableImage src={editor.getImageOverride(`slide2_boss_img_normal_${idx}`, resolveImage(boss.image, event.eventType, boss.name, false))} alt={boss.name} onChange={(url) => editor.setImageOverride(`slide2_boss_img_normal_${idx}`, url)} isEditing={isEditing} className={spriteClass} onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, boss.name, false)} />
                         {boss.canBeShiny && (
-                          <EditableImage src={editor.getImageOverride(`slide2_boss_img_shiny_${idx}`, resolveImage(boss.image, event.eventType, boss.name, true))} alt={`${boss.name} Shiny`} onChange={(url) => editor.setImageOverride(`slide2_boss_img_shiny_${idx}`, url)} isEditing={editor.isEditing} className={`${spriteClass} shiny-glow`} onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, boss.name, true)} />
+                          <EditableImage src={editor.getImageOverride(`slide2_boss_img_shiny_${idx}`, resolveImage(boss.image, event.eventType, boss.name, true))} alt={`${boss.name} Shiny`} onChange={(url) => editor.setImageOverride(`slide2_boss_img_shiny_${idx}`, url)} isEditing={isEditing} className={`${spriteClass} shiny-glow`} onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, boss.name, true)} />
                         )}
                       </div>
                     </div>
@@ -565,53 +786,65 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
             <div className="unified-cp-box">
               <div className="cp-box-title">
                 <Shield size={13} />
-                <span><EditableText value={editor.getTextOverride('slide2_cp_title', lang === 'cs' ? 'ROZSAH CP PŘI CHYCENÍ' : 'ENCOUNTER CP RANGES')} onChange={(v) => editor.setTextOverride('slide2_cp_title', v)} isEditing={editor.isEditing} /></span>
+                <span><EditableText value={editor.getTextOverride('slide2_cp_title', copy.cpTitle)} onChange={(v) => editor.setTextOverride('slide2_cp_title', v)} isEditing={isEditing} /></span>
               </div>
 
               <div className="cp-unified-rows">
-                <div className="cp-line-item">
-                  <span className="cp-line-label">
-                    <EditableText value={editor.getTextOverride('slide2_cp_normal_label', lang === 'cs' ? 'Běžné (Lvl 20):' : 'Normal (Lvl 20):')} onChange={(v) => editor.setTextOverride('slide2_cp_normal_label', v)} isEditing={editor.isEditing} />
-                  </span>
-                  <div className="cp-line-val">
-                    <EditableText value={editor.getTextOverride('slide2_cp_normal_val', `CP ${minCp.toLocaleString()} – `)} onChange={(v) => editor.setTextOverride('slide2_cp_normal_val', v)} isEditing={editor.isEditing} />
-                    <strong className="gold-hundo-glow">
-                      <EditableText value={editor.getTextOverride('slide2_cp_normal_max', `${maxCp.toLocaleString()} CP 👑`)} onChange={(v) => editor.setTextOverride('slide2_cp_normal_max', v)} isEditing={editor.isEditing} />
-                    </strong>
-                  </div>
-                </div>
+                {hasKnownCp ? (
+                  <>
+                    <div className="cp-line-item">
+                      <span className="cp-line-label">
+                        <EditableText value={editor.getTextOverride('slide2_cp_normal_label', copy.cpNormal)} onChange={(v) => editor.setTextOverride('slide2_cp_normal_label', v)} isEditing={isEditing} />
+                      </span>
+                      <div className="cp-line-val">
+                        <EditableText value={editor.getTextOverride('slide2_cp_normal_val', `CP ${minCp.toLocaleString()} – `)} onChange={(v) => editor.setTextOverride('slide2_cp_normal_val', v)} isEditing={isEditing} />
+                        <strong className="gold-hundo-glow">
+                          <EditableText value={editor.getTextOverride('slide2_cp_normal_max', `${maxCp.toLocaleString()} CP 👑`)} onChange={(v) => editor.setTextOverride('slide2_cp_normal_max', v)} isEditing={isEditing} />
+                        </strong>
+                      </div>
+                    </div>
 
-                <div className="cp-line-item boost">
-                  <span className="cp-line-label boost">
-                    <EditableText value={editor.getTextOverride('slide2_cp_boost_label', lang === 'cs' ? 'Počasí (Lvl 25):' : 'Boosted (Lvl 25):')} onChange={(v) => editor.setTextOverride('slide2_cp_boost_label', v)} isEditing={editor.isEditing} />
-                  </span>
-                  <div className="cp-line-val">
-                    <EditableText value={editor.getTextOverride('slide2_cp_boost_val', `CP ${minBoostedCp.toLocaleString()} – `)} onChange={(v) => editor.setTextOverride('slide2_cp_boost_val', v)} isEditing={editor.isEditing} />
-                    <strong className="gold-hundo-glow">
-                      <EditableText value={editor.getTextOverride('slide2_cp_boost_max', `${maxBoostedCp.toLocaleString()} CP 👑`)} onChange={(v) => editor.setTextOverride('slide2_cp_boost_max', v)} isEditing={editor.isEditing} />
-                    </strong>
+                    {hasKnownBoostedCp && (
+                      <div className="cp-line-item boost">
+                        <span className="cp-line-label boost">
+                          <EditableText value={editor.getTextOverride('slide2_cp_boost_label', copy.cpBoosted)} onChange={(v) => editor.setTextOverride('slide2_cp_boost_label', v)} isEditing={isEditing} />
+                        </span>
+                        <div className="cp-line-val">
+                          <EditableText value={editor.getTextOverride('slide2_cp_boost_val', `CP ${minBoostedCp.toLocaleString()} – `)} onChange={(v) => editor.setTextOverride('slide2_cp_boost_val', v)} isEditing={isEditing} />
+                          <strong className="gold-hundo-glow">
+                            <EditableText value={editor.getTextOverride('slide2_cp_boost_max', `${maxBoostedCp.toLocaleString()} CP 👑`)} onChange={(v) => editor.setTextOverride('slide2_cp_boost_max', v)} isEditing={isEditing} />
+                          </strong>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="cp-line-item cp-tba-note">
+                    <EditableText value={editor.getTextOverride('slide2_cp_tba', copy.cpTba)} onChange={(v) => editor.setTextOverride('slide2_cp_tba', v)} isEditing={isEditing} />
                   </div>
-                </div>
+                )}
 
-                <div className="cp-line-item weather-row">
-                  <span className="cp-line-label">
-                    <EditableText value={editor.getTextOverride('slide2_weather_label', lang === 'cs' ? 'Počasí:' : 'Boosted by:')} onChange={(v) => editor.setTextOverride('slide2_weather_label', v)} isEditing={editor.isEditing} />
-                  </span>
-                  <div className="weather-icons-flex">
-                    {weatherBoostsList.map((w, idx) => (
-                      <WeatherIcon key={idx} weatherStr={w} />
-                    ))}
+                {weatherBoostsList.length > 0 && (
+                  <div className="cp-line-item weather-row">
+                    <span className="cp-line-label">
+                      <EditableText value={editor.getTextOverride('slide2_weather_label', copy.boostedBy)} onChange={(v) => editor.setTextOverride('slide2_weather_label', v)} isEditing={isEditing} />
+                    </span>
+                    <div className="weather-icons-flex">
+                      {weatherBoostsList.map((w, idx) => (
+                        <WeatherIcon key={idx} weatherStr={w} />
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
 
             <div className="slide2-shiny-rate-card">
               <Sparkles size={14} style={{ color: '#fbbf24' }} />
               <span className="shiny-card-single-text">
-                <EditableText value={editor.getTextOverride('slide2_shiny_rate_text', lang === 'cs' ? 'ŠANCE NA SHINY: ' : 'SHINY RATE: ')} onChange={(v) => editor.setTextOverride('slide2_shiny_rate_text', v)} isEditing={editor.isEditing} />
+                <EditableText value={editor.getTextOverride('slide2_shiny_rate_text', copy.shinyRatePrefix)} onChange={(v) => editor.setTextOverride('slide2_shiny_rate_text', v)} isEditing={isEditing} />
                 <strong>
-                  <EditableText value={editor.getTextOverride('slide2_shiny_rate_val', lang === 'cs' ? '~1 z 20 (5% šance) ✨' : '~1 in 20 (5% Chance) ✨')} onChange={(v) => editor.setTextOverride('slide2_shiny_rate_val', v)} isEditing={editor.isEditing} />
+                  <EditableText value={editor.getTextOverride('slide2_shiny_rate_val', shinyRateText)} onChange={(v) => editor.setTextOverride('slide2_shiny_rate_val', v)} isEditing={isEditing} />
                 </strong>
               </span>
             </div>
@@ -621,38 +854,76 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
         {/* SLIDE 3: TOP COUNTERS (Top 7 Counters Centered, Equal Height, Single Source of Truth) */}
         {activeSlide === 3 && (
           <div className="slide-content-block slide3">
-            <div className="slide3-counters-grid-7">
-              {topCountersList.slice(0, 7).map((counter, idx) => (
-                <div key={idx} className={`slide3-counter-card-7 ${idx === 0 ? 'top-1-winner' : ''}`}>
-                  {idx === 0 ? (
-                    <>
-                      <div className="top-1-ribbon">
-                        <Crown size={11} className="ribbon-crown-icon" />
-                        <span>
-                          <EditableText
-                            value={editor.getTextOverride('slide3_top1_ribbon_text', 'TOP 1 COUNTER')}
-                            onChange={(v) => editor.setTextOverride('slide3_top1_ribbon_text', v)}
-                            isEditing={editor.isEditing}
-                          />
-                        </span>
-                      </div>
-                      <div className="top-1-inner-flex">
-                        <div className="counter-img-wrapper-7 top1-img-wrapper">
+            {topCountersList.length > 0 ? (
+              <div className="slide3-counters-grid-7">
+                {topCountersList.slice(0, 7).map((counter, idx) => (
+                  <div key={`${counter.name}-${idx}`} className={`slide3-counter-card-7 ${idx === 0 ? 'top-1-winner' : ''}`}>
+                    {idx === 0 ? (
+                      <>
+                        <div className="top-1-ribbon">
+                          <Crown size={11} className="ribbon-crown-icon" />
+                          <span>
+                            <EditableText
+                              value={editor.getTextOverride('slide3_top1_ribbon_text', copy.top1Counter)}
+                              onChange={(v) => editor.setTextOverride('slide3_top1_ribbon_text', v)}
+                              isEditing={isEditing}
+                            />
+                          </span>
+                        </div>
+                        <div className="top-1-inner-flex">
+                          <div className="counter-img-wrapper-7 top1-img-wrapper">
+                            <EditableImage
+                              src={editor.getImageOverride(`slide3_counter_img_${idx}`, counter.image)}
+                              alt={counter.name}
+                              onChange={(url) => editor.setImageOverride(`slide3_counter_img_${idx}`, url)}
+                              isEditing={isEditing}
+                              className="counter-img-top1"
+                              onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, counter.name)}
+                            />
+                          </div>
+                          <div className="counter-body-centered top1-body">
+                            <span className="counter-title-7">
+                              <EditableText
+                                value={editor.getTextOverride(`slide3_counter_name_${idx}`, getPokemonName(counter.name, lang))}
+                                onChange={(v) => editor.setTextOverride(`slide3_counter_name_${idx}`, v)}
+                                isEditing={isEditing}
+                              />
+                            </span>
+                            {counter.move && (
+                              <span className="counter-attack-7">
+                                <EditableText
+                                  value={editor.getTextOverride(`slide3_counter_move_${idx}`, counter.move)}
+                                  onChange={(v) => editor.setTextOverride(`slide3_counter_move_${idx}`, v)}
+                                  isEditing={isEditing}
+                                />
+                              </span>
+                            )}
+                            <div className="counter-element-badges-centered">
+                              {counter.types.map((t) => (
+                                <TypeBadge key={t} typeStr={t} lang={lang} />
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="counter-img-wrapper-7">
                           <EditableImage
                             src={editor.getImageOverride(`slide3_counter_img_${idx}`, counter.image)}
                             alt={counter.name}
                             onChange={(url) => editor.setImageOverride(`slide3_counter_img_${idx}`, url)}
-                            isEditing={editor.isEditing}
-                            className="counter-img-top1"
+                            isEditing={isEditing}
+                            className="counter-img-normal"
                             onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, counter.name)}
                           />
                         </div>
-                        <div className="counter-body-centered top1-body">
+                        <div className="counter-body-centered">
                           <span className="counter-title-7">
                             <EditableText
                               value={editor.getTextOverride(`slide3_counter_name_${idx}`, getPokemonName(counter.name, lang))}
                               onChange={(v) => editor.setTextOverride(`slide3_counter_name_${idx}`, v)}
-                              isEditing={editor.isEditing}
+                              isEditing={isEditing}
                             />
                           </span>
                           {counter.move && (
@@ -660,7 +931,7 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
                               <EditableText
                                 value={editor.getTextOverride(`slide3_counter_move_${idx}`, counter.move)}
                                 onChange={(v) => editor.setTextOverride(`slide3_counter_move_${idx}`, v)}
-                                isEditing={editor.isEditing}
+                                isEditing={isEditing}
                               />
                             </span>
                           )}
@@ -670,48 +941,14 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
                             ))}
                           </div>
                         </div>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="counter-img-wrapper-7">
-                        <EditableImage
-                          src={editor.getImageOverride(`slide3_counter_img_${idx}`, counter.image)}
-                          alt={counter.name}
-                          onChange={(url) => editor.setImageOverride(`slide3_counter_img_${idx}`, url)}
-                          isEditing={editor.isEditing}
-                          className="counter-img-normal"
-                          onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, counter.name)}
-                        />
-                      </div>
-                      <div className="counter-body-centered">
-                        <span className="counter-title-7">
-                          <EditableText
-                            value={editor.getTextOverride(`slide3_counter_name_${idx}`, getPokemonName(counter.name, lang))}
-                            onChange={(v) => editor.setTextOverride(`slide3_counter_name_${idx}`, v)}
-                            isEditing={editor.isEditing}
-                          />
-                        </span>
-                        {counter.move && (
-                          <span className="counter-attack-7">
-                            <EditableText
-                              value={editor.getTextOverride(`slide3_counter_move_${idx}`, counter.move)}
-                              onChange={(v) => editor.setTextOverride(`slide3_counter_move_${idx}`, v)}
-                              isEditing={editor.isEditing}
-                            />
-                          </span>
-                        )}
-                        <div className="counter-element-badges-centered">
-                          {counter.types.map((t) => (
-                            <TypeBadge key={t} typeStr={t} lang={lang} />
-                          ))}
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              ))}
-            </div>
+                      </>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="slide3-empty-counters">{copy.noCounters}</div>
+            )}
           </div>
         )}
 
@@ -719,9 +956,9 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
         <div className="raid-poster-footer">
           <div className="raid-footer-left">
             <ShieldCheck size={14} className="raid-shield-icon" />
-            <span><EditableText value={editor.getTextOverride('footer_left', "pogoevents.app")} onChange={(v) => editor.setTextOverride('footer_left', v)} isEditing={editor.isEditing} /></span>
+            <span><EditableText value={editor.getTextOverride('footer_left', 'pogoevents.app')} onChange={(v) => editor.setTextOverride('footer_left', v)} isEditing={isEditing} /></span>
           </div>
-          <span><EditableText value={editor.getTextOverride('footer_right', "Pokémon GO Event Tracker")} onChange={(v) => editor.setTextOverride('footer_right', v)} isEditing={editor.isEditing} /></span>
+          <span><EditableText value={editor.getTextOverride('footer_right', 'Pokémon GO Event Tracker')} onChange={(v) => editor.setTextOverride('footer_right', v)} isEditing={isEditing} /></span>
         </div>
       </div>
 
@@ -731,10 +968,8 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
           onClick={handleDownloadCurrent}
           disabled={isExporting || isBulkExporting}
         >
-          <Download size={15} />
-          {exportSuccess
-            ? (lang === 'cs' ? 'Uloženo!' : lang === 'ja' ? '保存しました！' : lang === 'ru' ? 'Сохранено!' : 'Saved PNG!')
-            : (lang === 'cs' ? 'Stáhnout Infografiku' : lang === 'ja' ? 'インフォグラフィック保存' : lang === 'ru' ? 'Скачать инфографику' : 'Download Infographic')}
+          {exportSuccess ? <Check size={15} /> : <Download size={15} />}
+          {exportSuccess ? copy.saved : copy.download}
         </button>
 
         {showTabs && (
@@ -744,13 +979,7 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({ event, lang, s
             disabled={isExporting || isBulkExporting}
           >
             <Layers size={15} />
-            {lang === 'cs'
-              ? 'Stáhnout všechny 3 infografiky (PNG)'
-              : lang === 'ja'
-                ? '全3スライドを保存 (PNG)'
-                : lang === 'ru'
-                  ? 'Скачать все 3 инфографики (PNG)'
-                  : 'Download All 3 Infographics (PNG Package)'}
+            {copy.downloadAll}
           </button>
         )}
       </div>

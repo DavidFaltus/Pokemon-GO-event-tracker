@@ -44,6 +44,7 @@ const CandyXlInteractiveWidget = dynamic(() => import('./CandyXlInteractiveWidge
 const ZygardeRoutesInteractiveWidget = dynamic(() => import('./ZygardeRoutesInteractiveWidget').then(m => ({ default: m.ZygardeRoutesInteractiveWidget })));
 const ShowcaseXxlInteractiveWidget = dynamic(() => import('./ShowcaseXxlInteractiveWidget').then(m => ({ default: m.ShowcaseXxlInteractiveWidget })));
 const SpecialFormsCatalogInteractiveWidget = dynamic(() => import('./SpecialFormsCatalogInteractiveWidget').then(m => ({ default: m.SpecialFormsCatalogInteractiveWidget })));
+const AlolaTourInteractiveWidget = dynamic(() => import('./AlolaTourInteractiveWidget').then(m => ({ default: m.AlolaTourInteractiveWidget })));
 import { 
   BookOpen, 
   Search, 
@@ -798,6 +799,11 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
     // Complete Event Costumes & Special Forms Interactive Collector Catalog (360+ forms)
     if (slug === 'event-costume-pokemon-catalog') {
       return <SpecialFormsCatalogInteractiveWidget lang={lang} />;
+    }
+
+    // Pokémon GO Tour: Alola 2027 Interactive Companion (Sun vs Moon, 4 Islands, Planner)
+    if (slug === 'pokemon-go-tour-alola-2027-guide') {
+      return <AlolaTourInteractiveWidget lang={lang} />;
     }
 
     return null;

@@ -74,4 +74,30 @@ describe('GUIDES_DATA editorial quality & zero unauthorized hotlinking', () => {
       expect(guide!.title.ru.length).toBeLessThanOrEqual(65);
     }
   });
+
+  it('includes flagship Pokémon GO Tour: Alola 2027 guide with full 4-language 6-section coverage and compliant assets', () => {
+    const guide = GUIDES_DATA.find((g) => g.slug === 'pokemon-go-tour-alola-2027-guide');
+    expect(guide).toBeDefined();
+    expect(guide!.id).toBe('pokemon-go-tour-alola-2027-guide');
+    expect(guide!.featured).toBe(true);
+    expect(guide!.author).toBe('David Faltus');
+    expect(guide!.iconName).toBe('Globe');
+    expect(guide!.imageUrl).toMatch(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\//);
+    expect(guide!.sections).toHaveLength(6);
+
+    for (const lang of ['cs', 'en', 'ja', 'ru'] as const) {
+      expect(guide!.title[lang].length).toBeGreaterThan(20);
+      expect(guide!.subtitle[lang].length).toBeGreaterThan(40);
+      expect(guide!.category[lang].length).toBeGreaterThan(4);
+    }
+
+    for (const section of guide!.sections) {
+      expect(section.pokemon && section.pokemon.length).toBeGreaterThanOrEqual(4);
+      for (const lang of ['cs', 'en', 'ja', 'ru'] as const) {
+        expect(section.heading[lang].trim().length).toBeGreaterThan(8);
+        expect(section.content[lang].trim().length).toBeGreaterThan(100);
+        expect(section.tips?.[lang]?.length).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
 });

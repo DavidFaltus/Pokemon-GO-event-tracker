@@ -301,6 +301,19 @@
   font-size: 9.5px;
 }
 
+/* ── Poster-mode dark-card lock in Light Mode (prevents M2 Light var(--bg-card: #FFFFFF) leakage) ── */
+body.light-mode .pst-tile.pst-theme-poster,
+[data-theme='light'] .pst-tile.pst-theme-poster {
+  background: #18253D;
+  border-color: #2F456B;
+}
+
+body.light-mode .pst-tile.pst-theme-poster.is-debut,
+[data-theme='light'] .pst-tile.pst-theme-poster.is-debut {
+  background: linear-gradient(160deg, rgba(255, 203, 5, 0.14) 0%, #18253D 65%);
+  border-color: rgba(255, 203, 5, 0.5);
+}
+
 /* ── Light Mode Overrides (ONLY for theme="web"; poster tiles stay dark) ── */
 body.light-mode .pst-tile.pst-theme-web,
 [data-theme='light'] .pst-tile.pst-theme-web {

@@ -16,22 +16,22 @@ export function resolveFontScriptProfile(lang?: Language, textSample?: string): 
 
 export function getGoogleFontsUrlForProfile(profile: FontScriptProfile): string {
   if (profile === 'japanese') {
-    return 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@500;700;800;900&display=swap';
+    return 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&family=Outfit:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@500;700;800;900&display=swap';
   }
   if (profile === 'cyrillic') {
-    return 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800;900&family=Noto+Sans:wght@500;700;800;900&display=swap';
+    return 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&family=Outfit:wght@400;600;700;800;900&family=Noto+Sans:wght@500;700;800;900&display=swap';
   }
-  return 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap';
+  return 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap';
 }
 
 export function getExportFontFamilyStack(profile: FontScriptProfile): string {
   if (profile === 'japanese') {
-    return "'Outfit', 'Noto Sans JP', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    return "'Figtree', 'Noto Sans JP', 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
   }
   if (profile === 'cyrillic') {
-    return "'Outfit', 'Inter', 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    return "'Figtree', 'Noto Sans', 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
   }
-  return "'Outfit', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  return "'Figtree', 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
 }
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
@@ -98,20 +98,31 @@ export async function getFontEmbedCSS(options?: { lang?: Language; textSample?: 
 }
 
 /**
- * Disables overflow clipping and text-overflow ellipsis on all elements
- * inside a poster node before export. html-to-image clones the DOM and
- * reads getComputedStyle() which includes inline styles, so we must set
- * them directly on the elements rather than relying on CSS class changes.
+ * Relaxes tight `overflow: hidden` clipping on single-line text elements whose text
+ * ALREADY fits (to avoid 1-2px SVG foreignObject glyph-edge clipping in html-to-image),
+ * while preserving `-webkit-line-clamp` and genuine ellipsis truncation so long Pokémon
+ * or move names never bleed outside compact grid tiles.
  * Returns a restore function to undo the changes after export.
  */
 export function disableTextClipping(node: HTMLElement): () => void {
   const saved: { el: HTMLElement; overflow: string; textOverflow: string }[] = [];
-  const textElements = Array.from(node.querySelectorAll<HTMLElement>('span, p, h1, h2, h3, h4, h5, h6, strong, em, .editable-text-wrapper, .editable-text-content'));
+  const textElements = Array.from(
+    node.querySelectorAll<HTMLElement>(
+      'span, p, h1, h2, h3, h4, h5, h6, strong, em, .editable-text-wrapper, .editable-text-content'
+    )
+  );
   for (const el of textElements) {
     const cs = getComputedStyle(el);
+    // Preserve multi-line clamp rules so titles/taglines/tasks never spill into adjacent sections
+    const lineClamp = cs.getPropertyValue('-webkit-line-clamp') || cs.getPropertyValue('line-clamp');
+    if (lineClamp && lineClamp !== 'none' && lineClamp !== '0') {
+      continue;
+    }
     if (cs.textOverflow === 'ellipsis' || cs.overflow === 'hidden') {
-      // Only apply to elements without children or with only inline children
-      if (el.children.length <= 1) {
+      // Only relax when the text actually fits inside its box; if it genuinely overflows,
+      // keep truncation intact so it cannot overlap neighboring grid cards.
+      const actuallyOverflows = el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2;
+      if (el.children.length <= 1 && !actuallyOverflows) {
         saved.push({
           el,
           overflow: el.style.overflow,

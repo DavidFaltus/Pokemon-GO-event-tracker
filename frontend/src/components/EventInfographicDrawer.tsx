@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
   Check,
@@ -29,6 +29,8 @@ interface EventInfographicDrawerProps {
   lang: Language;
   specialDetails?: any;
   searchString?: string;
+  events?: EventData[];
+  initialDayIndex?: number | null;
 }
 
 const LABELS: Record<
@@ -44,6 +46,7 @@ const LABELS: Record<
     drawerTitle: string;
     close: string;
     errorMsg: string;
+    actionsAriaLabel: string;
   }
 > = {
   cs: {
@@ -57,6 +60,7 @@ const LABELS: Record<
     drawerTitle: 'Interaktivní infografika k exportu (PNG 4:5)',
     close: 'Zavřít',
     errorMsg: 'Nepodařilo se načíst infografiku události.',
+    actionsAriaLabel: 'Akce události',
   },
   en: {
     exportPng: 'Export Infographic PNG',
@@ -69,6 +73,7 @@ const LABELS: Record<
     drawerTitle: 'Interactive Event Infographic Export (PNG 4:5)',
     close: 'Close',
     errorMsg: 'Unable to render event infographic.',
+    actionsAriaLabel: 'Event Actions',
   },
   ja: {
     exportPng: 'インフォグラフィックPNG保存',
@@ -81,6 +86,7 @@ const LABELS: Record<
     drawerTitle: 'イベント画像エクスポート (PNG 4:5)',
     close: '閉じる',
     errorMsg: 'インフォグラフィックを読み込めませんでした。',
+    actionsAriaLabel: 'イベント操作',
   },
   ru: {
     exportPng: 'Скачать инфографику PNG',
@@ -93,6 +99,7 @@ const LABELS: Record<
     drawerTitle: 'Интерактивная инфографика события (PNG 4:5)',
     close: 'Закрыть',
     errorMsg: 'Не удалось загрузить инфографику события.',
+    actionsAriaLabel: 'Действия события',
   },
 };
 
@@ -106,10 +113,11 @@ function formatUtcForGoogleCalendar(dateStr?: string): string {
   )}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
 }
 
-function buildGoogleCalendarUrl(event: EventData, lang: Language): string {
-  const title = event.localizedName?.[lang]?.trim() || event.name;
+function buildGoogleCalendarUrl(event: EventData, lang: Language): string | null {
   const utcStart = formatUtcForGoogleCalendar(event.start);
-  const utcEnd = formatUtcForGoogleCalendar(event.end || event.start);
+  if (!utcStart) return null;
+  const title = event.localizedName?.[lang]?.trim() || event.name;
+  const utcEnd = formatUtcForGoogleCalendar(event.end || event.start) || utcStart;
   const eventUrl = `https://pogoevents.app/${lang}/events/${event.eventID}`;
   const details = `${title}\n${eventUrl}`;
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
@@ -122,28 +130,42 @@ export const EventInfographicDrawer: React.FC<EventInfographicDrawerProps> = ({
   lang,
   specialDetails,
   searchString,
+  events,
+  initialDayIndex = null,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [copiedKind, setCopiedKind] = useState<'filter' | 'link' | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = LABELS[lang] || LABELS.en;
 
-  const copyToClipboard = async (value: string, kind: 'filter' | 'link') => {
-    try {
-      await copyTextToClipboard(value);
-      if (kind === 'filter') {
-        trackCopyFilterString({
-          source: 'event_drawer',
-          filterType: 'event_spawns',
-          target: event.eventType,
-          filterLength: value.length,
-        });
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
       }
-      setCopiedKind(kind);
-      setTimeout(() => setCopiedKind(null), 2000);
-    } catch {
-      setCopiedKind(kind);
-      setTimeout(() => setCopiedKind(null), 2000);
+    };
+  }, []);
+
+  const copyToClipboard = async (value: string, kind: 'filter' | 'link') => {
+    const ok = await copyTextToClipboard(value);
+    if (!ok) return;
+    if (kind === 'filter') {
+      trackCopyFilterString({
+        source: 'event_drawer',
+        filterType: 'event_spawns',
+        target: event.eventType,
+        filterLength: value.length,
+      });
     }
+    setCopiedKind(kind);
+    if (copyTimerRef.current !== null) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedKind(null);
+    }, 2000);
   };
 
   const handleCopyLink = () => {
@@ -151,7 +173,7 @@ export const EventInfographicDrawer: React.FC<EventInfographicDrawerProps> = ({
       typeof window !== 'undefined'
         ? `${window.location.origin}/${lang}/events/${event.eventID}`
         : `https://pogoevents.app/${lang}/events/${event.eventID}`;
-    copyToClipboard(url, 'link');
+    void copyToClipboard(url, 'link');
   };
 
   const isLinkDisabled = shouldDisableExternalLinks(event);
@@ -162,18 +184,22 @@ export const EventInfographicDrawer: React.FC<EventInfographicDrawerProps> = ({
         ? event.link
         : ''
     : '';
+  const calendarUrl = buildGoogleCalendarUrl(event, lang);
 
   const renderLazyInfographic = () => (
     <EventInfographicRouter
       event={event}
       lang={lang}
       specialDetails={specialDetails}
+      events={events}
+      showRaidTabs={true}
+      initialDayIndex={initialDayIndex}
     />
   );
 
   return (
     <div className="event-infographic-drawer">
-      <div className="event-action-bar" role="toolbar" aria-label="Event Actions">
+      <div className="event-action-bar" role="toolbar" aria-label={t.actionsAriaLabel}>
         <button
           type="button"
           className={`event-action-btn primary ${isOpen ? 'active' : ''}`}
@@ -185,16 +211,18 @@ export const EventInfographicDrawer: React.FC<EventInfographicDrawerProps> = ({
           {isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </button>
 
-        <a
-          href={buildGoogleCalendarUrl(event, lang)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="event-action-btn"
-          onClick={() => trackAddToCalendar({ eventId: event.eventID, eventType: event.eventType })}
-        >
-          <Calendar size={15} />
-          <span>{t.addCalendar}</span>
-        </a>
+        {calendarUrl && (
+          <a
+            href={calendarUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="event-action-btn"
+            onClick={() => trackAddToCalendar({ eventId: event.eventID, eventType: event.eventType })}
+          >
+            <Calendar size={15} />
+            <span>{t.addCalendar}</span>
+          </a>
+        )}
 
         {searchString && (
           <button

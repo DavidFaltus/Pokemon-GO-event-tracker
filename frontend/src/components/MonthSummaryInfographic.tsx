@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useInfographicExport } from '../hooks/useInfographicExport';
 import { Download, Calendar, ArrowLeft, ArrowRight, Check, Copy, RefreshCw, FileText } from 'lucide-react';
 import type { EventData } from './EventCard';
@@ -11,7 +11,6 @@ import {
   handlePokemonImageError,
   getPokemonIconUrl
 } from '../utils/imageResolver';
-import { API_BASE_URL } from '../config';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { EditableText, EditableImage, EditToolbar } from './InfographicEditable';
 import {
@@ -37,6 +36,212 @@ interface MonthSummaryInfographicProps {
 }
 
 const MONTH_NAMES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const LOCALIZED_MONTHS_FULL: Record<Language, string[]> = {
+  cs: ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'],
+  en: MONTH_NAMES_EN,
+  ja: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+  ru: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+};
+
+const LOCALIZED_MONTHS_SHORT: Record<Language, string[]> = {
+  cs: ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  ja: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+  ru: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+};
+
+const LOCALIZED_WEEKDAYS_SHORT: Record<Language, string[]> = {
+  cs: ['NE', 'PO', 'ÚT', 'ST', 'ČT', 'PÁ', 'SO'],
+  en: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+  ja: ['日', '月', '火', '水', '木', '金', '土'],
+  ru: ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'],
+};
+
+const MONTH_SUMMARY_COPY: Record<
+  Language,
+  {
+    modeWeekly: string;
+    modeMonthly: string;
+    modeSeason: string;
+    weekLabel: string;
+    weeklyBadge: string;
+    slides: {
+      communityDays: string;
+      specialEvents: string;
+      raids: string;
+      spotlights: string;
+      raidHours: string;
+      dynamax: string;
+    };
+    emptyWeekly: string;
+    emptyMonthly: string;
+    shinyAvailable: string;
+    goPassBadge: string;
+    goPassPerks: Array<{ icon: string; title: string; subtitle: string }>;
+    footerCredits: string;
+    saved: string;
+    exporting: string;
+    downloadWeekly: string;
+    downloadSlide: (title: string) => string;
+    captionTitle: string;
+    regenerate: string;
+    regenerateTooltip: string;
+    copyCaption: string;
+    copied: string;
+    noWeeklyEventsCaption: string;
+    noMonthlyEventsCaption: string;
+  }
+> = {
+  cs: {
+    modeWeekly: 'Týdenní (1 Slide)',
+    modeMonthly: 'Měsíční Slidy',
+    modeSeason: 'Sezóna & GO Pass',
+    weekLabel: 'Týden:',
+    weeklyBadge: 'TÝDENNÍ PŘEHLED',
+    slides: {
+      communityDays: 'Community Days & Hlavní dny',
+      specialEvents: 'Speciální eventy & Festivaly',
+      raids: 'Legendární & Mega Raidy',
+      spotlights: 'Spotlight Hours',
+      raidHours: 'Raid Hours',
+      dynamax: 'Dynamax & Max Battles',
+    },
+    emptyWeekly: 'Pro tento týden zatím nejsou potvrzeny žádné speciální události.',
+    emptyMonthly: 'V této kategorii zatím nejsou potvrzeny žádné události.',
+    shinyAvailable: '✨ Shiny k dispozici',
+    goPassBadge: 'MĚSÍČNÍ GO PASS',
+    goPassPerks: [
+      { icon: '🪙', title: 'Denní PokéCoin odměny', subtitle: 'Bonusové mince za přihlášení' },
+      { icon: '🎟️', title: 'Timed Research přístup', subtitle: 'Exkluzivní sezónní setkání' },
+      { icon: '⚡', title: 'Extra Raid & XP perky', subtitle: 'Vyšší XP z raidů a přátelství' },
+      { icon: '🎁', title: 'Balíčky inkubátorů', subtitle: 'Týdenní zásoby pro trenéry' },
+    ],
+    footerCredits: 'Neoficiální fanouškovský přehled',
+    saved: 'Uloženo PNG!',
+    exporting: 'Exportuji 1080×1350 PNG...',
+    downloadWeekly: 'Stáhnout týdenní infografiku (PNG)',
+    downloadSlide: (title) => `Stáhnout ${title} (PNG)`,
+    captionTitle: '📝 Popisek pro Instagram / TikTok:',
+    regenerate: 'Obnovit',
+    regenerateTooltip: 'Obnovit výchozí popisek',
+    copyCaption: 'Zkopírovat popisek',
+    copied: 'Zkopírováno!',
+    noWeeklyEventsCaption: 'Žádné potvrzené speciální události pro tento týden.',
+    noMonthlyEventsCaption: 'Brzy doplníme přehled nadcházejících událostí.',
+  },
+  en: {
+    modeWeekly: 'Weekly (1 Slide)',
+    modeMonthly: 'Monthly Slides',
+    modeSeason: 'Season & GO Pass',
+    weekLabel: 'Week:',
+    weeklyBadge: 'WEEKLY SUMMARY',
+    slides: {
+      communityDays: 'Community Days & Major Events',
+      specialEvents: 'Special Events & Festivals',
+      raids: 'Legendary & Mega Raids',
+      spotlights: 'Spotlight Hours',
+      raidHours: 'Raid Hours',
+      dynamax: 'Dynamax Battles',
+    },
+    emptyWeekly: 'No confirmed special events scheduled for this week yet.',
+    emptyMonthly: 'No confirmed events in this category yet.',
+    shinyAvailable: '✨ Shiny Available',
+    goPassBadge: 'MONTHLY GO PASS',
+    goPassPerks: [
+      { icon: '🪙', title: 'Daily PokéCoin Bounty', subtitle: 'Daily login bonus coins' },
+      { icon: '🎟️', title: 'Timed Research Access', subtitle: 'Exclusive season encounters' },
+      { icon: '⚡', title: 'Extra Raid & XP Perks', subtitle: 'Boosted friendship & raid XP' },
+      { icon: '🎁', title: 'Incubator & Item Bundles', subtitle: 'Weekly delivery of supplies' },
+    ],
+    footerCredits: 'Not affiliated with Niantic or Nintendo',
+    saved: 'Saved to Downloads!',
+    exporting: 'Exporting 1080×1350 PNG...',
+    downloadWeekly: 'Download Weekly Poster (PNG)',
+    downloadSlide: (title) => `Download ${title} (PNG)`,
+    captionTitle: '📝 IG / TikTok Post Caption:',
+    regenerate: 'Regenerate',
+    regenerateTooltip: 'Reset caption to default',
+    copyCaption: 'Copy Caption',
+    copied: 'Copied!',
+    noWeeklyEventsCaption: 'No confirmed special events for this week.',
+    noMonthlyEventsCaption: 'Upcoming events will be updated soon.',
+  },
+  ja: {
+    modeWeekly: '週間まとめ (1枚)',
+    modeMonthly: '月間スライド',
+    modeSeason: 'シーズン＆GOパス',
+    weekLabel: '週:',
+    weeklyBadge: '週間イベントまとめ',
+    slides: {
+      communityDays: 'コミュニティ・デイ＆大型イベント',
+      specialEvents: 'スペシャルイベント＆フェス',
+      raids: '伝説＆メガレイド',
+      spotlights: 'スポットライトアワー',
+      raidHours: 'レイドアワー',
+      dynamax: 'ダイマックスバトル',
+    },
+    emptyWeekly: 'この週の確定イベントはまだありません。',
+    emptyMonthly: 'このカテゴリの確定イベントはまだありません。',
+    shinyAvailable: '✨ 色違いあり',
+    goPassBadge: '月間GOパス',
+    goPassPerks: [
+      { icon: '🪙', title: 'デイリーポケコイン', subtitle: '毎日のログイン報酬' },
+      { icon: '🎟️', title: 'タイムチャレンジ', subtitle: 'シーズン限定リワード' },
+      { icon: '⚡', title: 'レイド＆XP特典', subtitle: '仲良し度＆レイドXP増量' },
+      { icon: '🎁', title: 'ふかそうち＆道具', subtitle: '毎週届くアイテム特典' },
+    ],
+    footerCredits: '非公式ファンイベントまとめ',
+    saved: 'PNGを保存しました！',
+    exporting: '1080×1350 PNGを書き出し中...',
+    downloadWeekly: '週間ポスターを保存 (PNG)',
+    downloadSlide: (title) => `${title}を保存 (PNG)`,
+    captionTitle: '📝 Instagram / TikTok 投稿キャプション:',
+    regenerate: 'リセット',
+    regenerateTooltip: 'デフォルトのキャプションに戻す',
+    copyCaption: 'キャプションをコピー',
+    copied: 'コピーしました！',
+    noWeeklyEventsCaption: '今週の確定スペシャルイベントはまだありません。',
+    noMonthlyEventsCaption: '今後のイベント情報は順次更新されます。',
+  },
+  ru: {
+    modeWeekly: 'Неделя (1 слайд)',
+    modeMonthly: 'Месячные слайды',
+    modeSeason: 'Сезон и GO Pass',
+    weekLabel: 'Неделя:',
+    weeklyBadge: 'СВОДКА НЕДЕЛИ',
+    slides: {
+      communityDays: 'Дни сообщества и главные события',
+      specialEvents: 'Особые события и фестивали',
+      raids: 'Легендарные и Мега-рейды',
+      spotlights: 'Часы прожектора',
+      raidHours: 'Часы рейдов',
+      dynamax: 'Динамакс-битвы',
+    },
+    emptyWeekly: 'На эту неделю пока нет подтверждённых особых событий.',
+    emptyMonthly: 'В этой категории пока нет подтверждённых событий.',
+    shinyAvailable: '✨ Доступен Shiny',
+    goPassBadge: 'МЕСЯЧНЫЙ GO PASS',
+    goPassPerks: [
+      { icon: '🪙', title: 'Ежедневные PokéCoin', subtitle: 'Бонусные монеты за вход' },
+      { icon: '🎟️', title: 'Временные исследования', subtitle: 'Эксклюзивные встречи сезона' },
+      { icon: '⚡', title: 'Бонусы рейдов и XP', subtitle: 'Увеличенный опыт за рейды' },
+      { icon: '🎁', title: 'Наборы инкубаторов', subtitle: 'Еженедельные предметы' },
+    ],
+    footerCredits: 'Неофициальный трекер событий',
+    saved: 'PNG сохранён!',
+    exporting: 'Экспорт 1080×1350 PNG...',
+    downloadWeekly: 'Скачать постер недели (PNG)',
+    downloadSlide: (title) => `Скачать «${title}» (PNG)`,
+    captionTitle: '📝 Подпись для Instagram / TikTok:',
+    regenerate: 'Сбросить',
+    regenerateTooltip: 'Восстановить подпись по умолчанию',
+    copyCaption: 'Копировать подпись',
+    copied: 'Скопировано!',
+    noWeeklyEventsCaption: 'На эту неделю нет подтверждённых особых событий.',
+    noMonthlyEventsCaption: 'Предстоящие события скоро будут обновлены.',
+  },
+};
 
 /**
  * Resolves a verified Pokémon species name ONLY via summaryPreview or Pokédex-validated extractor
@@ -83,12 +288,32 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   const [monthlySlideIndex, setMonthlySlideIndex] = useState<number>(0);
   const [selectedMonthOffset, setSelectedMonthOffset] = useState<number>(initialOffset);
 
+  const copy = MONTH_SUMMARY_COPY[lang] || MONTH_SUMMARY_COPY.en;
+  const localizedMonthsFull = LOCALIZED_MONTHS_FULL[lang] || MONTH_NAMES_EN;
+  const localizedMonthsShort = LOCALIZED_MONTHS_SHORT[lang] || LOCALIZED_MONTHS_SHORT.en;
+  const localizedWeekdays = LOCALIZED_WEEKDAYS_SHORT[lang] || LOCALIZED_WEEKDAYS_SHORT.en;
+
   const activeDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + selectedMonthOffset, 1);
   const monthIndex = activeDate.getMonth();
   const yearNum = activeDate.getFullYear();
-  const monthName = MONTH_NAMES_EN[monthIndex];
+  const monthNameEn = MONTH_NAMES_EN[monthIndex];
+  const monthNameLocalized = localizedMonthsFull[monthIndex];
 
-  const editorKey = `${summaryMode}_${monthName}_${yearNum}_${summaryMode === 'weekly' ? `w${selectedWeekNum}` : `s${monthlySlideIndex}`}`;
+  const monthlyFilteredEvents = filterEventsForMonth(events, monthIndex, yearNum);
+  const categorized = categorizeMonthlyEvents(monthlyFilteredEvents);
+
+  const slides = [
+    { key: 'communityDays', data: categorized.communityDays, theme: 'green', title: copy.slides.communityDays },
+    { key: 'specialEvents', data: categorized.specialEvents, theme: 'gold', title: copy.slides.specialEvents },
+    { key: 'raids', data: categorized.raids, theme: 'blue', title: copy.slides.raids },
+    { key: 'spotlights', data: categorized.spotlights, theme: 'orange', title: copy.slides.spotlights },
+    { key: 'raidHours', data: categorized.raidHours, theme: 'blue', title: copy.slides.raidHours },
+    { key: 'dynamax', data: categorized.dynamax, theme: 'red', title: copy.slides.dynamax }
+  ].filter(slide => slide.data.events.length > 0);
+
+  const safeSlideIndex = Math.min(monthlySlideIndex, Math.max(0, slides.length - 1));
+
+  const editorKey = `${summaryMode}_${monthNameEn}_${yearNum}_${summaryMode === 'weekly' ? `w${selectedWeekNum}` : `s${safeSlideIndex}`}`;
   const editor = useInfographicEditor(editorKey, 'monthSummary');
 
   const isEditing = isAdmin && editor.isEditing;
@@ -116,33 +341,40 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   const currentMonthIndex = targetDate.getMonth();
   const nextMonthIndex = (currentMonthIndex + 1) % 12;
 
-  const monthlyFilteredEvents = filterEventsForMonth(events, monthIndex, yearNum);
-  const categorized = categorizeMonthlyEvents(monthlyFilteredEvents);
-
-  const slides = [
-    { key: 'communityDays', data: categorized.communityDays, theme: 'green', title: lang === 'cs' ? 'Community Days & Hlavní dny' : 'Community Days & Major Events' },
-    { key: 'specialEvents', data: categorized.specialEvents, theme: 'gold', title: lang === 'cs' ? 'Speciální eventy & Festivaly' : lang === 'ja' ? 'スペシャルイベント＆フェス' : lang === 'ru' ? 'Особые события и фестивали' : 'Special Events & Festivals' },
-    { key: 'raids', data: categorized.raids, theme: 'blue', title: lang === 'cs' ? 'Legendární & Mega Raidy' : 'Legendary & Mega Raids' },
-    { key: 'spotlights', data: categorized.spotlights, theme: 'orange', title: 'Spotlight Hours' },
-    { key: 'raidHours', data: categorized.raidHours, theme: 'blue', title: 'Raid Hours' },
-    { key: 'dynamax', data: categorized.dynamax, theme: 'red', title: 'Dynamax Battles' }
-  ].filter(slide => slide.data.events.length > 0);
-
   const weeklyTimeline = generateWeeklyTimeline(monthlyFilteredEvents, selectedWeekNum, monthIndex, yearNum);
 
   const getWeeklyDateRangeString = () => {
     const { monday, sunday } = getWeekMondayToSundayRange(selectedWeekNum, monthIndex, yearNum);
-    const startMonth = MONTH_NAMES_EN[monday.getMonth()];
-    const endMonth = MONTH_NAMES_EN[sunday.getMonth()];
-    
+    const startMonth = localizedMonthsShort[monday.getMonth()];
+    const endMonth = localizedMonthsShort[sunday.getMonth()];
+
+    if (lang === 'ja') {
+      if (startMonth === endMonth) {
+        return `${yearNum}年${startMonth}${monday.getDate()}日 – ${sunday.getDate()}日`;
+      }
+      return `${yearNum}年${startMonth}${monday.getDate()}日 – ${endMonth}${sunday.getDate()}日`;
+    }
+    if (lang === 'cs' || lang === 'ru') {
+      if (startMonth === endMonth) {
+        return `${monday.getDate()} – ${sunday.getDate()} ${startMonth} ${yearNum}`;
+      }
+      return `${monday.getDate()} ${startMonth} – ${sunday.getDate()} ${endMonth} ${yearNum}`;
+    }
     if (startMonth === endMonth) {
-      return `${startMonth} ${monday.getDate()} – ${sunday.getDate()}, ${yearNum}`;
+      return `${localizedMonthsFull[monday.getMonth()]} ${monday.getDate()} – ${sunday.getDate()}, ${yearNum}`;
     }
     return `${startMonth} ${monday.getDate()} – ${endMonth} ${sunday.getDate()}, ${yearNum}`;
   };
 
   const formatDateShort = (dateObj: Date) => {
-    return `${MONTH_NAMES_EN[dateObj.getMonth()].slice(0, 3)} ${dateObj.getDate()}`;
+    if (Number.isNaN(dateObj.getTime())) return '';
+    if (lang === 'ja') {
+      return `${localizedMonthsShort[dateObj.getMonth()]}${dateObj.getDate()}日`;
+    }
+    if (lang === 'cs' || lang === 'ru') {
+      return `${dateObj.getDate()} ${localizedMonthsShort[dateObj.getMonth()]}`;
+    }
+    return `${localizedMonthsShort[dateObj.getMonth()]} ${dateObj.getDate()}`;
   };
 
   const formatEventTime = (startStr: string, endStr: string, daySummary?: EventDaySummary) => {
@@ -151,6 +383,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
     }
     const s = new Date(startStr);
     const e = new Date(endStr);
+    if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return null;
 
     const durationMs = e.getTime() - s.getTime();
     const isSingleDay = durationMs < (24 * 60 * 60 * 1000);
@@ -186,7 +419,8 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
       const activeEventsList = weeklyTimeline
         .filter(day => day.event)
         .map(day => {
-          const dStr = `${day.dayName.slice(0, 3)} (${day.date.getDate()}.${day.date.getMonth() + 1}.)`;
+          const dayShort = localizedWeekdays[day.date.getDay()] || day.dayName.slice(0, 3);
+          const dStr = `${dayShort} (${day.date.getDate()}.${day.date.getMonth() + 1}.)`;
           const baseName = day.event!.localizedName?.[lang]?.trim() || cleanEventName(day.event!.name);
           const dayTag = day.daySummary ? ` (${getLocalizedText(day.daySummary.label, lang) || `Day ${day.daySummary.dayIndex}`})` : '';
           const bonus = getSpotlightBonus(day.event!);
@@ -201,7 +435,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
 
       const eventsFormatted = activeEventsList.length > 0
         ? activeEventsList.join('\n')
-        : (lang === 'cs' ? 'Žádné potvrzené speciální události pro tento týden.' : 'No confirmed special events for this week.');
+        : copy.noWeeklyEventsCaption;
 
       if (lang === 'cs') {
         return `📅 Pokémon GO: Týdenní přehled událostí (${dateRangeStr}) 📱\n\n` +
@@ -209,6 +443,20 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
           `✨ Živé odpočty, IV CP tabulky, slabosti a doporučené counters najdeš na našem webu!\n` +
           `👉 https://pogoevents.app\n\n` +
           `#PokemonGO #PogoEvents #Pokemon #PokemonGOEvents #WeeklySummary #PogoWeekly #GottaCatchEmAll #PokemonGOCzech #PogoCS`;
+      }
+      if (lang === 'ja') {
+        return `📅 Pokémon GO 週間イベントまとめ（${dateRangeStr}）📱\n\n` +
+          `${eventsFormatted}\n\n` +
+          `✨ リアルタイムカウントダウン・100%個体値CP・対策ポケモンはこちら！\n` +
+          `👉 https://pogoevents.app\n\n` +
+          `#PokemonGO #ポケモンGO #PogoEvents #ポケモンGOイベント`;
+      }
+      if (lang === 'ru') {
+        return `📅 Pokémon GO: Сводка событий недели (${dateRangeStr}) 📱\n\n` +
+          `${eventsFormatted}\n\n` +
+          `✨ Таймеры, таблицы 100% IV CP, слабости и лучшие контры на нашем сайте!\n` +
+          `👉 https://pogoevents.app\n\n` +
+          `#PokemonGO #PogoEvents #ПокемонГО #PokemonGOEvents`;
       }
 
       return `📅 Pokémon GO: Weekly Events Overview (${dateRangeStr}) 📱\n\n` +
@@ -222,47 +470,61 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
 
       if (categorized.communityDays.events.length > 0) {
         const names = categorized.communityDays.events.map(e => `• ${e.localizedName?.[lang]?.trim() || cleanEventName(e.name)} (${formatDateShort(new Date(e.start))})`).join('\n');
-        categoryHighlights.push(lang === 'cs' ? `🌟 Community Days & Speciální dny:\n${names}` : `🌟 Community Days & Special Events:\n${names}`);
+        categoryHighlights.push(`🌟 ${copy.slides.communityDays}:\n${names}`);
       }
       if (categorized.specialEvents.events.length > 0) {
         const names = categorized.specialEvents.events.map(e => `• ${e.localizedName?.[lang]?.trim() || cleanEventName(e.name)} (${formatDateShort(new Date(e.start))} – ${formatDateShort(new Date(e.end))})`).join('\n');
-        categoryHighlights.push(lang === 'cs' ? `🎉 Speciální eventy & Festivaly:\n${names}` : `🎉 Special Events & Festivals:\n${names}`);
+        categoryHighlights.push(`🎉 ${copy.slides.specialEvents}:\n${names}`);
       }
       if (categorized.raids.events.length > 0) {
-        const names = categorized.raids.events.map(e => `• ${cleanEventName(e.name)} (${formatDateShort(new Date(e.start))} – ${formatDateShort(new Date(e.end))})`).join('\n');
-        categoryHighlights.push(lang === 'cs' ? `⚔️ Legendární & Mega Raidy:\n${names}` : `⚔️ Legendary & Mega Raids:\n${names}`);
+        const names = categorized.raids.events.map(e => `• ${e.localizedName?.[lang]?.trim() || cleanEventName(e.name)} (${formatDateShort(new Date(e.start))} – ${formatDateShort(new Date(e.end))})`).join('\n');
+        categoryHighlights.push(`⚔️ ${copy.slides.raids}:\n${names}`);
       }
       if (categorized.spotlights.events.length > 0) {
         const names = categorized.spotlights.events.map(e => {
           const b = getSpotlightBonus(e);
-          return `• ${cleanEventName(e.name)} (${formatDateShort(new Date(e.start))})${b ? ` [${b}]` : ''}`;
+          return `• ${e.localizedName?.[lang]?.trim() || cleanEventName(e.name)} (${formatDateShort(new Date(e.start))})${b ? ` [${b}]` : ''}`;
         }).join('\n');
-        categoryHighlights.push(lang === 'cs' ? `⭐ Spotlight Hours:\n${names}` : `⭐ Spotlight Hours:\n${names}`);
+        categoryHighlights.push(`⭐ ${copy.slides.spotlights}:\n${names}`);
       }
       if (categorized.dynamax.events.length > 0) {
-        const names = categorized.dynamax.events.map(e => `• ${cleanEventName(e.name)} (${formatDateShort(new Date(e.start))})`).join('\n');
-        categoryHighlights.push(lang === 'cs' ? `🔴 Dynamax & Gigantamax:\n${names}` : `🔴 Dynamax & Gigantamax:\n${names}`);
+        const names = categorized.dynamax.events.map(e => `• ${e.localizedName?.[lang]?.trim() || cleanEventName(e.name)} (${formatDateShort(new Date(e.start))})`).join('\n');
+        categoryHighlights.push(`🔴 ${copy.slides.dynamax}:\n${names}`);
       }
 
       const highlightsStr = categoryHighlights.length > 0
         ? categoryHighlights.join('\n\n')
-        : (lang === 'cs' ? 'Brzy doplníme přehled nadcházejících událostí.' : 'Upcoming events will be updated soon.');
+        : copy.noMonthlyEventsCaption;
 
       if (lang === 'cs') {
-        return `🗓️ Pokémon GO: Přehled událostí na ${monthName} ${yearNum}! 📱\n\n` +
+        return `🗓️ Pokémon GO: Přehled událostí na ${monthNameLocalized} ${yearNum}! 📱\n\n` +
           `${highlightsStr}\n\n` +
           `📱 Kompletní přehled, živé odpočty a doporučené counters najdete v naší aplikaci:\n` +
           `👉 https://pogoevents.app\n\n` +
-          `#PokemonGO #PogoEvents #Pokemon #${monthName}${yearNum} #PokemonGOMonthly #GottaCatchEmAll #PokemonGOCzech #PogoCS`;
+          `#PokemonGO #PogoEvents #Pokemon #${monthNameEn}${yearNum} #PokemonGOMonthly #GottaCatchEmAll #PokemonGOCzech #PogoCS`;
+      }
+      if (lang === 'ja') {
+        return `🗓️ Pokémon GO ${yearNum}年${monthNameLocalized} イベントまとめ！📱\n\n` +
+          `${highlightsStr}\n\n` +
+          `📱 詳しい攻略・タイマー・レイド対策はこちら：\n` +
+          `👉 https://pogoevents.app\n\n` +
+          `#PokemonGO #ポケモンGO #PogoEvents #${monthNameEn}${yearNum}`;
+      }
+      if (lang === 'ru') {
+        return `🗓️ Pokémon GO: Обзор событий на ${monthNameLocalized} ${yearNum}! 📱\n\n` +
+          `${highlightsStr}\n\n` +
+          `📱 Полное расписание, таймеры и лучшие контры в нашем приложении:\n` +
+          `👉 https://pogoevents.app\n\n` +
+          `#PokemonGO #PogoEvents #ПокемонГО #${monthNameEn}${yearNum}`;
       }
 
-      return `🗓️ Pokémon GO: ${monthName} ${yearNum} Events Overview! 📱\n\n` +
+      return `🗓️ Pokémon GO: ${monthNameLocalized} ${yearNum} Events Overview! 📱\n\n` +
         `${highlightsStr}\n\n` +
         `📱 Full guides, live countdowns, and raid counters available in our web app:\n` +
         `👉 https://pogoevents.app\n\n` +
-        `#PokemonGO #PogoEvents #Pokemon #${monthName}${yearNum} #PokemonGOMonthly #GottaCatchEmAll`;
+        `#PokemonGO #PogoEvents #Pokemon #${monthNameEn}${yearNum} #PokemonGOMonthly #GottaCatchEmAll`;
     }
-  }, [summaryMode, selectedWeekNum, monthIndex, yearNum, monthlyFilteredEvents, categorized, weeklyTimeline, lang, monthName]);
+  }, [summaryMode, selectedWeekNum, monthIndex, yearNum, monthlyFilteredEvents, categorized, weeklyTimeline, lang, monthNameEn, monthNameLocalized]);
 
   useEffect(() => {
     setGeneratedCaption(buildCaption());
@@ -330,57 +592,43 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
     return type.replace(/-/g, ' ').toUpperCase();
   };
 
-  const handleDownload = async () => {
-    const filenameSuffix = summaryMode === 'weekly' ? `week_${selectedWeekNum}` : (slides[monthlySlideIndex]?.key || 'overview');
-    await exportAsPng(`pogo_${summaryMode}_${filenameSuffix}_${monthName.toLowerCase()}_${yearNum}`);
-  };
+  const currentSlide = slides[safeSlideIndex];
 
-  const currentSlide = slides[monthlySlideIndex];
+  const handleDownload = async () => {
+    editor.setIsExporting(true);
+    try {
+      const filenameSuffix = summaryMode === 'weekly' ? `week_${selectedWeekNum}` : (currentSlide?.key || 'overview');
+      await exportAsPng(`pogo_${summaryMode}_${filenameSuffix}_${monthNameEn.toLowerCase()}_${yearNum}`, { lang });
+    } finally {
+      editor.setIsExporting(false);
+    }
+  };
 
   const renderSingleEventDetail = (item: EventData, key: string) => {
     const mon = resolveVerifiedEventPokemon(item);
     const normalUrl = getEventVisualSrc(item);
     const shinyUrl = mon ? getPokemonDbUrl(mon.name, true) : null;
     const cleanedName = item.localizedName?.[lang]?.trim() || cleanEventName(item.name);
-    const dateRangeStr = `${formatDateShort(new Date(item.start))} - ${formatDateShort(new Date(item.end))}`;
+    const dateRangeStr = `${formatDateShort(new Date(item.start))} – ${formatDateShort(new Date(item.end))}`;
     const eventTime = formatEventTime(item.start, item.end);
 
     if (key === 'goPass') {
       return (
         <div className="single-event-detail go-pass-detail">
-          <div className="detail-badge-header"><EdText fKey="go_pass_badge">MONTHLY GO PASS</EdText></div>
-          <h3 className="detail-title"><EdText fKey="go_pass_title">{item.name}</EdText></h3>
+          <div className="detail-badge-header"><EdText fKey="go_pass_badge">{copy.goPassBadge}</EdText></div>
+          <h3 className="detail-title"><EdText fKey="go_pass_title">{cleanedName}</EdText></h3>
           <span className="detail-date-pill"><EdText fKey="go_pass_date">{dateRangeStr}</EdText></span>
 
           <div className="go-pass-perks-grid">
-            <div className="perk-card">
-              <span className="perk-icon">🪙</span>
-              <div className="perk-text">
-                <strong>Daily PokéCoin Bounty</strong>
-                <span>Daily login bonus coins</span>
+            {copy.goPassPerks.map((perk, idx) => (
+              <div key={idx} className="perk-card">
+                <span className="perk-icon">{perk.icon}</span>
+                <div className="perk-text">
+                  <strong>{perk.title}</strong>
+                  <span>{perk.subtitle}</span>
+                </div>
               </div>
-            </div>
-            <div className="perk-card">
-              <span className="perk-icon">🎟️</span>
-              <div className="perk-text">
-                <strong>Timed Research Access</strong>
-                <span>Exclusive season encounters</span>
-              </div>
-            </div>
-            <div className="perk-card">
-              <span className="perk-icon">⚡</span>
-              <div className="perk-text">
-                <strong>Extra Raid & XP Perks</strong>
-                <span>Boosted friendship & raid XP</span>
-              </div>
-            </div>
-            <div className="perk-card">
-              <span className="perk-icon">🎁</span>
-              <div className="perk-text">
-                <strong>Incubator & Item Bundles</strong>
-                <span>Weekly delivery of supplies</span>
-              </div>
-            </div>
+            ))}
           </div>
 
           <div className="detail-pokemon-center">
@@ -403,7 +651,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
           <EdImg fKey={`single_${key}_img`} src={normalUrl} alt={item.name} className="detail-pokemon-img" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, item.name)} />
           {shinyUrl && (
             <div className="shiny-badge-pill">
-              <span>✨ Shiny Available</span>
+              <span>{copy.shinyAvailable}</span>
             </div>
           )}
         </div>
@@ -412,6 +660,13 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
       </div>
     );
   };
+
+  const posterMainTitle =
+    summaryMode === 'weekly'
+      ? getWeeklyDateRangeString()
+      : lang === 'ja'
+        ? `${yearNum}年${monthNameLocalized}`
+        : `${monthNameLocalized.toUpperCase()} ${yearNum}`;
 
   return (
     <div className="month-summary-container-inline">
@@ -423,7 +678,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
               className={`month-select-btn ${summaryMode === 'weekly' ? 'active' : ''}`}
               onClick={() => setSummaryMode('weekly')}
             >
-              📅 {lang === 'cs' ? 'Týdenní (1 Slide)' : 'Weekly (1 Slide)'}
+              📅 {copy.modeWeekly}
             </button>
             <button
               type="button"
@@ -433,30 +688,38 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                 setMonthlySlideIndex(0);
               }}
             >
-              🗓️ {lang === 'cs' ? 'Měsíční Slidy' : 'Monthly Slides'}
+              🗓️ {copy.modeMonthly}
             </button>
             <button
               type="button"
               className={`month-select-btn ${summaryMode === 'season' ? 'active' : ''}`}
               onClick={() => setSummaryMode('season')}
             >
-              🏆 {lang === 'cs' ? 'Sezóna & GO Pass' : 'Season & GO Pass'}
+              🏆 {copy.modeSeason}
             </button>
           </div>
 
           {summaryMode !== 'season' && (
             <div className="toolbar-group">
               <button
+                type="button"
                 className={`month-select-btn ${selectedMonthOffset === 0 ? 'active' : ''}`}
-                onClick={() => setSelectedMonthOffset(0)}
+                onClick={() => {
+                  setSelectedMonthOffset(0);
+                  setMonthlySlideIndex(0);
+                }}
               >
-                {MONTH_NAMES_EN[currentMonthIndex]}
+                {localizedMonthsFull[currentMonthIndex]}
               </button>
               <button
+                type="button"
                 className={`month-select-btn ${selectedMonthOffset === 1 ? 'active' : ''}`}
-                onClick={() => setSelectedMonthOffset(1)}
+                onClick={() => {
+                  setSelectedMonthOffset(1);
+                  setMonthlySlideIndex(0);
+                }}
               >
-                ✨ {MONTH_NAMES_EN[nextMonthIndex]}
+                ✨ {localizedMonthsFull[nextMonthIndex]}
               </button>
             </div>
           )}
@@ -464,9 +727,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
 
         {summaryMode === 'weekly' ? (
           <div className="weekly-week-selector">
-            <span className="selector-label">
-              {lang === 'cs' ? 'Týden:' : 'Week:'}
-            </span>
+            <span className="selector-label">{copy.weekLabel}</span>
             {[1, 2, 3, 4, 5].map((w) => (
               <button
                 key={w}
@@ -484,19 +745,19 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
               <button
                 type="button"
                 className="month-select-btn"
-                disabled={monthlySlideIndex === 0}
-                onClick={() => setMonthlySlideIndex(prev => Math.max(0, prev - 1))}
+                disabled={safeSlideIndex === 0}
+                onClick={() => setMonthlySlideIndex(Math.max(0, safeSlideIndex - 1))}
               >
                 <ArrowLeft size={16} />
               </button>
               <span className="carousel-indicator">
-                {currentSlide?.title} ({monthlySlideIndex + 1} / {slides.length})
+                {currentSlide?.title} ({safeSlideIndex + 1} / {slides.length})
               </span>
               <button
                 type="button"
                 className="month-select-btn"
-                disabled={monthlySlideIndex === slides.length - 1}
-                onClick={() => setMonthlySlideIndex(prev => Math.min(slides.length - 1, prev + 1))}
+                disabled={safeSlideIndex === slides.length - 1}
+                onClick={() => setMonthlySlideIndex(Math.min(slides.length - 1, safeSlideIndex + 1))}
               >
                 <ArrowRight size={16} />
               </button>
@@ -513,219 +774,196 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
           onClose={onClose}
         />
       ) : (
-        <>
-          {showCaption && generatedCaption && (
-            <div className="summary-caption-box">
-              <div className="summary-caption-header">
-                <span className="caption-label">
-                  <FileText size={15} />
-                  {summaryMode === 'weekly' 
-                    ? (lang === 'cs' ? 'Návrh popisku pro Týdenní příspěvek' : 'Suggested Weekly Post Caption')
-                    : (lang === 'cs' ? `Návrh popisku pro Měsíční slide (${currentSlide?.title})` : `Suggested Monthly Caption (${currentSlide?.title})`)}
+        <div className="month-summary-modal-body">
+          <div 
+            className={`month-summary-poster aspect-4-5 mode-${summaryMode} theme-${summaryMode === 'monthly' ? (currentSlide?.theme || 'weekly') : 'weekly'} ${isExporting ? 'is-exporting' : ''}`} 
+            ref={posterRef}
+          >
+            {isAdmin && (
+              <EditToolbar isEditing={editor.isEditing} onToggleEdit={() => editor.setIsEditing(!editor.isEditing)} hasOverrides={editor.hasOverrides} onReset={editor.resetAll} lang={lang} />
+            )}
+            {/* Header */}
+            <div className="poster-header">
+              <div className="poster-header-top-row">
+                <span className="poster-header-badge">
+                  <EdText fKey="header_badge">
+                    {summaryMode === 'weekly' ? copy.weeklyBadge : (currentSlide?.title.toUpperCase() || copy.modeMonthly.toUpperCase())}
+                  </EdText>
                 </span>
-                <button 
-                  type="button" 
-                  className="copy-caption-btn"
-                  onClick={() => {
-                    void copyTextToClipboard(generatedCaption);
-                    setCaptionCopied(true);
-                    setTimeout(() => setCaptionCopied(false), 2000);
-                  }}
-                >
-                  {captionCopied ? <Check size={14} className="copied-icon" /> : <Copy size={14} />}
-                  <span>{captionCopied ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Kopírovat popisek' : 'Copy Caption')}</span>
-                </button>
+                <div className="poster-header-brand-pill">
+                  <EdText fKey="brand_logo">POKÉMON GO</EdText>
+                </div>
               </div>
-            </div>
-          )}
 
-          <div className="month-summary-modal-body">
-            <div 
-              className={`month-summary-poster aspect-4-5 mode-${summaryMode} theme-${summaryMode === 'monthly' ? currentSlide?.theme : 'weekly'} ${isExporting ? 'is-exporting' : ''}`} 
-              ref={posterRef}
-            >
-          {isAdmin && (
-            <EditToolbar isEditing={editor.isEditing} onToggleEdit={() => editor.setIsEditing(!editor.isEditing)} hasOverrides={editor.hasOverrides} onReset={editor.resetAll} lang={lang} />
-          )}
-          {/* Header */}
-          <div className="poster-header">
-            <div className="poster-header-top-row">
-              <span className="poster-header-badge">
-                <EdText fKey="header_badge">
-                  {summaryMode === 'weekly' ? 'WEEKLY SUMMARY' : currentSlide?.title.toUpperCase()}
-                </EdText>
-              </span>
-              <div className="poster-header-brand-pill">
-                <EdText fKey="brand_logo">POKÉMON GO</EdText>
-              </div>
+              <h2 className="poster-title-text">
+                <EdText fKey="header_title">{posterMainTitle}</EdText>
+              </h2>
             </div>
 
-            <h2 className="poster-title-text">
-              <EdText fKey="header_title">
-                {summaryMode === 'weekly' ? getWeeklyDateRangeString() : `${monthName.toUpperCase()} ${yearNum}`}
-              </EdText>
-            </h2>
-          </div>
+            {/* Main Content Area */}
+            <div className="poster-content">
+              {summaryMode === 'weekly' ? (
+                weeklyTimeline.length > 0 ? (
+                  <div className={`weekly-timeline-grid days-count-${weeklyTimeline.length}`}>
+                    {weeklyTimeline.map((day, idx) => {
+                      const eventTime = formatEventTime(day.event!.start, day.event!.end, day.daySummary);
+                      const displayEvTitle = day.event!.localizedName?.[lang]?.trim() || cleanEventName(day.event!.name);
+                      const dayShort = localizedWeekdays[day.date.getDay()] || day.dayName.slice(0, 3);
+                      const dayLabelSuffix = day.daySummary
+                        ? ` • ${getLocalizedText(day.daySummary.label, lang) || `Day ${day.daySummary.dayIndex}`}`
+                        : '';
+                      const secondaryTitle = day.secondaryEvent
+                        ? day.secondaryEvent.localizedName?.[lang]?.trim() || cleanEventName(day.secondaryEvent.name)
+                        : '';
+                      const secondaryTime = day.secondaryEvent
+                        ? formatEventTime(day.secondaryEvent.start, day.secondaryEvent.end, day.secondaryDaySummary)
+                        : null;
+                      return (
+                        <div 
+                          key={`${day.date.toISOString()}-${idx}`} 
+                          className={`weekly-day-row ${getEventCategoryClass(day.event!)}`}
+                        >
+                          <div className="day-info">
+                            <span className="day-name"><EdText fKey={`day_${idx}_name`}>{dayShort}</EdText></span>
+                            <span className="day-date"><EdText fKey={`day_${idx}_date`}>{formatDateShort(day.date)}</EdText></span>
+                          </div>
+                          
+                          <div className="event-info">
+                            <div className="event-badge-type">
+                              <EdText fKey={`day_${idx}_badge`}>{getEventBadgeLabel(day.event!)}</EdText>
+                              {dayLabelSuffix && <span className="event-day-tag">{dayLabelSuffix}</span>}
+                              {eventTime && <span className="event-hours-range"> {' • '} <EdText fKey={`day_${idx}_time`} inline>{eventTime}</EdText></span>}
+                            </div>
+                            <span className="event-title-text"><EdText fKey={`day_${idx}_event_name`}>{displayEvTitle}</EdText></span>
+                            {renderSpotlightBonusSubline(day.event!, `day_${idx}`)}
+                            {secondaryTitle && (
+                              <div className="weekly-secondary-event-pill">
+                                <span className="secondary-plus">+</span>
+                                <span className="secondary-name">{secondaryTitle}</span>
+                                {secondaryTime && <span className="secondary-time">• {secondaryTime}</span>}
+                              </div>
+                            )}
+                          </div>
 
-          {/* Main Content Area */}
-          <div className="poster-content">
-            {summaryMode === 'weekly' ? (
-              <div className={`weekly-timeline-grid days-count-${weeklyTimeline.length}`}>
-                {weeklyTimeline.map((day, idx) => {
-                  const eventTime = formatEventTime(day.event!.start, day.event!.end, day.daySummary);
-                  const displayEvTitle = day.event!.localizedName?.[lang]?.trim() || cleanEventName(day.event!.name);
-                  const dayLabelSuffix = day.daySummary
-                    ? ` • ${getLocalizedText(day.daySummary.label, lang) || `Day ${day.daySummary.dayIndex}`}`
-                    : '';
-                  const secondaryTitle = day.secondaryEvent
-                    ? day.secondaryEvent.localizedName?.[lang]?.trim() || cleanEventName(day.secondaryEvent.name)
-                    : '';
-                  const secondaryTime = day.secondaryEvent
-                    ? formatEventTime(day.secondaryEvent.start, day.secondaryEvent.end, day.secondaryDaySummary)
-                    : null;
-                  return (
-                    <div 
-                      key={idx} 
-                      className={`weekly-day-row ${getEventCategoryClass(day.event!)}`}
-                    >
-                      <div className="day-info">
-                        <span className="day-name"><EdText fKey={`day_${idx}_name`}>{day.dayName.slice(0, 3)}</EdText></span>
-                        <span className="day-date"><EdText fKey={`day_${idx}_date`}>{formatDateShort(day.date)}</EdText></span>
-                      </div>
-                      
-                      <div className="event-info">
-                        <div className="event-badge-type">
-                          <EdText fKey={`day_${idx}_badge`}>{getEventBadgeLabel(day.event!)}</EdText>
-                          {dayLabelSuffix && <span className="event-day-tag">{dayLabelSuffix}</span>}
-                          {eventTime && <span className="event-hours-range"> {' • '} <EdText fKey={`day_${idx}_time`} inline>{eventTime}</EdText></span>}
+                          <div className="event-visual">
+                            <EdImg fKey={`day_${idx}_img`} src={getEventVisualSrc(day.event!, day.daySummary)} alt={day.event!.name} className="event-visual-icon" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(day.event!, day.daySummary)?.name || day.event!.name)} />
+                          </div>
                         </div>
-                        <span className="event-title-text"><EdText fKey={`day_${idx}_event_name`}>{displayEvTitle}</EdText></span>
-                        {renderSpotlightBonusSubline(day.event!, `day_${idx}`)}
-                        {secondaryTitle && (
-                          <div className="weekly-secondary-event-pill">
-                            <span className="secondary-plus">+</span>
-                            <span className="secondary-name">{secondaryTitle}</span>
-                            {secondaryTime && <span className="secondary-time">• {secondaryTime}</span>}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="event-visual">
-                        <EdImg fKey={`day_${idx}_img`} src={getEventVisualSrc(day.event!, day.daySummary)} alt={day.event!.name} className="event-visual-icon" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(day.event!, day.daySummary)?.name || day.event!.name)} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              currentSlide ? (
-                currentSlide.data.events.length === 1 ? (
-                  renderSingleEventDetail(currentSlide.data.events[0], currentSlide.key)
+                      );
+                    })}
+                  </div>
                 ) : (
-                  <div className="monthly-slide-events">
-                    <div className={`slide-list events-count-${Math.min(currentSlide.data.events.length, 6)}`}>
-                      {currentSlide.data.events.slice(0, 6).map((item) => {
-                        const dateRangeStr = `${formatDateShort(new Date(item.start))} - ${formatDateShort(new Date(item.end))}`;
-                        const eventTime = formatEventTime(item.start, item.end);
-                        return (
-                          <div key={item.eventID} className="monthly-event-card">
-                            <div className="card-image-holder">
-                              <EdImg fKey={`slide_event_${item.eventID}_img`} src={getEventVisualSrc(item)} alt={item.name} className="card-main-image" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(item)?.name || item.name)} />
-                            </div>
-                            <div className="card-text-holder">
-                              <span className="card-date-badge">
-                                <EdText fKey={`slide_event_${item.eventID}_date`}>{dateRangeStr}</EdText>
-                                {eventTime && <span className="event-hours-range"> {' • '} <EdText fKey={`slide_event_${item.eventID}_time`} inline>{eventTime}</EdText></span>}
-                              </span>
-                              <h4 className="card-event-name"><EdText fKey={`slide_event_${item.eventID}_name`}>{item.localizedName?.[lang]?.trim() || cleanEventName(item.name)}</EdText></h4>
-                              {renderSpotlightBonusSubline(item, `slide_event_${item.eventID}`)}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                  <div className="poster-empty-state">
+                    <Calendar size={32} className="poster-empty-icon" />
+                    <p>{copy.emptyWeekly}</p>
                   </div>
                 )
               ) : (
-                <div className="poster-empty-state">
-                  <Calendar size={32} style={{ color: 'var(--text-muted)', marginBottom: 8 }} />
-                  <p>No confirmed events in this category yet.</p>
-                </div>
-              )
-            )}
-          </div>
-
-          {/* Footer */}
-          <div className="poster-footer">
-            <span className="brand-url"><EdText fKey="footer_brand">pogoevents.app</EdText></span>
-            <span className="credits"><EdText fKey="footer_credits">Not affiliated with Niantic or Nintendo</EdText></span>
-          </div>
-        </div>
-
-        {/* Download Action Button */}
-        <button className="download-poster-btn" onClick={handleDownload} disabled={isExporting}>
-          {exportSuccess ? (
-            <>
-              <Check size={20} />
-              Saved to Downloads!
-            </>
-          ) : isExporting ? (
-            <>
-              <div className="spinner"></div>
-              Exporting 1080x1350 PNG...
-            </>
-          ) : (
-            <>
-              <Download size={20} />
-              {summaryMode === 'weekly' ? 'Download Weekly Poster (PNG)' : `Download ${currentSlide?.title || 'Slide'} (PNG)`}
-            </>
-          )}
-        </button>
-
-        {/* Social Media Caption Box */}
-        {showCaption && (
-          <div className="summary-caption-box">
-            <div className="summary-caption-header">
-              <div className="summary-caption-title">
-                <FileText size={16} />
-                <span>{lang === 'cs' ? '📝 Popisek pro Instagram / TikTok:' : '📝 IG / TikTok Post Caption:'}</span>
-              </div>
-              <div className="summary-caption-actions">
-                <button
-                  type="button"
-                  className="caption-btn"
-                  onClick={() => setGeneratedCaption(buildCaption())}
-                  title={lang === 'cs' ? 'Obnovit výchozí popisek' : 'Reset caption to default'}
-                >
-                  <RefreshCw size={13} />
-                  {lang === 'cs' ? 'Obnovit' : 'Regenerate'}
-                </button>
-                <button
-                  type="button"
-                  className={`caption-btn copy-btn ${captionCopied ? 'copied' : ''}`}
-                  onClick={() => {
-                    void copyTextToClipboard(generatedCaption);
-                    setCaptionCopied(true);
-                    setTimeout(() => setCaptionCopied(false), 2000);
-                  }}
-                >
-                  {captionCopied ? <Check size={13} /> : <Copy size={13} />}
-                  {captionCopied
-                    ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!')
-                    : (lang === 'cs' ? 'Zkopírovat popisek' : 'Copy Caption')}
-                </button>
-              </div>
+                currentSlide ? (
+                  currentSlide.data.events.length === 1 ? (
+                    renderSingleEventDetail(currentSlide.data.events[0], currentSlide.key)
+                  ) : (
+                    <div className="monthly-slide-events">
+                      <div className={`slide-list events-count-${Math.min(currentSlide.data.events.length, 6)}`}>
+                        {currentSlide.data.events.slice(0, 6).map((item) => {
+                          const dateRangeStr = `${formatDateShort(new Date(item.start))} – ${formatDateShort(new Date(item.end))}`;
+                          const eventTime = formatEventTime(item.start, item.end);
+                          return (
+                            <div key={item.eventID} className="monthly-event-card">
+                              <div className="card-image-holder">
+                                <EdImg fKey={`slide_event_${item.eventID}_img`} src={getEventVisualSrc(item)} alt={item.name} className="card-main-image" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(item)?.name || item.name)} />
+                              </div>
+                              <div className="card-text-holder">
+                                <span className="card-date-badge">
+                                  <EdText fKey={`slide_event_${item.eventID}_date`}>{dateRangeStr}</EdText>
+                                  {eventTime && <span className="event-hours-range"> {' • '} <EdText fKey={`slide_event_${item.eventID}_time`} inline>{eventTime}</EdText></span>}
+                                </span>
+                                <h4 className="card-event-name"><EdText fKey={`slide_event_${item.eventID}_name`}>{item.localizedName?.[lang]?.trim() || cleanEventName(item.name)}</EdText></h4>
+                                {renderSpotlightBonusSubline(item, `slide_event_${item.eventID}`)}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )
+                ) : (
+                  <div className="poster-empty-state">
+                    <Calendar size={32} className="poster-empty-icon" />
+                    <p>{copy.emptyMonthly}</p>
+                  </div>
+                )
+              )}
             </div>
-            <textarea
-              rows={8}
-              value={generatedCaption}
-              onChange={(e) => setGeneratedCaption(e.target.value)}
-              className="summary-caption-textarea"
-            />
+
+            {/* Footer */}
+            <div className="poster-footer">
+              <span className="brand-url"><EdText fKey="footer_brand">pogoevents.app</EdText></span>
+              <span className="credits"><EdText fKey="footer_credits">{copy.footerCredits}</EdText></span>
+            </div>
           </div>
-        )}
-      </div>
-      </>
+
+          {/* Download Action Button */}
+          <button type="button" className="download-poster-btn" onClick={handleDownload} disabled={isExporting}>
+            {exportSuccess ? (
+              <>
+                <Check size={20} />
+                {copy.saved}
+              </>
+            ) : isExporting ? (
+              <>
+                <div className="spinner"></div>
+                {copy.exporting}
+              </>
+            ) : (
+              <>
+                <Download size={20} />
+                {summaryMode === 'weekly' ? copy.downloadWeekly : copy.downloadSlide(currentSlide?.title || copy.modeMonthly)}
+              </>
+            )}
+          </button>
+
+          {/* Social Media Caption Box */}
+          {showCaption && (
+            <div className="summary-caption-box">
+              <div className="summary-caption-header">
+                <div className="summary-caption-title">
+                  <FileText size={16} />
+                  <span>{copy.captionTitle}</span>
+                </div>
+                <div className="summary-caption-actions">
+                  <button
+                    type="button"
+                    className="caption-btn"
+                    onClick={() => setGeneratedCaption(buildCaption())}
+                    title={copy.regenerateTooltip}
+                  >
+                    <RefreshCw size={13} />
+                    {copy.regenerate}
+                  </button>
+                  <button
+                    type="button"
+                    className={`caption-btn copy-btn ${captionCopied ? 'copied' : ''}`}
+                    onClick={() => {
+                      void copyTextToClipboard(generatedCaption);
+                      setCaptionCopied(true);
+                      setTimeout(() => setCaptionCopied(false), 2000);
+                    }}
+                  >
+                    {captionCopied ? <Check size={13} /> : <Copy size={13} />}
+                    {captionCopied ? copy.copied : copy.copyCaption}
+                  </button>
+                </div>
+              </div>
+              <textarea
+                rows={8}
+                value={generatedCaption}
+                onChange={(e) => setGeneratedCaption(e.target.value)}
+                className="summary-caption-textarea"
+              />
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

@@ -56,7 +56,13 @@ export function useInfographicExport(): UseInfographicExportResult {
     const posterNode = posterRef.current;
     posterNode.classList.add('is-exporting');
 
-    const originalSrcs: { img: HTMLImageElement; origSrc: string }[] = [];
+    const originalSrcs: {
+      img: HTMLImageElement;
+      origSrc: string;
+      origLoading: string | null;
+      origDecoding: string | null;
+    }[] = [];
+    const originalBgImages: { el: HTMLElement; origBgImage: string }[] = [];
     let restoreClipping: (() => void) | null = null;
 
     try {
@@ -64,19 +70,50 @@ export function useInfographicExport(): UseInfographicExportResult {
 
       await Promise.all(
         imgs.map(async (img) => {
-          const origSrc = img.src;
+          const origSrc = img.getAttribute('src') || img.src;
           if (origSrc && !origSrc.startsWith('data:')) {
-            originalSrcs.push({ img, origSrc });
+            originalSrcs.push({
+              img,
+              origSrc: img.src,
+              origLoading: img.getAttribute('loading'),
+              origDecoding: img.getAttribute('decoding'),
+            });
+            img.loading = 'eager';
+            img.decoding = 'sync';
             try {
-              const base64 = await fetchImageAsBase64(origSrc, img);
+              const base64 = await fetchImageAsBase64(img.src || origSrc, img);
               if (base64 && base64.startsWith('data:')) {
                 img.src = base64;
               } else {
                 img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
               }
+              if (typeof img.decode === 'function') {
+                await img.decode().catch(() => {});
+              }
             } catch {
               img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
             }
+          }
+        })
+      );
+
+      // Also inline CSS background-image URLs (e.g. thematic poster background layers)
+      const bgElements = Array.from(posterNode.querySelectorAll<HTMLElement>('[style*="background-image"], .ei-thematic-bg-layer, .ssi-bg-layer'));
+      await Promise.all(
+        bgElements.map(async (el) => {
+          const inlineBg = el.style.backgroundImage;
+          if (!inlineBg || inlineBg === 'none' || inlineBg.includes('data:')) return;
+          const urlMatch = inlineBg.match(/url\(["']?([^"')]+)["']?\)/i);
+          if (!urlMatch || !urlMatch[1]) return;
+          const bgUrl = urlMatch[1];
+          originalBgImages.push({ el, origBgImage: inlineBg });
+          try {
+            const base64 = await fetchImageAsBase64(bgUrl);
+            if (base64 && base64.startsWith('data:')) {
+              el.style.backgroundImage = `url("${base64}")`;
+            }
+          } catch {
+            // Keep original background if fetch fails
           }
         })
       );
@@ -105,7 +142,7 @@ export function useInfographicExport(): UseInfographicExportResult {
         canvasWidth: 1080,
         canvasHeight: 1350,
         pixelRatio: 1080 / w,
-        backgroundColor: '#0d1117',
+        backgroundColor: '#0F1A2B',
         filter: (domNode) => {
           if (domNode instanceof HTMLElement) {
             if (
@@ -129,6 +166,7 @@ export function useInfographicExport(): UseInfographicExportResult {
           fontFamily: getExportFontFamilyStack(fontProfile),
           margin: '0',
           transform: 'none',
+          colorScheme: 'dark',
         },
       });
 
@@ -159,8 +197,15 @@ export function useInfographicExport(): UseInfographicExportResult {
       console.error('Export failed', err);
     } finally {
       posterNode.classList.remove('is-exporting');
-      originalSrcs.forEach(({ img, origSrc }) => {
+      originalSrcs.forEach(({ img, origSrc, origLoading, origDecoding }) => {
         img.src = origSrc;
+        if (origLoading === null) img.removeAttribute('loading');
+        else img.setAttribute('loading', origLoading);
+        if (origDecoding === null) img.removeAttribute('decoding');
+        else img.setAttribute('decoding', origDecoding);
+      });
+      originalBgImages.forEach(({ el, origBgImage }) => {
+        el.style.backgroundImage = origBgImage;
       });
       if (restoreClipping) {
         restoreClipping();

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import { useInfographicExport } from '../hooks/useInfographicExport';
 import { Download, Sparkles, Clock, Calendar, Zap, Check, ShieldCheck, Activity } from 'lucide-react';
 import type { EventData } from './EventCard';
@@ -8,6 +8,7 @@ import { getPokemonImage } from '../data/specialEvents';
 import { getPokemonName } from '../utils/pokemonTranslator';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { formatEventDateRange } from '../utils/infographicFormatters';
+import { FORM_BADGE_LABELS } from '../utils/infographicLabels';
 import { EditableText, EditableImage, EditToolbar } from './InfographicEditable';
 import './MaxInfographic.css';
 
@@ -18,6 +19,65 @@ interface MaxInfographicProps {
   isAdmin?: boolean;
 }
 
+const MAX_COPY: Record<
+  Language,
+  {
+    fallbackBoss: string;
+    normalTag: string;
+    shinyTag: string;
+    detailsHeader: string;
+    mpCostLabel: string;
+    xpRewardLabel: string;
+    shinyRateHighTier: string;
+    shinyRateStandard: string;
+    shinyUnavailable: string;
+  }
+> = {
+  cs: {
+    fallbackBoss: 'Max Boss',
+    normalTag: 'Běžný',
+    shinyTag: '✨ Shiny',
+    detailsHeader: 'POWER SPOT & MAX PARTICLES',
+    mpCostLabel: 'CENA V MP:',
+    xpRewardLabel: 'ODMĚNA XP:',
+    shinyRateHighTier: 'ŠANCE NA SHINY: ~1 z 20 (5% šance) ✨',
+    shinyRateStandard: 'SHINY: K dispozici při chycení ✨',
+    shinyUnavailable: 'SHINY: Není k dispozici 🚫',
+  },
+  en: {
+    fallbackBoss: 'Max Boss',
+    normalTag: 'Normal',
+    shinyTag: '✨ Shiny',
+    detailsHeader: 'POWER SPOT & MAX PARTICLES',
+    mpCostLabel: 'MP COST:',
+    xpRewardLabel: 'XP REWARD:',
+    shinyRateHighTier: 'SHINY RATE: ~1 in 20 (5% Chance) ✨',
+    shinyRateStandard: 'SHINY: Available on Encounter ✨',
+    shinyUnavailable: 'SHINY RATE: Not Available 🚫',
+  },
+  ja: {
+    fallbackBoss: 'マックスボス',
+    normalTag: '通常',
+    shinyTag: '✨ 色違い',
+    detailsHeader: 'パワースポット＆マックス粒子',
+    mpCostLabel: '消費MP：',
+    xpRewardLabel: '報酬XP：',
+    shinyRateHighTier: '色違い確率：約1/20（5%）✨',
+    shinyRateStandard: '色違い：出現あり ✨',
+    shinyUnavailable: '色違い：未実装 🚫',
+  },
+  ru: {
+    fallbackBoss: 'Макс-босс',
+    normalTag: 'Обычный',
+    shinyTag: '✨ Shiny',
+    detailsHeader: 'POWER SPOT И MAX PARTICLES',
+    mpCostLabel: 'ЦЕНА MP:',
+    xpRewardLabel: 'НАГРАДА XP:',
+    shinyRateHighTier: 'ШАНС SHINY: ~1 из 20 (5%) ✨',
+    shinyRateStandard: 'SHINY: Доступен при поимке ✨',
+    shinyUnavailable: 'SHINY: Недоступен 🚫',
+  },
+};
 
 // Max Particle (MP) Costs & Limits:
 // Tier 1 Cost: 250 MP | Tier 3 Cost: 400 MP | Tier 5 / Gigantamax Cost: 800 MP
@@ -54,13 +114,35 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
   const editor = useInfographicEditor(event.eventID, 'max');
   const { posterRef, isExporting, exportSuccess, exportAsPng } = useInfographicExport();
   const isEditing = isAdmin && editor.isEditing;
+  const copy = MAX_COPY[lang] || MAX_COPY.en;
 
-  // Extract Max Boss details
-  let bossName = "";
+  // Extract Max Boss details (prefer structured bosses -> summaryPreview -> known Pokédex match -> cleaned title)
+  let bossName = '';
+  let bossImage = '';
+  let canBeShiny = true;
 
-  if (event.extraData?.raidbattles?.bosses?.[0]) {
-    const b = event.extraData.raidbattles.bosses[0];
-    bossName = typeof b === 'string' ? b : b.name;
+  const firstBoss = event.extraData?.raidbattles?.bosses?.[0];
+  if (firstBoss) {
+    if (typeof firstBoss === 'string') {
+      bossName = firstBoss;
+    } else {
+      bossName = firstBoss.name || '';
+      bossImage = firstBoss.image || '';
+      if (typeof firstBoss.canBeShiny === 'boolean') {
+        canBeShiny = firstBoss.canBeShiny;
+      }
+    }
+  }
+
+  const previewMon = event.extraData?.summaryPreview?.featuredPokemon?.[0];
+  if (!bossName && previewMon?.name) {
+    bossName = previewMon.name;
+    bossImage = previewMon.image || '';
+    if (typeof (previewMon as any).canBeShiny === 'boolean') {
+      canBeShiny = (previewMon as any).canBeShiny;
+    } else if (typeof (previewMon as any).isShinyAvailable === 'boolean') {
+      canBeShiny = (previewMon as any).isShinyAvailable;
+    }
   }
 
   if (!bossName) {
@@ -82,25 +164,40 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
       .replace(/max\s*battles?/gi, '')
       .replace(/dynamax/gi, '')
       .replace(/gigantamax/gi, '')
-      .trim() || "Max Boss";
+      .trim() || copy.fallbackBoss;
   }
 
-  const pokemonImg = getPokemonImage(bossName);
-  const isGigantamax = event.name.toLowerCase().includes('gigantamax');
-  const canBeShiny = true;
+  const pokemonImg = bossImage || getPokemonImage(bossName);
+  const eventNameLower = event.name.toLowerCase();
+  const isGigantamax = eventNameLower.includes('gigantamax') || event.eventType?.toLowerCase().includes('gigantamax');
+  const isHighTierMax = isGigantamax || eventNameLower.includes('5-star') || eventNameLower.includes('6-star') || eventNameLower.includes('legendary') || eventNameLower.includes('eternatus');
+  const formBadgeText = isGigantamax
+    ? FORM_BADGE_LABELS.gigantamax[lang]
+    : FORM_BADGE_LABELS.dynamax[lang];
 
-  // Format dates & times cleanly
-  const { dateStr, timeStr, isMultiDay } = formatEventDateRange(event.start, event.end, lang);
+  // Format dates & times cleanly with valid-date guard
+  const hasValidDates =
+    Boolean(event.start) &&
+    Boolean(event.end) &&
+    !Number.isNaN(Date.parse(event.start)) &&
+    !Number.isNaN(Date.parse(event.end));
+  const { dateStr, timeStr, isMultiDay } = hasValidDates
+    ? formatEventDateRange(event.start, event.end, lang)
+    : { dateStr: '', timeStr: '', isMultiDay: false };
 
   // Exact Tier MP & XP values
-  const mpCost = getMaxBattleMpCost(event.name, isGigantamax);
-  const xpReward = getMaxBattleXpReward(event.name, isGigantamax);
+  const mpCost = getMaxBattleMpCost(event.name, Boolean(isGigantamax));
+  const xpReward = getMaxBattleXpReward(event.name, Boolean(isGigantamax));
 
   // Download handler
   const handleDownload = async () => {
     editor.setIsExporting(true);
-    await exportAsPng(`pogo_max_${bossName.toLowerCase()}_4x5`);
-    editor.setIsExporting(false);
+    try {
+      const slug = bossName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'maxboss';
+      await exportAsPng(`pogo_max_${slug}_4x5`, { lang });
+    } finally {
+      editor.setIsExporting(false);
+    }
   };
 
   return (
@@ -120,40 +217,47 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
         {/* Header */}
         <div className="max-poster-header">
           <div className="max-header-top-row">
-            <div className="max-poster-badge">
-              <Activity size={13} className="max-icon-pulse" />
-              <EditableText 
-                value={editor.getTextOverride('badgeText', isGigantamax ? 'GIGANTAMAX BATTLE' : event.eventType === 'max-monday' || event.name.toLowerCase().includes('monday') ? 'MAX MONDAY' : 'DYNAMAX MAX BATTLE')} 
-                onChange={(v) => editor.setTextOverride('badgeText', v)} 
-                isEditing={isEditing} 
-                as="span" 
-              />
-            </div>
-            <div className="max-poster-time-pill">
-              <div className="max-time-item">
-                <Calendar size={13} />
+            <div className="max-badge-group">
+              <div className="max-poster-badge">
+                <Activity size={13} className="max-icon-pulse" />
                 <EditableText 
-                  value={editor.getTextOverride('dateStr', dateStr)} 
-                  onChange={(v) => editor.setTextOverride('dateStr', v)} 
-                  isEditing={editor.isEditing} 
+                  value={editor.getTextOverride('badgeText', isGigantamax ? 'GIGANTAMAX BATTLE' : event.eventType === 'max-monday' || event.eventType === 'max-mondays' || eventNameLower.includes('monday') ? 'MAX MONDAY' : 'DYNAMAX MAX BATTLE')} 
+                  onChange={(v) => editor.setTextOverride('badgeText', v)} 
+                  isEditing={isEditing} 
                   as="span" 
                 />
               </div>
-              {!isMultiDay && timeStr && (
-                <>
-                  <div className="max-time-divider">•</div>
+              <span className={`max-form-pill ${isGigantamax ? 'is-gmax' : 'is-dmax'}`}>
+                {formBadgeText}
+              </span>
+            </div>
+            {(dateStr || (!isMultiDay && timeStr)) && (
+              <div className="max-poster-time-pill">
+                {dateStr && (
+                  <div className="max-time-item">
+                    <Calendar size={13} />
+                    <EditableText 
+                      value={editor.getTextOverride('dateStr', dateStr)} 
+                      onChange={(v) => editor.setTextOverride('dateStr', v)} 
+                      isEditing={isEditing} 
+                      as="span" 
+                    />
+                  </div>
+                )}
+                {dateStr && !isMultiDay && timeStr && <div className="max-time-divider">•</div>}
+                {!isMultiDay && timeStr && (
                   <div className="max-time-item">
                     <Clock size={13} />
                     <EditableText 
                       value={editor.getTextOverride('timeStr', timeStr)} 
                       onChange={(v) => editor.setTextOverride('timeStr', v)} 
-                      isEditing={editor.isEditing} 
+                      isEditing={isEditing} 
                       as="span" 
                     />
                   </div>
-                </>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </div>
           <EditableText 
             value={editor.getTextOverride('title', getPokemonName(bossName, lang))} 
@@ -174,15 +278,15 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
                   src={editor.getImageOverride('normalSprite', resolveImage(pokemonImg, event.eventType, bossName, false))} 
                   alt={bossName} 
                   onChange={(url) => editor.setImageOverride('normalSprite', url)} 
-                  isEditing={editor.isEditing} 
+                  isEditing={isEditing} 
                   className="max-poke-sprite"
                   onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, bossName, false)}
                   pokemonName={bossName}
                 />
                 <EditableText 
-                  value={editor.getTextOverride('normalTag', 'Normal')} 
+                  value={editor.getTextOverride('normalTag', copy.normalTag)} 
                   onChange={(v) => editor.setTextOverride('normalTag', v)} 
-                  isEditing={editor.isEditing} 
+                  isEditing={isEditing} 
                   className="sprite-tag" 
                 />
               </div>
@@ -192,15 +296,15 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
                     src={editor.getImageOverride('shinySprite', resolveImage(pokemonImg, event.eventType, bossName, true))} 
                     alt={`${bossName} Shiny`} 
                     onChange={(url) => editor.setImageOverride('shinySprite', url)} 
-                    isEditing={editor.isEditing} 
+                    isEditing={isEditing} 
                     className="max-poke-sprite shiny-glow"
                     onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, bossName, true)}
                     pokemonName={bossName}
                   />
                   <EditableText 
-                    value={editor.getTextOverride('shinyTag', '✨ Shiny')} 
+                    value={editor.getTextOverride('shinyTag', copy.shinyTag)} 
                     onChange={(v) => editor.setTextOverride('shinyTag', v)} 
-                    isEditing={editor.isEditing} 
+                    isEditing={isEditing} 
                     className="sprite-tag shiny" 
                   />
                 </div>
@@ -213,9 +317,9 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
             <div className="max-details-header">
               <Zap size={16} />
               <EditableText 
-                value={editor.getTextOverride('detailsHeader', lang === 'cs' ? 'POWER SPOT & MAX PARTICLES' : 'POWER SPOT & MAX PARTICLES')} 
+                value={editor.getTextOverride('detailsHeader', copy.detailsHeader)} 
                 onChange={(v) => editor.setTextOverride('detailsHeader', v)} 
-                isEditing={editor.isEditing} 
+                isEditing={isEditing} 
                 as="span" 
               />
             </div>
@@ -226,37 +330,38 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
                   src={editor.getImageOverride('mpPackImg', '/images/items/max-particle.svg')}
                   alt="MP Pack"
                   onChange={(url) => editor.setImageOverride('mpPackImg', url)}
-                  isEditing={editor.isEditing}
+                  isEditing={isEditing}
                   className="max-mp-pack-img"
                 />
                 <div>
                   <EditableText 
-                    value={editor.getTextOverride('mpCostLabel', lang === 'cs' ? 'CENA V MP:' : 'MP COST:')} 
+                    value={editor.getTextOverride('mpCostLabel', copy.mpCostLabel)} 
                     onChange={(v) => editor.setTextOverride('mpCostLabel', v)} 
-                    isEditing={editor.isEditing} 
+                    isEditing={isEditing} 
                     className="max-detail-label" 
                   />
                   <EditableText 
                     value={editor.getTextOverride('mpCostVal', mpCost)} 
                     onChange={(v) => editor.setTextOverride('mpCostVal', v)} 
-                    isEditing={editor.isEditing} 
+                    isEditing={isEditing} 
                     className="max-detail-val" 
                   />
                 </div>
               </div>
 
               <div className="max-detail-item highlight">
+                <img src="/images/items/xp-badge.svg" alt="" aria-hidden="true" className="max-mp-pack-img" />
                 <div>
                   <EditableText 
-                    value={editor.getTextOverride('xpRewardLabel', lang === 'cs' ? 'ODMĚNA XP:' : 'XP REWARD:')} 
+                    value={editor.getTextOverride('xpRewardLabel', copy.xpRewardLabel)} 
                     onChange={(v) => editor.setTextOverride('xpRewardLabel', v)} 
-                    isEditing={editor.isEditing} 
+                    isEditing={isEditing} 
                     className="max-detail-label highlight" 
                   />
                   <EditableText 
                     value={editor.getTextOverride('xpRewardVal', xpReward)} 
                     onChange={(v) => editor.setTextOverride('xpRewardVal', v)} 
-                    isEditing={editor.isEditing} 
+                    isEditing={isEditing} 
                     className="max-detail-val highlight" 
                   />
                 </div>
@@ -268,11 +373,16 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
           <div className="max-shiny-rate-card">
             <Sparkles size={15} style={{ color: '#f472b6' }} />
             <EditableText 
-              value={editor.getTextOverride('shinyRateText', canBeShiny 
-                ? (lang === 'cs' ? 'ŠANCE NA SHINY: ~1 z 500 (0,2% šance) ✨' : 'SHINY RATE: ~1 in 500 (0.2% Chance) ✨')
-                : (lang === 'cs' ? 'SHINY: Není k dispozici 🚫' : 'SHINY RATE: Not Available 🚫'))} 
+              value={editor.getTextOverride(
+                'shinyRateText',
+                canBeShiny
+                  ? isHighTierMax
+                    ? copy.shinyRateHighTier
+                    : copy.shinyRateStandard
+                  : copy.shinyUnavailable
+              )} 
               onChange={(v) => editor.setTextOverride('shinyRateText', v)} 
-              isEditing={editor.isEditing} 
+              isEditing={isEditing} 
               as="span" 
             />
           </div>
@@ -285,14 +395,14 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
             <EditableText 
               value={editor.getTextOverride('footerLeft', 'pogoevents.app')} 
               onChange={(v) => editor.setTextOverride('footerLeft', v)} 
-              isEditing={editor.isEditing} 
+              isEditing={isEditing} 
               as="span" 
             />
           </div>
           <EditableText 
             value={editor.getTextOverride('footerRight', 'Pokémon GO Event Tracker')} 
             onChange={(v) => editor.setTextOverride('footerRight', v)} 
-            isEditing={editor.isEditing} 
+            isEditing={isEditing} 
             as="span" 
           />
         </div>
@@ -307,17 +417,17 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
           {exportSuccess ? (
             <>
               <Check size={18} />
-              Saved PNG!
+              {{ cs: 'Uloženo PNG!', en: 'Saved PNG!', ja: 'PNGを保存しました！', ru: 'PNG сохранён!' }[lang] || 'Saved PNG!'}
             </>
           ) : isExporting ? (
             <>
               <div className="btn-spinner"></div>
-              Generating Image (4:5)...
+              {{ cs: 'Generuji obrázek (4:5)...', en: 'Generating Image (4:5)...', ja: '画像を生成中 (4:5)...', ru: 'Создание изображения (4:5)...' }[lang] || 'Generating Image (4:5)...'}
             </>
           ) : (
             <>
               <Download size={18} />
-              Download Infographic (4:5)
+              {{ cs: 'Stáhnout infografiku (4:5)', en: 'Download Infographic (4:5)', ja: 'インフォグラフィック保存 (4:5)', ru: 'Скачать инфографику (4:5)' }[lang] || 'Download Infographic (4:5)'}
             </>
           )}
         </button>

@@ -2,22 +2,22 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://pogoevents.app/sitemap-core.xml</loc>
-    <lastmod>2026-12-25T17:19:12.046Z</lastmod>
+    <lastmod>2026-12-27T15:01:26.707Z</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://pogoevents.app/sitemap-pokedex.xml</loc>
-    <lastmod>2026-12-25T17:19:12.046Z</lastmod>
+    <lastmod>2026-12-27T15:01:26.707Z</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://pogoevents.app/sitemap-guides.xml</loc>
-    <lastmod>2026-12-25T17:19:12.046Z</lastmod>
+    <lastmod>2026-12-27T15:01:26.707Z</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://pogoevents.app/sitemap-events.xml</loc>
-    <lastmod>2026-12-25T17:19:12.046Z</lastmod>
+    <lastmod>2026-12-27T15:01:26.707Z</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://pogoevents.app/sitemap-raids-rocket.xml</loc>
-    <lastmod>2026-12-25T17:19:12.046Z</lastmod>
+    <lastmod>2026-12-27T15:01:26.707Z</lastmod>
   </sitemap>
 </sitemapindex>

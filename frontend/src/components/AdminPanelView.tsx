@@ -1,29 +1,26 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import './AdminPanelView.css';
 import type { Language } from '../data/translations';
-import { API_BASE_URL, apiFetch } from '../config';
+import { apiFetch } from '../config';
 import {
   ArrowLeft, Lock, Plus, Trash2, Save, AlertTriangle, CheckCircle,
   EyeOff, Search, Edit, Database, Upload, RefreshCw, Server,
   Image, PackageOpen, ChevronDown, ChevronUp, X, FileJson, Zap,
   Star, Egg, Swords, Gift, Download, FileText, Sparkles, ExternalLink,
-  Share2, Send, Copy, Check, Filter, Calendar, RotateCcw, Users,
-  BookOpen, Eye, ArrowUp, ArrowDown, Shield, Trophy, Globe, MapPin, Clock, Award, Target, Gamepad2
+  Share2, Copy, Check, Calendar, RotateCcw, Users,
+  BookOpen, Eye, ArrowUp, ArrowDown, Shield, Trophy, Globe, MapPin, Clock, Award, Target
 } from 'lucide-react';
-import { AdminPokedleStatsTab } from './AdminPokedleStatsTab';
+import { AdminLiveRaidsPanel } from './admin/AdminLiveRaidsPanel';
+import { AdminSocialTab } from './admin/AdminSocialTab';
+import { AdminCommunityTab, type CommunitySubTab } from './admin/AdminCommunityTab';
+import { AdminSystemTab, type SystemSubTab } from './admin/AdminSystemTab';
 import { GUIDES_DATA, type GuideArticle, type GuideSection } from '../data/guidesData';
 import { EventCard } from './EventCard';
 import type { EventData } from './EventCard';
-import { MonthSummaryInfographic } from './MonthSummaryInfographic';
-import { EventInfographicRouter } from './EventInfographicRouter';
-import { useDynamicEventDetails } from '../hooks/useDynamicEventDetails';
-import { resolveSpecialEventDetails } from '../data/specialEvents';
 import { markBrowserAsAdminExcluded } from '../utils/analytics';
-import { getPokemonIconUrl, resolveImage, setPokemonIconOverrides, setCustomCostumeOverrides, type CustomCostumeEntry } from '../utils/imageResolver';
-import { normalizeCostumeSlug } from '../utils/costumeVisualResolver';
+import { getPokemonIconUrl } from '../utils/imageResolver';
 import { safeStorage } from '../utils/safeStorage';
 import { copyTextToClipboard } from '../utils/clipboard';
-import { sanitizeHref } from '../utils/safeUrl';
 
 function isPokemonGoLiveUrl(rawUrl?: string | null): boolean {
   if (!rawUrl) return false;
@@ -500,52 +497,6 @@ const PRESET_BACKGROUNDS = [
   { label: '📅 Default Event', url: '/images/banners/default.svg' },
 ];
 
-const MONTH_OPTIONS_CS = [
-  { value: '0', label: 'Leden' },
-  { value: '1', label: 'Únor' },
-  { value: '2', label: 'Březen' },
-  { value: '3', label: 'Duben' },
-  { value: '4', label: 'Květen' },
-  { value: '5', label: 'Červen' },
-  { value: '6', label: 'Červenec' },
-  { value: '7', label: 'Srpen' },
-  { value: '8', label: 'Září' },
-  { value: '9', label: 'Říjen' },
-  { value: '10', label: 'Listopad' },
-  { value: '11', label: 'Prosinec' }
-];
-
-const MONTH_OPTIONS_EN = [
-  { value: '0', label: 'January' },
-  { value: '1', label: 'February' },
-  { value: '2', label: 'March' },
-  { value: '3', label: 'April' },
-  { value: '4', label: 'May' },
-  { value: '5', label: 'June' },
-  { value: '6', label: 'July' },
-  { value: '7', label: 'August' },
-  { value: '8', label: 'September' },
-  { value: '9', label: 'October' },
-  { value: '10', label: 'November' },
-  { value: '11', label: 'December' }
-];
-
-const generateSocialCaption = (event: EventData, lang: Language): string => {
-  const nameStr = formatLocalizedString(event.name, lang);
-  const typeStr = event.eventType || 'Event';
-  const startStr = new Date(event.start).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const endStr = new Date(event.end).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-
-  const cleanType = typeStr.replace(/[^a-zA-Z0-9]/g, '');
-  const cleanName = nameStr.replace(/[^a-zA-Z0-9]/g, '');
-
-  if (lang === 'cs') {
-    return `🎉 Událost: ${nameStr} v Pokémon GO! 📱\n\n📅 Trvání: ${startStr} – ${endStr}\n⚡ Typ události: ${typeStr}\n\n✨ Sleduj podrobného průvodce, bossy v raidech, bonusy a nejlepší counters přímo v naší aplikaci!\n👉 https://pogoevents.app\n\n#PokemonGO #PogoEvents #Pokemon #GottaCatchEmAll #${cleanType} #${cleanName} #PokemonGOCzech #PogoCS`;
-  }
-
-  return `🎉 Event: ${nameStr} in Pokémon GO! 📱\n\n📅 Date: ${startStr} – ${endStr}\n⚡ Category: ${typeStr}\n\n✨ Check full event guide, raid bosses, counters, and bonuses in our app!\n👉 https://pogoevents.app\n\n#PokemonGO #PogoEvents #Pokemon #GottaCatchEmAll #${cleanType} #${cleanName}`;
-};
-
 // ============================================================
 // Monthly Schedule Manager types, helpers & localization
 // ============================================================
@@ -564,7 +515,7 @@ interface MonthlyScheduleDraft {
   raidRotations: Array<{ start: string; end: string; tier: '5' | 'mega' | 'shadow-5'; bossesText: string; canBeShiny: boolean }>;
 }
 
-type RotationSubTab = 'monthly-schedule' | 'raids' | 'rocket' | 'eggs' | 'research' | 'reports';
+type RotationSubTab = 'live-raids' | 'monthly-schedule' | 'raids' | 'rocket' | 'eggs' | 'research' | 'reports';
 
 const EMPTY_MONTHLY_SCHEDULE_DRAFT: MonthlyScheduleDraft = {
   spotlightHours: [],
@@ -956,28 +907,116 @@ const MONTHLY_SCHEDULE_I18N: Record<Language, MonthlyScheduleLabels> = {
 // Main AdminPanelView component
 // ============================================================
 
-type AdminTab = 'events' | 'guides' | 'raids' | 'rotations' | 'friends' | 'pokedle' | 'social' | 'icons' | 'scraper' | 'import' | 'cache';
+type AdminTab = 'events' | 'rotations' | 'guides' | 'social' | 'community' | 'system';
+
+const ADMIN_NAV_LABELS: Record<Language, {
+  title: string;
+  logout: string;
+  backToApp: string;
+  contestsBtn: string;
+  tabEvents: string;
+  tabRotations: string;
+  tabGuides: string;
+  tabSocial: string;
+  tabCommunity: string;
+  tabSystem: string;
+  kpiEvents: string;
+  kpiRaids: string;
+  kpiReports: string;
+  kpiScraper: string;
+  kpiContests: string;
+  subLiveRaids: string;
+}> = {
+  cs: {
+    title: 'Administrace',
+    logout: 'Odhlásit',
+    backToApp: 'Zpět do aplikace',
+    contestsBtn: 'Soutěže',
+    tabEvents: 'Události',
+    tabRotations: 'Rotace & Raidy',
+    tabGuides: 'Články & Návody',
+    tabSocial: 'Sociální sítě',
+    tabCommunity: 'Komunita & Hry',
+    tabSystem: 'Systém & Data',
+    kpiEvents: 'Události',
+    kpiRaids: 'Aktivní Raidy',
+    kpiReports: 'Čekající hlášení',
+    kpiScraper: 'Scraper',
+    kpiContests: 'Soutěže',
+    subLiveRaids: 'Aktivní Raidy',
+  },
+  en: {
+    title: 'Administration',
+    logout: 'Log Out',
+    backToApp: 'Back to App',
+    contestsBtn: 'Contests',
+    tabEvents: 'Events',
+    tabRotations: 'Rotations & Raids',
+    tabGuides: 'Articles & Guides',
+    tabSocial: 'Social Media',
+    tabCommunity: 'Community & Games',
+    tabSystem: 'System & Data',
+    kpiEvents: 'Events',
+    kpiRaids: 'Live Raids',
+    kpiReports: 'Pending Reports',
+    kpiScraper: 'Scraper',
+    kpiContests: 'Contests',
+    subLiveRaids: 'Live Raids',
+  },
+  ja: {
+    title: '管理パネル',
+    logout: 'ログアウト',
+    backToApp: 'アプリに戻る',
+    contestsBtn: 'コンテスト',
+    tabEvents: 'イベント',
+    tabRotations: 'ローテ＆レイド',
+    tabGuides: '記事＆ガイド',
+    tabSocial: 'SNS配信',
+    tabCommunity: 'コミュニティ＆ゲーム',
+    tabSystem: 'システム＆データ',
+    kpiEvents: 'イベント',
+    kpiRaids: '開催中レイド',
+    kpiReports: '未承認レポート',
+    kpiScraper: 'スクレイパー',
+    kpiContests: 'コンテスト',
+    subLiveRaids: '開催中レイド',
+  },
+  ru: {
+    title: 'Администрирование',
+    logout: 'Выйти',
+    backToApp: 'Назад в приложение',
+    contestsBtn: 'Конкурсы',
+    tabEvents: 'События',
+    tabRotations: 'Ротации и Рейды',
+    tabGuides: 'Статьи и Гайды',
+    tabSocial: 'Соцсети',
+    tabCommunity: 'Сообщество и Игры',
+    tabSystem: 'Система и Данные',
+    kpiEvents: 'События',
+    kpiRaids: 'Активные рейды',
+    kpiReports: 'Новые отчёты',
+    kpiScraper: 'Скрапер',
+    kpiContests: 'Конкурсы',
+    subLiveRaids: 'Активные рейды',
+  },
+};
 
 export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) => {
+  const navT = ADMIN_NAV_LABELS[lang] || ADMIN_NAV_LABELS.en;
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [password, setPassword] = useState<string>('');
   const [token, setToken] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [successMsg, setSuccessMsg] = useState<string>('');
   const [adminTab, setAdminTab] = useState<AdminTab>('events');
+  const [communitySubTab, setCommunitySubTab] = useState<CommunitySubTab>('friends');
+  const [systemSubTab, setSystemSubTab] = useState<SystemSubTab>('health');
+  const [pendingEditPokemonName, setPendingEditPokemonName] = useState<string>('');
+  const [liveRaidsCount, setLiveRaidsCount] = useState<number>(0);
   const imageFileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Raid management state
-  const [liveRaidBosses, setLiveRaidBosses] = useState<any[]>([]);
-  const [raidOverrides, setRaidOverrides] = useState<any[]>([]);
-  const [raidReconciliation, setRaidReconciliation] = useState<any | null>(null);
-  const [raidTimerArmedFor, setRaidTimerArmedFor] = useState<string | null>(null);
-  const [raidsLoading, setRaidsLoading] = useState<boolean>(false);
-  const [raidsRefreshing, setRaidsRefreshing] = useState<boolean>(false);
-  const [raidMsg, setRaidMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
   // Rotation Manager, Monthly Schedule & Crowdsourced Reports Queue state
-  const [rotationSubTab, setRotationSubTab] = useState<RotationSubTab>('monthly-schedule');
+  const [rotationSubTab, setRotationSubTab] = useState<RotationSubTab>('live-raids');
   const [rotationCategory, setRotationCategory] = useState<'raids' | 'rocket' | 'eggs' | 'research'>('raids');
   const [rotationJson, setRotationJson] = useState<string>('');
   const [rotationLoading, setRotationLoading] = useState<boolean>(false);
@@ -994,14 +1033,6 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   const [monthlyScheduleDirty, setMonthlyScheduleDirty] = useState<boolean>(false);
   const [monthlyImportText, setMonthlyImportText] = useState<string>('');
   const [monthlyParsing, setMonthlyParsing] = useState<boolean>(false);
-
-  // Friends management state
-  const [adminFriendsList, setAdminFriendsList] = useState<any[]>([]);
-  const [friendsLoading, setFriendsLoading] = useState<boolean>(false);
-  const [friendsSearchQuery, setFriendsSearchQuery] = useState<string>('');
-  const [friendsGcsStatus, setFriendsGcsStatus] = useState<any>(null);
-  const [friendsMsg, setFriendsMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const friendsFileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Guides management state
   const [adminGuides, setAdminGuides] = useState<AdminGuideArticle[]>([]);
@@ -1033,58 +1064,6 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   const [formGuideSections, setFormGuideSections] = useState<GuideSection[]>([]);
   const [formGuideJson, setFormGuideJson] = useState<string>('');
   const [activePokemonChipInput, setActivePokemonChipInput] = useState<{ [sectionIndex: number]: string }>({});
-
-  // Add Custom Raid modal state
-  const [showRaidModal, setShowRaidModal] = useState<boolean>(false);
-  const [raidFormName, setRaidFormName] = useState<string>('');
-  const [raidFormTier, setRaidFormTier] = useState<string>('5');
-  const [raidFormCanBeShiny, setRaidFormCanBeShiny] = useState<boolean>(true);
-  const [raidFormCpRange, setRaidFormCpRange] = useState<string>('');
-  const [raidFormBoostedCpRange, setRaidFormBoostedCpRange] = useState<string>('');
-  const [raidFormWeather, setRaidFormWeather] = useState<string>('');
-  const [raidFormTypes, setRaidFormTypes] = useState<string>('');
-  const [raidFormPlayers, setRaidFormPlayers] = useState<string>('');
-
-  // Social Media tab state
-  const [socialSubTab, setSocialSubTab] = useState<'single' | 'summary'>('single');
-  const [socialSelectedEventId, setSocialSelectedEventId] = useState<string>('');
-  const [socialSearchQuery, setSocialSearchQuery] = useState<string>('');
-  const [socialFilterMonth, setSocialFilterMonth] = useState<string>('all');
-  const [socialFilterYear, setSocialFilterYear] = useState<string>('all');
-  const [socialFilterType, setSocialFilterType] = useState<string>('all');
-  const [socialFilterStatus, setSocialFilterStatus] = useState<'all' | 'upcoming' | 'active' | 'past'>('all');
-  const [socialWebhookUrl, setSocialWebhookUrl] = useState<string>(() => {
-    return safeStorage.getItem('pogo_admin_social_webhook_url') || '';
-  });
-  const [socialCopied, setSocialCopied] = useState<boolean>(false);
-  const [socialSending, setSocialSending] = useState<boolean>(false);
-  const [socialSendStatus, setSocialSendStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [generatedSocialCaption, setGeneratedSocialCaption] = useState<string>('');
-
-  // Pokemon Icons tab state
-  const pokemonIconFileInputRef = useRef<HTMLInputElement | null>(null);
-  const [iconOverrides, setIconOverrides] = useState<Record<string, string>>({});
-  const [iconSearchQuery, setIconSearchQuery] = useState<string>('');
-  const [editingPokemonName, setEditingPokemonName] = useState<string>('');
-  const [editingPokemonUrl, setEditingPokemonUrl] = useState<string>('');
-  const [iconsLoading, setIconsLoading] = useState<boolean>(false);
-  const [iconsSaving, setIconsSaving] = useState<boolean>(false);
-  const [iconsMsg, setIconsMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
-  // Costume Photo Registry state (Option B: /api/costumes & /api/admin/costumes)
-  const costumeFileInputRef = useRef<HTMLInputElement | null>(null);
-  const costumeShinyFileInputRef = useRef<HTMLInputElement | null>(null);
-  const [costumeOverrides, setCostumeOverrides] = useState<Record<string, CustomCostumeEntry>>({});
-  const [costumeDexId, setCostumeDexId] = useState<string>('185');
-  const [costumeSlug, setCostumeSlug] = useState<string>('holiday-attire');
-  const [costumeLabel, setCostumeLabel] = useState<string>('Holiday Attire');
-  const [costumeDebutEvent, setCostumeDebutEvent] = useState<string>('');
-  const [costumeImageUrl, setCostumeImageUrl] = useState<string>('');
-  const [costumeImageBase64, setCostumeImageBase64] = useState<string>('');
-  const [costumeShinyUrl, setCostumeShinyUrl] = useState<string>('');
-  const [costumeShinyBase64, setCostumeShinyBase64] = useState<string>('');
-  const [costumeSaving, setCostumeSaving] = useState<boolean>(false);
-  const [costumeMsg, setCostumeMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Events state
   const [scrapedEvents, setScrapedEvents] = useState<EventData[]>([]);
@@ -1119,20 +1098,10 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   const [formExtraData, setFormExtraData] = useState<any>({});
   const [formExtraDataJson, setFormExtraDataJson] = useState<string>('{}');
 
-  // Scraper state
+  // Scraper & Cache state (shared with KPI strip + System tab)
   const [scraperStatus, setScraperStatus] = useState<any>(null);
   const [scraperRunning, setScraperRunning] = useState(false);
-
-  // Cache stats state
   const [cacheStats, setCacheStats] = useState<any>(null);
-
-  // Import state
-  const [importFile, setImportFile] = useState<File | null>(null);
-  const [importDragOver, setImportDragOver] = useState(false);
-  const [importMode, setImportMode] = useState<'merge' | 'replace'>('merge');
-  const [importResult, setImportResult] = useState<any>(null);
-  const [importLoading, setImportLoading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Rescrape state
   const [rescrapeUrl, setRescrapeUrl] = useState<string>('');
@@ -1168,7 +1137,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       } else {
         setError(lang === 'cs' ? 'Nesprávné heslo' : 'Incorrect password');
       }
-    } catch (err) {
+    } catch {
       setError(lang === 'cs' ? 'Chyba připojení k serveru' : 'Failed to connect to server');
     }
   };
@@ -1221,52 +1190,17 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
     } catch { /* silent */ }
   }, [token]);
 
-  const fetchIconOverrides = useCallback(async () => {
-    setIconsLoading(true);
-    try {
-      const [iconsRes, costumesRes] = await Promise.allSettled([
-        apiFetch('/api/pokemon-icons'),
-        apiFetch('/api/costumes'),
-      ]);
-      if (iconsRes.status === 'fulfilled' && iconsRes.value.ok) {
-        const data = await iconsRes.value.json();
-        if (data && data.overrides) {
-          setIconOverrides(data.overrides);
-          setPokemonIconOverrides(data.overrides);
-        }
-      }
-      if (costumesRes.status === 'fulfilled' && costumesRes.value.ok) {
-        const data = await costumesRes.value.json();
-        if (data && data.costumes) {
-          setCostumeOverrides(data.costumes);
-          setCustomCostumeOverrides(data.costumes);
-        }
-      }
-    } catch {
-      /* silent fallback when offline/dev server starting */
-    } finally {
-      setIconsLoading(false);
-    }
-  }, []);
-
-  const fetchRaidData = useCallback(async () => {
-    setRaidsLoading(true);
+  const fetchInitialRaidsCount = useCallback(async () => {
+    if (!token) return;
     try {
       const res = await apiFetch('/api/admin/raids', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
         const data = await res.json();
-        setLiveRaidBosses(data.live || []);
-        setRaidOverrides(data.overrides || []);
-        setRaidReconciliation(data.reconciliation || null);
-        setRaidTimerArmedFor(data.timerArmedFor || null);
+        setLiveRaidsCount(Array.isArray(data?.live) ? data.live.length : 0);
       }
-    } catch (err: any) {
-      setRaidMsg({ type: 'error', text: err.message });
-    } finally {
-      setRaidsLoading(false);
-    }
+    } catch { /* silent */ }
   }, [token]);
 
   const fetchRotationCategory = useCallback(async (cat: 'raids' | 'rocket' | 'eggs' | 'research') => {
@@ -1515,98 +1449,6 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       setRotationMsg({ type: 'error', text: err?.message || 'Failed to save monthly schedule.' });
     } finally {
       setMonthlyScheduleSaving(false);
-    }
-  };
-
-  const fetchAdminFriends = useCallback(async () => {
-    if (!token) return;
-    setFriendsLoading(true);
-    try {
-      const res = await apiFetch('/api/admin/friends', {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setAdminFriendsList(data.listings || []);
-        if (data.gcsStatus) setFriendsGcsStatus(data.gcsStatus);
-      }
-    } catch (err: any) {
-      setFriendsMsg({ type: 'error', text: err.message });
-    } finally {
-      setFriendsLoading(false);
-    }
-  }, [token]);
-
-  const handleDeleteAdminFriend = async (trainerCode: string) => {
-    const clean = trainerCode.replace(/\D/g, '');
-    try {
-      const res = await apiFetch(`/api/admin/friends/${clean}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setAdminFriendsList(data.listings || []);
-        setFriendsMsg({
-          type: 'success',
-          text: lang === 'cs' ? `Kód ${trainerCode} byl smazán.` : `Trainer code ${trainerCode} deleted.`
-        });
-      } else {
-        setFriendsMsg({ type: 'error', text: data.error || 'Failed to delete friend code' });
-      }
-    } catch (err: any) {
-      setFriendsMsg({ type: 'error', text: err.message });
-    }
-  };
-
-  const handleExportFriendsJson = () => {
-    const dateStr = new Date().toISOString().split('T')[0];
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), total: adminFriendsList.length, listings: adminFriendsList }, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `pogo-friends-backup-${dateStr}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleImportFriendsJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setFriendsMsg(null);
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      const listingsToImport = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.listings) ? parsed.listings : null);
-      if (!listingsToImport) {
-        setFriendsMsg({ type: 'error', text: lang === 'cs' ? 'Neplatný JSON formát pro Friend kódy.' : 'Invalid JSON format for Friend codes.' });
-        return;
-      }
-      const res = await apiFetch('/api/admin/friends/import', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ listings: listingsToImport, mode: 'merge' })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setAdminFriendsList(data.listings || []);
-        if (data.gcsStatus) setFriendsGcsStatus(data.gcsStatus);
-        setFriendsMsg({
-          type: 'success',
-          text: lang === 'cs'
-            ? `Úspěšně nahráno! Přidáno ${data.added} nových kódů (celkem ${data.total} v cloudu).`
-            : `Imported successfully! Added ${data.added} new codes (${data.total} total in cloud).`
-        });
-      } else {
-        setFriendsMsg({ type: 'error', text: data.error || 'Import failed' });
-      }
-    } catch (err: any) {
-      setFriendsMsg({ type: 'error', text: err.message });
-    } finally {
-      if (friendsFileInputRef.current) friendsFileInputRef.current.value = '';
     }
   };
 
@@ -2337,22 +2179,20 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
     if (isLoggedIn) {
       fetchScraperStatus();
       fetchCacheStats();
-      fetchIconOverrides();
-      fetchRaidData();
-      fetchAdminFriends();
+      fetchInitialRaidsCount();
+      fetchRotationReports();
       fetchAdminGuides();
     }
-  }, [isLoggedIn, fetchScraperStatus, fetchCacheStats, fetchIconOverrides, fetchRaidData, fetchAdminFriends, fetchAdminGuides]);
+  }, [isLoggedIn, fetchScraperStatus, fetchCacheStats, fetchInitialRaidsCount, fetchRotationReports, fetchAdminGuides]);
 
   useEffect(() => {
-    if (adminTab === 'scraper' && isLoggedIn) fetchScraperStatus();
-    if (adminTab === 'cache' && isLoggedIn) fetchCacheStats();
-    if (adminTab === 'icons' && isLoggedIn) fetchIconOverrides();
-    if (adminTab === 'raids' && isLoggedIn) fetchRaidData();
-    if (adminTab === 'friends' && isLoggedIn) fetchAdminFriends();
+    if (adminTab === 'system' && isLoggedIn) {
+      fetchScraperStatus();
+      fetchCacheStats();
+    }
     if (adminTab === 'guides' && isLoggedIn) fetchAdminGuides();
     if (adminTab === 'rotations' && isLoggedIn) {
-      if (!monthlyScheduleLoaded) {
+      if (rotationSubTab === 'monthly-schedule' && !monthlyScheduleLoaded) {
         fetchMonthlySchedule();
       }
       if (rotationSubTab === 'raids' || rotationSubTab === 'rocket' || rotationSubTab === 'eggs' || rotationSubTab === 'research') {
@@ -2360,333 +2200,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       }
       fetchRotationReports();
     }
-  }, [adminTab, isLoggedIn, fetchScraperStatus, fetchCacheStats, fetchIconOverrides, fetchRaidData, fetchAdminFriends, fetchAdminGuides, fetchMonthlySchedule, fetchRotationCategory, fetchRotationReports]);
-
-  const handleRefreshRaids = async () => {
-    setRaidsRefreshing(true);
-    setRaidMsg(null);
-    try {
-      const res = await apiFetch('/api/admin/raids/reconcile', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setLiveRaidBosses(data.live || []);
-        if (Array.isArray(data.overrides)) setRaidOverrides(data.overrides);
-        setRaidReconciliation(data.reconciliation || null);
-        setRaidTimerArmedFor(data.timerArmedFor || null);
-        const addedCount = data.reconciliation?.added?.length ?? 0;
-        const removedCount = data.reconciliation?.removed?.length ?? 0;
-        setRaidMsg({
-          type: 'success',
-          text:
-            lang === 'cs'
-              ? `Raid bossové porovnáni a synchronizováni (${data.live?.length ?? 0} aktivních, +${addedCount} doplněno, -${removedCount} odstraněno).`
-              : `Raid bosses reconciled & synced (${data.live?.length ?? 0} active, +${addedCount} added, -${removedCount} removed).`
-        });
-      } else {
-        setRaidMsg({ type: 'error', text: data.error || 'Failed to refresh raids' });
-      }
-    } catch (err: any) {
-      setRaidMsg({ type: 'error', text: err.message });
-    } finally {
-      setRaidsRefreshing(false);
-    }
-  };
-
-  const handleToggleHideRaid = async (boss: any, isCurrentlyDeleted: boolean) => {
-    setRaidMsg(null);
-    try {
-      const res = await apiFetch('/api/admin/raids/override', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          name: boss.name,
-          tier: boss.tier,
-          image: boss.image,
-          canBeShiny: boss.canBeShiny,
-          cpRange: boss.cpRange,
-          boostedCpRange: boss.boostedCpRange,
-          weatherBoosts: boss.weatherBoosts,
-          types: boss.types,
-          isDeleted: !isCurrentlyDeleted,
-          isCustom: false
-        })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setLiveRaidBosses(data.live || []);
-        setRaidOverrides(data.overrides || []);
-        setRaidMsg({
-          type: 'success',
-          text: !isCurrentlyDeleted
-            ? (lang === 'cs' ? `Boss "${boss.name}" byl skryt.` : `Boss "${boss.name}" hidden.`)
-            : (lang === 'cs' ? `Boss "${boss.name}" byl opět zobrazen.` : `Boss "${boss.name}" restored.`)
-        });
-      } else {
-        setRaidMsg({ type: 'error', text: data.error || 'Operation failed' });
-      }
-    } catch (err: any) {
-      setRaidMsg({ type: 'error', text: err.message });
-    }
-  };
-
-  const handleDeleteRaidOverride = async (name: string, tier: string) => {
-    setRaidMsg(null);
-    try {
-      const res = await apiFetch(`/api/admin/raids/override/${encodeURIComponent(name)}/${encodeURIComponent(tier)}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setLiveRaidBosses(data.live || []);
-        setRaidOverrides(data.overrides || []);
-        setRaidMsg({ type: 'success', text: lang === 'cs' ? 'Override byl odstraněn.' : 'Override removed.' });
-      }
-    } catch (err: any) {
-      setRaidMsg({ type: 'error', text: err.message });
-    }
-  };
-
-  const handleSaveCustomRaid = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!raidFormName.trim()) return;
-
-    setRaidMsg(null);
-    try {
-      const weatherArray = raidFormWeather.split(',').map(s => s.trim()).filter(Boolean);
-      const typesArray = raidFormTypes.split(',').map(s => s.trim()).filter(Boolean);
-
-      const res = await apiFetch('/api/admin/raids/override', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          name: raidFormName.trim(),
-          tier: raidFormTier,
-          canBeShiny: raidFormCanBeShiny,
-          cpRange: raidFormCpRange.trim() || undefined,
-          boostedCpRange: raidFormBoostedCpRange.trim() || undefined,
-          weatherBoosts: weatherArray.length > 0 ? weatherArray : undefined,
-          types: typesArray.length > 0 ? typesArray : undefined,
-          playersRecommended: raidFormPlayers.trim() || undefined,
-          isDeleted: false,
-          isCustom: true
-        })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setLiveRaidBosses(data.live || []);
-        setRaidOverrides(data.overrides || []);
-        setShowRaidModal(false);
-        setRaidFormName('');
-        setRaidFormCpRange('');
-        setRaidFormBoostedCpRange('');
-        setRaidFormWeather('');
-        setRaidFormTypes('');
-        setRaidFormPlayers('');
-        setRaidMsg({ type: 'success', text: lang === 'cs' ? `Raid boss "${raidFormName}" byl přidán!` : `Raid boss "${raidFormName}" added!` });
-      } else {
-        setRaidMsg({ type: 'error', text: data.error || 'Failed to save custom raid boss' });
-      }
-    } catch (err: any) {
-      setRaidMsg({ type: 'error', text: err.message });
-    }
-  };
-
-  const handleSaveIconOverrides = async (updatedMap?: Record<string, string>) => {
-    const mapToSave = updatedMap || iconOverrides;
-    setIconsSaving(true);
-    setIconsMsg(null);
-    try {
-      const res = await apiFetch('/api/admin/pokemon-icons', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ overrides: mapToSave })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setIconOverrides(mapToSave);
-        setPokemonIconOverrides(mapToSave);
-        setIconsMsg({
-          type: 'success',
-          text: lang === 'cs' ? '✅ Změny ikon Pokémonů byly úspěšně uloženy!' : '✅ Pokémon icon changes saved successfully!'
-        });
-      } else {
-        setIconsMsg({
-          type: 'error',
-          text: (lang === 'cs' ? '❌ Uložení selhalo: ' : '❌ Save failed: ') + (data.error || 'Unknown error')
-        });
-      }
-    } catch (err: any) {
-      setIconsMsg({
-        type: 'error',
-        text: (lang === 'cs' ? '❌ Chyba sítě: ' : '❌ Network error: ') + err.message
-      });
-    } finally {
-      setIconsSaving(false);
-    }
-  };
-
-  const handlePokemonIconFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setIconsMsg({ type: 'error', text: lang === 'cs' ? 'Soubor je příliš velký (max 5 MB)' : 'File too large (max 5 MB)' });
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      if (ev.target?.result) {
-        setEditingPokemonUrl(ev.target.result as string);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleCostumeFileUpload = (e: React.ChangeEvent<HTMLInputElement>, isShinyFile: boolean) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setCostumeMsg({ type: 'error', text: lang === 'cs' ? 'Soubor je příliš velký (max 5 MB)' : 'File too large (max 5 MB)' });
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      if (typeof ev.target?.result === 'string') {
-        if (isShinyFile) {
-          setCostumeShinyBase64(ev.target.result);
-          setCostumeShinyUrl('');
-        } else {
-          setCostumeImageBase64(ev.target.result);
-          setCostumeImageUrl('');
-        }
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleSaveCostumeOverride = async () => {
-    const parsedDex = parseInt(costumeDexId, 10);
-    const normalizedSlug = normalizeCostumeSlug(costumeSlug);
-    if (!parsedDex || parsedDex <= 0 || !normalizedSlug) {
-      setCostumeMsg({
-        type: 'error',
-        text: lang === 'cs' ? 'Zadejte platné Dex ID a costume slug.' : 'Please provide a valid Dex ID and costume slug.',
-      });
-      return;
-    }
-    if (!costumeImageBase64 && !costumeImageUrl.trim()) {
-      setCostumeMsg({
-        type: 'error',
-        text: lang === 'cs' ? 'Nahrajte vlastní obrázek nebo zadejte bezpečnou URL.' : 'Upload a photo or enter a safe image URL.',
-      });
-      return;
-    }
-
-    setCostumeSaving(true);
-    setCostumeMsg(null);
-    try {
-      const payload: Record<string, unknown> = {
-        dexId: parsedDex,
-        costumeSlug: normalizedSlug,
-        label: costumeLabel.trim() || undefined,
-        debutEvent: costumeDebutEvent.trim() || undefined,
-      };
-      if (costumeImageBase64) payload.imageBase64 = costumeImageBase64;
-      else if (costumeImageUrl.trim()) payload.imageUrl = costumeImageUrl.trim();
-      if (costumeShinyBase64) payload.shinyImageBase64 = costumeShinyBase64;
-      else if (costumeShinyUrl.trim()) payload.shinyImageUrl = costumeShinyUrl.trim();
-
-      const res = await apiFetch('/api/admin/costumes', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success) {
-        if (data.costumes) {
-          setCostumeOverrides(data.costumes);
-          setCustomCostumeOverrides(data.costumes);
-        }
-        setCostumeImageUrl('');
-        setCostumeImageBase64('');
-        setCostumeShinyUrl('');
-        setCostumeShinyBase64('');
-        setCostumeMsg({
-          type: 'success',
-          text:
-            lang === 'cs'
-              ? `✅ Kostým ${parsedDex}:${normalizedSlug} uložen a aktivní v Pokédexu i infografikách!`
-              : `✅ Costume ${parsedDex}:${normalizedSlug} saved and live across Pokédex & infographics!`,
-        });
-      } else {
-        setCostumeMsg({
-          type: 'error',
-          text: (lang === 'cs' ? '❌ Chyba: ' : '❌ Error: ') + (data.error || `HTTP ${res.status}`),
-        });
-      }
-    } catch (err: any) {
-      setCostumeMsg({
-        type: 'error',
-        text: (lang === 'cs' ? '❌ Chyba sítě: ' : '❌ Network error: ') + (err?.message || 'Unknown error'),
-      });
-    } finally {
-      setCostumeSaving(false);
-    }
-  };
-
-  const handleDeleteCostumeOverride = async (key: string) => {
-    setCostumeSaving(true);
-    setCostumeMsg(null);
-    try {
-      const res = await apiFetch(`/api/admin/costumes/${encodeURIComponent(key)}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success) {
-        if (data.costumes) {
-          setCostumeOverrides(data.costumes);
-          setCustomCostumeOverrides(data.costumes);
-        } else {
-          const next = { ...costumeOverrides };
-          delete next[key];
-          setCostumeOverrides(next);
-          setCustomCostumeOverrides(next);
-        }
-        setCostumeMsg({
-          type: 'success',
-          text: lang === 'cs' ? `🗑️ Kostým ${key} odstraněn.` : `🗑️ Deleted costume ${key}.`,
-        });
-      } else {
-        setCostumeMsg({
-          type: 'error',
-          text: (lang === 'cs' ? '❌ Smazání selhalo: ' : '❌ Delete failed: ') + (data.error || `HTTP ${res.status}`),
-        });
-      }
-    } catch (err: any) {
-      setCostumeMsg({
-        type: 'error',
-        text: (lang === 'cs' ? '❌ Chyba sítě: ' : '❌ Network error: ') + (err?.message || 'Unknown error'),
-      });
-    } finally {
-      setCostumeSaving(false);
-    }
-  };
+  }, [adminTab, rotationSubTab, isLoggedIn, fetchScraperStatus, fetchCacheStats, fetchAdminGuides, monthlyScheduleLoaded, fetchMonthlySchedule, fetchRotationCategory, fetchRotationReports]);
 
   const handleEventIconFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -2916,20 +2430,6 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
     } catch { setError(lang === 'cs' ? 'Chyba sítě' : 'Network error'); }
   };
 
-  const handleExportScrapedData = (format: 'json' | 'txt') => {
-    const dataStr = format === 'json'
-      ? JSON.stringify(scrapedEvents, null, 2)
-      : scrapedEvents.map(e => `[${e.eventID}] ${e.name} (${e.eventType})\n  Start: ${e.start}\n  End: ${e.end}\n  Link: ${e.link}\n  Image: ${e.image}\n  ExtraData: ${JSON.stringify((e as any).extraData || {})}\n`).join('\n----------------------------------------\n');
-    
-    const blob = new Blob([dataStr], { type: format === 'json' ? 'application/json' : 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `pogo_scraped_events_${Date.now()}.${format}`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   const handleExportSingleEvent = (format: 'json' | 'txt') => {
     if (!selectedEvent) return;
     const dataStr = format === 'json'
@@ -3018,48 +2518,6 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
     }
   };
 
-  const handleFileImport = async () => {
-    if (!importFile) return;
-    setImportLoading(true);
-    setImportResult(null);
-    setError('');
-    try {
-      const text = await importFile.text();
-      const parsed = JSON.parse(text);
-      const eventsToImport = Array.isArray(parsed) ? parsed : (parsed.events || [parsed]);
-      const res = await apiFetch('/api/admin/import', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ events: eventsToImport, mode: importMode })
-      });
-      const result = await res.json().catch(() => ({ success: res.ok }));
-      if (res.ok && result.success) {
-        setImportResult(result);
-        safeStorage.removeItem('pogo_events_cache');
-        safeStorage.removeItem('pogo_events_cache_time');
-        safeStorage.removeItem('pogo_events_cache_v2');
-        safeStorage.removeItem('pogo_events_cache_time_v2');
-        window.dispatchEvent(new CustomEvent('pogo_events_updated'));
-        fetchAdminData(token);
-      } else {
-        setError(result.error || 'Import failed');
-      }
-    } catch (err: any) {
-      setError(`${lang === 'cs' ? 'Chyba importu' : 'Import error'}: ${err.message}`);
-    } finally {
-      setImportLoading(false);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setImportDragOver(false);
-    const file = e.dataTransfer.files[0];
-    if (file && (file.name.endsWith('.json') || file.name.endsWith('.txt'))) {
-      setImportFile(file);
-    }
-  };
-
   const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -3083,137 +2541,6 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
     const spriteUrl = getPokemonIconUrl(nameToUse);
     setFormImage(spriteUrl);
     setSuccessMsg(lang === 'cs' ? `Načten sprite pro: ${nameToUse}` : `Loaded sprite for: ${nameToUse}`);
-  };
-
-  const socialAvailableYears = useMemo(() => {
-    const years = new Set<string>();
-    scrapedEvents.forEach(e => {
-      if (e.start) {
-        const y = new Date(e.start).getFullYear();
-        if (!isNaN(y)) years.add(y.toString());
-      }
-    });
-    return Array.from(years).sort((a, b) => Number(b) - Number(a));
-  }, [scrapedEvents]);
-
-  const socialAvailableTypes = useMemo(() => {
-    const types = new Set<string>();
-    scrapedEvents.forEach(e => {
-      if (e.eventType) types.add(e.eventType);
-    });
-    return Array.from(types).sort();
-  }, [scrapedEvents]);
-
-  const filteredSocialEvents = useMemo(() => {
-    const now = new Date().getTime();
-    return scrapedEvents.filter(e => {
-      const startDate = new Date(e.start);
-      const endDate = new Date(e.end);
-      const startMs = startDate.getTime();
-      const endMs = endDate.getTime();
-
-      // Year filter
-      if (socialFilterYear && socialFilterYear !== 'all') {
-        if (startDate.getFullYear().toString() !== socialFilterYear) return false;
-      }
-
-      // Month filter (0-11)
-      if (socialFilterMonth && socialFilterMonth !== 'all') {
-        if (startDate.getMonth().toString() !== socialFilterMonth) return false;
-      }
-
-      // Type filter
-      if (socialFilterType && socialFilterType !== 'all') {
-        if (e.eventType !== socialFilterType) return false;
-      }
-
-      // Status filter
-      if (socialFilterStatus === 'upcoming') {
-        if (startMs <= now) return false;
-      } else if (socialFilterStatus === 'active') {
-        if (startMs > now || endMs < now) return false;
-      } else if (socialFilterStatus === 'past') {
-        if (endMs >= now) return false;
-      }
-
-      // Search query
-      if (socialSearchQuery.trim()) {
-        const query = socialSearchQuery.toLowerCase().trim();
-        const name = formatLocalizedString(e.name, lang).toLowerCase();
-        const type = (e.eventType || '').toLowerCase();
-        if (!name.includes(query) && !type.includes(query) && !e.eventID.toLowerCase().includes(query)) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [scrapedEvents, socialFilterYear, socialFilterMonth, socialFilterType, socialFilterStatus, socialSearchQuery, lang]);
-
-  const socialSelectedEvent = scrapedEvents.find(e => e.eventID === socialSelectedEventId) || null;
-  const { details: socialDynamicDetails } = useDynamicEventDetails(
-    socialSelectedEvent?.eventID || '',
-    socialSelectedEvent?.link || '',
-    Boolean(socialSelectedEvent),
-    typeof socialSelectedEvent?.name === 'string' ? socialSelectedEvent.name : undefined
-  );
-  const socialSpecialDetails = socialSelectedEvent
-    ? resolveSpecialEventDetails(
-        socialSelectedEvent.eventID,
-        typeof socialSelectedEvent.name === 'string' ? socialSelectedEvent.name : '',
-        socialDynamicDetails
-      )
-    : null;
-
-  useEffect(() => {
-    if (socialSelectedEvent) {
-      const caption = generateSocialCaption(socialSelectedEvent, lang);
-      setGeneratedSocialCaption(caption);
-    } else {
-      setGeneratedSocialCaption('');
-    }
-  }, [socialSelectedEvent, lang]);
-
-  const handleSendSocialWebhook = async () => {
-    if (!socialSelectedEvent || !socialWebhookUrl.trim()) return;
-    setSocialSending(true);
-    setSocialSendStatus(null);
-    try {
-      const payload = {
-        eventId: socialSelectedEvent.eventID,
-        title: formatLocalizedString(socialSelectedEvent.name, lang),
-        eventType: socialSelectedEvent.eventType,
-        start: socialSelectedEvent.start,
-        end: socialSelectedEvent.end,
-        caption: generatedSocialCaption,
-        imageUrl: resolveImage(socialSelectedEvent.image, socialSelectedEvent.eventType, socialSelectedEvent.name),
-        appUrl: 'https://pogoevents.app',
-        timestamp: new Date().toISOString()
-      };
-      const res = await fetch(socialWebhookUrl.trim(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) {
-        setSocialSendStatus({
-          type: 'success',
-          text: lang === 'cs' ? '✅ Příspěvek byl úspěšně odeslán na Webhook!' : '✅ Post successfully sent to Webhook!'
-        });
-      } else {
-        setSocialSendStatus({
-          type: 'error',
-          text: (lang === 'cs' ? '❌ Webhook vrátil chybu HTTP ' : '❌ Webhook returned HTTP error ') + res.status
-        });
-      }
-    } catch (err: any) {
-      setSocialSendStatus({
-        type: 'error',
-        text: (lang === 'cs' ? '❌ Chyba sítě při volání webhooku: ' : '❌ Network error calling webhook: ') + err.message
-      });
-    } finally {
-      setSocialSending(false);
-    }
   };
 
   const getHeadingForType = (type: string): string => {
@@ -3284,59 +2611,167 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   }
 
   // =================== DASHBOARD ===================
+  const pendingReportsTotal = rotationReports.filter((r: any) => (r?.status || 'pending') === 'pending').length;
+
   return (
     <div className="admin-dashboard-container">
       {/* Header */}
       <div className="admin-dashboard-header">
         <div className="dashboard-title-section">
-          <h2>{lang === 'cs' ? 'Administrace' : 'Administration'}</h2>
+          <h2>{navT.title}</h2>
           <span className="admin-badge">Admin</span>
-          <span className="admin-url-hint">/admin</span>
         </div>
         <div className="dashboard-header-buttons">
-          <button onClick={handleLogout} className="admin-btn btn-secondary">
-            {lang === 'cs' ? 'Odhlásit' : 'Log Out'}
+          <a
+            href="/cs/soutez/admin"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="admin-btn btn-secondary"
+            style={{ textDecoration: 'none' }}
+          >
+            <Trophy size={15} />
+            <span>{navT.contestsBtn}</span>
+            <ExternalLink size={12} />
+          </a>
+          <button type="button" onClick={handleLogout} className="admin-btn btn-secondary">
+            {navT.logout}
           </button>
-          <button onClick={onBack} className="admin-btn btn-primary">
-            <ArrowLeft size={16} />{lang === 'cs' ? 'Zpět do aplikace' : 'Back to App'}
+          <button type="button" onClick={onBack} className="admin-btn btn-primary">
+            <ArrowLeft size={16} />{navT.backToApp}
           </button>
         </div>
       </div>
 
-      {/* Admin Navigation Tabs */}
-      <div className="admin-nav-tabs">
-        <button className={`admin-nav-btn ${adminTab === 'events' ? 'active' : ''}`} onClick={() => setAdminTab('events')}>
-          <Edit size={15} />{lang === 'cs' ? 'Události' : 'Events'}
+      {/* Compact KPI / Status Strip */}
+      <div className="admin-kpi-strip" aria-label="Admin status summary">
+        <button
+          type="button"
+          className="admin-kpi-pill"
+          onClick={() => setAdminTab('events')}
+        >
+          <Calendar size={14} className="admin-kpi-icon" />
+          <span className="admin-kpi-label">{navT.kpiEvents}</span>
+          <strong className="admin-kpi-value">{scrapedEvents.length}</strong>
         </button>
-        <button className={`admin-nav-btn ${adminTab === 'guides' ? 'active' : ''}`} onClick={() => setAdminTab('guides')}>
-          <BookOpen size={15} />{lang === 'cs' ? 'Články & Návody' : 'Articles & Guides'}
+
+        <button
+          type="button"
+          className="admin-kpi-pill"
+          onClick={() => {
+            setRotationSubTab('live-raids');
+            setAdminTab('rotations');
+          }}
+        >
+          <Swords size={14} className="admin-kpi-icon" />
+          <span className="admin-kpi-label">{navT.kpiRaids}</span>
+          <strong className="admin-kpi-value">{liveRaidsCount}</strong>
         </button>
-        <button className={`admin-nav-btn ${adminTab === 'raids' ? 'active' : ''}`} onClick={() => setAdminTab('raids')}>
-          <Swords size={15} />{lang === 'cs' ? 'Správa Raidů' : 'Raid Bosses'}
+
+        <button
+          type="button"
+          className={`admin-kpi-pill ${pendingReportsTotal > 0 ? 'highlight-warn' : ''}`}
+          onClick={() => {
+            setRotationSubTab('reports');
+            setAdminTab('rotations');
+            fetchRotationReports();
+          }}
+        >
+          <CheckCircle size={14} className="admin-kpi-icon" />
+          <span className="admin-kpi-label">{navT.kpiReports}</span>
+          <strong className="admin-kpi-value">{pendingReportsTotal}</strong>
         </button>
-        <button className={`admin-nav-btn ${adminTab === 'rotations' ? 'active' : ''}`} onClick={() => setAdminTab('rotations')}>
-          <Database size={15} />{lang === 'cs' ? 'Rotace & Hlášení' : 'Rotations & Reports'}
+
+        <button
+          type="button"
+          className="admin-kpi-pill"
+          onClick={() => {
+            setSystemSubTab('health');
+            setAdminTab('system');
+          }}
+        >
+          <RefreshCw size={14} className={`admin-kpi-icon ${scraperStatus?.isRunning ? 'spin-icon' : ''}`} />
+          <span className="admin-kpi-label">{navT.kpiScraper}</span>
+          <strong className={`admin-kpi-status ${scraperStatus?.isRunning ? 'running' : 'idle'}`}>
+            {scraperStatus?.isRunning ? 'Running' : 'Idle'}
+          </strong>
         </button>
-        <button className={`admin-nav-btn ${adminTab === 'friends' ? 'active' : ''}`} onClick={() => setAdminTab('friends')}>
-          <Users size={15} />{lang === 'cs' ? 'Friend Kódy' : 'Friend Codes'}
+
+        <a
+          href="/cs/soutez/admin"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="admin-kpi-pill admin-kpi-link"
+        >
+          <Trophy size={14} className="admin-kpi-icon" />
+          <span className="admin-kpi-label">{navT.kpiContests}</span>
+          <ExternalLink size={12} />
+        </a>
+      </div>
+
+      {/* 6-Tab Workspace Navigation */}
+      <div className="admin-nav-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={adminTab === 'events'}
+          className={`admin-nav-btn ${adminTab === 'events' ? 'active' : ''}`}
+          onClick={() => setAdminTab('events')}
+        >
+          <Edit size={15} />
+          <span>{navT.tabEvents}</span>
         </button>
-        <button className={`admin-nav-btn ${adminTab === 'pokedle' ? 'active' : ''}`} onClick={() => setAdminTab('pokedle')}>
-          <Gamepad2 size={15} />{lang === 'cs' ? 'PoGoDle Statistiky' : 'PoGoDle Stats'}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={adminTab === 'rotations'}
+          className={`admin-nav-btn ${adminTab === 'rotations' ? 'active' : ''}`}
+          onClick={() => setAdminTab('rotations')}
+        >
+          <Database size={15} />
+          <span>{navT.tabRotations}</span>
+          {pendingReportsTotal > 0 && (
+            <span className="admin-nav-badge">{pendingReportsTotal}</span>
+          )}
         </button>
-        <button className={`admin-nav-btn ${adminTab === 'social' ? 'active' : ''}`} onClick={() => setAdminTab('social')}>
-          <Share2 size={15} />{lang === 'cs' ? 'TikTok & IG Hub' : 'TikTok & IG Hub'}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={adminTab === 'guides'}
+          className={`admin-nav-btn ${adminTab === 'guides' ? 'active' : ''}`}
+          onClick={() => setAdminTab('guides')}
+        >
+          <BookOpen size={15} />
+          <span>{navT.tabGuides}</span>
         </button>
-        <button className={`admin-nav-btn ${adminTab === 'icons' ? 'active' : ''}`} onClick={() => setAdminTab('icons')}>
-          <Sparkles size={15} />{lang === 'cs' ? 'Ikony Pokémonů' : 'Pokémon Icons'}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={adminTab === 'social'}
+          className={`admin-nav-btn ${adminTab === 'social' ? 'active' : ''}`}
+          onClick={() => setAdminTab('social')}
+        >
+          <Share2 size={15} />
+          <span>{navT.tabSocial}</span>
         </button>
-        <button className={`admin-nav-btn ${adminTab === 'scraper' ? 'active' : ''}`} onClick={() => setAdminTab('scraper')}>
-          <RefreshCw size={15} />{lang === 'cs' ? 'Scraper' : 'Scraper'}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={adminTab === 'community'}
+          className={`admin-nav-btn ${adminTab === 'community' ? 'active' : ''}`}
+          onClick={() => setAdminTab('community')}
+        >
+          <Users size={15} />
+          <span>{navT.tabCommunity}</span>
         </button>
-        <button className={`admin-nav-btn ${adminTab === 'import' ? 'active' : ''}`} onClick={() => setAdminTab('import')}>
-          <Upload size={15} />{lang === 'cs' ? 'Import' : 'Import'}
-        </button>
-        <button className={`admin-nav-btn ${adminTab === 'cache' ? 'active' : ''}`} onClick={() => setAdminTab('cache')}>
-          <Server size={15} />{lang === 'cs' ? 'Cache' : 'Cache'}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={adminTab === 'system'}
+          className={`admin-nav-btn ${adminTab === 'system' ? 'active' : ''}`}
+          onClick={() => setAdminTab('system')}
+        >
+          <Server size={15} />
+          <span>{navT.tabSystem}</span>
         </button>
       </div>
 
@@ -4208,401 +3643,6 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         </div>
       )}
 
-      {/* ===== TAB: RAIDS ===== */}
-      {adminTab === 'raids' && (
-        <div className="admin-raids-layout" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Action Header */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.03)', padding: '16px 20px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
-            <div>
-              <h2 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Swords size={20} style={{ color: '#4FC3F7' }} />
-                {lang === 'cs' ? 'Správa Raid Bossů & Rotací' : 'Raid Boss & Rotation Management'}
-              </h2>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                {lang === 'cs'
-                  ? 'Zde můžete okamžitě obnovit aktuální raid lineup, skrýt libovolného bosse nebo ručně přidat nového.'
-                  : 'Manage active raid bosses, force refresh rotations, or override current lineups.'}
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button
-                className="admin-btn btn-secondary"
-                onClick={handleRefreshRaids}
-                disabled={raidsRefreshing}
-                title={lang === 'cs' ? 'Vynutit okamžitý re-scrape a pročištění keše raidů' : 'Force fresh scrape & clear raid cache'}
-              >
-                <RefreshCw size={15} className={raidsRefreshing ? 'spin' : ''} />
-                {lang === 'cs' ? 'Pročistit & Obnovit Raidy' : 'Refresh & Clear Raids'}
-              </button>
-              <button
-                className="admin-btn btn-primary"
-                onClick={() => setShowRaidModal(true)}
-              >
-                <Plus size={15} />
-                {lang === 'cs' ? 'Přidat Raid Bosse' : 'Add Raid Boss'}
-              </button>
-            </div>
-          </div>
-
-          {/* Live JSON Reconciliation & Scheduled Timer Panel */}
-          {raidReconciliation && (
-            <div
-              style={{
-                background: 'rgba(56, 189, 248, 0.06)',
-                border: '1px solid rgba(56, 189, 248, 0.22)',
-                borderRadius: '14px',
-                padding: '14px 18px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-                fontSize: '0.82rem'
-              }}
-            >
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                    {lang === 'cs' ? 'Live JSON Sync & Časovače:' : 'Live JSON Sync & Timers:'}
-                  </span>
-                  <span style={{ padding: '2px 8px', borderRadius: '999px', background: 'rgba(42, 117, 187, 0.18)', color: '#93D4FF', fontWeight: 700, fontSize: '0.72rem' }}>
-                    {String(raidReconciliation.upstreamSource || 'none').toUpperCase()} ({raidReconciliation.upstreamCount ?? 0})
-                  </span>
-                  <span style={{ padding: '2px 8px', borderRadius: '999px', background: 'rgba(34,197,94,0.16)', color: '#4ade80', fontWeight: 700, fontSize: '0.72rem' }}>
-                    +{raidReconciliation.added?.length ?? 0} {lang === 'cs' ? 'doplněno' : 'added'}
-                  </span>
-                  <span style={{ padding: '2px 8px', borderRadius: '999px', background: 'rgba(239,68,68,0.16)', color: '#f87171', fontWeight: 700, fontSize: '0.72rem' }}>
-                    -{raidReconciliation.removed?.length ?? 0} {lang === 'cs' ? 'odstraněno' : 'removed'}
-                  </span>
-                </div>
-                {raidReconciliation.nextTransitionAt && (
-                  <span style={{ color: '#7dd3fc', fontWeight: 600, fontSize: '0.76rem' }}>
-                    ⏰ {lang === 'cs' ? 'Další automatická změna:' : 'Next auto-transition:'}{' '}
-                    {new Date(raidReconciliation.nextTransitionAt).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}
-                    {raidReconciliation.nextTransitionReason ? ` (${raidReconciliation.nextTransitionReason})` : ''}
-                    {raidTimerArmedFor ? ' ✓' : ''}
-                  </span>
-                )}
-              </div>
-
-              {Array.isArray(raidReconciliation.upcoming) && raidReconciliation.upcoming.length > 0 && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
-                  <strong style={{ color: 'var(--text-secondary)' }}>
-                    {lang === 'cs' ? 'Naplánované nadcházející:' : 'Scheduled upcoming:'}
-                  </strong>
-                  {raidReconciliation.upcoming.slice(0, 6).map((up: any, i: number) => (
-                    <span
-                      key={`${up.name}-${up.tier}-${i}`}
-                      style={{
-                        padding: '2px 7px',
-                        borderRadius: '6px',
-                        background: 'rgba(255,255,255,0.05)',
-                        border: '1px solid var(--border-color)'
-                      }}
-                    >
-                      {up.name} ({String(up.tier).toUpperCase()}) · {String(up.startTime || '').slice(0, 10)}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Status Message */}
-          {raidMsg && (
-            <div className={`status-alert ${raidMsg.type}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', borderRadius: '12px', background: raidMsg.type === 'success' ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)', border: raidMsg.type === 'success' ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)', color: raidMsg.type === 'success' ? '#4ade80' : '#f87171', fontSize: '0.85rem' }}>
-              {raidMsg.type === 'success' ? <CheckCircle size={16} /> : <AlertTriangle size={16} />}
-              <span>{raidMsg.text}</span>
-            </div>
-          )}
-
-          {raidsLoading ? (
-            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
-              <RefreshCw size={24} className="spin" style={{ margin: '0 auto 12px auto' }} />
-              <p>{lang === 'cs' ? 'Načítání raid bossů...' : 'Loading raid bosses...'}</p>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-              {/* Live Active Raid Bosses */}
-              <div>
-                <h3 style={{ fontSize: '1rem', margin: '0 0 12px 0', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Zap size={16} style={{ color: '#facc15' }} />
-                  {lang === 'cs' ? 'Aktuálně Zobrazovaní Raid Bossové' : 'Currently Active Raid Bosses'}
-                  <span style={{ fontSize: '0.75rem', background: 'rgba(42, 117, 187, 0.2)', color: '#4FC3F7', padding: '2px 8px', borderRadius: '12px' }}>
-                    {liveRaidBosses.length}
-                  </span>
-                </h3>
-
-                {liveRaidBosses.length === 0 ? (
-                  <div style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                    {lang === 'cs' ? 'Žádní raid bossové nebyly nalezeni. Klikněte na tlačítko Obnovit Raidy.' : 'No active raid bosses found. Click Refresh & Clear Raids.'}
-                  </div>
-                ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '14px' }}>
-                    {liveRaidBosses.map((boss: any, idx: number) => {
-                      const iconUrl = boss.image || getPokemonIconUrl(boss.name);
-                      return (
-                        <div
-                          key={`${boss.name}-${boss.tier}-${idx}`}
-                          style={{
-                            background: 'rgba(20, 24, 36, 0.75)',
-                            border: '1px solid var(--border-color)',
-                            borderRadius: '16px',
-                            padding: '14px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'space-between',
-                            gap: '10px',
-                            backdropFilter: 'blur(12px)'
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <div style={{ width: '48px', height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.3)', borderRadius: '12px', padding: '4px' }}>
-                              <img
-                                src={iconUrl}
-                                alt={boss.name}
-                                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-                                onError={(e) => { (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png'; }}
-                              />
-                            </div>
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                                <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.95rem' }}>{boss.name}</span>
-                                {boss.canBeShiny && (
-                                  <span title="Shiny available" style={{ fontSize: '0.75rem' }}>✨</span>
-                                )}
-                              </div>
-                              <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
-                                <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '1px 7px', borderRadius: '6px', background: boss.tier === 'mega' ? 'linear-gradient(135deg, #ec4899, #8b5cf6)' : boss.tier.includes('shadow') ? 'linear-gradient(135deg, #7c3aed, #4c1d95)' : 'rgba(56, 189, 248, 0.2)', color: boss.tier === 'mega' || boss.tier.includes('shadow') ? '#fff' : '#38bdf8' }}>
-                                  Tier {String(boss.tier).toUpperCase()}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {(boss.cpRange || boss.boostedCpRange) && (
-                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', background: 'rgba(0,0,0,0.2)', padding: '6px 10px', borderRadius: '8px' }}>
-                              {boss.cpRange && <div><strong>CP:</strong> {boss.cpRange}</div>}
-                              {boss.boostedCpRange && <div><strong>Weather Boosted:</strong> {boss.boostedCpRange}</div>}
-                            </div>
-                          )}
-
-                          <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
-                            <button
-                              className="admin-btn btn-secondary"
-                              onClick={() => handleToggleHideRaid(boss, false)}
-                              style={{ flex: 1, padding: '6px 10px', fontSize: '0.78rem' }}
-                              title={lang === 'cs' ? 'Skrýt tohoto bosse z aplikace' : 'Hide this boss from app'}
-                            >
-                              <EyeOff size={13} />
-                              {lang === 'cs' ? 'Skrýt' : 'Hide'}
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Custom Overrides & Blacklisted Bosses */}
-              {raidOverrides.length > 0 && (
-                <div>
-                  <h3 style={{ fontSize: '1rem', margin: '16px 0 12px 0', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <EyeOff size={16} style={{ color: '#ef4444' }} />
-                    {lang === 'cs' ? 'Vlastní Úpravy a Skrytí (Blacklist)' : 'Custom Overrides & Hidden Bosses'}
-                  </h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '14px' }}>
-                    {raidOverrides.map((override: any, idx: number) => (
-                      <div
-                        key={`override-${override.name}-${override.tier}-${idx}`}
-                        style={{
-                          background: override.isDeleted ? 'rgba(239, 68, 68, 0.08)' : 'rgba(42, 117, 187, 0.08)',
-                          border: override.isDeleted ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(42, 117, 187, 0.3)',
-                          borderRadius: '16px',
-                          padding: '14px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '10px'
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <img
-                            src={override.image || getPokemonIconUrl(override.name)}
-                            alt={override.name}
-                            style={{ width: '36px', height: '36px', objectFit: 'contain' }}
-                            onError={(e) => { (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png'; }}
-                          />
-                          <div>
-                            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{override.name}</div>
-                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                              Tier: {override.tier} • {override.isDeleted ? (lang === 'cs' ? 'SKRYTÝ' : 'HIDDEN') : (lang === 'cs' ? 'VLASTNÍ' : 'CUSTOM')}
-                            </div>
-                          </div>
-                        </div>
-
-                        <button
-                          className="admin-btn btn-danger"
-                          onClick={() => handleDeleteRaidOverride(override.name, override.tier)}
-                          style={{ padding: '6px 10px', fontSize: '0.75rem' }}
-                          title={lang === 'cs' ? 'Odstranit toto pravidlo' : 'Remove rule'}
-                        >
-                          <Trash2 size={13} />
-                          {lang === 'cs' ? 'Smazat' : 'Delete'}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Add Custom Raid Boss Modal */}
-          {showRaidModal && (
-            <div className="admin-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-              <div style={{ background: 'var(--bg-card, #0f172a)', border: '1px solid var(--border-color)', borderRadius: '20px', padding: '24px', width: '100%', maxWidth: '460px', boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Plus size={18} style={{ color: '#4FC3F7' }} />
-                    {lang === 'cs' ? 'Přidat Vlastního Raid Bosse' : 'Add Custom Raid Boss'}
-                  </h3>
-                  <button onClick={() => setShowRaidModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
-                    <X size={20} />
-                  </button>
-                </div>
-
-                <form onSubmit={handleSaveCustomRaid} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                      {lang === 'cs' ? 'Jméno Pokémona *' : 'Pokémon Name *'}
-                    </label>
-                    <input
-                      type="text"
-                      className="admin-password-input"
-                      value={raidFormName}
-                      onChange={(e) => setRaidFormName(e.target.value)}
-                      placeholder="e.g. Rayquaza, Necrozma"
-                      required
-                    />
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                        Tier *
-                      </label>
-                      <select
-                        className="admin-password-input"
-                        value={raidFormTier}
-                        onChange={(e) => setRaidFormTier(e.target.value)}
-                      >
-                        <option value="6">6★ / Primal / Super Mega</option>
-                        <option value="5">5★ (Legendary)</option>
-                        <option value="shadow-5">Shadow 5★</option>
-                        <option value="4">4★ Raid</option>
-                        <option value="mega">Mega Raid (4★)</option>
-                        <option value="3">3★ Raid</option>
-                        <option value="shadow-3">Shadow 3★</option>
-                        <option value="1">1★ Raid</option>
-                        <option value="shadow-1">Shadow 1★</option>
-                      </select>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '20px' }}>
-                      <input
-                        type="checkbox"
-                        id="canBeShinyCheck"
-                        checked={raidFormCanBeShiny}
-                        onChange={(e) => setRaidFormCanBeShiny(e.target.checked)}
-                      />
-                      <label htmlFor="canBeShinyCheck" style={{ fontSize: '0.85rem', color: 'var(--text-primary)', cursor: 'pointer' }}>
-                        Shiny ✨
-                      </label>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                        CP Range (Normální)
-                      </label>
-                      <input
-                        type="text"
-                        className="admin-password-input"
-                        value={raidFormCpRange}
-                        onChange={(e) => setRaidFormCpRange(e.target.value)}
-                        placeholder="e.g. 2100 - 2195"
-                      />
-                    </div>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                        CP Range (Boosted)
-                      </label>
-                      <input
-                        type="text"
-                        className="admin-password-input"
-                        value={raidFormBoostedCpRange}
-                        onChange={(e) => setRaidFormBoostedCpRange(e.target.value)}
-                        placeholder="e.g. 2625 - 2744"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                      Počasí (Weather Boosts, oddělené čárkou)
-                    </label>
-                    <input
-                      type="text"
-                      className="admin-password-input"
-                      value={raidFormWeather}
-                      onChange={(e) => setRaidFormWeather(e.target.value)}
-                      placeholder="e.g. Windy, Dragon"
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                      Typy (Types, oddělené čárkou)
-                    </label>
-                    <input
-                      type="text"
-                      className="admin-password-input"
-                      value={raidFormTypes}
-                      onChange={(e) => setRaidFormTypes(e.target.value)}
-                      placeholder="e.g. Dragon, Flying"
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                      {lang === 'cs' ? 'Doporučený počet hráčů (volitelné)' : 'Recommended Players (optional)'}
-                    </label>
-                    <input
-                      type="text"
-                      className="admin-password-input"
-                      value={raidFormPlayers}
-                      onChange={(e) => setRaidFormPlayers(e.target.value)}
-                      placeholder="e.g. 1-2 hráči (Duo), 3-5 hráčů"
-                    />
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
-                    <button type="button" className="admin-btn btn-secondary" onClick={() => setShowRaidModal(false)}>
-                      {lang === 'cs' ? 'Zrušit' : 'Cancel'}
-                    </button>
-                    <button type="submit" className="admin-btn btn-primary">
-                      <Save size={15} />
-                      {lang === 'cs' ? 'Uložit Raid Bosse' : 'Save Raid Boss'}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
       {/* ===== TAB: EVENTS ===== */}
       {adminTab === 'events' && (
         <div className="admin-dashboard-layout">
@@ -5036,8 +4076,9 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                       }}
                       lang={lang}
                       onEditIcon={(pokeName) => {
-                        setEditingPokemonName(pokeName);
-                        setAdminTab('icons');
+                        setPendingEditPokemonName(pokeName);
+                        setSystemSubTab('icons');
+                        setAdminTab('system');
                         if (typeof window !== 'undefined') {
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }
@@ -5081,18 +4122,18 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                 </div>
 
                 {/* Live Event Card Preview */}
-                <div className="admin-card-preview-container" style={{ marginTop: '24px', padding: '16px', borderRadius: '12px', background: 'rgba(15, 23, 42, 0.7)', border: '1px solid rgba(255,255,255,0.1)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      <Sparkles size={16} style={{ color: '#fbbf24' }} />
+                <div className="admin-card-preview-container admin-subcard" style={{ marginTop: '24px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', gap: '8px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <Sparkles size={16} style={{ color: '#eab308' }} />
                       {lang === 'cs' ? 'Živý Náhled Karty Události' : 'Live Event Card Preview'}
                     </span>
                     {selectedEvent && (
                       <div style={{ display: 'flex', gap: '6px' }}>
-                        <button type="button" onClick={() => handleExportSingleEvent('json')} className="admin-btn-xs" style={{ fontSize: '0.7rem', padding: '4px 10px', borderRadius: '6px', background: 'rgba(255,255,255,0.1)', color: '#cbd5e1', border: '1px solid rgba(255,255,255,0.2)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <button type="button" onClick={() => handleExportSingleEvent('json')} className="admin-btn btn-secondary admin-btn-compact">
                           <Download size={12} /> JSON
                         </button>
-                        <button type="button" onClick={() => handleExportSingleEvent('txt')} className="admin-btn-xs" style={{ fontSize: '0.7rem', padding: '4px 10px', borderRadius: '6px', background: 'rgba(255,255,255,0.1)', color: '#cbd5e1', border: '1px solid rgba(255,255,255,0.2)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <button type="button" onClick={() => handleExportSingleEvent('txt')} className="admin-btn btn-secondary admin-btn-compact">
                           <FileText size={12} /> TXT
                         </button>
                       </div>
@@ -5124,1151 +4165,6 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
               </div>
             )}
           </div>
-        </div>
-      )}
-
-      {/* ===== TAB: SOCIAL MEDIA HUB (TikTok & Instagram) ===== */}
-      {adminTab === 'social' && (
-        <div className="admin-social-panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div className="admin-card-glass" style={{ padding: '24px', borderRadius: '16px', border: '1px solid rgba(56, 189, 248, 0.25)', background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.8))' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-              <Share2 size={24} style={{ color: 'var(--accent-color, #38bdf8)' }} />
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>
-                  {lang === 'cs' ? 'Generátor & Publikace pro TikTok a Instagram' : 'TikTok & Instagram Infographic Publisher'}
-                </h3>
-                <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  {lang === 'cs'
-                    ? 'Vyberte událost nebo vygenerujte kompletní týdenní a měsíční přehled pro vaše sociální sítě.'
-                    : 'Generate individual event graphics or full weekly and monthly infographic summaries for social media.'}
-                </p>
-              </div>
-            </div>
-
-            {/* Sub-tab Navigation Bar */}
-            <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '12px' }}>
-              <button
-                type="button"
-                onClick={() => setSocialSubTab('single')}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '8px',
-                  fontSize: '0.85rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  background: socialSubTab === 'single' ? 'var(--accent-color, #38bdf8)' : 'rgba(255, 255, 255, 0.06)',
-                  color: socialSubTab === 'single' ? '#090d16' : '#94a3b8',
-                  border: 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  transition: 'all 0.2s ease'
-                }}
-              >
-                <Share2 size={15} />
-                {lang === 'cs' ? '📸 Infografika Události & Auto-Post' : '📸 Single Event & Auto-Post'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSocialSubTab('summary')}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '8px',
-                  fontSize: '0.85rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  background: socialSubTab === 'summary' ? 'var(--accent-color, #38bdf8)' : 'rgba(255, 255, 255, 0.06)',
-                  color: socialSubTab === 'summary' ? '#090d16' : '#94a3b8',
-                  border: 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  transition: 'all 0.2s ease'
-                }}
-              >
-                <Sparkles size={15} />
-                {lang === 'cs' ? '📅 Týdenní & Měsíční Shrnutí' : '📅 Weekly & Monthly Summaries'}
-              </button>
-            </div>
-
-            {socialSubTab === 'single' ? (
-              <>
-                {/* Search & Filter Controls for Single Event Generation */}
-                <div style={{
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '14px',
-                  padding: '16px',
-                  marginBottom: '16px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '12px'
-                }}>
-                  {/* Search bar + Reset button */}
-                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <div style={{ position: 'relative', flex: 1 }}>
-                      <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
-                      <input
-                        type="text"
-                        value={socialSearchQuery}
-                        onChange={(e) => setSocialSearchQuery(e.target.value)}
-                        placeholder={lang === 'cs' ? 'Hledat událost podle názvu, Pokémona či typu...' : 'Search event by title, Pokémon or type...'}
-                        className="admin-input"
-                        style={{ width: '100%', paddingLeft: '36px', paddingRight: socialSearchQuery ? '36px' : '12px', boxSizing: 'border-box' }}
-                      />
-                      {socialSearchQuery && (
-                        <button
-                          type="button"
-                          onClick={() => setSocialSearchQuery('')}
-                          style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
-                        >
-                          <X size={14} />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Reset filters button */}
-                    {(socialSearchQuery || socialFilterMonth !== 'all' || socialFilterYear !== 'all' || socialFilterType !== 'all' || socialFilterStatus !== 'all') && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSocialSearchQuery('');
-                          setSocialFilterMonth('all');
-                          setSocialFilterYear('all');
-                          setSocialFilterType('all');
-                          setSocialFilterStatus('all');
-                        }}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          padding: '9px 14px',
-                          background: 'rgba(239, 68, 68, 0.15)',
-                          border: '1px solid rgba(239, 68, 68, 0.3)',
-                          color: '#f87171',
-                          borderRadius: '8px',
-                          fontSize: '0.8rem',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                          whiteSpace: 'nowrap'
-                        }}
-                      >
-                        <RotateCcw size={13} />
-                        {lang === 'cs' ? 'Reset filtrů' : 'Reset Filters'}
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Filter Selectors: Year, Month, Type, Status */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
-                    {/* Month Filter */}
-                    <div>
-                      <label style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '4px' }}>
-                        {lang === 'cs' ? '📅 Měsíc:' : '📅 Month:'}
-                      </label>
-                      <select
-                        value={socialFilterMonth}
-                        onChange={(e) => setSocialFilterMonth(e.target.value)}
-                        className="admin-select"
-                        style={{ width: '100%', padding: '7px 10px', fontSize: '0.8rem' }}
-                      >
-                        <option value="all">{lang === 'cs' ? 'Všechny měsíce' : 'All Months'}</option>
-                        {(lang === 'cs' ? MONTH_OPTIONS_CS : MONTH_OPTIONS_EN).map(m => (
-                          <option key={m.value} value={m.value}>{m.label}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* Year Filter */}
-                    <div>
-                      <label style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '4px' }}>
-                        {lang === 'cs' ? '🗓️ Rok:' : '🗓️ Year:'}
-                      </label>
-                      <select
-                        value={socialFilterYear}
-                        onChange={(e) => setSocialFilterYear(e.target.value)}
-                        className="admin-select"
-                        style={{ width: '100%', padding: '7px 10px', fontSize: '0.8rem' }}
-                      >
-                        <option value="all">{lang === 'cs' ? 'Všechny roky' : 'All Years'}</option>
-                        {socialAvailableYears.map(y => (
-                          <option key={y} value={y}>{y}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* Type Filter */}
-                    <div>
-                      <label style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '4px' }}>
-                        {lang === 'cs' ? '⚡ Typ události:' : '⚡ Event Type:'}
-                      </label>
-                      <select
-                        value={socialFilterType}
-                        onChange={(e) => setSocialFilterType(e.target.value)}
-                        className="admin-select"
-                        style={{ width: '100%', padding: '7px 10px', fontSize: '0.8rem' }}
-                      >
-                        <option value="all">{lang === 'cs' ? 'Všechny typy' : 'All Types'}</option>
-                        {socialAvailableTypes.map(t => (
-                          <option key={t} value={t}>{t}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* Status Filter */}
-                    <div>
-                      <label style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '4px' }}>
-                        {lang === 'cs' ? '⏳ Stav:' : '⏳ Status:'}
-                      </label>
-                      <select
-                        value={socialFilterStatus}
-                        onChange={(e) => setSocialFilterStatus(e.target.value as any)}
-                        className="admin-select"
-                        style={{ width: '100%', padding: '7px 10px', fontSize: '0.8rem' }}
-                      >
-                        <option value="all">{lang === 'cs' ? 'Všechny stavy' : 'All Statuses'}</option>
-                        <option value="upcoming">{lang === 'cs' ? '⏳ Nadcházející' : '⏳ Upcoming'}</option>
-                        <option value="active">{lang === 'cs' ? '🟢 Probíhající' : '🟢 Active'}</option>
-                        <option value="past">{lang === 'cs' ? '⌛ Uplynulé' : '⌛ Past'}</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Event Select Dropdown & Counter */}
-                <div className="form-field" style={{ marginBottom: '20px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>
-                      {lang === 'cs' ? '1. Vyberte událost ze seznamu:' : '1. Select Event:'}
-                    </label>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--accent-color, #38bdf8)', fontWeight: 600 }}>
-                      {lang === 'cs' ? `Nalezeno: ${filteredSocialEvents.length} událostí` : `Found: ${filteredSocialEvents.length} events`}
-                    </span>
-                  </div>
-                  <select
-                    value={socialSelectedEventId}
-                    onChange={(e) => setSocialSelectedEventId(e.target.value)}
-                    className="admin-select"
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', background: 'rgba(0,0,0,0.4)', color: '#fff', border: '1px solid var(--border-color)' }}
-                  >
-                    <option value="">-- {lang === 'cs' ? `Vyberte událost (${filteredSocialEvents.length} dostupných)` : `Select an event (${filteredSocialEvents.length} available)`} --</option>
-                    {filteredSocialEvents.map(e => (
-                      <option key={e.eventID} value={e.eventID}>
-                        [{e.eventType}] {formatLocalizedString(e.name, lang)} ({new Date(e.start).toLocaleDateString()})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {socialSelectedEvent ? (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '20px', alignItems: 'start' }}>
-                    {/* Left Column: Interactive Event Infographic Generator */}
-                    <div style={{ background: 'rgba(0,0,0,0.3)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', minWidth: 0, overflow: 'hidden' }}>
-                      <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <h4 style={{ margin: '0 0 4px 0', fontSize: '0.95rem', fontWeight: 700, color: 'var(--accent-color)' }}>
-                          {lang === 'cs' ? '📸 Generátor & Náhled Infografiky Události (4:5)' : '📸 Live Event Infographic Generator (4:5)'}
-                        </h4>
-                      </div>
-                      
-                      <EventInfographicRouter
-                        event={socialSelectedEvent}
-                        events={scrapedEvents}
-                        specialDetails={socialSpecialDetails}
-                        lang={lang}
-                        showRaidTabs={true}
-                        isAdmin={true}
-                      />
-                    </div>
-
-                    {/* Right Column: Social Caption Generator & Webhook Publishing */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                      <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                          <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>
-                            {lang === 'cs' ? '📝 Popisek pro Instagram / TikTok:' : '📝 IG / TikTok Caption:'}
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              void copyTextToClipboard(generatedSocialCaption);
-                              setSocialCopied(true);
-                              setTimeout(() => setSocialCopied(false), 2000);
-                            }}
-                            className="admin-btn btn-secondary"
-                            style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                          >
-                            {socialCopied ? <Check size={13} style={{ color: '#4ade80' }} /> : <Copy size={13} />}
-                            {socialCopied ? (lang === 'cs' ? 'Zkopírováno!' : 'Copied!') : (lang === 'cs' ? 'Zkopírovat popisek' : 'Copy Caption')}
-                          </button>
-                        </div>
-                        <textarea
-                          rows={10}
-                          value={generatedSocialCaption}
-                          onChange={(e) => setGeneratedSocialCaption(e.target.value)}
-                          style={{
-                            width: '100%',
-                            background: 'rgba(0,0,0,0.5)',
-                            border: '1px solid var(--border-color)',
-                            borderRadius: '10px',
-                            padding: '10px',
-                            color: '#fff',
-                            fontSize: '0.82rem',
-                            fontFamily: 'monospace',
-                            resize: 'vertical'
-                          }}
-                        />
-                      </div>
-
-                      {/* Webhook Configuration & Auto-Post Trigger */}
-                      <div style={{ background: 'rgba(255,255,255,0.03)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-                        <label style={{ fontWeight: 700, fontSize: '0.8rem', display: 'block', marginBottom: '6px' }}>
-                          {lang === 'cs' ? '🔗 Webhook URL (Make.com / Zapier / Buffer):' : '🔗 Webhook URL (Make.com / Zapier / Buffer):'}
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="https://hook.eu1.make.com/your-custom-webhook-id"
-                          value={socialWebhookUrl}
-                          onChange={(e) => {
-                            setSocialWebhookUrl(e.target.value);
-                            safeStorage.setItem('pogo_admin_social_webhook_url', e.target.value);
-                          }}
-                          style={{ width: '100%', padding: '8px 12px', fontSize: '0.8rem', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', marginBottom: '10px' }}
-                        />
-
-                        {socialSendStatus && (
-                          <div style={{
-                            padding: '8px 12px',
-                            borderRadius: '8px',
-                            fontSize: '0.8rem',
-                            marginBottom: '10px',
-                            background: socialSendStatus.type === 'success' ? 'rgba(74, 222, 128, 0.15)' : 'rgba(248, 113, 113, 0.15)',
-                            color: socialSendStatus.type === 'success' ? '#4ade80' : '#f87171',
-                            border: `1px solid ${socialSendStatus.type === 'success' ? 'rgba(74, 222, 128, 0.3)' : 'rgba(248, 113, 113, 0.3)'}`
-                          }}>
-                            {socialSendStatus.text}
-                          </div>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={handleSendSocialWebhook}
-                          disabled={socialSending || !socialWebhookUrl.trim()}
-                          className="admin-btn btn-primary"
-                          style={{ width: '100%', padding: '10px', fontSize: '0.88rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-                        >
-                          <Send size={15} />
-                          {socialSending
-                            ? (lang === 'cs' ? 'Odesílám...' : 'Sending...')
-                            : (lang === 'cs' ? 'Odeslat na Webhook (Auto-post na IG / TikTok)' : 'Send to Webhook (Auto-post IG/TikTok)')}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                    {lang === 'cs' ? 'Vyberte událost ze seznamu výše pro generování popisku a podkladů.' : 'Select an event above to generate captions and media.'}
-                  </div>
-                )}
-              </>
-            ) : (
-              /* Summary Infographics Tab (Weekly & Monthly Overview) */
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <MonthSummaryInfographic events={scrapedEvents} lang={lang} isAdmin={true} />
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ===== TAB: POKEMON ICONS MANAGER ===== */}
-      {adminTab === 'icons' && (
-        <div className="admin-icons-panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div className="admin-card-glass" style={{ padding: '24px', borderRadius: '16px', border: '1px solid rgba(42, 117, 187, 0.25)', background: 'linear-gradient(135deg, rgba(30, 51, 84, 0.92), rgba(15, 26, 43, 0.94))' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-              <Sparkles size={24} style={{ color: '#4FC3F7' }} />
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>
-                  {lang === 'cs' ? 'Globální správa ikonek Pokémonů' : 'Global Pokémon Icons Manager'}
-                </h3>
-                <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  {lang === 'cs'
-                    ? 'Zde můžete změnit ikonu nebo sprite jakéhokoliv Pokémona v celé aplikaci (raidy, spawny, líhnutí, žebříčky).'
-                    : 'Change the icon or sprite for any Pokémon globally across the app (raids, spawns, eggs, rankings).'}
-                </p>
-              </div>
-            </div>
-
-            {iconsMsg && (
-              <div style={{
-                padding: '10px 14px',
-                borderRadius: '10px',
-                fontSize: '0.85rem',
-                marginBottom: '16px',
-                background: iconsMsg.type === 'success' ? 'rgba(74, 222, 128, 0.15)' : 'rgba(248, 113, 113, 0.15)',
-                color: iconsMsg.type === 'success' ? '#4ade80' : '#f87171',
-                border: `1px solid ${iconsMsg.type === 'success' ? 'rgba(74, 222, 128, 0.3)' : 'rgba(248, 113, 113, 0.3)'}`
-              }}>
-                {iconsMsg.text}
-              </div>
-            )}
-
-            {/* Form to Add/Edit a Pokémon Icon */}
-            <div style={{ background: 'rgba(0,0,0,0.3)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-color)', marginBottom: '20px' }}>
-              <h4 style={{ margin: '0 0 14px 0', fontSize: '0.95rem', fontWeight: 700, color: 'var(--accent-color)' }}>
-                {lang === 'cs' ? '✏️ Přidat / Upravit ikonu Pokémona' : '✏️ Add / Edit Pokémon Icon'}
-              </h4>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '12px', marginBottom: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
-                    {lang === 'cs' ? 'Název Pokémona:' : 'Pokémon Name:'}
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="např. Pikachu, Mewtwo, Kyurem"
-                    value={editingPokemonName}
-                    onChange={(e) => setEditingPokemonName(e.target.value)}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.85rem' }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
-                    {lang === 'cs' ? 'URL adresa vlastního obrázku / spritu:' : 'Custom Image / Sprite URL:'}
-                  </label>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                    <input
-                      type="text"
-                      placeholder="https://..."
-                      value={editingPokemonUrl}
-                      onChange={(e) => setEditingPokemonUrl(e.target.value)}
-                      style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.85rem' }}
-                    />
-                    {editingPokemonUrl && (
-                      <img
-                        src={editingPokemonUrl}
-                        alt="preview"
-                        style={{ width: '38px', height: '38px', objectFit: 'contain', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)' }}
-                        onError={(e) => (e.target as HTMLImageElement).style.display = 'none'}
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Actions & Presets */}
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '14px' }}>
-                <input type="file" accept="image/*" ref={pokemonIconFileInputRef} onChange={handlePokemonIconFileUpload} style={{ display: 'none' }} />
-                <button
-                  type="button"
-                  className="admin-btn btn-secondary"
-                  onClick={() => pokemonIconFileInputRef.current?.click()}
-                  style={{ padding: '6px 12px', fontSize: '0.78rem' }}
-                >
-                  <Upload size={13} /> {lang === 'cs' ? 'Nahrát fotku z PC/Mobilu' : 'Upload photo from PC/Mobile'}
-                </button>
-
-                {editingPokemonName && (
-                  <>
-                    <button
-                      type="button"
-                      className="admin-btn btn-secondary"
-                      onClick={() => {
-                        setEditingPokemonUrl(getPokemonIconUrl(editingPokemonName.trim(), true));
-                      }}
-                      style={{ padding: '6px 12px', fontSize: '0.78rem' }}
-                    >
-                      🌟 Shiny Artwork (PokéAPI)
-                    </button>
-
-                    <button
-                      type="button"
-                      className="admin-btn btn-secondary"
-                      onClick={() => {
-                        setEditingPokemonUrl(getPokemonIconUrl(editingPokemonName.trim(), false));
-                      }}
-                      style={{ padding: '6px 12px', fontSize: '0.78rem' }}
-                    >
-                      🎨 Official Artwork (PokéAPI)
-                    </button>
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  className="admin-btn btn-primary"
-                  onClick={() => {
-                    const key = editingPokemonName.toLowerCase().trim();
-                    if (!key || !editingPokemonUrl.trim()) return;
-                    const next = { ...iconOverrides, [key]: editingPokemonUrl.trim() };
-                    handleSaveIconOverrides(next);
-                    setEditingPokemonName('');
-                    setEditingPokemonUrl('');
-                  }}
-                  disabled={!editingPokemonName.trim() || !editingPokemonUrl.trim() || iconsSaving}
-                  style={{ padding: '6px 14px', fontSize: '0.78rem', marginLeft: 'auto' }}
-                >
-                  <Plus size={13} /> {lang === 'cs' ? 'Uložit ikonu Pokémona' : 'Save Pokémon Icon'}
-                </button>
-              </div>
-            </div>
-
-            {/* List of Current Overrides */}
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>
-                  {lang === 'cs' ? '📋 Aktivní změněné ikony Pokémonů' : '📋 Active Custom Pokémon Icons'}
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginLeft: '8px' }}>
-                    ({Object.keys(iconOverrides).length})
-                  </span>
-                </h4>
-
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    type="text"
-                    placeholder={lang === 'cs' ? 'Hledat v ikonách...' : 'Search icons...'}
-                    value={iconSearchQuery}
-                    onChange={(e) => setIconSearchQuery(e.target.value)}
-                    style={{ padding: '5px 10px', fontSize: '0.78rem', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff' }}
-                  />
-                </div>
-              </div>
-
-              {Object.keys(iconOverrides).length === 0 ? (
-                <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                  {lang === 'cs' ? 'Zatím nebyly nastaveny žádné vlastní ikony Pokémonů.' : 'No custom Pokémon icon overrides set yet.'}
-                </div>
-              ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px' }}>
-                  {Object.entries(iconOverrides)
-                    .filter(([name]) => name.toLowerCase().includes(iconSearchQuery.toLowerCase()))
-                    .map(([name, url]) => (
-                      <div key={name} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 12px', background: 'rgba(0,0,0,0.3)', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-                        <img
-                          src={url}
-                          alt={name}
-                          style={{ width: '40px', height: '40px', objectFit: 'contain', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', padding: '2px' }}
-                          onError={(e) => (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png'}
-                        />
-                        <div style={{ flex: 1, overflow: 'hidden' }}>
-                          <div style={{ fontWeight: 800, fontSize: '0.85rem', textTransform: 'capitalize', color: '#fff' }}>{name}</div>
-                          {(() => {
-                            const safeIconUrl = sanitizeHref(url);
-                            return safeIconUrl ? (
-                              <a href={safeIconUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.7rem', color: 'var(--accent-color)', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>
-                                {url}
-                              </a>
-                            ) : (
-                              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>
-                                {url}
-                              </span>
-                            );
-                          })()}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = { ...iconOverrides };
-                            delete next[name];
-                            handleSaveIconOverrides(next);
-                          }}
-                          style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', padding: '4px' }}
-                          title={lang === 'cs' ? 'Smazat úpravu ikony' : 'Delete icon override'}
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* ── Option B: Costume Photo Registry & Custom Upload (/api/admin/costumes) ── */}
-          <div className="admin-card-glass" style={{ padding: '24px', borderRadius: '16px', border: '1px solid rgba(250, 204, 21, 0.3)', background: 'linear-gradient(135deg, rgba(28, 20, 42, 0.92), rgba(10, 12, 22, 0.92))' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-              <Sparkles size={24} style={{ color: '#facc15' }} />
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
-                  {lang === 'cs'
-                    ? '🎭 Registr vlastních kostýmů Pokémonů (Pokédex & Infografiky)'
-                    : '🎭 Costume Pokémon Photo Registry (Pokédex & Infographics)'}
-                </h3>
-                <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  {lang === 'cs'
-                    ? 'Nahrajte vlastní / originální obrázek pro kostýmového Pokémona (např. 185:holiday-attire). Automaticky nahradí SVG překryv v Pokédexu i na kartách událostí.'
-                    : 'Upload an original/custom illustration for a costume Pokémon (e.g. 185:holiday-attire). Automatically replaces the SVG overlay in Pokédex and event infographics.'}
-                </p>
-              </div>
-            </div>
-
-            {costumeMsg && (
-              <div style={{
-                padding: '10px 14px',
-                borderRadius: '10px',
-                fontSize: '0.85rem',
-                marginBottom: '14px',
-                background: costumeMsg.type === 'success' ? 'rgba(74, 222, 128, 0.15)' : 'rgba(248, 113, 113, 0.15)',
-                color: costumeMsg.type === 'success' ? '#4ade80' : '#f87171',
-                border: `1px solid ${costumeMsg.type === 'success' ? 'rgba(74, 222, 128, 0.3)' : 'rgba(248, 113, 113, 0.3)'}`,
-              }}>
-                {costumeMsg.text}
-              </div>
-            )}
-
-            {/* Quick Presets */}
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
-              {[
-                { dexId: '185', slug: 'holiday-attire', label: 'Sudowoodo (Holiday)' },
-                { dexId: '737', slug: 'holiday-attire', label: 'Charjabug (Holiday)' },
-                { dexId: '194', slug: 'holiday-attire', label: 'Paldean Wooper (Holiday)' },
-                { dexId: '980', slug: 'holiday-attire', label: 'Clodsire (Holiday)' },
-                { dexId: '25', slug: 'party-top-hat', label: 'Pikachu (Party Top Hat)' },
-              ].map((preset) => (
-                <button
-                  key={`${preset.dexId}:${preset.slug}`}
-                  type="button"
-                  className="admin-btn btn-secondary"
-                  style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                  onClick={() => {
-                    setCostumeDexId(preset.dexId);
-                    setCostumeSlug(preset.slug);
-                    setCostumeLabel(preset.label);
-                  }}
-                >
-                  #{preset.dexId} {preset.label}
-                </button>
-              ))}
-            </div>
-
-            <div style={{ background: 'rgba(0,0,0,0.3)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-color)', marginBottom: '18px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px', alignItems: 'start', marginBottom: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
-                    Dex ID:
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={2000}
-                    value={costumeDexId}
-                    onChange={(e) => setCostumeDexId(e.target.value)}
-                    placeholder="185"
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.84rem' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
-                    Costume Slug:
-                  </label>
-                  <input
-                    type="text"
-                    value={costumeSlug}
-                    onChange={(e) => setCostumeSlug(e.target.value)}
-                    placeholder="holiday-attire"
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.84rem' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
-                    {lang === 'cs' ? 'Popisek kostýmu:' : 'Costume Label:'}
-                  </label>
-                  <input
-                    type="text"
-                    value={costumeLabel}
-                    onChange={(e) => setCostumeLabel(e.target.value)}
-                    placeholder="Holiday Attire"
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.84rem' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
-                    {lang === 'cs' ? 'Debut event (volitelné):' : 'Debut Event (optional):'}
-                  </label>
-                  <input
-                    type="text"
-                    value={costumeDebutEvent}
-                    onChange={(e) => setCostumeDebutEvent(e.target.value)}
-                    placeholder="Winter Holiday"
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.84rem' }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', alignItems: 'start', marginBottom: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
-                    {lang === 'cs' ? 'Normální obrázek (URL nebo soubor):' : 'Normal Image (Safe URL or Upload):'}
-                  </label>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                    <input
-                      type="text"
-                      value={costumeImageUrl}
-                      onChange={(e) => {
-                        setCostumeImageUrl(e.target.value);
-                        setCostumeImageBase64('');
-                      }}
-                      placeholder="https://... (vlastní CDN)"
-                      style={{ flex: 1, padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.82rem' }}
-                    />
-                    <input type="file" accept="image/png,image/webp,image/svg+xml" ref={costumeFileInputRef} onChange={(e) => handleCostumeFileUpload(e, false)} style={{ display: 'none' }} />
-                    <button
-                      type="button"
-                      className="admin-btn btn-secondary"
-                      onClick={() => costumeFileInputRef.current?.click()}
-                      style={{ padding: '7px 10px', fontSize: '0.76rem', whiteSpace: 'nowrap' }}
-                    >
-                      <Upload size={13} /> {lang === 'cs' ? 'Nahrát' : 'Upload'}
-                    </button>
-                    {(costumeImageBase64 || costumeImageUrl) && (
-                      <img
-                        src={costumeImageBase64 || costumeImageUrl}
-                        alt="Costume preview"
-                        style={{ width: '40px', height: '40px', objectFit: 'contain', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border-color)' }}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
-                    {lang === 'cs' ? 'Shiny obrázek (volitelné):' : 'Shiny Image (optional):'}
-                  </label>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                    <input
-                      type="text"
-                      value={costumeShinyUrl}
-                      onChange={(e) => {
-                        setCostumeShinyUrl(e.target.value);
-                        setCostumeShinyBase64('');
-                      }}
-                      placeholder="https://... (shiny)"
-                      style={{ flex: 1, padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.82rem' }}
-                    />
-                    <input type="file" accept="image/png,image/webp,image/svg+xml" ref={costumeShinyFileInputRef} onChange={(e) => handleCostumeFileUpload(e, true)} style={{ display: 'none' }} />
-                    <button
-                      type="button"
-                      className="admin-btn btn-secondary"
-                      onClick={() => costumeShinyFileInputRef.current?.click()}
-                      style={{ padding: '7px 10px', fontSize: '0.76rem', whiteSpace: 'nowrap' }}
-                    >
-                      <Upload size={13} /> Shiny
-                    </button>
-                    {(costumeShinyBase64 || costumeShinyUrl) && (
-                      <img
-                        src={costumeShinyBase64 || costumeShinyUrl}
-                        alt="Shiny costume preview"
-                        style={{ width: '40px', height: '40px', objectFit: 'contain', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border-color)' }}
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <button
-                  type="button"
-                  className="admin-btn btn-primary"
-                  onClick={handleSaveCostumeOverride}
-                  disabled={costumeSaving || !costumeDexId || !costumeSlug.trim() || (!costumeImageBase64 && !costumeImageUrl.trim())}
-                  style={{ padding: '7px 16px', fontSize: '0.8rem' }}
-                >
-                  <Plus size={14} /> {lang === 'cs' ? 'Uložit kostým Pokémona' : 'Save Costume Photo'}
-                </button>
-              </div>
-            </div>
-
-            {/* Active Costume Overrides List */}
-            <div>
-              <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', fontWeight: 700 }}>
-                {lang === 'cs' ? '🎭 Uložené vlastní kostýmy' : '🎭 Active Custom Costume Photos'}
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginLeft: '8px' }}>
-                  ({Object.keys(costumeOverrides).length})
-                </span>
-              </h4>
-              {Object.keys(costumeOverrides).length === 0 ? (
-                <div style={{ padding: '18px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.83rem' }}>
-                  {lang === 'cs'
-                    ? 'Zatím žádné vlastní fotky kostýmů — zobrazují se čisté SVG odznaky a PokéAPI kostýmy.'
-                    : 'No custom costume photos uploaded yet — clean-room SVG overlays and PokeAPI mainline costumes are active.'}
-                </div>
-              ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px', alignItems: 'start' }}>
-                  {Object.values(costumeOverrides).map((entry) => (
-                    <div key={entry.key} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', background: 'rgba(0,0,0,0.32)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-                      <img
-                        src={entry.imageUrl}
-                        alt={entry.label || entry.key}
-                        style={{ width: '44px', height: '44px', objectFit: 'contain', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', padding: '2px' }}
-                      />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 800, fontSize: '0.84rem', color: '#fde047' }}>{entry.key}</div>
-                        {entry.label && <div style={{ fontSize: '0.76rem', color: '#e2e8f0' }}>{entry.label}</div>}
-                        {entry.debutEvent && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{entry.debutEvent}</div>}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteCostumeOverride(entry.key)}
-                        style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', padding: '4px' }}
-                        title={lang === 'cs' ? 'Smazat kostým' : 'Delete costume'}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ===== TAB: SCRAPER ===== */}
-      {adminTab === 'scraper' && (
-        <div className="admin-scraper-panel">
-          <div className="scraper-status-card">
-            <div className="scraper-status-header">
-              <RefreshCw size={20} className={scraperStatus?.isRunning ? 'spin-icon' : ''} />
-              <h3>{lang === 'cs' ? 'Stav Scraperu' : 'Scraper Status'}</h3>
-            </div>
-            {scraperStatus ? (
-              <div className="scraper-stats-grid">
-                <div className="scraper-stat">
-                  <span className="scraper-stat-label">{lang === 'cs' ? 'Poslední scrape' : 'Last scraped'}</span>
-                  <span className="scraper-stat-val">
-                    {scraperStatus.lastScrapedAt ? new Date(scraperStatus.lastScrapedAt).toLocaleString() : '—'}
-                  </span>
-                </div>
-                <div className="scraper-stat">
-                  <span className="scraper-stat-label">{lang === 'cs' ? 'Příští scrape' : 'Next scrape'}</span>
-                  <span className="scraper-stat-val">
-                    {scraperStatus.nextScrapeAt ? new Date(scraperStatus.nextScrapeAt).toLocaleString() : '—'}
-                  </span>
-                </div>
-                <div className="scraper-stat">
-                  <span className="scraper-stat-label">{lang === 'cs' ? 'Celkem eventů' : 'Total events'}</span>
-                  <span className="scraper-stat-val scraper-stat-highlight">{scraperStatus.totalEvents}</span>
-                </div>
-                <div className="scraper-stat">
-                  <span className="scraper-stat-label">{lang === 'cs' ? 'Stav' : 'Status'}</span>
-                  <span className={`scraper-running-badge ${scraperStatus.isRunning ? 'running' : 'idle'}`}>
-                    {scraperStatus.isRunning ? '🔄 Running' : '✅ Idle'}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <p className="scraper-no-data">{lang === 'cs' ? 'Načítám...' : 'Loading...'}</p>
-            )}
-            <div className="scraper-actions">
-              {successMsg && <div className="admin-form-success"><CheckCircle size={14} /><span>{successMsg}</span></div>}
-              {error && <div className="admin-form-error"><AlertTriangle size={14} /><span>{error}</span></div>}
-              <button
-                className="admin-btn btn-primary scraper-trigger-btn"
-                onClick={() => handleTriggerScraper(false)}
-                disabled={scraperRunning || scraperStatus?.isRunning}
-              >
-                <RefreshCw size={16} className={scraperRunning ? 'spin-icon' : ''} />
-                {scraperRunning ? (lang === 'cs' ? 'Spouštím...' : 'Starting...') : (lang === 'cs' ? 'Spustit Scraper nyní' : 'Run Scraper Now')}
-              </button>
-              <button
-                className="admin-btn btn-secondary"
-                onClick={() => handleTriggerScraper(true)}
-                disabled={scraperRunning}
-                title={lang === 'cs' ? 'Vynutit opětovný sběr všech eventů' : 'Force re-scraping all events'}
-              >
-                ⚡ {lang === 'cs' ? 'Vynutit nový start' : 'Force Re-scrape'}
-              </button>
-              <button className="admin-btn btn-secondary" onClick={fetchScraperStatus}>
-                {lang === 'cs' ? 'Obnovit stav' : 'Refresh Status'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ===== TAB: IMPORT ===== */}
-      {adminTab === 'import' && (
-        <div className="admin-import-panel">
-          <div className="import-info-card">
-            <h3><Upload size={18} />{lang === 'cs' ? 'Import JSON souborů' : 'Import JSON Files'}</h3>
-            <p className="import-desc">
-              {lang === 'cs'
-                ? 'Nahrajte JSON soubor se scraped daty (pole eventů nebo objekt s klíčem "events"). Každý event musí mít eventID a name.'
-                : 'Upload a JSON file with scraped data (array of events or object with "events" key). Each event must have eventID and name.'}
-            </p>
-          </div>
-
-          <div
-            className={`import-drop-zone ${importDragOver ? 'drag-over' : ''} ${importFile ? 'has-file' : ''}`}
-            onDragOver={(e) => { e.preventDefault(); setImportDragOver(true); }}
-            onDragLeave={() => setImportDragOver(false)}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,.txt"
-              style={{ display: 'none' }}
-              onChange={(e) => setImportFile(e.target.files?.[0] || null)}
-            />
-            {importFile ? (
-              <div className="import-file-ready">
-                <FileJson size={32} className="import-file-icon" />
-                <strong>{importFile.name}</strong>
-                <span>{(importFile.size / 1024).toFixed(1)} KB</span>
-                <button type="button" className="import-clear-btn" onClick={(e) => { e.stopPropagation(); setImportFile(null); setImportResult(null); }}>
-                  <X size={14} />{lang === 'cs' ? 'Odebrat' : 'Remove'}
-                </button>
-              </div>
-            ) : (
-              <div className="import-drop-hint">
-                <Upload size={32} />
-                <strong>{lang === 'cs' ? 'Přetáhněte nebo klikněte' : 'Drag & Drop or Click'}</strong>
-                <span>{lang === 'cs' ? '.json nebo .txt soubor' : '.json or .txt file'}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="import-options">
-            <label className="import-mode-label">{lang === 'cs' ? 'Režim importu:' : 'Import mode:'}</label>
-            <div className="import-mode-btns">
-              <button
-                type="button"
-                className={`mode-toggle-btn ${importMode === 'merge' ? 'active' : ''}`}
-                onClick={() => setImportMode('merge')}
-              >
-                {lang === 'cs' ? '🔀 Sloučit (zachovat existující)' : '🔀 Merge (keep existing)'}
-              </button>
-              <button
-                type="button"
-                className={`mode-toggle-btn ${importMode === 'replace' ? 'active' : ''}`}
-                onClick={() => setImportMode('replace')}
-              >
-                {lang === 'cs' ? '🔄 Přepsat (aktualizovat existující)' : '🔄 Replace (update existing)'}
-              </button>
-            </div>
-          </div>
-
-          {error && <div className="admin-form-error"><AlertTriangle size={16} /><span>{error}</span></div>}
-
-          {importResult && (
-            <div className="import-result-card">
-              <CheckCircle size={20} className="import-success-icon" />
-              <div className="import-result-stats">
-                <span>✅ {lang === 'cs' ? 'Přidáno' : 'Added'}: <strong>{importResult.added}</strong></span>
-                <span>🔄 {lang === 'cs' ? 'Aktualizováno' : 'Updated'}: <strong>{importResult.updated}</strong></span>
-                <span>⏭ {lang === 'cs' ? 'Přeskočeno' : 'Skipped'}: <strong>{importResult.skipped}</strong></span>
-                <span>📦 {lang === 'cs' ? 'Celkem v DB' : 'Total in DB'}: <strong>{importResult.total}</strong></span>
-              </div>
-            </div>
-          )}
-
-          <button
-            className="admin-btn btn-success import-execute-btn"
-            onClick={handleFileImport}
-            disabled={!importFile || importLoading}
-          >
-            {importLoading ? (
-              <><RefreshCw size={16} className="spin-icon" />{lang === 'cs' ? 'Importuji...' : 'Importing...'}</>
-            ) : (
-              <><Upload size={16} />{lang === 'cs' ? 'Spustit Import' : 'Execute Import'}</>
-            )}
-          </button>
-
-          {/* Export Scraped Data & Text Files Section */}
-          <div className="export-section-card" style={{ marginTop: '24px', padding: '16px', borderRadius: '12px', background: 'rgba(15, 23, 42, 0.6)', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
-            <h4 style={{ margin: '0 0 8px 0', fontSize: '0.9rem', color: '#e2e8f0', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Download size={16} />
-              {lang === 'cs' ? 'Export Scrapovaných Dat (JSON & Textové soubory)' : 'Export Scraped Data (JSON & Text files)'}
-            </h4>
-            <p className="import-desc" style={{ marginBottom: '12px' }}>
-              {lang === 'cs'
-                ? 'Stáhněte si kompletní databázi scrapovaných událostí ve formátu JSON nebo jako strukturovaný textový soubor (.txt) se všemi detaily.'
-                : 'Download full database of scraped events in JSON format or as structured text files (.txt) with all event details.'}
-            </p>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <button onClick={() => handleExportScrapedData('json')} className="admin-btn btn-secondary">
-                <Download size={14} /> Export Vše (JSON)
-              </button>
-              <button onClick={() => handleExportScrapedData('txt')} className="admin-btn btn-secondary">
-                <FileText size={14} /> Export Vše (TXT Scrape)
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ===== TAB: FRIENDS ===== */}
-      {adminTab === 'friends' && (
-        <div className="admin-raids-layout" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.03)', padding: '16px 20px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
-            <div>
-              <h2 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Users size={20} style={{ color: '#38bdf8' }} />
-                {lang === 'cs' ? 'Správa Friend Kódů & Trvalé GCS Úložiště' : 'Friend Codes & Persistent GCS Storage'}
-                <span style={{ fontSize: '0.78rem', background: 'rgba(56, 189, 248, 0.2)', color: '#38bdf8', padding: '2px 10px', borderRadius: '12px' }}>
-                  {adminFriendsList.length}
-                </span>
-              </h2>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                {lang === 'cs'
-                  ? 'Přehled všech trvale uložených Friend kódů v Google Cloud Storage, možnost mazání a JSON zálohování.'
-                  : 'Overview of all permanently stored Friend codes in Google Cloud Storage, moderation, and JSON backup/restore.'}
-              </p>
-              {friendsGcsStatus && (
-                <div style={{ marginTop: '8px', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', fontSize: '0.78rem' }}>
-                  <span style={{
-                    padding: '3px 10px',
-                    borderRadius: '20px',
-                    fontWeight: 700,
-                    background: friendsGcsStatus.enabled ? 'rgba(34, 197, 94, 0.15)' : 'rgba(250, 204, 21, 0.15)',
-                    color: friendsGcsStatus.enabled ? '#4ade80' : '#facc15',
-                    border: `1px solid ${friendsGcsStatus.enabled ? 'rgba(34, 197, 94, 0.35)' : 'rgba(250, 204, 21, 0.35)'}`
-                  }}>
-                    {friendsGcsStatus.enabled
-                      ? (lang === 'cs' ? `☁️ GCS Aktivní (${friendsGcsStatus.bucketName || 'bucket'})` : `☁️ GCS Active (${friendsGcsStatus.bucketName || 'bucket'})`)
-                      : (lang === 'cs' ? '💾 Lokální diskový režim (Dev)' : '💾 Local Disk Mode (Dev)')}
-                  </span>
-                  {friendsGcsStatus.lastSyncAt && (
-                    <span style={{ color: 'var(--text-muted)' }}>
-                      Sync: {new Date(friendsGcsStatus.lastSyncAt).toLocaleTimeString()}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <input
-                ref={friendsFileInputRef}
-                type="file"
-                accept=".json"
-                style={{ display: 'none' }}
-                onChange={handleImportFriendsJson}
-              />
-              <button
-                className="admin-btn btn-secondary"
-                onClick={fetchAdminFriends}
-                disabled={friendsLoading}
-              >
-                <RefreshCw size={15} className={friendsLoading ? 'spin' : ''} />
-                {lang === 'cs' ? 'Obnovit z Cloudu' : 'Sync from Cloud'}
-              </button>
-              <button
-                className="admin-btn btn-secondary"
-                onClick={handleExportFriendsJson}
-                disabled={adminFriendsList.length === 0}
-              >
-                <Download size={15} />
-                {lang === 'cs' ? 'Export JSON Zálohy' : 'Export JSON Backup'}
-              </button>
-              <button
-                className="admin-btn btn-primary"
-                onClick={() => friendsFileInputRef.current?.click()}
-              >
-                <Upload size={15} />
-                {lang === 'cs' ? 'Import JSON Zálohy' : 'Import JSON Backup'}
-              </button>
-            </div>
-          </div>
-
-          {friendsMsg && (
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '12px 16px',
-              borderRadius: '12px',
-              background: friendsMsg.type === 'success' ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-              border: friendsMsg.type === 'success' ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
-              color: friendsMsg.type === 'success' ? '#4ade80' : '#f87171',
-              fontSize: '0.85rem'
-            }}>
-              {friendsMsg.type === 'success' ? <CheckCircle size={16} /> : <AlertTriangle size={16} />}
-              <span>{friendsMsg.text}</span>
-            </div>
-          )}
-
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <input
-              type="text"
-              placeholder={lang === 'cs' ? 'Hledat podle jména trenéra, kódu, země nebo Vivillona...' : 'Search by trainer name, code, country, or Vivillon...'}
-              value={friendsSearchQuery}
-              onChange={(e) => setFriendsSearchQuery(e.target.value)}
-              className="admin-password-input"
-              style={{ maxWidth: '420px' }}
-            />
-          </div>
-
-          {friendsLoading ? (
-            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
-              <RefreshCw size={24} className="spin" style={{ margin: '0 auto 12px auto' }} />
-              <p>{lang === 'cs' ? 'Načítám Friend kódy z cloudu...' : 'Loading friend codes from cloud...'}</p>
-            </div>
-          ) : adminFriendsList.length === 0 ? (
-            <div style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', textAlign: 'center', color: 'var(--text-muted)' }}>
-              {lang === 'cs' ? 'V databázi zatím nejsou žádné Friend kódy.' : 'No friend codes in database yet.'}
-            </div>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '12px' }}>
-              {adminFriendsList
-                .filter((f: any) => {
-                  if (!friendsSearchQuery.trim()) return true;
-                  const q = friendsSearchQuery.toLowerCase();
-                  return (
-                    f.trainerName?.toLowerCase().includes(q) ||
-                    f.trainerCode?.toLowerCase().includes(q) ||
-                    f.country?.toLowerCase().includes(q) ||
-                    f.vivillonPattern?.toLowerCase().includes(q)
-                  );
-                })
-                .map((item: any) => (
-                  <div
-                    key={item.id || item.trainerCode}
-                    style={{
-                      background: 'rgba(20, 24, 36, 0.8)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: '14px',
-                      padding: '14px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px'
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-                      <div>
-                        <div style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                          {item.trainerName}
-                        </div>
-                        <div style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: '#38bdf8', fontWeight: 700, marginTop: '2px' }}>
-                          {item.trainerCode}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        className="admin-btn btn-danger"
-                        onClick={() => handleDeleteAdminFriend(item.trainerCode)}
-                        style={{ padding: '5px 10px', fontSize: '0.75rem' }}
-                      >
-                        <Trash2 size={13} />
-                        {lang === 'cs' ? 'Smazat' : 'Delete'}
-                      </button>
-                    </div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                      <span>🦋 {item.vivillonPattern}</span>
-                      <span>• 🛡️ {item.team}</span>
-                      {item.country && <span>• 📍 {item.country}</span>}
-                    </div>
-                    {item.note && (
-                      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', fontStyle: 'italic' }}>
-                        “{item.note}”
-                      </div>
-                    )}
-                  </div>
-                ))}
-            </div>
-          )}
         </div>
       )}
 
@@ -6356,79 +4252,80 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         };
 
         return (
-        <div className="admin-rotations-panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Sub-tab Switcher: Monthly Schedule | Raids | Rocket | Eggs | Research | Reports */}
-          <div
-            className="admin-card"
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '8px',
-              padding: '8px',
-              borderRadius: '14px',
-              border: '1px solid var(--border-color)',
-              backgroundColor: 'var(--bg-card)',
-            }}
-          >
+        <div className="admin-rotations-panel admin-workspace-stack">
+          {/* Sub-tab Switcher: Live Raids | Monthly Schedule | Raids / Rocket / Eggs / Research JSON | Reports */}
+          <div className="admin-subtab-bar" role="tablist">
             <button
               type="button"
-              className={`admin-btn ${rotationSubTab === 'monthly-schedule' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ flex: '0 1 auto', padding: '8px 14px', fontSize: '0.82rem' }}
+              role="tab"
+              aria-selected={rotationSubTab === 'live-raids'}
+              className={`admin-subtab-btn ${rotationSubTab === 'live-raids' ? 'active' : ''}`}
+              onClick={() => setRotationSubTab('live-raids')}
+            >
+              <Swords size={14} />
+              <span>{navT.subLiveRaids}</span>
+              {liveRaidsCount > 0 && <span className="admin-count-pill">{liveRaidsCount}</span>}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rotationSubTab === 'monthly-schedule'}
+              className={`admin-subtab-btn ${rotationSubTab === 'monthly-schedule' ? 'active' : ''}`}
               onClick={() => {
                 setRotationSubTab('monthly-schedule');
                 if (!monthlyScheduleLoaded) fetchMonthlySchedule();
               }}
             >
               <Calendar size={14} />
-              {msText.subTabMonthly}
+              <span>{msText.subTabMonthly}</span>
             </button>
             {(['raids', 'rocket', 'eggs', 'research'] as const).map((cat) => (
               <button
                 key={cat}
                 type="button"
-                className={`admin-btn ${rotationSubTab === cat ? 'btn-primary' : 'btn-secondary'}`}
-                style={{ flex: '0 1 auto', padding: '8px 14px', fontSize: '0.82rem', textTransform: 'capitalize' }}
+                role="tab"
+                aria-selected={rotationSubTab === cat}
+                className={`admin-subtab-btn ${rotationSubTab === cat ? 'active' : ''}`}
+                style={{ textTransform: 'capitalize' }}
                 onClick={() => {
                   setRotationSubTab(cat);
                   setRotationCategory(cat);
                   fetchRotationCategory(cat);
                 }}
               >
-                {cat === 'raids' && <Swords size={14} />}
+                {cat === 'raids' && <FileJson size={14} />}
                 {cat === 'rocket' && <Shield size={14} />}
                 {cat === 'eggs' && <Egg size={14} />}
                 {cat === 'research' && <BookOpen size={14} />}
-                {cat}
+                <span>{cat === 'raids' ? 'Raids JSON' : cat}</span>
               </button>
             ))}
             <button
               type="button"
-              className={`admin-btn ${rotationSubTab === 'reports' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ flex: '0 1 auto', padding: '8px 14px', fontSize: '0.82rem' }}
+              role="tab"
+              aria-selected={rotationSubTab === 'reports'}
+              className={`admin-subtab-btn ${rotationSubTab === 'reports' ? 'active' : ''}`}
               onClick={() => {
                 setRotationSubTab('reports');
                 fetchRotationReports();
               }}
             >
               <CheckCircle size={14} />
-              {msText.subTabReports}
+              <span>{msText.subTabReports}</span>
               {pendingReportsCount > 0 && (
-                <span
-                  style={{
-                    marginLeft: '4px',
-                    padding: '1px 7px',
-                    borderRadius: '999px',
-                    background: 'rgba(250, 204, 21, 0.22)',
-                    color: '#facc15',
-                    fontSize: '0.72rem',
-                    fontWeight: 800,
-                  }}
-                >
-                  {pendingReportsCount}
-                </span>
+                <span className="admin-nav-badge">{pendingReportsCount}</span>
               )}
             </button>
           </div>
+
+          {/* ===== SUB-TAB: LIVE RAID BOSSES ===== */}
+          {rotationSubTab === 'live-raids' && (
+            <AdminLiveRaidsPanel
+              token={token}
+              lang={lang}
+              onLiveCountChange={setLiveRaidsCount}
+            />
+          )}
 
           {rotationMsg && (
             <div
@@ -7371,61 +5268,46 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         );
       })()}
 
-      {/* ===== TAB: POGODLE STATS ===== */}
-      {adminTab === 'pokedle' && (
-        <AdminPokedleStatsTab token={token} lang={lang} />
+      {/* ===== TAB: SOCIAL MEDIA HUB ===== */}
+      {adminTab === 'social' && (
+        <AdminSocialTab
+          token={token}
+          lang={lang}
+          events={scrapedEvents}
+          formatLocalizedString={formatLocalizedString}
+        />
       )}
 
-      {/* ===== TAB: CACHE ===== */}
-      {adminTab === 'cache' && (
-        <div className="admin-cache-panel">
-          <div className="cache-stats-card">
-            <h3><Server size={18} />{lang === 'cs' ? 'Statistiky Cache & Cloud Storage' : 'Cache & Cloud Storage Statistics'}</h3>
-            {cacheStats ? (
-              <div className="cache-stats-grid">
-                <div className="cache-stat-item">
-                  <span className="cache-stat-label">{lang === 'cs' ? 'Soubory v cache' : 'Cache files'}</span>
-                  <span className="cache-stat-val">{cacheStats.cacheFileCount}</span>
-                </div>
-                <div className="cache-stat-item">
-                  <span className="cache-stat-label">{lang === 'cs' ? 'Velikost cache' : 'Cache size'}</span>
-                  <span className="cache-stat-val">{cacheStats.cacheSizeKB} KB</span>
-                </div>
-                <div className="cache-stat-item">
-                  <span className="cache-stat-label">{lang === 'cs' ? 'Google Cloud Storage' : 'Google Cloud Storage'}</span>
-                  <span className="cache-stat-val" style={{ color: cacheStats.gcsStatus?.enabled ? '#4ade80' : '#facc15' }}>
-                    {cacheStats.gcsStatus?.enabled
-                      ? `✅ ${cacheStats.gcsStatus.bucketName || 'GCS Active'}`
-                      : (lang === 'cs' ? 'Lokální disk' : 'Local disk')}
-                  </span>
-                </div>
-                <div className="cache-stat-item">
-                  <span className="cache-stat-label">{lang === 'cs' ? 'Uložené Friend kódy' : 'Stored Friend Codes'}</span>
-                  <span className="cache-stat-val">{cacheStats.friendsCount ?? adminFriendsList.length}</span>
-                </div>
-                <div className="cache-stat-item">
-                  <span className="cache-stat-label">{lang === 'cs' ? 'Poslední scrape' : 'Last scraped'}</span>
-                  <span className="cache-stat-val">
-                    {cacheStats.scraperMeta?.lastScrapedAt
-                      ? new Date(cacheStats.scraperMeta.lastScrapedAt).toLocaleString()
-                      : '—'}
-                  </span>
-                </div>
-                <div className="cache-stat-item">
-                  <span className="cache-stat-label">{lang === 'cs' ? 'Stav scraperu' : 'Scraper status'}</span>
-                  <span className={`scraper-running-badge ${cacheStats.isScraperRunning ? 'running' : 'idle'}`}>
-                    {cacheStats.isScraperRunning ? '🔄 Running' : '✅ Idle'}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <p className="scraper-no-data">{lang === 'cs' ? 'Načítám...' : 'Loading...'}</p>
-            )}
-            <button className="admin-btn btn-secondary" onClick={fetchCacheStats}>
-              <RefreshCw size={14} />{lang === 'cs' ? 'Obnovit' : 'Refresh'}
-            </button>
-          </div>
-        </div>
+      {/* ===== TAB: COMMUNITY & GAMES (Friends + PoGoDle + Contests) ===== */}
+      {adminTab === 'community' && (
+        <AdminCommunityTab
+          token={token}
+          lang={lang}
+          activeSubTab={communitySubTab}
+          onSubTabChange={setCommunitySubTab}
+        />
+      )}
+
+      {/* ===== TAB: SYSTEM & DATA (Scraper + Cache + Import/Export + Icons & Costumes) ===== */}
+      {adminTab === 'system' && (
+        <AdminSystemTab
+          token={token}
+          lang={lang}
+          activeSubTab={systemSubTab}
+          onSubTabChange={setSystemSubTab}
+          scrapedEvents={scrapedEvents}
+          scraperStatus={scraperStatus}
+          scraperRunning={scraperRunning}
+          cacheStats={cacheStats}
+          onRefreshScraperStatus={fetchScraperStatus}
+          onRefreshCacheStats={fetchCacheStats}
+          onTriggerScraper={handleTriggerScraper}
+          onEventsChanged={() => fetchAdminData(token)}
+          initialEditPokemonName={pendingEditPokemonName}
+          onClearInitialEditPokemonName={() => setPendingEditPokemonName('')}
+          scraperError={error}
+          scraperSuccessMsg={successMsg}
+        />
       )}
     </div>
   );
