@@ -1164,5 +1164,32 @@ describe('Social Media Automation (Wave 1: IG EN, TikTok EN, X EN/JA)', () => {
       // Slide 2/2 (rows 3..5) starts at index 3 (Plusle/Minun or Mega Falinks) — NOT repeating early-week rows
       expect(ttJob.videoScenes?.[2].voiceover).toMatch(/Mega Falinks|Plusle and Minun|Treecko/);
     });
+
+    it('never auto-enqueues Wave 1 breaking or Wave 2 pre_event for already-ongoing events', async () => {
+      const nowMs = Date.parse('2026-12-27T21:30:00.000Z');
+      const ongoingEvent = {
+        ...SAMPLE_EVENT,
+        eventID: 'ongoing-duolingo-2026',
+        name: 'Pokémon GO and Duolingo Collaboration',
+        start: '2026-11-17T10:00:00.000Z',
+        end: '2026-12-31T23:59:00.000Z',
+      };
+      const futureEvent = {
+        ...SAMPLE_EVENT,
+        eventID: 'future-new-years-2027',
+        start: '2026-12-29T10:00:00.000Z',
+        end: '2027-01-04T20:00:00.000Z',
+      };
+
+      const res = await planSocialJobsForEvents(
+        [ongoingEvent, futureEvent],
+        {},
+        [ongoingEvent.eventID, futureEvent.eventID],
+        { nowMs, disableGemini: true }
+      );
+
+      expect(res.enqueued.some((j) => j.eventID === ongoingEvent.eventID)).toBe(false);
+      expect(res.enqueued.some((j) => j.eventID === futureEvent.eventID)).toBe(true);
+    });
   });
 });

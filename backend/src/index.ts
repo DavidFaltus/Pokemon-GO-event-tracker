@@ -739,7 +739,9 @@ async function runScheduledScraper(triggeredBy: 'cron' | 'startup' | 'admin' = '
     // ── 7. Non-blocking social automation planning (Wave 1 breaking + Wave 2 pre-event) ──
     try {
       const detailsMap = await buildEventDetailsSnapshotMap(events).catch(() => ({}));
-      const socialPlan = await planSocialJobsForEvents(events, detailsMap, newEventIDs);
+      // Skip Wave 1 breaking burst on cold start (no prior baseline in ephemeral container meta)
+      const breakingEventIDs = previousSet.size > 0 ? newEventIDs : [];
+      const socialPlan = await planSocialJobsForEvents(events, detailsMap, breakingEventIDs);
       if (socialPlan.enqueued.length > 0) {
         console.log(
           `[SocialAuto] Queued ${socialPlan.enqueued.length} social post jobs ` +

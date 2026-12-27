@@ -1016,7 +1016,8 @@ export async function planSocialJobsForEvents(
       if (options?.waveOverride) {
         waves.push(options.waveOverride);
       } else {
-        if (newSet.has(event.eventID)) {
+        // Only auto-enqueue Wave 1 breaking for genuinely upcoming events (never already-ongoing events)
+        if (newSet.has(event.eventID) && (Number.isNaN(startMs) || startMs > nowMs)) {
           waves.push('breaking');
         }
         // Wave 2 pre-event window: starts between 2h and 72h from now
