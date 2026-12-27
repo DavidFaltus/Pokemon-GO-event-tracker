@@ -1,5 +1,8 @@
+import http from 'http';
+import express from 'express';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { dataStore } from '../dataStore';
+import { createSocialRouter } from '../routes/socialRoutes';
 import {
   buildTemplateCopy,
   evaluateEventSocialQuality,
@@ -13,10 +16,14 @@ import {
 import {
   adjustForQuietHours,
   createDefaultSocialConfig,
+  getIsoWeekKey,
   getSocialAutomationStatus,
+  getUtcMondayIso,
+  planPeriodicSummaryJobs,
   planSocialJobsForEvents,
   processDueSocialJobs,
   publishSingleJobNow,
+  updateSocialAutomationConfig,
 } from './socialQueueService';
 
 const SAMPLE_EVENT = {
@@ -244,5 +251,439 @@ describe('Social Media Automation (Wave 1: IG EN, TikTok EN, X EN/JA)', () => {
 
     const status = await getSocialAutomationStatus();
     expect(status.counts.published).toBeGreaterThanOrEqual(2);
+  });
+
+  describe('Periodic Weekly & Monthly Summaries', () => {
+    const WEEKLY_EVENTS = [
+      SAMPLE_EVENT,
+      {
+        eventID: 'mega-falinks-raids',
+        name: 'Mega Falinks Raid Battles',
+        eventType: 'raid-battles',
+        start: '2026-12-29T10:00:00.000Z',
+        end: '2027-01-05T10:00:00.000Z',
+        localizedName: {
+          en: 'Mega Falinks Raid Battles',
+          ja: 'メガタイレーツ メガレイド',
+        },
+        extraData: {
+          summaryPreview: {
+            featuredPokemon: [
+              {
+                name: 'Falinks',
+                image:
+                  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/870.png',
+                isShinyAvailable: true,
+              },
+            ],
+          },
+        },
+      },
+      {
+        eventID: 'jan-community-day-2027',
+        name: 'January 2027 Community Day',
+        eventType: 'community-day',
+        start: '2027-01-17T14:00:00.000Z',
+        end: '2027-01-17T17:00:00.000Z',
+        localizedName: {
+          en: 'January 2027 Community Day',
+          ja: '2027年1月コミュニティ・デイ',
+        },
+        extraData: {
+          summaryPreview: {
+            featuredPokemon: [
+              {
+                name: 'Sprigatito',
+                image:
+                  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/906.png',
+                isShinyAvailable: true,
+              },
+            ],
+          },
+        },
+      },
+      {
+        eventID: 'gbl-holiday-cup',
+        name: 'GO Battle League: Holiday Cup',
+        eventType: 'go-battle-league',
+        start: '2026-12-28T21:00:00.000Z',
+        end: '2027-01-04T21:00:00.000Z',
+      },
+    ];
+
+    it('defaults enableWeeklySummary and enableMonthlySummary to true, including legacy persisted configs', async () => {
+      const def = createDefaultSocialConfig();
+      expect(def.enableWeeklySummary).toBe(true);
+      expect(def.enableMonthlySummary).toBe(true);
+
+      // Simulate legacy persisted store missing the two new flags
+      const legacyConfig: any = { ...def };
+      delete legacyConfig.enableWeeklySummary;
+      delete legacyConfig.enableMonthlySummary;
+      await dataStore.set('social_automation_store', {
+        config: legacyConfig,
+        jobs: [],
+        lastPlannedAt: null,
+        lastProcessedAt: null,
+        lastRenderDispatchAt: null,
+      });
+
+      const status = await getSocialAutomationStatus();
+      expect(status.config.enableWeeklySummary).toBe(true);
+      expect(status.config.enableMonthlySummary).toBe(true);
+
+      const updated = await updateSocialAutomationConfig({
+        enableWeeklySummary: false,
+        enableMonthlySummary: false,
+      });
+      expect(updated.enableWeeklySummary).toBe(false);
+      expect(updated.enableMonthlySummary).toBe(false);
+    });
+
+    it('auto-plans weekly summary on Monday with prime slots, ISO week metadata, and hard dedup', async () => {
+      expect(getUtcMondayIso(Date.parse('2026-12-30T12:00:00.000Z'))).toBe('2026-12-28');
+      expect(getIsoWeekKey(Date.parse('2026-12-28T00:00:00.000Z'))).toBe('2026-W53');
+
+      // Tuesday: should NOT auto-trigger weekly summary
+      const tuesdayRes = await planPeriodicSummaryJobs(WEEKLY_EVENTS, {}, {
+        nowMs: Date.parse('2026-12-29T01:00:00.000Z'),
+        disableGemini: true,
+      });
+      expect(tuesdayRes.enqueued).toHaveLength(0);
+
+      // Monday 01:00 UTC (10:00 JST): triggers weekly summary across all 4 channels
+      const mondayEarlyMs = Date.parse('2026-12-28T01:00:00.000Z');
+      const mondayRes = await planSocialJobsForEvents(WEEKLY_EVENTS, {}, [], {
+        nowMs: mondayEarlyMs,
+        disableGemini: true,
+      });
+
+      const weeklyJobs = mondayRes.enqueued.filter((j) => j.wave === 'weekly_summary');
+      expect(weeklyJobs).toHaveLength(4);
+
+      const xJa = weeklyJobs.find((j) => j.channel === 'x_ja')!;
+      const igEn = weeklyJobs.find((j) => j.channel === 'instagram_en')!;
+      const ttEn = weeklyJobs.find((j) => j.channel === 'tiktok_en')!;
+      const xEn = weeklyJobs.find((j) => j.channel === 'x_en')!;
+
+      expect(xJa.dedupeKey).toBe('weekly_summary:2026-12-28:x_ja');
+      expect(igEn.dedupeKey).toBe('weekly_summary:2026-12-28:instagram_en');
+      expect(xJa.eventID).toBe('weekly-summary-2026-W53');
+      expect(xJa.scheduledFor).toBe('2026-12-28T03:00:00.000Z'); // 12:00 JST
+      expect(igEn.scheduledFor).toBe('2026-12-28T16:30:00.000Z'); // 17:30 CET
+      expect(ttEn.scheduledFor).toBe('2026-12-28T16:30:00.000Z');
+      expect(xEn.scheduledFor).toBe('2026-12-28T16:30:00.000Z');
+
+      expect(igEn.summaryMeta).toEqual({
+        kind: 'weekly',
+        periodKey: '2026-W53',
+        referenceDate: '2026-12-28',
+        eventCount: 2,
+        headlineEvents: ['New Year’s 2027', 'Mega Falinks Raid Battles'],
+      });
+      expect(ttEn.videoScenes).toHaveLength(4);
+      expect(xJa.videoScenes).toHaveLength(4);
+
+      // Re-running on Monday deduplicates 100%
+      const rerun = await planPeriodicSummaryJobs(WEEKLY_EVENTS, {}, {
+        nowMs: Date.parse('2026-12-28T09:00:00.000Z'),
+        disableGemini: true,
+      });
+      expect(rerun.enqueued).toHaveLength(0);
+    });
+
+    it('schedules past-slot weekly summaries into next valid non-quiet slot and bypasses GBL/daily cap starvation', async () => {
+      // Pre-fill Monday daily cap for instagram_en (cap = 2) with regular pre_event jobs
+      const mondayLateMs = Date.parse('2026-12-28T17:00:00.000Z'); // past both 03:00 UTC and 16:30 UTC; inside JA quiet hours (14-22 UTC)
+      await updateSocialAutomationConfig({
+        maxDailyPerChannel: { instagram_en: 1, tiktok_en: 1, x_en: 1, x_ja: 1 },
+      });
+
+      // Only GBL event in range — periodic summary should still NOT be rejected by GBL filter
+      const gblOnly = [
+        {
+          eventID: 'gbl-only-week',
+          name: 'GO Battle League: Master League',
+          eventType: 'go-battle-league',
+          start: '2026-12-28T10:00:00.000Z',
+          end: '2027-01-03T10:00:00.000Z',
+        },
+      ];
+
+      const res = await planPeriodicSummaryJobs(gblOnly, {}, {
+        nowMs: mondayLateMs,
+        disableGemini: true,
+      });
+      expect(res.enqueued).toHaveLength(4);
+
+      const xJa = res.enqueued.find((j) => j.channel === 'x_ja')!;
+      const igEn = res.enqueued.find((j) => j.channel === 'instagram_en')!;
+      // 17:20 UTC is in JA quiet hours (14-22 UTC) -> shifted to 22:30 UTC (07:30 JST)
+      expect(xJa.scheduledFor).toBe('2026-12-28T22:30:00.000Z');
+      // 17:20 UTC is outside EN quiet hours -> schedules at 17:20 UTC
+      expect(igEn.scheduledFor).toBe('2026-12-28T17:20:00.000Z');
+    });
+
+    it('auto-plans monthly summary on the 1st of the month and respects enableMonthlySummary flag', async () => {
+      // Jan 2: should NOT trigger
+      const jan2 = await planPeriodicSummaryJobs(WEEKLY_EVENTS, {}, {
+        nowMs: Date.parse('2027-01-02T01:00:00.000Z'),
+        disableGemini: true,
+      });
+      expect(jan2.enqueued).toHaveLength(0);
+
+      // Disabled via config -> Jan 1 should NOT trigger
+      await updateSocialAutomationConfig({ enableMonthlySummary: false });
+      const disabledRes = await planPeriodicSummaryJobs(WEEKLY_EVENTS, {}, {
+        nowMs: Date.parse('2027-01-01T01:00:00.000Z'),
+        disableGemini: true,
+      });
+      expect(disabledRes.enqueued).toHaveLength(0);
+
+      // Re-enable -> Jan 1 triggers monthly summary for 2027-01
+      await updateSocialAutomationConfig({ enableMonthlySummary: true });
+      const jan1 = await planSocialJobsForEvents(WEEKLY_EVENTS, {}, [], {
+        nowMs: Date.parse('2027-01-01T01:00:00.000Z'),
+        disableGemini: true,
+      });
+      const monthlyJobs = jan1.enqueued.filter((j) => j.wave === 'monthly_summary');
+      expect(monthlyJobs).toHaveLength(4);
+
+      const ig = monthlyJobs.find((j) => j.channel === 'instagram_en')!;
+      const xJa = monthlyJobs.find((j) => j.channel === 'x_ja')!;
+      expect(ig.dedupeKey).toBe('monthly_summary:2027-01:instagram_en');
+      expect(xJa.dedupeKey).toBe('monthly_summary:2027-01:x_ja');
+      expect(ig.eventID).toBe('monthly-summary-2027-01');
+      expect(ig.summaryMeta).toEqual({
+        kind: 'monthly',
+        periodKey: '2027-01',
+        referenceDate: '2027-01-01',
+        eventCount: 3,
+        headlineEvents: [
+          'January 2027 Community Day',
+          'New Year’s 2027',
+          'Mega Falinks Raid Battles',
+        ],
+      });
+
+      // Deduplicates on re-run
+      const rerun = await planPeriodicSummaryJobs(WEEKLY_EVENTS, {}, {
+        nowMs: Date.parse('2027-01-01T06:00:00.000Z'),
+        disableGemini: true,
+      });
+      expect(rerun.enqueued).toHaveLength(0);
+    });
+
+    it('generates EN and JA captions and 4-scene video voiceover scripts for weekly & monthly summaries', () => {
+      const summaryEvent = {
+        eventID: 'monthly-summary-2027-01',
+        name: 'January 2027 Monthly Summary',
+        eventType: 'monthly_summary',
+        start: '2027-01-01T00:00:00.000Z',
+        end: '2027-01-31T23:59:59.999Z',
+        localizedName: {
+          en: 'January 2027 Monthly Summary',
+          ja: '2027年1月 ポケモンGO月間まとめ',
+        },
+        localizedBonuses: {
+          en: ['January 2027 Community Day', 'New Year’s 2027', 'Mega Falinks Raid Battles'],
+          ja: ['2027年1月コミュニティ・デイ', 'ニューイヤー 2027', 'メガタイレーツ メガレイド'],
+        },
+      };
+      const summaryMeta = {
+        kind: 'monthly' as const,
+        periodKey: '2027-01',
+        referenceDate: '2027-01-01',
+        eventCount: 3,
+        headlineEvents: ['January 2027 Community Day', 'New Year’s 2027', 'Mega Falinks Raid Battles'],
+      };
+
+      const igMonthly = buildTemplateCopy(summaryEvent, undefined, 'instagram_en', 'monthly_summary', {
+        summaryMeta,
+      });
+      expect(igMonthly.text).toContain('January 2027');
+      expect(igMonthly.text).toContain('January 2027 Community Day');
+      expect(igMonthly.targetUrl).toContain('/en/links');
+
+      const ttWeekly = buildTemplateCopy(
+        { ...summaryEvent, eventID: 'weekly-summary-2026-W53', start: '2026-12-28T00:00:00.000Z', end: '2027-01-03T23:59:59.999Z' },
+        undefined,
+        'tiktok_en',
+        'weekly_summary',
+        {
+          summaryMeta: {
+            kind: 'weekly',
+            periodKey: '2026-W53',
+            referenceDate: '2026-12-28',
+            eventCount: 2,
+            headlineEvents: ['New Year’s 2027', 'Mega Falinks Raid Battles'],
+          },
+        }
+      );
+      expect(ttWeekly.videoScenes).toHaveLength(4);
+      expect(ttWeekly.videoScenes?.[0].voiceover).toContain('New Year’s 2027');
+      expect(ttWeekly.tiktokTitle).toContain('This Week in Pokémon GO');
+
+      const xEnMonthly = buildTemplateCopy(summaryEvent, undefined, 'x_en', 'monthly_summary', {
+        summaryMeta,
+        xOmitUrlInTweet: false,
+      });
+      expect(xEnMonthly.targetUrl).toContain('/en/events?utm_source=x_en');
+      expect(xEnMonthly.text).toContain('JANUARY 2027 POKÉMON GO SCHEDULE');
+      expect(xEnMonthly.text.length).toBeLessThanOrEqual(280);
+
+      const xJaMonthly = buildTemplateCopy(summaryEvent, undefined, 'x_ja', 'monthly_summary', {
+        summaryMeta,
+        xOmitUrlInTweet: true,
+      });
+      expect(xJaMonthly.text).toContain('2027年1月のポケモンGO');
+      expect(xJaMonthly.text).toContain('2027年1月コミュニティ・デイ');
+      expect(xJaMonthly.text).not.toMatch(/https?:\/\//i);
+      expect(xJaMonthly.videoScenes).toHaveLength(4);
+      expect(xJaMonthly.videoScenes?.[0].voiceover).toContain('2027年1月');
+      expect(xJaMonthly.videoScenes?.[1].voiceover).toContain('2027年1月コミュニティ・デイ');
+
+      // Regression: JA weekly summary uses UTC calendar Mon–Sun (12月28日〜1月3日), NOT shifted to 1月4日 by UTC+9
+      const xJaWeekly = buildTemplateCopy(
+        {
+          ...summaryEvent,
+          eventID: 'weekly-summary-2026-W53',
+          start: '2026-12-28T00:00:00.000Z',
+          end: '2027-01-03T23:59:59.999Z',
+        },
+        undefined,
+        'x_ja',
+        'weekly_summary',
+        {
+          summaryMeta: {
+            kind: 'weekly',
+            periodKey: '2026-W53',
+            referenceDate: '2026-12-28',
+            eventCount: 2,
+            headlineEvents: ['New Year’s 2027', 'Mega Falinks Raid Battles'],
+          },
+          xOmitUrlInTweet: true,
+        }
+      );
+      expect(xJaWeekly.text).toContain('12月28日〜1月3日');
+      expect(xJaWeekly.text).not.toContain('1月4日');
+      expect(xJaWeekly.videoScenes?.[0].badge).toContain('12月28日〜1月3日');
+      expect(xJaWeekly.videoScenes?.[0].voiceover).toContain('12月28日〜1月3日');
+      expect(xJaWeekly.videoScenes?.[0].caption).toContain('12月28日〜1月3日');
+      expect(xJaWeekly.videoScenes?.[0].voiceover).not.toContain('1月4日');
+    });
+
+    it('exposes POST /api/admin/social/enqueue-summary and PUT /api/admin/social/config via socialRoutes', async () => {
+      const prevGemini = process.env.GEMINI_API_KEY;
+      const prevGhToken = process.env.GITHUB_DISPATCH_TOKEN;
+      const prevGhRepo = process.env.GITHUB_REPOSITORY;
+      delete process.env.GEMINI_API_KEY;
+      process.env.GITHUB_DISPATCH_TOKEN = 'test-gh-token';
+      process.env.GITHUB_REPOSITORY = 'owner/repo';
+
+      const dispatchCalls: string[] = [];
+      const originalFetch = globalThis.fetch;
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url === 'https://api.github.com/repos/owner/repo/dispatches') {
+          dispatchCalls.push(String(init?.body || ''));
+          return new Response(null, { status: 204 });
+        }
+        return originalFetch(input, init);
+      });
+
+      const app = express();
+      app.use(express.json());
+      app.use(
+        '/api/admin/social',
+        createSocialRouter({
+          requireAuth: (req, res, next) => {
+            if (req.headers.authorization === 'Bearer admin-ok') return next();
+            return res.status(401).json({ error: 'Unauthorized' });
+          },
+          isAdminRequest: (req) => req.headers.authorization === 'Bearer admin-ok',
+          getEventsAndDetails: async () => ({ events: WEEKLY_EVENTS, detailsMap: {} }),
+        })
+      );
+
+      const server = http.createServer(app);
+      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+      const addr = server.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 0;
+      const baseUrl = `http://127.0.0.1:${port}`;
+
+      try {
+        // 1. Unauthorized rejected
+        const unauth = await fetch(`${baseUrl}/api/admin/social/enqueue-summary`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'weekly' }),
+        });
+        expect(unauth.status).toBe(401);
+
+        // 2. Invalid kind & invalid referenceDate rejected
+        const badKind = await fetch(`${baseUrl}/api/admin/social/enqueue-summary`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'yearly' }),
+        });
+        expect(badKind.status).toBe(400);
+
+        const badDate = await fetch(`${baseUrl}/api/admin/social/enqueue-summary`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'weekly', referenceDate: '2027-02-31' }),
+        });
+        expect(badDate.status).toBe(400);
+
+        // 3. Valid weekly summary enqueue normalizes Wed 2026-12-30 -> Mon 2026-12-28 & dispatches render
+        const weeklyRes = await fetch(`${baseUrl}/api/admin/social/enqueue-summary`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'weekly', referenceDate: '2026-12-30' }),
+        });
+        expect(weeklyRes.status).toBe(200);
+        const weeklyJson: any = await weeklyRes.json();
+        expect(weeklyJson.success).toBe(true);
+        expect(weeklyJson.kind).toBe('weekly');
+        expect(weeklyJson.periodKey).toBe('2026-W53');
+        expect(weeklyJson.referenceDate).toBe('2026-12-28');
+        expect(weeklyJson.enqueuedCount).toBe(4);
+        expect(weeklyJson.dispatchedRender).toBe(true);
+        expect(dispatchCalls).toHaveLength(1);
+
+        // 4. Valid monthly summary enqueue with YYYY-MM
+        const monthlyRes = await fetch(`${baseUrl}/api/admin/social/enqueue-summary`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'monthly', referenceDate: '2027-01' }),
+        });
+        expect(monthlyRes.status).toBe(200);
+        const monthlyJson: any = await monthlyRes.json();
+        expect(monthlyJson.kind).toBe('monthly');
+        expect(monthlyJson.periodKey).toBe('2027-01');
+        expect(monthlyJson.referenceDate).toBe('2027-01-01');
+        expect(monthlyJson.enqueuedCount).toBe(4);
+
+        // 5. PUT /api/admin/social/config updates enableWeeklySummary & enableMonthlySummary
+        const cfgRes = await fetch(`${baseUrl}/api/admin/social/config`, {
+          method: 'PUT',
+          headers: { Authorization: 'Bearer admin-ok', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enableWeeklySummary: false, enableMonthlySummary: true }),
+        });
+        expect(cfgRes.status).toBe(200);
+        const cfgJson: any = await cfgRes.json();
+        expect(cfgJson.config.enableWeeklySummary).toBe(false);
+        expect(cfgJson.config.enableMonthlySummary).toBe(true);
+      } finally {
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+        fetchSpy.mockRestore();
+        if (prevGemini !== undefined) process.env.GEMINI_API_KEY = prevGemini;
+        if (prevGhToken !== undefined) process.env.GITHUB_DISPATCH_TOKEN = prevGhToken;
+        else delete process.env.GITHUB_DISPATCH_TOKEN;
+        if (prevGhRepo !== undefined) process.env.GITHUB_REPOSITORY = prevGhRepo;
+        else delete process.env.GITHUB_REPOSITORY;
+      }
+    });
   });
 });

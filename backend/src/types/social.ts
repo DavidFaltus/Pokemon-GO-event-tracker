@@ -4,7 +4,17 @@ export type SocialPlatform = 'instagram' | 'tiktok' | 'x';
 
 export type SocialLanguage = 'en' | 'ja';
 
-export type SocialWave = 'breaking' | 'pre_event' | 'weekly_summary';
+export type SocialWave = 'breaking' | 'pre_event' | 'weekly_summary' | 'monthly_summary';
+
+export type SocialSummaryKind = 'weekly' | 'monthly';
+
+export interface SocialSummaryMeta {
+  kind: SocialSummaryKind;
+  periodKey: string;
+  referenceDate: string;
+  eventCount: number;
+  headlineEvents: string[];
+}
 
 export type SocialJobStatus =
   | 'queued'
@@ -72,6 +82,7 @@ export interface SocialPostJob {
   platform: SocialPlatform;
   lang: SocialLanguage;
   wave: SocialWave;
+  summaryMeta?: SocialSummaryMeta;
   mediaFormat: 'infographic_carousel' | 'video_format_b';
   status: SocialJobStatus;
   scheduledFor: string;
@@ -115,6 +126,8 @@ export interface SocialAutomationConfig {
   /** When true, omits https:// URLs from X tweet bodies to avoid X API link surcharge & reach throttling */
   xOmitUrlInTweet: boolean;
   autoTriggerGitHubRender: boolean;
+  enableWeeklySummary: boolean;
+  enableMonthlySummary: boolean;
   updatedAt: string;
 }
 

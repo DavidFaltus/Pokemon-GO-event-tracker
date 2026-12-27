@@ -5,10 +5,13 @@ import { apiFetch } from '../config';
 import type { Language } from '../data/translations';
 import type { EventData } from './EventCard';
 import { EventInfographicRouter } from './EventInfographicRouter';
+import { MonthSummaryInfographic } from './MonthSummaryInfographic';
 import { resolveSpecialEventDetails } from '../data/specialEvents';
 import './RenderInfographicClient.css';
 
 const VALID_LANGS: Language[] = ['en', 'ja', 'cs', 'ru'];
+
+type RenderSummaryMode = 'weekly' | 'monthly' | null;
 
 const POSTER_ROOT_SELECTOR = [
   '.ei-poster',
@@ -31,6 +34,14 @@ const SLIDE_TAB_SELECTOR = [
   '[data-slide-index]',
 ].join(', ');
 
+function formatTodayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 async function waitForPosterElement(root: HTMLElement, timeoutMs = 6000): Promise<HTMLElement | null> {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
@@ -47,15 +58,27 @@ export const RenderInfographicClient: React.FC = () => {
   const [event, setEvent] = useState<EventData | null>(null);
   const [allEvents, setAllEvents] = useState<EventData[]>([]);
   const [specialDetails, setSpecialDetails] = useState<any>(null);
+  const [summaryMode, setSummaryMode] = useState<RenderSummaryMode>(null);
+  const [summaryRefDate, setSummaryRefDate] = useState<string | null>(null);
+  const [summaryWeekNum, setSummaryWeekNum] = useState<number | undefined>(undefined);
+  const [summaryDataLoaded, setSummaryDataLoaded] = useState<boolean>(false);
   const [lang, setLang] = useState<Language>('en');
   const [slideIndex, setSlideIndex] = useState<number>(0);
   const [dayIndex, setDayIndex] = useState<number | null>(null);
+  const [slideCount, setSlideCount] = useState<number>(1);
+  const [isReady, setIsReady] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let active = true;
     const params = new URLSearchParams(window.location.search);
+    const rawMode = (params.get('mode') || '').trim().toLowerCase();
+    const resolvedSummaryMode: RenderSummaryMode =
+      rawMode === 'weekly' || rawMode === 'monthly' ? rawMode : null;
+    const rawDate = (params.get('date') || params.get('month') || '').trim();
+    const rawWeek = params.get('week');
+    const parsedWeek = rawWeek ? parseInt(rawWeek, 10) : NaN;
     const eventSlug = (params.get('event') || '').trim();
     const rawLang = (params.get('lang') || 'en').trim().toLowerCase() as Language;
     const resolvedLang: Language = VALID_LANGS.includes(rawLang) ? rawLang : 'en';
@@ -63,9 +86,13 @@ export const RenderInfographicClient: React.FC = () => {
     const rawDay = params.get('day');
     const parsedDay = rawDay ? parseInt(rawDay, 10) : NaN;
 
+    setSummaryMode(resolvedSummaryMode);
+    setSummaryRefDate(rawDate || formatTodayIso());
+    setSummaryWeekNum(Number.isFinite(parsedWeek) && parsedWeek >= 1 && parsedWeek <= 5 ? parsedWeek : undefined);
     setLang(resolvedLang);
     setSlideIndex(Number.isFinite(rawSlide) && rawSlide >= 0 ? rawSlide : 0);
     setDayIndex(Number.isFinite(parsedDay) && parsedDay >= 1 ? parsedDay : null);
+    setIsReady(false);
     document.documentElement.lang = resolvedLang;
     document.documentElement.setAttribute('data-theme', 'dark');
     document.body.classList.remove('light-mode');
@@ -87,6 +114,13 @@ export const RenderInfographicClient: React.FC = () => {
             const fbData = await fbRes.json();
             if (Array.isArray(fbData)) eventsList = fbData;
           }
+        }
+
+        if (resolvedSummaryMode) {
+          if (!active) return;
+          setAllEvents(eventsList);
+          setSummaryDataLoaded(true);
+          return;
         }
 
         const matched = eventSlug
@@ -136,31 +170,46 @@ export const RenderInfographicClient: React.FC = () => {
     };
   }, []);
 
+  const canFinalize = summaryMode ? summaryDataLoaded : Boolean(event);
+
   // Once rendered, wait for dynamic chunk mount, switch to requested slide, eagerly load images,
   // scale the poster cleanly to fill 1080x1350 from (0,0), and signal readiness
   useEffect(() => {
-    if (!event) return;
+    if (!canFinalize) return;
     let cancelled = false;
+    setIsReady(false);
     (window as any).__POGO_INFOGRAPHIC_READY__ = false;
 
     const finalize = async () => {
       if (!stageRef.current) return;
       const mountedPoster = await waitForPosterElement(stageRef.current);
       if (cancelled || !stageRef.current || !mountedPoster) {
-        if (!cancelled) (window as any).__POGO_INFOGRAPHIC_READY__ = true;
+        if (!cancelled) {
+          setIsReady(true);
+          (window as any).__POGO_INFOGRAPHIC_READY__ = true;
+        }
         return;
       }
 
-      // Switch to requested slide tab if multi-slide infographic renders slide buttons
-      if (slideIndex > 0) {
+      let detectedSlideCount = 1;
+      if (summaryMode) {
+        const attrCount = parseInt(mountedPoster.getAttribute('data-slide-count') || '1', 10);
+        detectedSlideCount = Number.isFinite(attrCount) && attrCount >= 1 ? attrCount : 1;
+      } else {
+        // Switch to requested slide tab if multi-slide infographic renders slide buttons
         const slideBtns = stageRef.current.querySelectorAll<HTMLButtonElement>(SLIDE_TAB_SELECTOR);
-        if (slideBtns.length > slideIndex) {
+        if (slideBtns.length > 0) {
+          detectedSlideCount = slideBtns.length;
+        }
+        if (slideIndex > 0 && slideBtns.length > slideIndex) {
           slideBtns[slideIndex].click();
           await new Promise((r) => setTimeout(r, 250));
         }
       }
 
       if (cancelled || !stageRef.current) return;
+      setSlideCount(detectedSlideCount);
+      (window as any).__POGO_INFOGRAPHIC_SLIDE_COUNT__ = detectedSlideCount;
 
       // Wait for fonts & force eager image loading (PokemonCostumeArtwork defaults to loading="lazy")
       if ((document as any).fonts?.ready) {
@@ -225,6 +274,7 @@ export const RenderInfographicClient: React.FC = () => {
         }
       }
 
+      setIsReady(true);
       (window as any).__POGO_INFOGRAPHIC_READY__ = true;
     };
 
@@ -232,11 +282,11 @@ export const RenderInfographicClient: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [event, slideIndex, dayIndex]);
+  }, [canFinalize, event, summaryMode, summaryRefDate, slideIndex, dayIndex]);
 
   if (error) {
     return (
-      <div className="render-infographic-error">
+      <div className="render-infographic-error" data-ready="true" data-error="true">
         <h1>Render Error</h1>
         <p>{error}</p>
       </div>
@@ -244,17 +294,37 @@ export const RenderInfographicClient: React.FC = () => {
   }
 
   return (
-    <div className="render-infographic-canvas" ref={stageRef}>
-      {event && (
-        <EventInfographicRouter
-          event={event}
-          lang={lang}
-          specialDetails={specialDetails}
+    <div
+      className="render-infographic-canvas"
+      ref={stageRef}
+      data-ready={isReady ? 'true' : 'false'}
+      data-slide-count={slideCount}
+      data-render-mode={summaryMode || 'event'}
+    >
+      {summaryMode && summaryDataLoaded ? (
+        <MonthSummaryInfographic
           events={allEvents}
-          showRaidTabs={true}
-          initialDayIndex={dayIndex}
+          lang={lang}
+          initialMode={summaryMode}
+          referenceDate={summaryRefDate || undefined}
+          initialWeekNum={summaryWeekNum}
+          initialSlideIndex={slideIndex}
+          renderMode={true}
+          showCaption={false}
           isAdmin={false}
         />
+      ) : (
+        event && (
+          <EventInfographicRouter
+            event={event}
+            lang={lang}
+            specialDetails={specialDetails}
+            events={allEvents}
+            showRaidTabs={true}
+            initialDayIndex={dayIndex}
+            isAdmin={false}
+          />
+        )
       )}
     </div>
   );

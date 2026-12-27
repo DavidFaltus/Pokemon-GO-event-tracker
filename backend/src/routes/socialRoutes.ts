@@ -3,6 +3,7 @@ import express from 'express';
 import {
   ALL_WAVE1_CHANNELS,
   SocialChannelKey,
+  SocialSummaryKind,
   SocialWave,
 } from '../types/social';
 import {
@@ -10,6 +11,8 @@ import {
   deleteSocialJob,
   getPendingRenderJobs,
   getSocialAutomationStatus,
+  parseSummaryReferenceDate,
+  planPeriodicSummaryJobs,
   planSocialJobsForEvents,
   processDueSocialJobs,
   publishSingleJobNow,
@@ -127,7 +130,9 @@ export function createSocialRouter(deps: SocialRouterDeps): express.Router {
         ALL_WAVE1_CHANNELS.includes(c)
       );
       const wave: SocialWave =
-        req.body?.wave === 'breaking' || req.body?.wave === 'weekly_summary'
+        req.body?.wave === 'breaking' ||
+        req.body?.wave === 'weekly_summary' ||
+        req.body?.wave === 'monthly_summary'
           ? req.body.wave
           : 'pre_event';
 
@@ -145,6 +150,55 @@ export function createSocialRouter(deps: SocialRouterDeps): express.Router {
       });
     } catch (err) {
       res.status(500).json({ error: safeSocialError(err, 'Failed to enqueue social job') });
+    }
+  });
+
+  // POST /api/admin/social/enqueue-summary — manually enqueue a weekly or monthly summary
+  router.post('/enqueue-summary', requireAuth, async (req, res) => {
+    try {
+      const rawKind = String(req.body?.kind || '').trim().toLowerCase();
+      if (rawKind !== 'weekly' && rawKind !== 'monthly') {
+        return res.status(400).json({ error: 'Invalid kind; expected "weekly" or "monthly"' });
+      }
+      const kind: SocialSummaryKind = rawKind;
+
+      const rawRefDate =
+        req.body?.referenceDate !== undefined && req.body?.referenceDate !== null
+          ? String(req.body.referenceDate).trim()
+          : undefined;
+      if (rawRefDate && parseSummaryReferenceDate(rawRefDate) === null) {
+        return res
+          .status(400)
+          .json({ error: 'Invalid referenceDate; expected YYYY-MM-DD (or YYYY-MM for monthly)' });
+      }
+
+      const rawChannels = Array.isArray(req.body?.channels) ? req.body.channels : undefined;
+      const validChannels = rawChannels
+        ? rawChannels.filter((c: any): c is SocialChannelKey => ALL_WAVE1_CHANNELS.includes(c))
+        : undefined;
+
+      const { events, detailsMap } = await getEventsAndDetails();
+      const result = await planPeriodicSummaryJobs(events, detailsMap, {
+        kind,
+        referenceDate: rawRefDate || undefined,
+        channelsOverride: validChannels && validChannels.length > 0 ? validChannels : undefined,
+        manual: true,
+      });
+
+      return res.json({
+        success: true,
+        kind,
+        periodKey: result.periodKey,
+        referenceDate: result.referenceDate,
+        enqueuedCount: result.enqueued.length,
+        enqueued: result.enqueued,
+        skipped: result.skipped,
+        dispatchedRender: result.dispatchedRender,
+      });
+    } catch (err) {
+      return res
+        .status(500)
+        .json({ error: safeSocialError(err, 'Failed to enqueue periodic summary') });
     }
   });
 

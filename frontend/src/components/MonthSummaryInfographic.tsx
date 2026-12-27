@@ -30,10 +30,47 @@ interface MonthSummaryInfographicProps {
   lang: Language;
   targetDate?: Date;
   initialOffset?: number;
+  initialMode?: 'weekly' | 'monthly' | 'season';
+  initialWeekNum?: number;
+  initialSlideIndex?: number;
+  /** Exact reference date (YYYY-MM-DD, YYYY-MM, or Date) for headless weekly/monthly rendering */
+  referenceDate?: Date | string;
+  /** Headless render mode: hides toolbars, download button & caption box and locks 480x600 poster layout */
+  renderMode?: boolean;
   onClose?: () => void;
   showCaption?: boolean;
   isAdmin?: boolean;
 }
+
+const parseSummaryReferenceDate = (input?: Date | string): Date | null => {
+  if (!input) return null;
+  if (input instanceof Date) {
+    if (Number.isNaN(input.getTime())) return null;
+    return new Date(input.getFullYear(), input.getMonth(), input.getDate());
+  }
+  const trimmed = String(input).trim();
+  const isoDayMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (isoDayMatch) {
+    return new Date(Number(isoDayMatch[1]), Number(isoDayMatch[2]) - 1, Number(isoDayMatch[3]));
+  }
+  const isoMonthMatch = /^(\d{4})-(\d{2})$/.exec(trimmed);
+  if (isoMonthMatch) {
+    return new Date(Number(isoMonthMatch[1]), Number(isoMonthMatch[2]) - 1, 1);
+  }
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+};
+
+const resolveWeekAnchorFromDate = (date: Date): { anchorMonthDate: Date; weekNum: number } => {
+  const diffToMonday = (date.getDay() + 6) % 7;
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - diffToMonday);
+  const weekNum = Math.floor((monday.getDate() - 1) / 7) + 1;
+  return {
+    anchorMonthDate: new Date(monday.getFullYear(), monday.getMonth(), 1),
+    weekNum: Math.max(1, Math.min(5, weekNum)),
+  };
+};
 
 const MONTH_NAMES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -275,6 +312,11 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   lang,
   targetDate = new Date(),
   initialOffset = 1,
+  initialMode = 'weekly',
+  initialWeekNum,
+  initialSlideIndex = 0,
+  referenceDate,
+  renderMode = false,
   onClose,
   showCaption = true,
   isAdmin = false
@@ -283,17 +325,58 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   const [generatedCaption, setGeneratedCaption] = useState<string>('');
   const [captionCopied, setCaptionCopied] = useState<boolean>(false);
 
-  const [summaryMode, setSummaryMode] = useState<'weekly' | 'monthly' | 'season'>('weekly');
-  const [selectedWeekNum, setSelectedWeekNum] = useState<number>(1);
-  const [monthlySlideIndex, setMonthlySlideIndex] = useState<number>(0);
-  const [selectedMonthOffset, setSelectedMonthOffset] = useState<number>(initialOffset);
+  const parsedRefDate = parseSummaryReferenceDate(referenceDate);
+  const refWeekAnchor = parsedRefDate ? resolveWeekAnchorFromDate(parsedRefDate) : null;
+
+  const [summaryMode, setSummaryMode] = useState<'weekly' | 'monthly' | 'season'>(initialMode);
+  const [selectedWeekNum, setSelectedWeekNum] = useState<number>(
+    typeof initialWeekNum === 'number' && initialWeekNum >= 1 && initialWeekNum <= 5
+      ? initialWeekNum
+      : refWeekAnchor
+        ? refWeekAnchor.weekNum
+        : 1
+  );
+  const [monthlySlideIndex, setMonthlySlideIndex] = useState<number>(
+    Number.isFinite(initialSlideIndex) && initialSlideIndex >= 0 ? initialSlideIndex : 0
+  );
+  const [selectedMonthOffset, setSelectedMonthOffset] = useState<number>(
+    parsedRefDate ? 0 : initialOffset
+  );
+
+  // Keep state in sync if controlled headless props change
+  useEffect(() => {
+    setSummaryMode(initialMode);
+  }, [initialMode]);
+
+  useEffect(() => {
+    if (Number.isFinite(initialSlideIndex) && initialSlideIndex >= 0) {
+      setMonthlySlideIndex(initialSlideIndex);
+    }
+  }, [initialSlideIndex]);
+
+  useEffect(() => {
+    const nextRef = parseSummaryReferenceDate(referenceDate);
+    if (!nextRef) return;
+    setSelectedMonthOffset(0);
+    if (typeof initialWeekNum === 'number' && initialWeekNum >= 1 && initialWeekNum <= 5) {
+      setSelectedWeekNum(initialWeekNum);
+    } else {
+      setSelectedWeekNum(resolveWeekAnchorFromDate(nextRef).weekNum);
+    }
+  }, [referenceDate, initialWeekNum]);
 
   const copy = MONTH_SUMMARY_COPY[lang] || MONTH_SUMMARY_COPY.en;
   const localizedMonthsFull = LOCALIZED_MONTHS_FULL[lang] || MONTH_NAMES_EN;
   const localizedMonthsShort = LOCALIZED_MONTHS_SHORT[lang] || LOCALIZED_MONTHS_SHORT.en;
   const localizedWeekdays = LOCALIZED_WEEKDAYS_SHORT[lang] || LOCALIZED_WEEKDAYS_SHORT.en;
 
-  const activeDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + selectedMonthOffset, 1);
+  const baseAnchorDate = parsedRefDate
+    ? summaryMode === 'weekly' && refWeekAnchor
+      ? refWeekAnchor.anchorMonthDate
+      : new Date(parsedRefDate.getFullYear(), parsedRefDate.getMonth(), 1)
+    : targetDate;
+
+  const activeDate = new Date(baseAnchorDate.getFullYear(), baseAnchorDate.getMonth() + selectedMonthOffset, 1);
   const monthIndex = activeDate.getMonth();
   const yearNum = activeDate.getFullYear();
   const monthNameEn = MONTH_NAMES_EN[monthIndex];
@@ -312,6 +395,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
   ].filter(slide => slide.data.events.length > 0);
 
   const safeSlideIndex = Math.min(monthlySlideIndex, Math.max(0, slides.length - 1));
+  const totalSlideCount = summaryMode === 'monthly' ? Math.max(1, slides.length) : 1;
 
   const editorKey = `${summaryMode}_${monthNameEn}_${yearNum}_${summaryMode === 'weekly' ? `w${selectedWeekNum}` : `s${safeSlideIndex}`}`;
   const editor = useInfographicEditor(editorKey, 'monthSummary');
@@ -338,32 +422,68 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
     />
   );
 
-  const currentMonthIndex = targetDate.getMonth();
+  const currentMonthIndex = baseAnchorDate.getMonth();
   const nextMonthIndex = (currentMonthIndex + 1) % 12;
 
-  const weeklyTimeline = generateWeeklyTimeline(monthlyFilteredEvents, selectedWeekNum, monthIndex, yearNum);
+  const { monday: activeWeekMonday, sunday: activeWeekSunday } = getWeekMondayToSundayRange(
+    selectedWeekNum,
+    monthIndex,
+    yearNum
+  );
+  const weeklySourceEvents =
+    activeWeekMonday.getMonth() === activeWeekSunday.getMonth() &&
+    activeWeekMonday.getFullYear() === activeWeekSunday.getFullYear()
+      ? monthlyFilteredEvents
+      : (() => {
+          const seen = new Set<string>();
+          const combined: EventData[] = [];
+          for (const ev of [
+            ...filterEventsForMonth(events, activeWeekMonday.getMonth(), activeWeekMonday.getFullYear()),
+            ...filterEventsForMonth(events, activeWeekSunday.getMonth(), activeWeekSunday.getFullYear()),
+          ]) {
+            if (!seen.has(ev.eventID)) {
+              seen.add(ev.eventID);
+              combined.push(ev);
+            }
+          }
+          return combined;
+        })();
+
+  const weeklyTimeline = generateWeeklyTimeline(weeklySourceEvents, selectedWeekNum, monthIndex, yearNum);
 
   const getWeeklyDateRangeString = () => {
     const { monday, sunday } = getWeekMondayToSundayRange(selectedWeekNum, monthIndex, yearNum);
     const startMonth = localizedMonthsShort[monday.getMonth()];
     const endMonth = localizedMonthsShort[sunday.getMonth()];
+    const startYear = monday.getFullYear();
+    const endYear = sunday.getFullYear();
+    const spansYears = startYear !== endYear;
 
     if (lang === 'ja') {
-      if (startMonth === endMonth) {
-        return `${yearNum}年${startMonth}${monday.getDate()}日 – ${sunday.getDate()}日`;
+      if (spansYears) {
+        return `${startYear}年${startMonth}${monday.getDate()}日 – ${endYear}年${endMonth}${sunday.getDate()}日`;
       }
-      return `${yearNum}年${startMonth}${monday.getDate()}日 – ${endMonth}${sunday.getDate()}日`;
+      if (startMonth === endMonth) {
+        return `${startYear}年${startMonth}${monday.getDate()}日 – ${sunday.getDate()}日`;
+      }
+      return `${startYear}年${startMonth}${monday.getDate()}日 – ${endMonth}${sunday.getDate()}日`;
     }
     if (lang === 'cs' || lang === 'ru') {
-      if (startMonth === endMonth) {
-        return `${monday.getDate()} – ${sunday.getDate()} ${startMonth} ${yearNum}`;
+      if (spansYears) {
+        return `${monday.getDate()} ${startMonth} ${startYear} – ${sunday.getDate()} ${endMonth} ${endYear}`;
       }
-      return `${monday.getDate()} ${startMonth} – ${sunday.getDate()} ${endMonth} ${yearNum}`;
+      if (startMonth === endMonth) {
+        return `${monday.getDate()} – ${sunday.getDate()} ${startMonth} ${startYear}`;
+      }
+      return `${monday.getDate()} ${startMonth} – ${sunday.getDate()} ${endMonth} ${startYear}`;
+    }
+    if (spansYears) {
+      return `${startMonth} ${monday.getDate()}, ${startYear} – ${endMonth} ${sunday.getDate()}, ${endYear}`;
     }
     if (startMonth === endMonth) {
-      return `${localizedMonthsFull[monday.getMonth()]} ${monday.getDate()} – ${sunday.getDate()}, ${yearNum}`;
+      return `${localizedMonthsFull[monday.getMonth()]} ${monday.getDate()} – ${sunday.getDate()}, ${startYear}`;
     }
-    return `${startMonth} ${monday.getDate()} – ${endMonth} ${sunday.getDate()}, ${yearNum}`;
+    return `${startMonth} ${monday.getDate()} – ${endMonth} ${sunday.getDate()}, ${startYear}`;
   };
 
   const formatDateShort = (dateObj: Date) => {
@@ -669,7 +789,8 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
         : `${monthNameLocalized.toUpperCase()} ${yearNum}`;
 
   return (
-    <div className="month-summary-container-inline">
+    <div className={`month-summary-container-inline${renderMode ? ' render-mode' : ''}`}>
+      {!renderMode && (
       <div className="month-summary-controls-wrapper">
         <div className="infographic-toolbar">
           <div className="toolbar-group">
@@ -765,6 +886,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
           )
         ) : null}
       </div>
+      )}
 
       {summaryMode === 'season' ? (
         <SeasonSummaryInfographic
@@ -776,10 +898,13 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
       ) : (
         <div className="month-summary-modal-body">
           <div 
-            className={`month-summary-poster aspect-4-5 mode-${summaryMode} theme-${summaryMode === 'monthly' ? (currentSlide?.theme || 'weekly') : 'weekly'} ${isExporting ? 'is-exporting' : ''}`} 
+            className={`month-summary-poster aspect-4-5 mode-${summaryMode} theme-${summaryMode === 'monthly' ? (currentSlide?.theme || 'weekly') : 'weekly'} ${isExporting || renderMode ? 'is-exporting' : ''}${renderMode ? ' render-mode' : ''}`} 
+            data-slide-count={totalSlideCount}
+            data-slide-index={summaryMode === 'monthly' ? safeSlideIndex : 0}
+            data-summary-mode={summaryMode}
             ref={posterRef}
           >
-            {isAdmin && (
+            {isAdmin && !renderMode && (
               <EditToolbar isEditing={editor.isEditing} onToggleEdit={() => editor.setIsEditing(!editor.isEditing)} hasOverrides={editor.hasOverrides} onReset={editor.resetAll} lang={lang} />
             )}
             {/* Header */}
@@ -904,6 +1029,7 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
           </div>
 
           {/* Download Action Button */}
+          {!renderMode && (
           <button type="button" className="download-poster-btn" onClick={handleDownload} disabled={isExporting}>
             {exportSuccess ? (
               <>
@@ -922,9 +1048,10 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
               </>
             )}
           </button>
+          )}
 
           {/* Social Media Caption Box */}
-          {showCaption && (
+          {showCaption && !renderMode && (
             <div className="summary-caption-box">
               <div className="summary-caption-header">
                 <div className="summary-caption-title">

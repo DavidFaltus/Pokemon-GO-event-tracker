@@ -6,6 +6,7 @@ import {
   SocialLanguage,
   SocialQualityReport,
   SocialSceneSprite,
+  SocialSummaryMeta,
   SocialVideoSceneSpec,
   SocialWave,
 } from '../types/social';
@@ -222,27 +223,34 @@ export function evaluateEventSocialQuality(
 export function buildSocialTargetUrl(
   eventID: string,
   channel: SocialChannelKey,
-  lang: SocialLanguage
+  lang: SocialLanguage,
+  wave?: SocialWave
 ): string {
   const utmSource = channel;
+  const isSummary = wave === 'weekly_summary' || wave === 'monthly_summary';
   const basePath =
     channel === 'instagram_en' || channel === 'tiktok_en'
       ? `/${lang}/links`
-      : `/${lang}/events/${encodeURIComponent(eventID)}`;
+      : isSummary
+        ? `/${lang}/events`
+        : `/${lang}/events/${encodeURIComponent(eventID)}`;
   return `${SITE_ORIGIN}${basePath}?utm_source=${encodeURIComponent(utmSource)}&utm_medium=social&utm_campaign=${encodeURIComponent(eventID)}`;
 }
 
 export function formatEventDateRange(
   startIso: string | null | undefined,
   endIso: string | null | undefined,
-  lang: SocialLanguage
+  lang: SocialLanguage,
+  options?: { calendarDateOnly?: boolean }
 ): string {
   if (!startIso) return lang === 'ja' ? 'まもなく開催' : 'Coming Soon';
   const start = new Date(startIso);
   if (Number.isNaN(start.getTime())) return lang === 'ja' ? 'まもなく開催' : 'Coming Soon';
 
+  const calendarDateOnly = Boolean(options?.calendarDateOnly);
   const locale = lang === 'ja' ? 'ja-JP' : 'en-US';
-  const timeZone = lang === 'ja' ? 'Asia/Tokyo' : 'UTC';
+  const timeZone = calendarDateOnly ? 'UTC' : lang === 'ja' ? 'Asia/Tokyo' : 'UTC';
+  const suffix = lang === 'ja' && !calendarDateOnly ? ' (JST)' : '';
   const fmt = new Intl.DateTimeFormat(locale, {
     month: 'short',
     day: 'numeric',
@@ -254,18 +262,227 @@ export function formatEventDateRange(
     if (!Number.isNaN(end.getTime())) {
       const startStr = fmt.format(start);
       const endStr = fmt.format(end);
-      if (startStr === endStr) return lang === 'ja' ? `${startStr} (JST)` : startStr;
-      return lang === 'ja' ? `${startStr}〜${endStr} (JST)` : `${startStr} – ${endStr}`;
+      if (startStr === endStr) return `${startStr}${suffix}`;
+      return lang === 'ja' ? `${startStr}〜${endStr}${suffix}` : `${startStr} – ${endStr}`;
     }
   }
-  return lang === 'ja' ? `${fmt.format(start)} (JST)` : fmt.format(start);
+  return `${fmt.format(start)}${suffix}`;
+}
+
+function formatSummaryMonthLabel(referenceDate: string, lang: SocialLanguage): string {
+  const match = referenceDate.match(/^(\d{4})-(\d{2})/);
+  if (!match) return lang === 'ja' ? '今月' : 'This Month';
+  const year = parseInt(match[1], 10);
+  const monthIdx = parseInt(match[2], 10) - 1;
+  if (monthIdx < 0 || monthIdx > 11) return lang === 'ja' ? '今月' : 'This Month';
+  if (lang === 'ja') {
+    return `${year}年${monthIdx + 1}月`;
+  }
+  const d = new Date(Date.UTC(year, monthIdx, 1));
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d);
+}
+
+function buildPeriodicSummaryVideoScenes(
+  event: SocialEventInput,
+  details: SocialEventDetailsInput | undefined,
+  lang: SocialLanguage,
+  wave: 'weekly_summary' | 'monthly_summary',
+  summaryMeta?: SocialSummaryMeta
+): SocialVideoSceneSpec[] {
+  const isMonthly = wave === 'monthly_summary';
+  const dateRange = formatEventDateRange(event.start, event.end, lang, { calendarDateOnly: true });
+  const referenceDate = summaryMeta?.referenceDate || (event.start ? event.start.slice(0, 10) : '');
+  const monthLabel = formatSummaryMonthLabel(referenceDate, lang);
+  const headlines =
+    getLocalizedBonuses(event, details, lang).length > 0
+      ? getLocalizedBonuses(event, details, lang)
+      : summaryMeta?.headlineEvents || [];
+  const eventCount = summaryMeta?.eventCount ?? headlines.length;
+  const sprites = extractFeaturedSprites(event, details);
+
+  const s1Sprites = sprites.slice(0, 2);
+  const s2Sprites = sprites.slice(1, 4).length > 0 ? sprites.slice(1, 4) : sprites.slice(0, 2);
+  const s3Sprites = sprites.slice(2, 5).length > 0 ? sprites.slice(2, 5) : sprites.slice(0, 3);
+  const s4Sprites = sprites.slice(0, 2);
+
+  if (lang === 'ja') {
+    const h1 = headlines[0] || '注目イベント＆限定ボーナスが登場';
+    const h2 = headlines[1] || 'レイドボス＆色違いピックアップ';
+    const h3 = headlines[2] || 'スポットライトアワー＆マックスマンデー';
+    const h4 = headlines[3] || '限定リサーチや報酬もお見逃しなく';
+    const periodLabel = isMonthly ? monthLabel : dateRange.replace(' (JST)', '');
+    const countLabel = eventCount > 0 ? `${eventCount}件` : '注目多数';
+
+    return [
+      {
+        id: 'scene1',
+        badge: isMonthly ? `${monthLabel} 月間まとめ` : `今週のまとめ • ${periodLabel}`,
+        headline: isMonthly ? `${monthLabel}のポケモンGO` : '今週のポケモンGO予定',
+        subline: `注目イベント全${countLabel}を30秒で総まとめ`,
+        voiceover: isMonthly
+          ? `${monthLabel}のポケモンGO月間スケジュールをお届けします！今月は「${h1.slice(0, 28)}」をはじめ、全${countLabel}の注目イベントが登場します！`
+          : `${periodLabel}のポケモンGO週間スケジュールをまとめました！今週は「${h1.slice(0, 28)}」など、全${countLabel}の注目イベントが開催されます！`,
+        caption: isMonthly ? `${monthLabel} ポケモンGO月間まとめ` : `今週のポケモンGO（${periodLabel}）`,
+        accent: '#facc15',
+        sprites: s1Sprites,
+        stats: [
+          { label: isMonthly ? '対象月' : '対象期間', value: periodLabel.slice(0, 14) },
+          { label: '注目イベント', value: countLabel },
+        ],
+        aiPrompt:
+          'Vertical 9:16 ultra-vibrant anime-inspired Tokyo night skyline celebration with golden energy particles floating in dark midnight blue and violet sky, cinematic lighting, clean dark composition, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene2',
+        badge: isMonthly ? '今月の目玉イベント' : '今週の目玉イベント',
+        headline: '最優先でチェックしたい回',
+        subline: h1.slice(0, 34),
+        voiceover: `まず絶対に逃せない注目イベントはこちら。「${h1.slice(0, 42)}」、そして「${h2.slice(0, 42)}」です！`,
+        caption: `${h1.slice(0, 22)} / ${h2.slice(0, 20)}`,
+        accent: '#38bdf8',
+        sprites: s2Sprites,
+        stats: [
+          { label: '注目 #1', value: h1.slice(0, 12) },
+          { label: '注目 #2', value: h2.slice(0, 12) },
+        ],
+        aiPrompt:
+          'Vertical 9:16 magical cosmic stardust nebula glowing in cyan, electric blue and purple, sparkling energy crystals swirling dynamically in deep space atmosphere, dramatic depth of field, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene3',
+        badge: 'レイド・スポットライト・限定企画',
+        headline: 'その他の注目スケジュール',
+        subline: h3.slice(0, 34),
+        voiceover: `さらに「${h3.slice(0, 42)}」や「${h4.slice(0, 42)}」も開催予定。色違いや限定ボーナスをしっかり狙いましょう！`,
+        caption: h3.slice(0, 44),
+        accent: '#a855f7',
+        sprites: s3Sprites,
+        stats: [
+          { label: '対策＆個体値', value: '全イベント対応' },
+          { label: '色違い狙い', value: 'チェック必須 ✨' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 luminous neon violet and electric indigo fantasy crystal landscape at night with glowing translucent light orbs floating upward, soft bokeh light rays, vibrant anime aesthetic, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+      {
+        id: 'scene4',
+        badge: '無料イベント攻略サイト',
+        headline: 'POGOEVENTS.APP',
+        subline: isMonthly
+          ? '月間カレンダー・検索文字列・個体値100%表'
+          : '週間カレンダー・検索文字列・個体値100%表',
+        voiceover: '全イベントのカウントダウン、検索文字列のワンタップコピー、個体値100パーセントCP表はポゴイベンツ・ドット・アップで今すぐチェック！',
+        caption: '詳しいスケジュール＆攻略 → pogoevents.app/ja',
+        accent: '#22c55e',
+        sprites: s4Sprites,
+        stats: [
+          { label: '日本語完全対応', value: 'pogoevents.app' },
+          { label: 'プロフから開く', value: '無料ツール公開中' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 sleek futuristic esports stadium arena glowing with neon purple, cyan and emerald laser beams, dynamic perspective grid floor fading into starry sky, high-energy gaming outro aesthetic, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      },
+    ];
+  }
+
+  const h1 = headlines[0] || 'Featured Events & Active Bonuses';
+  const h2 = headlines[1] || '5-Star & Mega Raid Rotation';
+  const h3 = headlines[2] || 'Spotlight Hour & Max Battles';
+  const h4 = headlines[3] || 'Special Research & Shiny Hunts';
+  const countLabel = eventCount > 0 ? `${eventCount} Events` : 'Full Lineup';
+
+  return [
+    {
+      id: 'scene1',
+      badge: isMonthly
+        ? `${monthLabel.toUpperCase()} • POKÉMON GO`
+        : `WEEKLY RECAP • ${dateRange.toUpperCase()}`,
+      headline: isMonthly
+        ? `${monthLabel.toUpperCase()} SCHEDULE`.slice(0, 42)
+        : 'THIS WEEK IN POKÉMON GO',
+      subline: isMonthly
+        ? `${countLabel} & Raid Highlights`
+        : `${countLabel} • ${dateRange}`,
+      voiceover: isMonthly
+        ? `Welcome to your ${monthLabel} Pokémon GO monthly schedule! We have ${eventCount || 'multiple'} events lined up, headlined by ${h1.slice(0, 50)} and ${h2.slice(0, 50)}.`
+        : `Here is your Pokémon GO weekly roundup for ${dateRange}! ${eventCount || 'Several'} events are coming up, headlined by ${h1.slice(0, 50)} and ${h2.slice(0, 50)}.`,
+      caption: isMonthly ? `${monthLabel} Pokémon GO Calendar` : `This Week in Pokémon GO • ${dateRange}`,
+      accent: '#facc15',
+      sprites: s1Sprites,
+      stats: [
+        { label: isMonthly ? 'MONTH' : 'WEEK', value: (isMonthly ? monthLabel : dateRange).slice(0, 16) },
+        { label: 'LINEUP', value: countLabel },
+      ],
+      aiPrompt:
+        'Vertical 9:16 ultra-vibrant anime-inspired night skyline celebration with golden energy particles floating in dark midnight blue and violet sky, cinematic lighting, clean dark composition, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene2',
+      badge: isMonthly ? 'BIGGEST MONTHLY HIGHLIGHTS' : 'TOP EVENTS THIS WEEK',
+      headline: 'HEADLINE EVENTS',
+      subline: h1.slice(0, 56),
+      voiceover: `First up, don’t miss ${h1.slice(0, 65)} along with ${h2.slice(0, 65)}. Plan your passes and stardust bonuses early!`,
+      caption: `${h1.slice(0, 32)} • ${h2.slice(0, 30)}`,
+      accent: '#38bdf8',
+      sprites: s2Sprites,
+      stats: [
+        { label: 'PRIORITY #1', value: 'Top Events' },
+        { label: 'SHINY HUNT', value: 'Check Odds ✨' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 magical cosmic stardust nebula glowing in cyan, electric blue and purple, sparkling energy crystals swirling dynamically in deep space atmosphere, dramatic depth of field, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene3',
+      badge: 'RAIDS, SPOTLIGHTS & MAX BATTLES',
+      headline: 'MARK YOUR CALENDAR',
+      subline: h3.slice(0, 56),
+      voiceover: `Also coming up: ${h3.slice(0, 65)} and ${h4.slice(0, 65)}. Save this recap so you never miss a raid hour or bonus window!`,
+      caption: h3.slice(0, 68),
+      accent: '#a855f7',
+      sprites: s3Sprites,
+      stats: [
+        { label: 'RAID COUNTERS', value: 'Live Guides' },
+        { label: 'HUNDO CP', value: '100% IV Tables' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 luminous neon violet and electric indigo fantasy crystal landscape at night with glowing translucent light orbs floating upward, soft bokeh light rays, vibrant anime aesthetic, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+    {
+      id: 'scene4',
+      badge: 'FREE LIVE TRACKER',
+      headline: 'POGOEVENTS.APP',
+      subline: isMonthly
+        ? 'Full Monthly Calendar • Search Strings • 100% IVs'
+        : 'Full Weekly Calendar • Search Strings • 100% IVs',
+      voiceover: 'Track every countdown, copy ready-made search strings, and check 100% IV tables anytime at Pogo Events dot app!',
+      caption: 'Full Event Calendar & Guides → pogoevents.app',
+      accent: '#22c55e',
+      sprites: s4Sprites,
+      stats: [
+        { label: 'LANGUAGES', value: 'EN • JA • CS • RU' },
+        { label: 'LINK IN BIO', value: 'pogoevents.app' },
+      ],
+      aiPrompt:
+        'Vertical 9:16 sleek futuristic esports stadium arena glowing with neon purple, cyan and emerald laser beams, dynamic perspective grid floor fading into starry sky, high-energy gaming outro aesthetic, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+    },
+  ];
 }
 
 export function buildDefaultVideoScenes(
   event: SocialEventInput,
   details?: SocialEventDetailsInput,
-  lang: SocialLanguage = 'en'
+  lang: SocialLanguage = 'en',
+  wave?: SocialWave,
+  summaryMeta?: SocialSummaryMeta
 ): SocialVideoSceneSpec[] {
+  if (wave === 'weekly_summary' || wave === 'monthly_summary') {
+    return buildPeriodicSummaryVideoScenes(event, details, lang, wave, summaryMeta);
+  }
   const title = getLocalizedTitle(event, details, lang);
   const dateRange = formatEventDateRange(event.start, event.end, lang);
   const bonuses = getLocalizedBonuses(event, details, lang);
@@ -426,15 +643,144 @@ export function buildTemplateCopy(
   details: SocialEventDetailsInput | undefined,
   channel: SocialChannelKey,
   wave: SocialWave,
-  options?: { xOmitUrlInTweet?: boolean }
+  options?: { xOmitUrlInTweet?: boolean; summaryMeta?: SocialSummaryMeta }
 ): SocialCopyBundle {
   const { lang } = CHANNEL_META[channel];
   const title = getLocalizedTitle(event, details, lang);
-  const dateRange = formatEventDateRange(event.start, event.end, lang);
-  const bonuses = getLocalizedBonuses(event, details, lang);
-  const targetUrl = buildSocialTargetUrl(event.eventID, channel, lang);
   const isBreaking = wave === 'breaking';
+  const isWeekly = wave === 'weekly_summary';
+  const isMonthly = wave === 'monthly_summary';
+  const isSummary = isWeekly || isMonthly;
+  const dateRange = formatEventDateRange(event.start, event.end, lang, {
+    calendarDateOnly: isSummary,
+  });
+  const bonuses = getLocalizedBonuses(event, details, lang);
+  const targetUrl = buildSocialTargetUrl(event.eventID, channel, lang, wave);
   const omitXUrl = Boolean(options?.xOmitUrlInTweet);
+  const summaryMeta = options?.summaryMeta;
+  const referenceDate = summaryMeta?.referenceDate || (event.start ? event.start.slice(0, 10) : '');
+  const monthLabel = formatSummaryMonthLabel(referenceDate, lang);
+  const summaryHighlights =
+    bonuses.length > 0 ? bonuses : summaryMeta?.headlineEvents || [];
+
+  if (isSummary) {
+    const videoScenes = buildDefaultVideoScenes(event, details, lang, wave, summaryMeta);
+
+    if (channel === 'x_ja') {
+      const header = isMonthly
+        ? `🗓️【${monthLabel}のポケモンGO】月間スケジュールまとめ`
+        : `🗓️【今週のポケモンGO】${dateRange.replace(' (JST)', '')}`;
+      const bulletLines = summaryHighlights
+        .slice(0, 3)
+        .map((h) => `・${h.slice(0, 36)}`)
+        .join('\n');
+      const hashtags = ['#ポケモンGO', '#PokemonGO'];
+      const ctaLine = omitXUrl
+        ? '👇 全イベント詳細・対策・検索文字列はプロフのリンクから！'
+        : `👇 全イベント詳細・対策まとめ\n${targetUrl}`;
+      const rawBody = [header, bulletLines, ctaLine, hashtags.join(' ')]
+        .filter(Boolean)
+        .join('\n');
+      return {
+        channel,
+        lang: 'ja',
+        text: rawBody.slice(0, 260),
+        hashtags,
+        targetUrl,
+        videoScenes,
+        generatedBy: 'template',
+      };
+    }
+
+    if (channel === 'x_en') {
+      const header = isMonthly
+        ? `🗓️ ${monthLabel.toUpperCase()} POKÉMON GO SCHEDULE:`
+        : `🗓️ THIS WEEK IN POKÉMON GO (${dateRange}):`;
+      const bulletLines = summaryHighlights
+        .slice(0, 3)
+        .map((h) => `• ${h.slice(0, 48)}`)
+        .join('\n');
+      const hashtags = ['#PokemonGO', '#PoGoEvents'];
+      const ctaLine = omitXUrl
+        ? 'Full calendar, search strings & 100% IVs via link in bio! 👇'
+        : `Full calendar, search strings & 100% IVs 👇\n${targetUrl}`;
+      const rawBody = [header, bulletLines, '', ctaLine, '', hashtags.join(' ')]
+        .filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
+        .join('\n');
+      return {
+        channel,
+        lang: 'en',
+        text: rawBody.slice(0, 275),
+        hashtags,
+        targetUrl,
+        videoScenes,
+        generatedBy: 'template',
+      };
+    }
+
+    if (channel === 'instagram_en') {
+      const hook = isMonthly
+        ? `🗓️ ${monthLabel} Pokémon GO Monthly Event Calendar!`
+        : `🗓️ This Week in Pokémon GO (${dateRange})!`;
+      const bullets =
+        summaryHighlights.length > 0
+          ? summaryHighlights
+              .slice(0, 5)
+              .map((h) => `✨ ${h}`)
+              .join('\n')
+          : '✨ Swipe through the slides for every event, raid boss, spotlight hour, and bonus!';
+      const hashtags = [
+        '#PokemonGO',
+        '#PokemonGOEvents',
+        '#PokemonGOSchedule',
+        '#PoGo',
+        '#ShinyPokemon',
+        '#PokemonGOGuide',
+        '#PoGoEvents',
+      ];
+      const text = [
+        hook,
+        isMonthly
+          ? `📅 ${summaryMeta?.eventCount || summaryHighlights.length || 'All'} Events in ${monthLabel}`
+          : `📅 ${dateRange}`,
+        '',
+        bullets,
+        '',
+        '💾 Save & share this schedule with your local raid group! Tap the link in bio (pogoevents.app/en/links) for live countdowns, search strings & 100% IV tables.',
+        '',
+        hashtags.join(' '),
+      ].join('\n');
+
+      return {
+        channel,
+        lang: 'en',
+        text,
+        hashtags,
+        targetUrl,
+        generatedBy: 'template',
+      };
+    }
+
+    // tiktok_en
+    const hashtags = ['#PokemonGO', '#PoGo', '#PokemonGOEvents', '#PokemonGOSchedule', '#Gaming'];
+    const lead = summaryHighlights[0] ? ` — ${summaryHighlights[0].slice(0, 38)}` : '';
+    const tiktokTitle = (
+      isMonthly
+        ? `${monthLabel} Pokémon GO Schedule${lead}! ${hashtags.join(' ')}`
+        : `This Week in Pokémon GO (${dateRange})${lead}! ${hashtags.join(' ')}`
+    ).slice(0, 150);
+
+    return {
+      channel,
+      lang: 'en',
+      text: tiktokTitle,
+      tiktokTitle,
+      hashtags,
+      targetUrl,
+      videoScenes,
+      generatedBy: 'template',
+    };
+  }
 
   if (channel === 'x_ja') {
     const prefix = isBreaking ? '🚨【速報】' : '⏰【まもなく開催】';
@@ -537,22 +883,32 @@ export async function generateSocialCopyBundle(
   details: SocialEventDetailsInput | undefined,
   channel: SocialChannelKey,
   wave: SocialWave,
-  options?: { disableGemini?: boolean; xOmitUrlInTweet?: boolean }
+  options?: { disableGemini?: boolean; xOmitUrlInTweet?: boolean; summaryMeta?: SocialSummaryMeta }
 ): Promise<SocialCopyBundle> {
   const omitXUrl = Boolean(options?.xOmitUrlInTweet);
-  const fallback = buildTemplateCopy(event, details, channel, wave, { xOmitUrlInTweet: omitXUrl });
+  const summaryMeta = options?.summaryMeta;
+  const fallback = buildTemplateCopy(event, details, channel, wave, {
+    xOmitUrlInTweet: omitXUrl,
+    summaryMeta,
+  });
   const apiKey = process.env.GEMINI_API_KEY?.trim();
 
   if (options?.disableGemini || !apiKey) {
     return fallback;
   }
 
+  const isWeekly = wave === 'weekly_summary';
+  const isMonthly = wave === 'monthly_summary';
+  const isSummary = isWeekly || isMonthly;
   const { lang } = CHANNEL_META[channel];
   const title = getLocalizedTitle(event, details, lang);
-  const dateRange = formatEventDateRange(event.start, event.end, lang);
+  const dateRange = formatEventDateRange(event.start, event.end, lang, {
+    calendarDateOnly: isSummary,
+  });
   const bonuses = getLocalizedBonuses(event, details, lang);
   const sprites = extractFeaturedSprites(event, details);
   const targetUrl = fallback.targetUrl;
+  const summaryKindLabel = isMonthly ? 'monthly calendar roundup' : 'weekly schedule roundup';
 
   const factBlock = JSON.stringify({
     eventID: event.eventID,
@@ -560,6 +916,7 @@ export async function generateSocialCopyBundle(
     eventType: event.eventType || 'event',
     dateRange,
     wave,
+    summaryMeta: summaryMeta || undefined,
     bonuses,
     featuredPokemon: sprites.map((s) => `${s.name} (${s.tag})`),
     summary: (event.editorialSummary?.[lang] || details?.editorialSummary?.[lang] || '').slice(0, 400),
@@ -571,7 +928,10 @@ export async function generateSocialCopyBundle(
     const urlRule = omitXUrl
       ? '- Do NOT include any https:// or http:// URL in the tweet text (direct users to link in bio instead to avoid X link throttling).'
       : `- Include exact URL "${targetUrl}".`;
-    instruction = `Write BOTH a natural Japanese X (Twitter) video post AND a 4-scene (~28s) Japanese voiceover video script for Pokémon GO players.
+    const topicLine = isSummary
+      ? `Write BOTH a natural Japanese X (Twitter) ${summaryKindLabel} post AND a 4-scene (~28s) Japanese voiceover video script summarizing the upcoming Pokémon GO events listed in the JSON.`
+      : `Write BOTH a natural Japanese X (Twitter) video post AND a 4-scene (~28s) Japanese voiceover video script for Pokémon GO players.`;
+    instruction = `${topicLine}
 Rules:
 - Polite gaming news tone (です/ます), use Japanese Pokémon names.
 - Tweet text under 120 Japanese characters, include "#ポケモンGO #PokemonGO".
@@ -590,7 +950,10 @@ Return ONLY valid JSON:
     const urlRule = omitXUrl
       ? '- Do NOT include any https:// or http:// URL in the tweet text (direct users to link in bio instead).'
       : `- Include exact URL "${targetUrl}".`;
-    instruction = `Write BOTH a punchy English X (Twitter) video post AND a 4-scene (~28s) English voiceover video script for Pokémon GO players.
+    const topicLine = isSummary
+      ? `Write BOTH a punchy English X (Twitter) ${summaryKindLabel} post AND a 4-scene (~28s) English voiceover video script summarizing the week's/month's top Pokémon GO events from the JSON.`
+      : `Write BOTH a punchy English X (Twitter) video post AND a 4-scene (~28s) English voiceover video script for Pokémon GO players.`;
+    instruction = `${topicLine}
 Rules:
 - Tweet text max 255 characters including "#PokemonGO #PoGoEvents".
 ${urlRule}
@@ -605,15 +968,24 @@ Return ONLY valid JSON:
   ]
 }`;
   } else if (channel === 'instagram_en') {
-    instruction = `Write an engaging English Instagram carousel caption for Pokémon GO players.
+    const topicLine = isSummary
+      ? `Write an engaging English Instagram carousel caption for a Pokémon GO ${summaryKindLabel} listing the top headline events from the JSON.`
+      : `Write an engaging English Instagram carousel caption for Pokémon GO players.`;
+    instruction = `${topicLine}
 Rules:
-- Strong scroll-stopping first line, clean bullet points of verified bonuses, CTA to Save the post and visit pogoevents.app/en/links (link in bio) for search strings & 100% IVs, plus 7 relevant hashtags.
+- Strong scroll-stopping first line, clean bullet points of verified ${isSummary ? 'events/highlights' : 'bonuses'}, CTA to Save the post and visit pogoevents.app/en/links (link in bio) for search strings & 100% IVs, plus 7 relevant hashtags.
 - Only use facts from the JSON input.
 Return ONLY valid JSON: { "text": string, "hashtags": string[] }`;
   } else {
-    instruction = `Write a high-retention 28-second English TikTok video script (4 scenes, ~15-20 spoken words per scene) for Pokémon GO players.
+    const topicLine = isSummary
+      ? `Write a high-retention 28-second English TikTok ${summaryKindLabel} video script (4 scenes, ~15-20 spoken words per scene) highlighting the top Pokémon GO events from the JSON.`
+      : `Write a high-retention 28-second English TikTok video script (4 scenes, ~15-20 spoken words per scene) for Pokémon GO players.`;
+    const sceneRule = isSummary
+      ? '- Scene 1: bold weekly/monthly hook + date range; Scene 2: top 2 headline events; Scene 3: more raids/spotlights/highlights; Scene 4: CTA to pogoevents.app.'
+      : '- Scene 1: bold hook + dates; Scene 2: top bonus; Scene 3: featured Pokémon / eggs / raids / research; Scene 4: CTA to pogoevents.app.';
+    instruction = `${topicLine}
 Rules:
-- Scene 1: bold hook + dates; Scene 2: top bonus; Scene 3: featured Pokémon / eggs / raids / research; Scene 4: CTA to pogoevents.app.
+${sceneRule}
 - Keep headlines under 32 chars, sublines under 48 chars, captions under 64 chars.
 - Only use facts from the JSON input.
 Return ONLY valid JSON:

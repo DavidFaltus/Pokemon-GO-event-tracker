@@ -9,10 +9,13 @@ import {
   SocialChannelKey,
   SocialLanguage,
   SocialPostJob,
+  SocialSummaryKind,
+  SocialSummaryMeta,
   SocialWave,
 } from '../types/social';
 import {
   evaluateEventSocialQuality,
+  extractFeaturedSprites,
   generateSocialCopyBundle,
   SocialEventDetailsInput,
   SocialEventInput,
@@ -70,6 +73,8 @@ export function createDefaultSocialConfig(): SocialAutomationConfig {
     tiktokPublishMode: 'inbox',
     xOmitUrlInTweet: true,
     autoTriggerGitHubRender: true,
+    enableWeeklySummary: true,
+    enableMonthlySummary: true,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -96,6 +101,14 @@ async function readStore(): Promise<SocialAutomationStoreData> {
     config: {
       ...def,
       ...(raw.config || {}),
+      enableWeeklySummary:
+        typeof raw.config?.enableWeeklySummary === 'boolean'
+          ? raw.config.enableWeeklySummary
+          : def.enableWeeklySummary,
+      enableMonthlySummary:
+        typeof raw.config?.enableMonthlySummary === 'boolean'
+          ? raw.config.enableMonthlySummary
+          : def.enableMonthlySummary,
       enabledChannels: { ...def.enabledChannels, ...(raw.config?.enabledChannels || {}) },
       maxDailyPerChannel: { ...def.maxDailyPerChannel, ...(raw.config?.maxDailyPerChannel || {}) },
       minSpacingMinutes: { ...def.minSpacingMinutes, ...(raw.config?.minSpacingMinutes || {}) },
@@ -171,7 +184,17 @@ export function computeScheduledTimeMs(
   const { lang } = CHANNEL_META[channel];
   let targetMs: number;
 
-  if (wave === 'breaking') {
+  if (wave === 'weekly_summary' || wave === 'monthly_summary') {
+    const baseMs = eventStartMs ?? nowMs;
+    const d = new Date(baseMs);
+    if (lang === 'ja') {
+      d.setUTCHours(3, 0, 0, 0); // 12:00 JST
+    } else {
+      d.setUTCHours(16, 30, 0, 0); // 17:30 CET / 11:30 EST
+    }
+    const minReadyMs = nowMs + 20 * 60 * 1000;
+    targetMs = d.getTime() >= minReadyMs ? d.getTime() : minReadyMs;
+  } else if (wave === 'breaking') {
     if (channel === 'x_en' || channel === 'x_ja') {
       // Fast breaking alert: 15 minutes from detection (time for render worker)
       targetMs = nowMs + 15 * 60 * 1000;
@@ -314,6 +337,12 @@ export async function updateSocialAutomationConfig(
     if (typeof patch.autoTriggerGitHubRender === 'boolean') {
       store.config.autoTriggerGitHubRender = patch.autoTriggerGitHubRender;
     }
+    if (typeof patch.enableWeeklySummary === 'boolean') {
+      store.config.enableWeeklySummary = patch.enableWeeklySummary;
+    }
+    if (typeof patch.enableMonthlySummary === 'boolean') {
+      store.config.enableMonthlySummary = patch.enableMonthlySummary;
+    }
     store.config.updatedAt = new Date().toISOString();
     await writeStore(store);
     return store.config;
@@ -370,9 +399,473 @@ export interface PlanSocialResult {
   dispatchedRender: boolean;
 }
 
+export interface PlanPeriodicSummaryResult extends PlanSocialResult {
+  periodKey?: string;
+  referenceDate?: string;
+}
+
+export interface ResolvedSummaryPeriod {
+  kind: SocialSummaryKind;
+  wave: 'weekly_summary' | 'monthly_summary';
+  periodKey: string;
+  referenceDate: string;
+  dedupePeriodPart: string;
+  startMs: number;
+  endMs: number;
+  eventID: string;
+}
+
+export function getUtcMondayIso(dateMs: number): string {
+  const d = new Date(dateMs);
+  const utcDay = d.getUTCDay(); // 0=Sun, 1=Mon..6=Sat
+  const diffToMon = utcDay === 0 ? -6 : 1 - utcDay;
+  d.setUTCDate(d.getUTCDate() + diffToMon);
+  d.setUTCHours(0, 0, 0, 0);
+  return d.toISOString().slice(0, 10);
+}
+
+export function getIsoWeekKey(dateMs: number): string {
+  const d = new Date(dateMs);
+  d.setUTCHours(0, 0, 0, 0);
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const isoYear = d.getUTCFullYear();
+  const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+  const weekNo = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${isoYear}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+export function parseSummaryReferenceDate(referenceDate: string): number | null {
+  const trimmed = String(referenceDate || '').trim();
+  const ymMatch = trimmed.match(/^(\d{4})-(\d{2})$/);
+  if (ymMatch) {
+    const year = parseInt(ymMatch[1], 10);
+    const month = parseInt(ymMatch[2], 10);
+    if (month < 1 || month > 12) return null;
+    return Date.UTC(year, month - 1, 1, 0, 0, 0, 0);
+  }
+  const ymdMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (ymdMatch) {
+    const year = parseInt(ymdMatch[1], 10);
+    const month = parseInt(ymdMatch[2], 10);
+    const day = parseInt(ymdMatch[3], 10);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const ms = Date.UTC(year, month - 1, day, 0, 0, 0, 0);
+    const check = new Date(ms);
+    if (
+      check.getUTCFullYear() !== year ||
+      check.getUTCMonth() !== month - 1 ||
+      check.getUTCDate() !== day
+    ) {
+      return null;
+    }
+    return ms;
+  }
+  return null;
+}
+
+export function resolveSummaryPeriod(
+  kind: SocialSummaryKind,
+  nowMs: number,
+  referenceDate?: string
+): ResolvedSummaryPeriod | null {
+  let baseMs = nowMs;
+  if (referenceDate !== undefined && String(referenceDate).trim() !== '') {
+    const parsed = parseSummaryReferenceDate(referenceDate);
+    if (parsed === null) return null;
+    baseMs = parsed;
+  }
+
+  if (kind === 'weekly') {
+    const mondayIso = getUtcMondayIso(baseMs);
+    const startMs = Date.parse(`${mondayIso}T00:00:00.000Z`);
+    const endMs = startMs + 7 * 24 * 60 * 60 * 1000 - 1;
+    const periodKey = getIsoWeekKey(startMs);
+    return {
+      kind: 'weekly',
+      wave: 'weekly_summary',
+      periodKey,
+      referenceDate: mondayIso,
+      dedupePeriodPart: mondayIso,
+      startMs,
+      endMs,
+      eventID: `weekly-summary-${periodKey}`,
+    };
+  }
+
+  const d = new Date(baseMs);
+  const year = d.getUTCFullYear();
+  const monthIdx = d.getUTCMonth();
+  const periodKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+  const refDate = `${periodKey}-01`;
+  const startMs = Date.UTC(year, monthIdx, 1, 0, 0, 0, 0);
+  const endMs = Date.UTC(year, monthIdx + 1, 0, 23, 59, 59, 999);
+  return {
+    kind: 'monthly',
+    wave: 'monthly_summary',
+    periodKey,
+    referenceDate: refDate,
+    dedupePeriodPart: periodKey,
+    startMs,
+    endMs,
+    eventID: `monthly-summary-${periodKey}`,
+  };
+}
+
+function getSummaryEventPriority(event: SocialEventInput): number {
+  const type = (event.eventType || '').toLowerCase();
+  const name = (event.name || '').toLowerCase();
+  if (type === 'go-battle-league' || type === 'gbl') return 1;
+  if (
+    type.includes('go-fest') ||
+    type.includes('tour') ||
+    type.includes('wild-area') ||
+    name.includes('go fest') ||
+    name.includes('go tour')
+  ) {
+    return 100;
+  }
+  if (type.includes('community-day') || name.includes('community day')) return 90;
+  if (type === 'event' || type.includes('festival') || type.includes('holiday')) return 80;
+  if (type.includes('raid-day') || type.includes('hatch-day') || type.includes('research-day')) {
+    return 75;
+  }
+  if (type.includes('raid') && !type.includes('raid-hour')) return 65;
+  if (type.includes('max-')) return 55;
+  if (type.includes('raid-hour')) return 45;
+  if (type.includes('spotlight')) return 40;
+  return 50;
+}
+
+function buildPeriodicSummaryContext(
+  period: ResolvedSummaryPeriod,
+  events: SocialEventInput[],
+  detailsMap: Record<string, SocialEventDetailsInput>
+): {
+  syntheticEvent: SocialEventInput;
+  summaryMeta: SocialSummaryMeta;
+  overlappingCount: number;
+} {
+  const overlapping = events.filter((e) => {
+    const s = e.start ? Date.parse(e.start) : NaN;
+    if (Number.isNaN(s)) return false;
+    const rawEnd = e.end ? Date.parse(e.end) : NaN;
+    const en = Number.isNaN(rawEnd) ? s : rawEnd;
+    return s <= period.endMs && en >= period.startMs;
+  });
+
+  const nonGbl = overlapping.filter(
+    (e) => !['go-battle-league', 'gbl'].includes((e.eventType || '').toLowerCase())
+  );
+  const chosen = (nonGbl.length > 0 ? nonGbl : overlapping).sort((a, b) => {
+    const prioDiff = getSummaryEventPriority(b) - getSummaryEventPriority(a);
+    if (prioDiff !== 0) return prioDiff;
+    return (Date.parse(a.start || '') || 0) - (Date.parse(b.start || '') || 0);
+  });
+
+  const headlineEventsEn = chosen
+    .map((e) => (e.localizedName?.en || detailsMap[e.eventID]?.localizedName?.en || e.name || '').trim())
+    .filter(Boolean)
+    .filter((v, idx, arr) => arr.indexOf(v) === idx)
+    .slice(0, 6);
+
+  const headlineEventsJa = chosen
+    .map(
+      (e) =>
+        (
+          e.localizedName?.ja ||
+          detailsMap[e.eventID]?.localizedName?.ja ||
+          e.localizedName?.en ||
+          e.name ||
+          ''
+        ).trim()
+    )
+    .filter(Boolean)
+    .filter((v, idx, arr) => arr.indexOf(v) === idx)
+    .slice(0, 6);
+
+  const featuredPokemon: Array<{ name: string; dexId: number; badge: string }> = [];
+  const seenDex = new Set<number>();
+  for (const ev of chosen) {
+    const sprites = extractFeaturedSprites(ev, detailsMap[ev.eventID]);
+    for (const sp of sprites) {
+      if (sp.dexId === 25 && chosen.length > 1 && !/pikachu/i.test(ev.name || '')) continue;
+      if (seenDex.has(sp.dexId)) continue;
+      seenDex.add(sp.dexId);
+      featuredPokemon.push({ name: sp.name, dexId: sp.dexId, badge: sp.tag });
+      if (featuredPokemon.length >= 8) break;
+    }
+    if (featuredPokemon.length >= 8) break;
+  }
+
+  const startDate = new Date(period.startMs);
+  const enMonthTitle = new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(startDate);
+  const jaMonthTitle = `${startDate.getUTCFullYear()}年${startDate.getUTCMonth() + 1}月`;
+
+  const enName =
+    period.kind === 'monthly'
+      ? `${enMonthTitle} Monthly Summary`
+      : `Weekly Summary (${period.periodKey})`;
+  const jaName =
+    period.kind === 'monthly'
+      ? `${jaMonthTitle} ポケモンGO月間まとめ`
+      : `今週のポケモンGOまとめ (${period.periodKey})`;
+
+  const summaryMeta: SocialSummaryMeta = {
+    kind: period.kind,
+    periodKey: period.periodKey,
+    referenceDate: period.referenceDate,
+    eventCount: chosen.length,
+    headlineEvents: headlineEventsEn,
+  };
+
+  const syntheticEvent: SocialEventInput = {
+    eventID: period.eventID,
+    name: enName,
+    eventType: period.wave,
+    start: new Date(period.startMs).toISOString(),
+    end: new Date(period.endMs).toISOString(),
+    localizedName: { en: enName, ja: jaName },
+    localizedBonuses: { en: headlineEventsEn, ja: headlineEventsJa },
+    extraData: {
+      summaryPreview: {
+        featuredPokemon,
+      },
+    },
+  };
+
+  return { syntheticEvent, summaryMeta, overlappingCount: overlapping.length };
+}
+
+async function planPeriodicSummaryJobsInStore(
+  store: SocialAutomationStoreData,
+  events: SocialEventInput[],
+  detailsMap: Record<string, SocialEventDetailsInput>,
+  existingKeys: Set<string>,
+  options?: {
+    nowMs?: number;
+    disableGemini?: boolean;
+    channelsOverride?: SocialChannelKey[];
+    kind?: SocialSummaryKind;
+    referenceDate?: string;
+    manual?: boolean;
+  }
+): Promise<{
+  enqueued: SocialPostJob[];
+  skipped: { eventID: string; reason: string }[];
+  periodKey?: string;
+  referenceDate?: string;
+}> {
+  const nowMs = options?.nowMs ?? Date.now();
+  const enqueued: SocialPostJob[] = [];
+  const skipped: { eventID: string; reason: string }[] = [];
+  const isManual = Boolean(options?.manual);
+
+  if (store.config.mode === 'paused' && !isManual) {
+    return { enqueued, skipped };
+  }
+
+  const kindsToPlan: SocialSummaryKind[] = [];
+  if (options?.kind) {
+    if (isManual) {
+      kindsToPlan.push(options.kind);
+    } else if (options.kind === 'weekly' && store.config.enableWeeklySummary) {
+      kindsToPlan.push('weekly');
+    } else if (options.kind === 'monthly' && store.config.enableMonthlySummary) {
+      kindsToPlan.push('monthly');
+    }
+  } else {
+    const nowDate = new Date(nowMs);
+    if (nowDate.getUTCDay() === 1 && store.config.enableWeeklySummary) {
+      kindsToPlan.push('weekly');
+    }
+    if (nowDate.getUTCDate() === 1 && store.config.enableMonthlySummary) {
+      kindsToPlan.push('monthly');
+    }
+  }
+
+  if (kindsToPlan.length === 0) {
+    return { enqueued, skipped };
+  }
+
+  const activeChannels = (options?.channelsOverride || ALL_WAVE1_CHANNELS).filter(
+    (ch) => Boolean(options?.channelsOverride) || store.config.enabledChannels[ch]
+  );
+
+  let lastPeriodKey: string | undefined;
+  let lastReferenceDate: string | undefined;
+
+  for (const kind of kindsToPlan) {
+    const period = resolveSummaryPeriod(kind, nowMs, options?.referenceDate);
+    if (!period) {
+      skipped.push({
+        eventID: `${kind}-summary`,
+        reason: `Invalid referenceDate "${options?.referenceDate}"`,
+      });
+      continue;
+    }
+
+    lastPeriodKey = period.periodKey;
+    lastReferenceDate = period.referenceDate;
+
+    const { syntheticEvent, summaryMeta, overlappingCount } = buildPeriodicSummaryContext(
+      period,
+      events,
+      detailsMap
+    );
+
+    if (overlappingCount === 0 && !isManual) {
+      skipped.push({
+        eventID: period.eventID,
+        reason: `No events found for ${kind} summary period ${period.periodKey}`,
+      });
+      continue;
+    }
+
+    for (const channel of activeChannels) {
+      const dedupeKey = `${period.wave}:${period.dedupePeriodPart}:${channel}`;
+      if (existingKeys.has(dedupeKey)) {
+        if (isManual) {
+          skipped.push({
+            eventID: period.eventID,
+            reason: `Already enqueued for ${channel} (${dedupeKey})`,
+          });
+        }
+        continue;
+      }
+
+      const existingChannelJobs = store.jobs.filter((j) => j.channel === channel);
+      const scheduledMs = computeScheduledTimeMs(
+        channel,
+        period.wave,
+        period.startMs,
+        nowMs,
+        store.config,
+        existingChannelJobs
+      );
+
+      const copyBundle = await generateSocialCopyBundle(
+        syntheticEvent,
+        undefined,
+        channel,
+        period.wave,
+        {
+          disableGemini: options?.disableGemini,
+          xOmitUrlInTweet: store.config.xOmitUrlInTweet,
+          summaryMeta,
+        }
+      );
+      const meta = CHANNEL_META[channel];
+      const nowIso = new Date(nowMs).toISOString();
+
+      const job: SocialPostJob = {
+        id: `soc_${crypto.randomBytes(6).toString('hex')}`,
+        dedupeKey,
+        eventID: period.eventID,
+        eventName: syntheticEvent.localizedName?.[meta.lang] || syntheticEvent.name,
+        eventType: period.wave,
+        eventStart: syntheticEvent.start || null,
+        eventEnd: syntheticEvent.end || null,
+        channel,
+        platform: meta.platform,
+        lang: meta.lang,
+        wave: period.wave,
+        summaryMeta,
+        mediaFormat: meta.mediaFormat,
+        status: 'queued',
+        scheduledFor: new Date(scheduledMs).toISOString(),
+        copyText: copyBundle.text,
+        hashtags: copyBundle.hashtags,
+        targetUrl: copyBundle.targetUrl,
+        tiktokTitle: copyBundle.tiktokTitle,
+        videoScenes: copyBundle.videoScenes,
+        mediaUrls: [],
+        videoUrl: null,
+        qualityScore: 1,
+        qualityReasons: [],
+        attempts: 0,
+        maxAttempts: 3,
+        lastError: null,
+        remotePostId: null,
+        remotePostUrl: null,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        publishedAt: null,
+      };
+
+      store.jobs.push(job);
+      existingKeys.add(dedupeKey);
+      enqueued.push(job);
+    }
+  }
+
+  return {
+    enqueued,
+    skipped,
+    periodKey: lastPeriodKey,
+    referenceDate: lastReferenceDate,
+  };
+}
+
 /**
- * Plans Wave 1 (breaking for newEventIDs) and Wave 2 (pre_event within next 72h)
- * jobs across enabled Wave 1 channels (Instagram EN, TikTok EN, X EN, X JA).
+ * Plans weekly & monthly summary infographic/video jobs.
+ * Automatically triggers on Monday (UTC day === 1) for weekly summaries and on the
+ * 1st of each month (UTC date === 1) for monthly summaries, or on-demand when `manual: true`.
+ */
+export async function planPeriodicSummaryJobs(
+  events: SocialEventInput[],
+  detailsMap: Record<string, SocialEventDetailsInput> = {},
+  options?: {
+    nowMs?: number;
+    disableGemini?: boolean;
+    channelsOverride?: SocialChannelKey[];
+    kind?: SocialSummaryKind;
+    referenceDate?: string;
+    manual?: boolean;
+  }
+): Promise<PlanPeriodicSummaryResult> {
+  const nowMs = options?.nowMs ?? Date.now();
+
+  return withResourceLock(SOCIAL_LOCK_KEY, async () => {
+    const store = await readStore();
+    const existingKeys = new Set(store.jobs.map((j) => j.dedupeKey));
+    const result = await planPeriodicSummaryJobsInStore(
+      store,
+      events,
+      detailsMap,
+      existingKeys,
+      { ...options, nowMs }
+    );
+
+    let dispatchedRender = false;
+    if (result.enqueued.length > 0) {
+      store.lastPlannedAt = new Date(nowMs).toISOString();
+      if (store.config.autoTriggerGitHubRender) {
+        dispatchedRender = await triggerGitHubRenderWorkflow(result.enqueued.map((j) => j.id));
+        if (dispatchedRender) {
+          store.lastRenderDispatchAt = new Date(nowMs).toISOString();
+        }
+      }
+      await writeStore(store);
+    }
+
+    return {
+      enqueued: result.enqueued,
+      skipped: result.skipped,
+      dispatchedRender,
+      periodKey: result.periodKey,
+      referenceDate: result.referenceDate,
+    };
+  });
+}
+
+/**
+ * Plans Wave 1 (breaking for newEventIDs), Wave 2 (pre_event within next 72h),
+ * and periodic weekly/monthly summary jobs across enabled channels.
  */
 export async function planSocialJobsForEvents(
   events: SocialEventInput[],
@@ -402,6 +895,23 @@ export async function planSocialJobsForEvents(
       (ch) => Boolean(options?.channelsOverride) || store.config.enabledChannels[ch]
     );
     const existingKeys = new Set(store.jobs.map((j) => j.dedupeKey));
+
+    // Plan periodic weekly (Mon) & monthly (1st) summaries first so they get scheduling priority
+    if (!options?.waveOverride) {
+      const periodic = await planPeriodicSummaryJobsInStore(
+        store,
+        events,
+        detailsMap,
+        existingKeys,
+        {
+          nowMs,
+          disableGemini: options?.disableGemini,
+          channelsOverride: options?.channelsOverride,
+        }
+      );
+      enqueued.push(...periodic.enqueued);
+      skipped.push(...periodic.skipped);
+    }
 
     for (const event of events) {
       const details = detailsMap[event.eventID];

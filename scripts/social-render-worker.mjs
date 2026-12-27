@@ -22,6 +22,7 @@
  *   MAX_JOBS_PER_RUN     defaults to 6
  */
 
+import crypto from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -30,6 +31,7 @@ import { execFileSync } from 'child_process';
 const BACKEND_URL = (process.env.BACKEND_URL || '').replace(/\/+$/, '');
 const SITE_URL = (process.env.SITE_URL || 'https://pogoevents.app').replace(/\/+$/, '');
 const WORKER_SECRET = (process.env.SOCIAL_WORKER_SECRET || process.env.CRON_SECRET || '').trim();
+const CRON_SECRET = (process.env.CRON_SECRET || WORKER_SECRET).trim();
 const GEMINI_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const FFMPEG_BIN = (process.env.FFMPEG_PATH || 'ffmpeg').trim();
 const MAX_JOBS_PER_RUN = Math.max(1, parseInt(process.env.MAX_JOBS_PER_RUN || '6', 10) || 6);
@@ -275,6 +277,73 @@ function buildFormatBSlideHtml(scene, spriteMap, aiBgDataUri, slideIdx, totalSli
 </body></html>`;
 }
 
+function getSummaryJobKind(job) {
+  const waveOrTrigger = String(job?.wave || job?.trigger || '').trim().toLowerCase();
+  if (waveOrTrigger === 'weekly_summary' || job?.summaryMeta?.kind === 'weekly') return 'weekly';
+  if (waveOrTrigger === 'monthly_summary' || job?.summaryMeta?.kind === 'monthly') return 'monthly';
+  return null;
+}
+
+function resolveSummaryReferenceDate(job) {
+  const ref = job?.summaryMeta?.referenceDate;
+  if (typeof ref === 'string' && /^\d{4}-\d{2}(-\d{2})?$/.test(ref.trim())) {
+    return ref.trim();
+  }
+  const fallbackDate = job?.scheduledFor ? new Date(job.scheduledFor) : new Date();
+  if (!Number.isNaN(fallbackDate.getTime())) {
+    return fallbackDate.toISOString().slice(0, 10);
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+function buildInfographicRenderUrl(job, slide = 0) {
+  const summaryKind = getSummaryJobKind(job);
+  if (summaryKind) {
+    const refDate = resolveSummaryReferenceDate(job);
+    return `${SITE_URL}/render/infographic?mode=${encodeURIComponent(summaryKind)}&date=${encodeURIComponent(refDate)}&lang=${encodeURIComponent(job.lang)}&slide=${slide}`;
+  }
+  return `${SITE_URL}/render/infographic?event=${encodeURIComponent(job.eventID)}&lang=${encodeURIComponent(job.lang)}&slide=${slide}`;
+}
+
+function resolveSafeAssetSlug(job) {
+  const summaryKind = getSummaryJobKind(job);
+  const raw =
+    job?.eventID ||
+    (summaryKind
+      ? `${summaryKind}-summary-${job?.summaryMeta?.periodKey || resolveSummaryReferenceDate(job)}`
+      : job?.id || 'social-asset');
+  return String(raw).replace(/[^a-zA-Z0-9._-]+/g, '-');
+}
+
+function detectSlideCountWithChrome(url, waitMs = 7000) {
+  try {
+    const dom = execFileSync(
+      CHROME_BIN,
+      [
+        '--headless=new',
+        '--no-sandbox',
+        '--disable-gpu',
+        '--disable-dev-shm-usage',
+        '--window-size=1080,1350',
+        `--virtual-time-budget=${waitMs}`,
+        '--dump-dom',
+        url,
+      ],
+      { stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000, maxBuffer: 15 * 1024 * 1024 }
+    ).toString('utf8');
+    const match = dom.match(/data-slide-count=["'](\d+)["']/i);
+    if (match) {
+      const count = parseInt(match[1], 10);
+      if (Number.isFinite(count) && count >= 1) {
+        return count;
+      }
+    }
+  } catch (err) {
+    console.warn(`[Render][Infographic] Could not inspect data-slide-count via --dump-dom:`, err.message);
+  }
+  return null;
+}
+
 function screenshotUrlWithChrome(url, outPngPath, width, height, waitMs = 4500) {
   execFileSync(
     CHROME_BIN,
@@ -315,24 +384,47 @@ async function uploadBinaryToBackend(jobId, filePath, contentType, filename) {
 }
 
 async function renderInfographicJob(job, workDir) {
-  // Capture Overview slide (slide=0) and details slides (1..2) for IG carousel; X uses 1-2 crisp slides
-  const maxSlides = job.channel === 'instagram_en' ? 3 : 1;
+  const summaryKind = getSummaryJobKind(job);
+  let maxSlides = job.channel === 'instagram_en' ? 3 : 1;
+
+  if (summaryKind === 'weekly') {
+    maxSlides = 1;
+  } else if (summaryKind === 'monthly') {
+    if (job.channel === 'instagram_en') {
+      const probeUrl = buildInfographicRenderUrl(job, 0);
+      const detected = detectSlideCountWithChrome(probeUrl, 7000);
+      maxSlides = Math.max(1, Math.min(10, detected || 4));
+      console.log(`[Render][Infographic] Monthly summary slide count=${maxSlides} (detected=${detected ?? 'fallback'})`);
+    } else {
+      maxSlides = 1;
+    }
+  }
+
+  const safeSlug = resolveSafeAssetSlug(job);
   const uploadedUrls = [];
+  const seenHashes = new Set();
 
   for (let slide = 0; slide < maxSlides; slide++) {
-    const targetUrl = `${SITE_URL}/render/infographic?event=${encodeURIComponent(job.eventID)}&lang=${encodeURIComponent(job.lang)}&slide=${slide}`;
+    const targetUrl = buildInfographicRenderUrl(job, slide);
     const pngPath = path.join(workDir, `${job.id}-slide-${slide + 1}.png`);
     console.log(`[Render][Infographic] Capturing ${targetUrl}`);
     screenshotUrlWithChrome(targetUrl, pngPath, 1080, 1350, 7000);
-    const stat = fs.statSync(pngPath);
-    if (stat.size < 15_000) {
-      throw new Error(`Captured infographic slide ${slide} looks empty (${stat.size} bytes)`);
+    const buf = fs.readFileSync(pngPath);
+    if (buf.length < 15_000) {
+      throw new Error(`Captured infographic slide ${slide} looks empty (${buf.length} bytes)`);
     }
+    const sha = crypto.createHash('sha256').update(buf).digest('hex');
+    if (slide > 0 && seenHashes.has(sha)) {
+      console.log(`[Render][Infographic] Skipping duplicate slide ${slide + 1} for job ${job.id}`);
+      continue;
+    }
+    seenHashes.add(sha);
+
     const publicUrl = await uploadBinaryToBackend(
       job.id,
       pngPath,
       'image/png',
-      `${job.eventID}-${job.lang}-slide-${slide + 1}.png`
+      `${safeSlug}-${job.lang}-slide-${uploadedUrls.length + 1}.png`
     );
     uploadedUrls.push(publicUrl);
   }
@@ -340,7 +432,11 @@ async function renderInfographicJob(job, workDir) {
 }
 
 async function renderFormatBVideoJob(job, workDir, sharedVideoCache) {
-  const cacheKey = `${job.eventID}:${job.lang}`;
+  const summaryKind = getSummaryJobKind(job);
+  const cacheKey =
+    summaryKind && job.summaryMeta?.periodKey
+      ? `${summaryKind}:${job.summaryMeta.periodKey}:${job.lang}`
+      : `${job.eventID}:${job.lang}`;
   if (sharedVideoCache.has(cacheKey)) {
     const existingPublicUrl = sharedVideoCache.get(cacheKey);
     const attachRes = await fetch(
@@ -417,40 +513,45 @@ async function renderFormatBVideoJob(job, workDir, sharedVideoCache) {
     encodedClips.push({ clipPath, clipDur });
   }
 
-  // Concatenate with xfade + acrossfade
-  const fadeDur = 0.35;
-  const inputs = [];
-  encodedClips.forEach((c) => inputs.push('-i', c.clipPath));
-  const filterParts = [];
-  let currentV = '[0:v]';
-  let currentA = '[0:a]';
+  // Concatenate with xfade + acrossfade (or copy directly for single-scene video)
+  const stitchedPath = path.join(workDir, `${job.id}-stitched.mp4`);
   let accDur = encodedClips[0].clipDur;
 
-  for (let i = 1; i < encodedClips.length; i++) {
-    const offset = Math.max(0.1, accDur - fadeDur);
-    const nextV = `[v${i}]`;
-    const nextA = `[a${i}]`;
-    const transition = i === 1 ? 'slideleft' : i === 2 ? 'fade' : 'slideup';
-    filterParts.push(`${currentV}[${i}:v]xfade=transition=${transition}:duration=${fadeDur}:offset=${offset.toFixed(3)}${nextV}`);
-    filterParts.push(`${currentA}[${i}:a]acrossfade=d=${fadeDur}:c1=tri:c2=tri${nextA}`);
-    currentV = nextV;
-    currentA = nextA;
-    accDur = offset + encodedClips[i].clipDur;
-  }
+  if (encodedClips.length === 1) {
+    fs.copyFileSync(encodedClips[0].clipPath, stitchedPath);
+  } else {
+    const fadeDur = 0.35;
+    const inputs = [];
+    encodedClips.forEach((c) => inputs.push('-i', c.clipPath));
+    const filterParts = [];
+    let currentV = '[0:v]';
+    let currentA = '[0:a]';
 
-  const stitchedPath = path.join(workDir, `${job.id}-stitched.mp4`);
-  execFileSync(
-    FFMPEG_BIN,
-    [
-      '-y', ...inputs,
-      '-filter_complex', filterParts.join(';'),
-      '-map', currentV, '-map', currentA,
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
-      '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
-      stitchedPath,
-    ],
-    { stdio: 'pipe' }
-  );
+    for (let i = 1; i < encodedClips.length; i++) {
+      const offset = Math.max(0.1, accDur - fadeDur);
+      const nextV = `[v${i}]`;
+      const nextA = `[a${i}]`;
+      const transition = i === 1 ? 'slideleft' : i === 2 ? 'fade' : 'slideup';
+      filterParts.push(`${currentV}[${i}:v]xfade=transition=${transition}:duration=${fadeDur}:offset=${offset.toFixed(3)}${nextV}`);
+      filterParts.push(`${currentA}[${i}:a]acrossfade=d=${fadeDur}:c1=tri:c2=tri${nextA}`);
+      currentV = nextV;
+      currentA = nextA;
+      accDur = offset + encodedClips[i].clipDur;
+    }
+
+    execFileSync(
+      FFMPEG_BIN,
+      [
+        '-y', ...inputs,
+        '-filter_complex', filterParts.join(';'),
+        '-map', currentV, '-map', currentA,
+        '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
+        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
+        stitchedPath,
+      ],
+      { stdio: 'pipe' }
+    );
+  }
 
   // Mix royalty-free Lyria 3 background music with sidechain ducking
   let finalPath = stitchedPath;
@@ -485,11 +586,12 @@ async function renderFormatBVideoJob(job, workDir, sharedVideoCache) {
     console.warn(`[Render][Video] Lyria BGM skipped (continuing with voiceover):`, bgmErr.message);
   }
 
+  const safeSlug = resolveSafeAssetSlug(job);
   const publicUrl = await uploadBinaryToBackend(
     job.id,
     finalPath,
     'video/mp4',
-    `${job.eventID}-${job.lang}-formatB.mp4`
+    `${safeSlug}-${job.lang}-formatB.mp4`
   );
   sharedVideoCache.set(cacheKey, publicUrl);
   console.log(`[Render][Video] Uploaded Format B MP4 (${job.lang}) for job ${job.id} -> ${publicUrl}`);
@@ -539,11 +641,20 @@ async function main() {
   }
 
   // Trigger social tick so any newly ready due jobs publish promptly
-  if (ok > 0) {
-    await fetch(`${BACKEND_URL}/api/cron/social-tick`, {
-      method: 'POST',
-      headers: { 'x-cron-secret': WORKER_SECRET },
-    }).catch(() => {});
+  if (ok > 0 && CRON_SECRET) {
+    try {
+      const tickRes = await fetch(`${BACKEND_URL}/api/cron/social-tick`, {
+        method: 'POST',
+        headers: { 'x-cron-secret': CRON_SECRET },
+      });
+      if (!tickRes.ok) {
+        console.warn(`[SocialWorker] Post-render social-tick returned HTTP ${tickRes.status}`);
+      } else {
+        console.log('[SocialWorker] Triggered post-render social-tick successfully.');
+      }
+    } catch (tickErr) {
+      console.warn('[SocialWorker] Post-render social-tick call failed:', tickErr.message);
+    }
   }
 
   console.log(`[SocialWorker] Finished: ok=${ok}, failed=${failed}`);
