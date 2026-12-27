@@ -31,8 +31,110 @@ const SLIDE_TAB_SELECTOR = [
   '.ssi-tab-btn',
   '.carousel-slide-btn',
   '.infographic-slide-tab',
-  '[data-slide-index]',
+  'button[data-slide-index]',
 ].join(', ');
+
+const CANVAS_WIDTH = 1080;
+const CANVAS_HEIGHT = 1350;
+
+function waitWithTimeout(promise: Promise<unknown>, timeoutMs: number): Promise<void> {
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(done, timeoutMs);
+    promise.then(done, done);
+  });
+}
+
+/**
+ * Wait one paint tick with a strict timer fallback.
+ * Under Chrome `--headless=new --virtual-time-budget`, `requestAnimationFrame`
+ * often NEVER fires during virtual-time advancement, so awaiting bare rAF hangs
+ * `finalize()` before poster scaling runs.
+ */
+function waitForLayoutSettle(fallbackMs = 40): Promise<void> {
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(done, fallbackMs);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(done);
+    }
+  });
+}
+
+/**
+ * Measure the unscaled poster geometry and fit + center it cleanly into 1080x1350.
+ * Always clears `transform` before measuring so CSS baseline `scale(2.25)` is NEVER double-counted.
+ */
+export function fitPosterToCanvas(poster: HTMLElement): number | null {
+  poster.classList.add('is-exporting');
+  // Clear transform & inline size overrides so measurement always reflects true unscaled layout
+  poster.style.transform = 'none';
+  poster.style.margin = '0';
+  poster.style.width = '';
+  poster.style.minWidth = '';
+  poster.style.maxWidth = '';
+  poster.style.height = '';
+  poster.style.minHeight = '';
+  poster.style.maxHeight = '';
+
+  const rect = poster.getBoundingClientRect();
+  const baseW = poster.offsetWidth || rect.width || 0;
+  const baseH = poster.offsetHeight || rect.height || 0;
+  if (baseW <= 100) {
+    return null;
+  }
+
+  // scrollWidth/scrollHeight exclude CSS borders while offsetWidth/offsetHeight include them.
+  // Compare scroll bounds against inner box (clientWidth/clientHeight) when live layout is present,
+  // falling back to baseW/baseH in jsdom where clientWidth/clientHeight are 0.
+  const innerW = poster.clientWidth || baseW;
+  const innerH = poster.clientHeight || baseH;
+  const overflowW = Math.max(0, (poster.scrollWidth || 0) - innerW);
+  const overflowH = Math.max(0, (poster.scrollHeight || 0) - innerH);
+  const actualW = overflowW > 2 ? Math.round(baseW + overflowW) : baseW;
+  const actualH = overflowH > 2 ? Math.round(baseH + overflowH) : baseH;
+
+  if (actualW > baseW + 1) {
+    poster.style.width = `${actualW}px`;
+    poster.style.minWidth = `${actualW}px`;
+    poster.style.maxWidth = `${actualW}px`;
+  }
+  if (actualH > baseH + 1) {
+    poster.style.height = `${actualH}px`;
+    poster.style.minHeight = `${actualH}px`;
+    poster.style.maxHeight = `${actualH}px`;
+  }
+
+  const scaleX = CANVAS_WIDTH / actualW;
+  const scaleY = actualH > 100 ? CANVAS_HEIGHT / actualH : scaleX;
+  const scale = Math.min(scaleX, scaleY);
+  const scaledW = actualW * scale;
+  const scaledH = actualH * scale;
+  const offsetX = Math.max(0, Math.round((CANVAS_WIDTH - scaledW) / 2));
+  const offsetY = Math.max(0, Math.round((CANVAS_HEIGHT - scaledH) / 2));
+
+  poster.style.position = 'fixed';
+  poster.style.top = `${offsetY}px`;
+  poster.style.left = `${offsetX}px`;
+  poster.style.borderRadius = '0';
+  poster.style.boxShadow = 'none';
+  poster.style.transformOrigin = 'top left';
+  poster.style.transform = `scale(${scale})`;
+
+  return scale;
+}
 
 function formatTodayIso(): string {
   const now = new Date();
@@ -64,7 +166,7 @@ async function waitForPosterElement(root: HTMLElement, timeoutMs = 6000): Promis
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
     const found = root.querySelector<HTMLElement>(POSTER_ROOT_SELECTOR);
-    if (found && found.getBoundingClientRect().width > 100) {
+    if (found && (found.offsetWidth > 100 || found.getBoundingClientRect().width > 100)) {
       return found;
     }
     await new Promise((r) => setTimeout(r, 60));
@@ -229,8 +331,11 @@ export const RenderInfographicClient: React.FC = () => {
             ? Math.min(attrIndex, detectedSlideCount - 1)
             : Math.min(slideIndex, detectedSlideCount - 1);
       } else {
-        // Switch to requested slide tab if multi-slide infographic renders slide buttons
-        const slideBtns = stageRef.current.querySelectorAll<HTMLButtonElement>(SLIDE_TAB_SELECTOR);
+        // Switch to requested slide tab if multi-slide infographic renders interactive slide buttons.
+        // Exclude poster root elements (e.g. .ei-poster / .ssi-poster) which also carry data-slide-index.
+        const slideBtns = Array.from(
+          stageRef.current.querySelectorAll<HTMLButtonElement>(SLIDE_TAB_SELECTOR)
+        ).filter((el) => !el.matches(POSTER_ROOT_SELECTOR));
         if (slideBtns.length > 0) {
           detectedSlideCount = slideBtns.length;
         } else {
@@ -240,7 +345,7 @@ export const RenderInfographicClient: React.FC = () => {
         activeSlideIdx = Math.max(0, Math.min(slideIndex, detectedSlideCount - 1));
         if (slideBtns.length > activeSlideIdx && !slideBtns[activeSlideIdx].classList.contains('active')) {
           slideBtns[activeSlideIdx].click();
-          await new Promise((r) => setTimeout(r, 250));
+          await new Promise((r) => setTimeout(r, 150));
         }
       }
 
@@ -250,99 +355,63 @@ export const RenderInfographicClient: React.FC = () => {
       (window as any).__POGO_INFOGRAPHIC_SLIDE_COUNT__ = detectedSlideCount;
       (window as any).__POGO_INFOGRAPHIC_SLIDE_INDEX__ = activeSlideIdx;
 
+      // Apply immediate auto-fit right after slide mount/switch so the poster is full-bleed
+      // even before external images finish decoding.
+      const initialPoster = stageRef.current.querySelector<HTMLElement>(POSTER_ROOT_SELECTOR);
+      if (initialPoster) {
+        const initialScale = fitPosterToCanvas(initialPoster);
+        if (initialScale !== null) setRenderScale(initialScale);
+      }
+
       // Wait for fonts & force eager image loading (PokemonCostumeArtwork defaults to loading="lazy")
       if ((document as any).fonts?.ready) {
         try {
-          await (document as any).fonts.ready;
+          await waitWithTimeout(Promise.resolve((document as any).fonts.ready), 1500);
         } catch {}
       }
+
+      if (cancelled || !stageRef.current) return;
 
       const imgs = Array.from(stageRef.current.querySelectorAll('img'));
       imgs.forEach((img) => {
         img.loading = 'eager';
         img.decoding = 'sync';
       });
-      await Promise.all(
-        imgs.map((img) =>
-          img.complete && img.naturalWidth > 0
-            ? typeof img.decode === 'function'
-              ? img.decode().catch(() => {})
-              : Promise.resolve()
-            : new Promise<void>((resolve) => {
-                const timer = setTimeout(resolve, 3500);
-                img.addEventListener(
-                  'load',
-                  () => {
-                    clearTimeout(timer);
-                    resolve();
-                  },
-                  { once: true }
-                );
-                img.addEventListener(
-                  'error',
-                  () => {
-                    clearTimeout(timer);
-                    resolve();
-                  },
-                  { once: true }
-                );
-              })
-        )
+      await waitWithTimeout(
+        Promise.all(
+          imgs.map((img) => {
+            if (img.complete) {
+              if (img.naturalWidth > 0 && typeof img.decode === 'function') {
+                return waitWithTimeout(img.decode().catch(() => {}), 500);
+              }
+              // Already finished (loaded or broken with naturalWidth === 0): never stall waiting for dead events
+              return Promise.resolve();
+            }
+            return new Promise<void>((resolve) => {
+              const timer = setTimeout(resolve, 2200);
+              const done = () => {
+                clearTimeout(timer);
+                resolve();
+              };
+              img.addEventListener('load', done, { once: true });
+              img.addEventListener('error', done, { once: true });
+            });
+          })
+        ),
+        3000
       );
 
       if (cancelled || !stageRef.current) return;
 
-      // Allow layout to settle after fonts & images decode
-      await new Promise<void>((resolve) => {
-        if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(() => resolve());
-        } else {
-          resolve();
-        }
-      });
+      // Allow layout to settle after fonts & images decode (timer-bounded so headless virtual-time never hangs on rAF)
+      await waitForLayoutSettle(40);
 
       if (cancelled || !stageRef.current) return;
 
       const poster = stageRef.current.querySelector<HTMLElement>(POSTER_ROOT_SELECTOR);
       if (poster) {
-        poster.classList.add('is-exporting');
-        // Reset inline geometry before measuring real rendered & overflow bounds
-        poster.style.transform = 'none';
-        poster.style.margin = '0';
-        poster.style.width = '';
-        poster.style.maxWidth = '';
-        poster.style.height = '';
-        poster.style.maxHeight = '';
-        const rect = poster.getBoundingClientRect();
-        const baseW = rect.width || poster.offsetWidth || 0;
-        const baseH = rect.height || poster.offsetHeight || 0;
-        const actualW = Math.max(baseW, poster.offsetWidth || 0, poster.scrollWidth || 0);
-        const actualH = Math.max(baseH, poster.offsetHeight || 0, poster.scrollHeight || 0);
-        if (actualW > 100) {
-          if (actualW > baseW + 1) {
-            poster.style.width = `${actualW}px`;
-            poster.style.maxWidth = `${actualW}px`;
-          }
-          if (actualH > baseH + 1) {
-            poster.style.height = `${actualH}px`;
-            poster.style.maxHeight = `${actualH}px`;
-          }
-          const scaleX = 1080 / actualW;
-          const scaleY = actualH > 100 ? 1350 / actualH : scaleX;
-          const scale = Math.min(scaleX, scaleY);
-          const scaledW = actualW * scale;
-          const scaledH = actualH * scale;
-          const offsetX = Math.max(0, Math.round((1080 - scaledW) / 2));
-          const offsetY = Math.max(0, Math.round((1350 - scaledH) / 2));
-          setRenderScale(scale);
-          poster.style.position = 'fixed';
-          poster.style.top = `${offsetY}px`;
-          poster.style.left = `${offsetX}px`;
-          poster.style.borderRadius = '0';
-          poster.style.boxShadow = 'none';
-          poster.style.transformOrigin = 'top left';
-          poster.style.transform = `scale(${scale})`;
-        }
+        const finalScale = fitPosterToCanvas(poster);
+        if (finalScale !== null) setRenderScale(finalScale);
       }
 
       setIsReady(true);

@@ -25,6 +25,37 @@
   align-items: flex-start !important;
 }
 
+/* Guarantee exact 480x600 baseline geometry + instant full-bleed 2.25x scale on 1080x1350
+   across ALL 8 infographic templates from frame 0.
+   - Immune to React re-renders overwriting imperative className mutations (e.g. .is-exporting).
+   - Prevents top-left quarter shrink if headless capture fires before async image decode finishes.
+   - Keeps width/height/transform non-!important so JS auto-fit can still expand & center genuinely tall posters. */
+.render-infographic-canvas .ei-poster,
+.render-infographic-canvas .cd-poster-container,
+.render-infographic-canvas .spotlight-poster-container,
+.render-infographic-canvas .raid-poster-container-4x5,
+.render-infographic-canvas .max-poster-container,
+.render-infographic-canvas .rocket-poster-container,
+.render-infographic-canvas .ssi-poster,
+.render-infographic-canvas .month-summary-poster,
+.render-infographic-canvas .infographic-poster {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 480px;
+  height: 600px;
+  min-width: 480px;
+  max-width: 480px;
+  min-height: 600px;
+  max-height: 600px;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform-origin: top left;
+  transform: scale(2.25);
+  box-sizing: border-box;
+}
+
 /* Hide ALL interactive controls, export buttons, toolbars, and slide selectors when headless-capturing */
 .render-infographic-canvas .infographic-controls,
 .render-infographic-canvas .infographic-actions,

@@ -688,7 +688,7 @@ export function buildFormatBSlideHtml(
 </body></html>`;
 }
 
-export function detectSlideCountWithChrome(url, waitMs = 7500, chromeBin = CHROME_BIN) {
+export function detectSlideCountWithChrome(url, waitMs = 9000, chromeBin = CHROME_BIN) {
   try {
     const dom = execFileSync(
       chromeBin,
@@ -706,6 +706,9 @@ export function detectSlideCountWithChrome(url, waitMs = 7500, chromeBin = CHROM
     ).toString('utf8');
     if (/data-error=["']true["']/i.test(dom)) {
       console.warn(`[Render][Infographic] Render page reported data-error="true" for ${url}`);
+    }
+    if (/data-ready=["']false["']/i.test(dom)) {
+      console.warn(`[Render][Infographic] Render page still had data-ready="false" during slide probe for ${url}`);
     }
     return parseSlideCountFromHtml(dom);
   } catch (err) {
@@ -744,7 +747,7 @@ export async function captureInfographicSlides(
   {
     siteUrl = SITE_URL,
     chromeBin = CHROME_BIN,
-    waitMs = 7500,
+    waitMs = 9000,
     maxSlidesCap = 10,
     minPngBytes = 15_000,
     outDir = null,
@@ -892,7 +895,7 @@ export async function renderFormatBVideoToFile(
     ffmpegBin = FFMPEG_BIN,
     apiKey = GEMINI_KEY,
     bgmModels = GEMINI_BGM_MODELS,
-    infographicWaitMs = 7500,
+    infographicWaitMs = 9000,
     preCapturedSlides = null,
     logger = console,
   } = {}

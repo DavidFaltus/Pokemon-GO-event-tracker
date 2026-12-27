@@ -2,22 +2,52 @@
 import '@testing-library/jest-dom/vitest';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, waitFor, cleanup } from '@testing-library/react';
-import { RenderInfographicClient } from './RenderInfographicClient';
+import { RenderInfographicClient, fitPosterToCanvas } from './RenderInfographicClient';
 import * as config from '../config';
 import type { EventData } from './EventCard';
 
-vi.mock('./EventInfographicRouter', () => ({
-  EventInfographicRouter: ({ event, specialDetails }: any) => (
-    <div className="ei-wrapper">
-      <div className="ei-poster" style={{ width: '480px', height: '600px' }}>
-        <span>Event Poster: {event?.name}</span>
-        {specialDetails?.bonuses?.length ? (
-          <span data-testid="details-bonus-count">{specialDetails.bonuses.length}</span>
-        ) : null}
-      </div>
-    </div>
-  ),
-}));
+vi.mock('./EventInfographicRouter', () => {
+  const React = require('react');
+  return {
+    EventInfographicRouter: ({ event, specialDetails }: any) => {
+      const [activeIdx, setActiveIdx] = React.useState(0);
+      const isMulti = event?.eventID === 'new-years-2027';
+      return (
+        <div className="ei-wrapper">
+          {isMulti && (
+            <div className="ei-parts-nav">
+              {['overview', 'raids', 'research'].map((part, idx) => (
+                <button
+                  key={part}
+                  type="button"
+                  data-part={part}
+                  data-slide-index={idx}
+                  className={`ei-part-btn ${activeIdx === idx ? 'active' : ''}`}
+                  onClick={() => setActiveIdx(idx)}
+                >
+                  {part}
+                </button>
+              ))}
+            </div>
+          )}
+          <div
+            className="ei-poster"
+            data-slide-count={isMulti ? 3 : 1}
+            data-slide-index={isMulti ? activeIdx : 0}
+            style={{ width: '480px', height: '600px' }}
+          >
+            <span>Event Poster: {event?.name}</span>
+            {isMulti && <span data-testid="active-slide-label">Slide {activeIdx}</span>}
+            {specialDetails?.bonuses?.length ? (
+              <span data-testid="details-bonus-count">{specialDetails.bonuses.length}</span>
+            ) : null}
+            <img src="/images/items/shiny-sparkle.svg" alt="" />
+          </div>
+        </div>
+      );
+    },
+  };
+});
 
 const SAMPLE_EVENTS: EventData[] = [
   {
@@ -328,5 +358,106 @@ describe('RenderInfographicClient (Event + Weekly/Monthly Summary Headless Rende
       if (origScrollWidth) Object.defineProperty(HTMLElement.prototype, 'scrollWidth', origScrollWidth);
       else delete (HTMLElement.prototype as any).scrollWidth;
     }
+  });
+
+  it('does not count .ei-poster[data-slide-index] as a slide tab button (3 slides stay 3, never 4)', async () => {
+    const newYearsEvent: EventData = {
+      eventID: 'new-years-2027',
+      name: "New Year's 2027",
+      eventType: 'event',
+      heading: 'Event',
+      link: 'https://pokemongo.com/en/news/new-years-2027',
+      image: '/images/banners/default.svg',
+      start: '2026-12-29T10:00:00.000',
+      end: '2027-01-04T20:00:00.000',
+    };
+
+    vi.spyOn(config, 'apiFetch').mockImplementation(async (path: string) => {
+      if (path === '/api/events') {
+        return { ok: true, status: 200, json: async () => [newYearsEvent] } as Response;
+      }
+      return { ok: true, status: 200, json: async () => ({}) } as Response;
+    });
+
+    window.history.replaceState({}, '', '/render/infographic?event=new-years-2027&lang=en&slide=2');
+    const { container } = render(<RenderInfographicClient />);
+
+    await waitFor(() => {
+      const canvas = container.querySelector('.render-infographic-canvas');
+      expect(canvas?.getAttribute('data-ready')).toBe('true');
+    });
+
+    const canvas = container.querySelector('.render-infographic-canvas')!;
+    expect(canvas.getAttribute('data-slide-count')).toBe('3');
+    expect(canvas.getAttribute('data-slide-index')).toBe('2');
+    expect(container.querySelector('[data-testid="active-slide-label"]')?.textContent).toBe('Slide 2');
+    const poster = container.querySelector('.ei-poster') as HTMLElement;
+    expect(poster.style.transform).toBe('scale(2.25)');
+  });
+
+  it('completes scaling and sets data-ready="true" even when requestAnimationFrame never fires (headless virtual-time-budget)', async () => {
+    const origRaf = window.requestAnimationFrame;
+    // Simulate Chrome --headless=new --virtual-time-budget where rAF callbacks never fire
+    window.requestAnimationFrame = (() => 1) as typeof window.requestAnimationFrame;
+
+    try {
+      window.history.replaceState({}, '', '/render/infographic?event=jan-2027-cd-piplup&lang=en&slide=0');
+      const { container } = render(<RenderInfographicClient />);
+
+      await waitFor(
+        () => {
+          const canvas = container.querySelector('.render-infographic-canvas');
+          expect(canvas?.getAttribute('data-ready')).toBe('true');
+        },
+        { timeout: 1500 }
+      );
+
+      const poster = container.querySelector('.ei-poster') as HTMLElement;
+      expect(poster.style.transform).toBe('scale(2.25)');
+      expect(poster.style.borderRadius).toBe('0px');
+      expect(poster.style.boxShadow).toBe('none');
+    } finally {
+      window.requestAnimationFrame = origRaf;
+    }
+  });
+
+  it('resolves promptly without stalling when an image already failed (complete=true, naturalWidth=0)', async () => {
+    Object.defineProperty(HTMLImageElement.prototype, 'complete', { configurable: true, get: () => true });
+    Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', { configurable: true, get: () => 0 });
+
+    const started = Date.now();
+    window.history.replaceState({}, '', '/render/infographic?event=jan-2027-cd-piplup&lang=en&slide=0');
+    const { container } = render(<RenderInfographicClient />);
+
+    await waitFor(
+      () => {
+        const canvas = container.querySelector('.render-infographic-canvas');
+        expect(canvas?.getAttribute('data-ready')).toBe('true');
+      },
+      { timeout: 1200 }
+    );
+
+    expect(Date.now() - started).toBeLessThan(1200);
+    const poster = container.querySelector('.ei-poster') as HTMLElement;
+    expect(poster.style.transform).toBe('scale(2.25)');
+  });
+
+  it('fitPosterToCanvas clears baseline CSS transform before measuring so scale(2.25) is never double-counted into scale(1)', () => {
+    const el = document.createElement('div');
+    el.className = 'ei-poster';
+    // Simulate a poster already scaled 2.25x by CSS baseline before fitPosterToCanvas runs
+    el.style.transform = 'scale(2.25)';
+    el.getBoundingClientRect = () => {
+      const scaled = el.style.transform !== 'none';
+      const w = scaled ? 1080 : 480;
+      const h = scaled ? 1350 : 600;
+      return { width: w, height: h, top: 0, left: 0, right: w, bottom: h, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+    };
+
+    const scale = fitPosterToCanvas(el);
+    expect(scale).toBe(2.25);
+    expect(el.style.transform).toBe('scale(2.25)');
+    expect(el.style.top).toBe('0px');
+    expect(el.style.left).toBe('0px');
   });
 });
