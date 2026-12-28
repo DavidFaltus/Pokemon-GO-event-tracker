@@ -1012,6 +1012,11 @@ export const RaidView: React.FC<RaidViewProps> = ({ lang, initialBosses, initial
                         <span className="max-cp-pill">{formattedCp} CP</span>
                       ) : null;
                     })()}
+                    {typeof maxBoss.xpReward === 'number' && maxBoss.xpReward > 0 && (
+                      <span className="max-cp-pill">
+                        {maxBoss.xpReward.toLocaleString('en-US')} XP
+                      </span>
+                    )}
                   </div>
 
                   {Array.isArray(maxBoss.types) && maxBoss.types.length > 0 && (

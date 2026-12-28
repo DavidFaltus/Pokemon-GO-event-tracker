@@ -131,6 +131,9 @@ export interface EventData {
       bosses?: { name: string; image: string; canBeShiny: boolean }[];
       shinies?: { name: string; image: string }[];
     };
+    maxbattles?: {
+      bosses?: { name: string; image?: string; canBeShiny?: boolean }[];
+    };
     spotlight?: {
       name: string;
       canBeShiny: boolean;

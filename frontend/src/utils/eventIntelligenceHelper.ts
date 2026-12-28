@@ -18,7 +18,7 @@ import {
   type PokemonTraitClassification,
   type PokemonUniqueBadge,
 } from './pokemonTraitsHelper';
-import { getRaidTierRank } from './raidTierUtils';
+import { getRaidTierRank, inferMaxBattleMeta } from './raidTierUtils';
 import type { EventData } from '../components/EventCard';
 import type { Language } from '../data/translations';
 
@@ -1464,6 +1464,13 @@ export function buildEventIntelligence(
                     : '3–5 Trainers (Party Power + Mega)';
           }
 
+          const resolvedMaxMeta = isMaxBattle
+            ? inferMaxBattleMeta(event.name, {
+                isGigantamax: traits.isGigantamax,
+                bossName: fp.name,
+                explicitTier: tierStr,
+              })
+            : null;
           shownBossKeys.add(fp.key);
           bossBreakdowns.push({
             dexId: entry.dexId,
@@ -1475,7 +1482,7 @@ export function buildEventIntelligence(
             tier: tierStr || '5',
             tierLabel,
             isMaxBattle,
-            mpCost: isMaxBattle ? 800 : undefined,
+            mpCost: resolvedMaxMeta?.mpCost,
             canBeShiny: fp.canBeShiny,
             types: entry.types,
             localizedTypes,
@@ -1494,9 +1501,11 @@ export function buildEventIntelligence(
           });
         } else if (isLowTierBossTier(tierStr, fp.name) || fp.role === 'boss') {
           const mpCost = isMaxBattle
-            ? /^3/.test(tierStr)
-              ? 400
-              : 250
+            ? inferMaxBattleMeta(event.name, {
+                isGigantamax: traits.isGigantamax,
+                bossName: fp.name,
+                explicitTier: tierStr,
+              }).mpCost
             : undefined;
           shownBossKeys.add(fp.key);
           compactBosses.push({

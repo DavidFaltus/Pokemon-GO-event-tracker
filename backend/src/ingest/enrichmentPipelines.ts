@@ -503,10 +503,13 @@ export function enrichRocketLineups(rawLineups: RawRocketInput[]): {
   for (const item of rawLineups) {
     if (!item || !item.name) continue;
     const name = item.name.trim();
-    const isGiovanni = name.toLowerCase().includes('giovanni');
+    const lowerName = name.toLowerCase();
+    const isDecoyOrGrunt = lowerName.includes('decoy') || lowerName.includes('grunt');
+    const isGiovanni = !isDecoyOrGrunt && lowerName.includes('giovanni');
     const isLeader =
-      ['cliff', 'arlo', 'sierra'].includes(name.toLowerCase()) ||
-      Boolean(item.title && item.title.toLowerCase().includes('leader'));
+      !isDecoyOrGrunt &&
+      (['cliff', 'arlo', 'sierra'].includes(lowerName) ||
+        Boolean(item.title && item.title.toLowerCase().includes('leader')));
 
     if (isGiovanni || isLeader) {
       let avatar = '👤';

@@ -1239,7 +1239,9 @@ async function getMaxBattlesList(forceNoCache: boolean = false): Promise<MaxBatt
   try {
     const events = await getEnrichedEventsList(false).catch(() => []);
     const detailsMap = await buildEventDetailsSnapshotMap(events).catch(() => ({}));
-    const maxBattles = extractScheduledMaxBattles(events, detailsMap);
+    const { getLiveMaxBattleTierMap } = await import('./ingest/pokebattlerRaidsIngest');
+    const liveTierMap = await getLiveMaxBattleTierMap({ force: forceNoCache }).catch(() => ({}));
+    const maxBattles = extractScheduledMaxBattles(events, detailsMap, liveTierMap);
     if (maxBattles.length > 0) {
       setToCache(cacheKey, maxBattles, 1 * 60 * 60 * 1000);
     }
@@ -1259,7 +1261,7 @@ async function getRocketLineupsList(forceNoCache: boolean = false): Promise<any>
   let data: any = null;
   try {
     const { scrapeRocketLineups } = await import('./scraper');
-    data = await scrapeRocketLineups();
+    data = await scrapeRocketLineups({ forceRefreshExternal: forceNoCache });
   } catch (err: any) {
     console.warn(`[getRocketLineupsList] Scraping failed: ${err.message}. Using last known cache.`);
   }

@@ -13,13 +13,17 @@ export type RaidTier =
 
 export type RaidFilterBucket = '6' | '5' | '4-mega' | '3' | '1';
 
+export type MaxBattleTier = '6' | '5' | '4' | '3' | '2' | '1';
+
 export interface MaxBattleBoss {
   id: string;
   name: string;
   localizedName?: Partial<Record<string, string>> | string;
   maxType: 'gigantamax' | 'dynamax';
-  tier: '6' | '5' | '3' | '1';
+  tier: MaxBattleTier;
   mpCost: number | string;
+  xpReward?: number;
+  stardustReward?: number;
   canBeShiny: boolean;
   image: string;
   types?: string[];
@@ -29,6 +33,194 @@ export interface MaxBattleBoss {
   eventID: string;
   eventName: string;
   eventType: string;
+}
+
+export interface MaxBattleMeta {
+  maxType: 'gigantamax' | 'dynamax';
+  tier: MaxBattleTier;
+  mpCost: number;
+  xpReward: number;
+  stardustReward?: number;
+}
+
+const KNOWN_TIER_2_DYNAMAX = new Set<string>([
+  'eevee',
+  'darumaka',
+  'feebas',
+  'machop',
+  'shuckle',
+  'wailmer',
+]);
+
+const KNOWN_TIER_3_DYNAMAX = new Set<string>([
+  'beldum',
+  'metang',
+  'falinks',
+  'cryogonal',
+  'chansey',
+  'passimian',
+  'sableye',
+  'deino',
+  'electabuzz',
+  'magmar',
+  'hitmonlee',
+  'hitmonchan',
+  'hitmontop',
+  'lapras',
+  'snorlax',
+  'drampa',
+  'duraludon',
+  'ivysaur',
+  'charmeleon',
+  'wartortle',
+  'haunter',
+  'machoke',
+  'eelektrik',
+  'omastar',
+  'kabutops',
+  'wailord',
+  'darmanitan',
+  'excadrill',
+]);
+
+const KNOWN_TIER_4_DYNAMAX = new Set<string>(['toxtricity']);
+
+const KNOWN_TIER_5_DYNAMAX = new Set<string>([
+  'articuno',
+  'zapdos',
+  'moltres',
+  'raikou',
+  'entei',
+  'suicune',
+  'lugia',
+  'ho-oh',
+  'latias',
+  'latios',
+  'regirock',
+  'regice',
+  'registeel',
+  'regieleki',
+  'regidrago',
+  'uxie',
+  'mesprit',
+  'azelf',
+  'zacian',
+  'zamazenta',
+  'eternatus',
+  'kubfu',
+  'urshifu',
+]);
+
+export function getMaxBattleRewardsForTier(
+  tier: MaxBattleTier,
+  bossOrEventName: string = ''
+): { mpCost: number; xpReward: number; stardustReward?: number } {
+  const lower = bossOrEventName.toLowerCase();
+  if (lower.includes('eternamax') || lower.includes('eternatus')) {
+    return { mpCost: 800, xpReward: 50000, stardustReward: 25000 };
+  }
+  switch (tier) {
+    case '6':
+      return { mpCost: 800, xpReward: 25000, stardustReward: 25000 };
+    case '5':
+      return { mpCost: 800, xpReward: 15000, stardustReward: 15000 };
+    case '4':
+      return { mpCost: 800, xpReward: 10000 };
+    case '3':
+      return { mpCost: 400, xpReward: 7500 };
+    case '2':
+      return { mpCost: 400, xpReward: 6000 };
+    case '1':
+    default:
+      return { mpCost: 250, xpReward: 5000 };
+  }
+}
+
+/**
+ * Authoritative client-side Max Battle tier, MP cost, XP reward, and Stardust reward resolver.
+ * Matches official in-game Max Battle tables (Tiers 1-6) and backend `inferMaxBattleTierAndCost`.
+ */
+export function inferMaxBattleMeta(
+  eventOrBossName: string,
+  options?: { isGigantamax?: boolean; bossName?: string; explicitTier?: string }
+): MaxBattleMeta {
+  const combined = `${eventOrBossName || ''} ${options?.bossName || ''}`.toLowerCase();
+  const explicitTier = (options?.explicitTier || '').toLowerCase().trim();
+
+  if (
+    options?.isGigantamax ||
+    combined.includes('eternamax') ||
+    combined.includes('eternatus') ||
+    combined.includes('gigantamax') ||
+    combined.includes('g-max') ||
+    explicitTier.includes('gigantamax') ||
+    explicitTier === 'gmax' ||
+    explicitTier === 'g-max' ||
+    explicitTier === '6' ||
+    explicitTier.includes('6-star') ||
+    combined.includes('6-star')
+  ) {
+    return { maxType: 'gigantamax', tier: '6', ...getMaxBattleRewardsForTier('6', combined) };
+  }
+
+  if (explicitTier === '5' || explicitTier === 'max-5' || explicitTier.includes('5-star') || combined.includes('5-star') || combined.includes('legendary')) {
+    return { maxType: 'dynamax', tier: '5', ...getMaxBattleRewardsForTier('5', combined) };
+  }
+  if (explicitTier === '4' || explicitTier === 'max-4' || explicitTier.includes('4-star') || combined.includes('4-star')) {
+    return { maxType: 'dynamax', tier: '4', ...getMaxBattleRewardsForTier('4', combined) };
+  }
+  if (explicitTier === '3' || explicitTier === 'max-3' || explicitTier.includes('3-star') || combined.includes('3-star')) {
+    return { maxType: 'dynamax', tier: '3', ...getMaxBattleRewardsForTier('3', combined) };
+  }
+  if (explicitTier === '2' || explicitTier === 'max-2' || explicitTier.includes('2-star') || combined.includes('2-star')) {
+    return { maxType: 'dynamax', tier: '2', ...getMaxBattleRewardsForTier('2', combined) };
+  }
+  if (explicitTier === '1' || explicitTier === 'max-1' || explicitTier.includes('1-star') || combined.includes('1-star')) {
+    return { maxType: 'dynamax', tier: '1', ...getMaxBattleRewardsForTier('1', combined) };
+  }
+
+  // Species-based lookup (check explicit bossName first, then scan tokens in event name)
+  const cleanBoss = (options?.bossName || eventOrBossName || '')
+    .toLowerCase()
+    .replace(/during\s+max\s+monday/gi, '')
+    .replace(/max\s*(?:monday|battles?|battle\s*day|weekend)/gi, '')
+    .replace(/^(?:dynamax|gigantamax|g-max)\s+/i, '')
+    .replace(/\b(?:dynamax|gigantamax|g-max)\b/gi, '')
+    .replace(/\b(?:alolan|galarian|hisuian|paldean)\b/gi, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[^a-z0-9-\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const candidates = new Set<string>();
+  if (cleanBoss) candidates.add(cleanBoss);
+  for (const tok of cleanBoss.split(/\s+/)) {
+    if (tok) candidates.add(tok);
+  }
+
+  for (const c of candidates) {
+    if (KNOWN_TIER_5_DYNAMAX.has(c)) {
+      return { maxType: 'dynamax', tier: '5', ...getMaxBattleRewardsForTier('5', combined) };
+    }
+  }
+  for (const c of candidates) {
+    if (KNOWN_TIER_4_DYNAMAX.has(c)) {
+      return { maxType: 'dynamax', tier: '4', ...getMaxBattleRewardsForTier('4', combined) };
+    }
+  }
+  for (const c of candidates) {
+    if (KNOWN_TIER_3_DYNAMAX.has(c)) {
+      return { maxType: 'dynamax', tier: '3', ...getMaxBattleRewardsForTier('3', combined) };
+    }
+  }
+  for (const c of candidates) {
+    if (KNOWN_TIER_2_DYNAMAX.has(c)) {
+      return { maxType: 'dynamax', tier: '2', ...getMaxBattleRewardsForTier('2', combined) };
+    }
+  }
+
+  // Default for standard 1★ Dynamax bosses (e.g., Magikarp, Roggenrola, Slowpoke, Mareanie, Trapinch, starters)
+  return { maxType: 'dynamax', tier: '1', ...getMaxBattleRewardsForTier('1', combined) };
 }
 
 const MEGA_LEGENDARY_PATTERNS: RegExp[] = [

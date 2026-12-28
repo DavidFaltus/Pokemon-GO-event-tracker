@@ -258,9 +258,11 @@ describe('Rotation Manager Service & Crowdsourcing Hub', () => {
       expect(maxOut[0].name).toBe('Gigantamax Inteleon');
       expect(maxOut[0].tier).toBe('6');
       expect(maxOut[0].mpCost).toBe(800);
+      expect(maxOut[0].xpReward).toBe(25000);
       expect(maxOut[1].name).toBe('Dynamax Deino');
-      expect(maxOut[1].tier).toBe('1');
-      expect(maxOut[1].mpCost).toBe(250);
+      expect(maxOut[1].tier).toBe('3');
+      expect(maxOut[1].mpCost).toBe(400);
+      expect(maxOut[1].xpReward).toBe(7500);
 
       const eventsOut = JSON.parse(fs.readFileSync(path.join(tmpDir, 'events.json'), 'utf-8'));
       const gmaxEvent = eventsOut.find((e: any) => e.eventID === 'gigantamax-inteleon-max-battle-day-2026');

@@ -1292,28 +1292,28 @@ export function getPokemonImageUrl(name: string): string {
 
 export const LEADER_COUNTERS_DB: Record<string, { megaCounters: string[]; advancedCounters: string[]; budgetCounters: string[] }> = {
   "giovanni": {
-    // Persian (Normal) + Kangaskhan/Rhyperior/Machamp + Reshiram (Dragon/Fire)
-    megaCounters: ["Mega Rayquaza", "Mega Garchomp", "Primal Kyogre"],
-    advancedCounters: ["Kyogre (Waterfall/Surf)", "Palkia (Dragon Tail/Spacial Rend)", "Terrakion (Double Kick/Sacred Sword)", "Zekrom (Dragon Breath/Outrage)"],
-    budgetCounters: ["Dragonite (Dragon Breath/Outrage)", "Swampert (Water Gun/Hydro Cannon)", "Garchomp (Dragon Tail/Outrage)", "Machamp (Counter/Dynamic Punch)"]
+    // Persian (Normal) + Machamp/Kangaskhan/Rhyperior + Zekrom (Dragon/Electric)
+    megaCounters: ["Mega Rayquaza", "Mega Garchomp", "Mega Lucario"],
+    advancedCounters: ["Primal Groudon (Mud Shot/Precipice Blades)", "Lucario (Force Palm/Aura Sphere)", "Terrakion (Double Kick/Sacred Sword)", "Mamoswine (Powder Snow/Avalanche)"],
+    budgetCounters: ["Machamp (Counter/Cross Chop)", "Garchomp (Mud Shot/Earth Power)", "Dragonite (Dragon Breath/Dragon Claw)", "Excadrill (Mud-Slap/Drill Run)"]
   },
   "cliff": {
-    // Axew (Dragon) + Snorlax/Golurk/Galarian Weezing + Tyranitar/Camerupt/Gallade
-    megaCounters: ["Mega Gardevoir", "Mega Rayquaza", "Mega Salamence"],
-    advancedCounters: ["Mamoswine (Powder Snow/Avalanche)", "Togekiss (Charm/Dazzling Gleam)", "Sylveon (Charm/Moonblast)", "Glaceon (Frost Breath/Avalanche)"],
-    budgetCounters: ["Gardevoir (Charm/Dazzling Gleam)", "Clefable (Charm/Moonblast)", "Dragonite (Dragon Breath/Dragon Claw)", "Granbull (Charm/Play Rough)"]
+    // Cubone (Ground) + Galarian Weezing/Snorlax/Golurk + Tyranitar/Camerupt/Gallade
+    megaCounters: ["Primal Kyogre", "Mega Swampert", "Mega Lucario"],
+    advancedCounters: ["Kyogre (Waterfall/Surf)", "Terrakion (Double Kick/Sacred Sword)", "Metagross (Bullet Punch/Meteor Mash)", "Kartana (Razor Leaf/Leaf Blade)"],
+    budgetCounters: ["Swampert (Mud Shot/Hydro Cannon)", "Machamp (Counter/Cross Chop)", "Mamoswine (Powder Snow/Avalanche)", "Gyarados (Waterfall/Aqua Tail)"]
   },
   "arlo": {
-    // Tyrunt (Rock/Dragon) + Steelix/Golurk/Slowbro + Alakazam/Charizard/Scizor
-    megaCounters: ["Mega Swampert", "Mega Gengar", "Mega Rayquaza"],
-    advancedCounters: ["Kyogre (Waterfall/Surf)", "Mamoswine (Powder Snow/Avalanche)", "Tyranitar (Smack Down/Stone Edge)", "Garchomp (Dragon Tail/Outrage)"],
-    budgetCounters: ["Swampert (Water Gun/Hydro Cannon)", "Glaceon (Frost Breath/Avalanche)", "Dragonite (Dragon Breath/Outrage)", "Machamp (Counter/Dynamic Punch)"]
+    // Alolan Grimer (Poison/Dark) + Slowbro/Steelix/Golurk + Charizard/Alakazam/Scizor
+    megaCounters: ["Primal Groudon", "Mega Swampert", "Mega Tyranitar"],
+    advancedCounters: ["Groudon (Mud Shot/Precipice Blades)", "Reshiram (Fire Fang/Fusion Flare)", "Rhyperior (Mud-Slap/Rock Wrecker)", "Hydreigon (Bite/Brutal Swing)"],
+    budgetCounters: ["Excadrill (Mud-Slap/Drill Run)", "Swampert (Mud Shot/Hydro Cannon)", "Tyranitar (Bite/Brutal Swing)", "Charizard (Fire Spin/Blast Burn)"]
   },
   "sierra": {
-    // Amaura (Rock/Ice) + Blastoise/Flygon/Ferrothorn + Milotic/Houndoom/Steelix
-    megaCounters: ["Mega Metagross", "Mega Lucario", "Primal Groudon"],
-    advancedCounters: ["Lucario (Counter/Aura Sphere)", "Kartana (Razor Leaf/Leaf Blade)", "Terrakion (Double Kick/Sacred Sword)", "Conkeldurr (Counter/Dynamic Punch)"],
-    budgetCounters: ["Machamp (Counter/Dynamic Punch)", "Hariyama (Counter/Dynamic Punch)", "Breloom (Counter/Dynamic Punch)", "Blaziken (Counter/Focus Blast)"]
+    // Pancham (Fighting) + Blastoise/Flygon/Ferrothorn + Steelix/Houndoom/Milotic
+    megaCounters: ["Mega Gardevoir", "Mega Lucario", "Mega Blaziken"],
+    advancedCounters: ["Togekiss (Charm/Aura Sphere)", "Lucario (Force Palm/Aura Sphere)", "Mamoswine (Powder Snow/Avalanche)", "Kartana (Razor Leaf/Leaf Blade)"],
+    budgetCounters: ["Gardevoir (Charm/Dazzling Gleam)", "Primarina (Charm/Hydro Cannon)", "Magnezone (Volt Switch/Wild Charge)", "Charizard (Fire Spin/Blast Burn)"]
   }
 };
 
@@ -2911,12 +2911,35 @@ export function calculateRaidDifficulty(
   };
 }
 
-export async function scrapeRocketLineups(): Promise<{
+export async function scrapeRocketLineups(options?: {
+  forceRefreshExternal?: boolean;
+}): Promise<{
   giovanni: RocketMember;
   leaders: RocketMember[];
   grunts: GruntData[];
 }> {
-  const { getRocketRotation } = await import('./services/rotationManagerService');
+  const { getRocketRotation, saveRocketRotation } = await import('./services/rotationManagerService');
+  const { fetchLiveRocketLineups } = await import('./ingest/liveRocketIngest');
+
+  try {
+    const live = await fetchLiveRocketLineups({ force: options?.forceRefreshExternal });
+    if (live.lineups.length >= 4) {
+      // Preserve existing grunts if fallback source only returned the 4 leaders
+      const hasGrunts = live.lineups.some(
+        item => !['giovanni', 'cliff', 'arlo', 'sierra'].includes(item.name.toLowerCase())
+      );
+      const existingBeforeSave = hasGrunts ? null : await getRocketRotation().catch(() => null);
+      let enriched = await saveRocketRotation(live.lineups);
+      if (!hasGrunts && existingBeforeSave?.grunts?.length && existingBeforeSave.grunts.length > enriched.grunts.length) {
+        enriched = await saveRocketRotation({ ...enriched, grunts: existingBeforeSave.grunts });
+      }
+      await saveRocketLineupsCache(enriched).catch(() => {});
+      return enriched;
+    }
+  } catch (err: any) {
+    console.warn(`[scrapeRocketLineups] Live rocket ingest failed: ${err?.message || err}`);
+  }
+
   const result = await getRocketRotation();
   await saveRocketLineupsCache(result).catch(() => {});
   return result;

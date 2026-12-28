@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import type { Language } from '../data/translations';
+import { apiFetch } from '../config';
+import { getPokemonIconUrl } from '../utils/imageResolver';
 import { 
   Shield, 
   Zap, 
@@ -29,6 +31,7 @@ type RocketLeaderTab = 'giovanni' | 'sierra' | 'cliff' | 'arlo' | 'stun';
 interface PokemonDetail {
   name: string;
   dexId: number;
+  imageUrl?: string;
   types: string[];
   isCatchable?: boolean;
   canBeShiny?: boolean;
@@ -106,13 +109,22 @@ const LEADERS_DATA: Record<'giovanni' | 'sierra' | 'cliff' | 'arlo', LeaderConfi
     ],
     slot2: [
       {
-        name: 'Kingdra',
-        dexId: 230,
-        types: ['Water', 'Dragon'],
+        name: 'Machamp',
+        dexId: 68,
+        types: ['Fighting'],
         counters: [
-          { name: 'Gardevoir', dexId: 282, fastMove: 'Charm', chargedMove: 'Dazzling Gleam', type: 'Fairy' },
-          { name: 'Togekiss', dexId: 468, fastMove: 'Charm', chargedMove: 'Ancient Power', type: 'Fairy' },
-          { name: 'Dialga', dexId: 483, fastMove: 'Dragon Breath', chargedMove: 'Iron Head', type: 'Dragon' }
+          { name: 'Togekiss', dexId: 468, fastMove: 'Charm', chargedMove: 'Dazzling Gleam', type: 'Fairy' },
+          { name: 'Gardevoir', dexId: 282, fastMove: 'Charm', chargedMove: 'Psychic', type: 'Fairy' },
+          { name: 'Mewtwo', dexId: 150, fastMove: 'Psycho Cut', chargedMove: 'Psystrike', type: 'Psychic' }
+        ]
+      },
+      {
+        name: 'Kangaskhan',
+        dexId: 115,
+        types: ['Normal'],
+        counters: [
+          { name: 'Lucario', dexId: 448, fastMove: 'Force Palm', chargedMove: 'Power-Up Punch', type: 'Fighting' },
+          { name: 'Terrakion', dexId: 639, fastMove: 'Double Kick', chargedMove: 'Sacred Sword', type: 'Fighting' }
         ]
       },
       {
@@ -124,38 +136,18 @@ const LEADERS_DATA: Record<'giovanni' | 'sierra' | 'cliff' | 'arlo', LeaderConfi
           { name: 'Kartana', dexId: 798, fastMove: 'Razor Leaf', chargedMove: 'Leaf Blade', type: 'Grass' },
           { name: 'Kyogre', dexId: 382, fastMove: 'Waterfall', chargedMove: 'Surf', type: 'Water' }
         ]
-      },
-      {
-        name: 'Kangaskhan',
-        dexId: 115,
-        types: ['Normal'],
-        counters: [
-          { name: 'Lucario', dexId: 448, fastMove: 'Counter', chargedMove: 'Power-Up Punch', type: 'Fighting' },
-          { name: 'Conkeldurr', dexId: 534, fastMove: 'Counter', chargedMove: 'Dynamic Punch', type: 'Fighting' }
-        ]
       }
     ],
     slot3: [
       {
-        name: 'Shadow Rayquaza',
-        dexId: 384,
-        types: ['Dragon', 'Flying'],
+        name: 'Shadow Zekrom',
+        dexId: 644,
+        types: ['Dragon', 'Electric'],
         isCatchable: true,
         counters: [
+          { name: 'Garchomp', dexId: 445, fastMove: 'Mud Shot', chargedMove: 'Earth Power', type: 'Ground' },
           { name: 'Mamoswine', dexId: 473, fastMove: 'Powder Snow', chargedMove: 'Avalanche', type: 'Ice' },
-          { name: 'Baxcalibur', dexId: 998, fastMove: 'Ice Fang', chargedMove: 'Avalanche', type: 'Ice' },
-          { name: 'Glaceon', dexId: 471, fastMove: 'Frost Breath', chargedMove: 'Avalanche', type: 'Ice' }
-        ]
-      },
-      {
-        name: 'Shadow Groudon',
-        dexId: 383,
-        types: ['Ground'],
-        isCatchable: true,
-        counters: [
-          { name: 'Kyogre', dexId: 382, fastMove: 'Waterfall', chargedMove: 'Surf', type: 'Water' },
-          { name: 'Swampert', dexId: 260, fastMove: 'Mud Shot', chargedMove: 'Hydro Cannon', type: 'Water' },
-          { name: 'Zarude', dexId: 893, fastMove: 'Vine Whip', chargedMove: 'Power Whip', type: 'Grass' }
+          { name: 'Groudon', dexId: 383, fastMove: 'Mud Shot', chargedMove: 'Precipice Blades', type: 'Ground' }
         ]
       }
     ],
@@ -164,30 +156,30 @@ const LEADERS_DATA: Record<'giovanni' | 'sierra' | 'cliff' | 'arlo', LeaderConfi
         name: 'Lucario',
         dexId: 448,
         role: {
-          cs: 'Spamování Power-Up Punch pro spálení obou štítů Persianovi',
-          en: 'Shield burner with rapid Power-Up Punch spam',
+          cs: 'Spamování Power-Up Punch pro spálení obou štítů Persianovi a poražení Kangaskhana',
+          en: 'Shield burner with rapid Power-Up Punch spam against Persian & Kangaskhan',
           ja: 'グロウパンチ連打でペルシアンのシールドを2枚即時破壊',
           ru: 'Сбивание 2 щитов Персиану быстрыми Power-Up Punch'
         }
       },
       shieldBreaker: {
-        name: 'Swampert',
-        dexId: 260,
+        name: 'Togekiss',
+        dexId: 468,
         role: {
-          cs: 'Univerzální krytí na Ground / Water / Rock slabosti v 2. slotu',
-          en: 'Flexible Water/Ground coverage against slot 2',
-          ja: '2枠目のじめん/いわ/はがねに対応するハイドロカノン',
-          ru: 'Универсальный дамагер против 2-го слота (Hydro Cannon)'
+          cs: 'Odolá Machampovi v 2. slotu a zasáhne Zekroma Fairy útoky',
+          en: 'Walls Machamp in slot 2 and hits Zekrom super-effectively with Fairy',
+          ja: '2枠目のカイリキーを完封し、ゼクロムにもフェアリー技で対抗',
+          ru: 'Контрит Machamp во 2-м слоте и бьет Zekrom феечными атаками'
         }
       },
       anchor: {
-        name: 'Mamoswine',
-        dexId: 473,
+        name: 'Garchomp',
+        dexId: 445,
         role: {
-          cs: 'Ice Avalanche pro 2.56× double weakness Shadow Legendy',
-          en: 'Double Ice Avalanche to eliminate the Shadow Legendary',
-          ja: '2重弱点（氷）を突くゆきなだれでシャドウ伝説を一撃粉砕',
-          ru: 'Ледяной финишер против Теневой Легенды (двойная уязвимость)'
+          cs: 'Resistence na elektrické útoky a Earth Power / Outrage finiš na Shadow Zekroma',
+          en: 'Triple-resists Electric moves and closes out Shadow Zekrom with Earth Power',
+          ja: 'でんき技に圧倒的耐性を持ち、だいちのちからでシャドウゼクロムを撃破',
+          ru: 'Сопротивление электричеству и добивание Shadow Zekrom атакой Earth Power'
         }
       }
     },
@@ -229,106 +221,113 @@ const LEADERS_DATA: Record<'giovanni' | 'sierra' | 'cliff' | 'arlo', LeaderConfi
     },
     slot1: [
       {
-        name: 'Trapinch',
-        dexId: 328,
-        types: ['Ground'],
+        name: 'Pancham',
+        dexId: 674,
+        types: ['Fighting'],
         isCatchable: true,
         canBeShiny: true,
         counters: [
-          { name: 'Kartana', dexId: 798, fastMove: 'Razor Leaf', chargedMove: 'Leaf Blade', type: 'Grass' },
-          { name: 'Mamoswine', dexId: 473, fastMove: 'Powder Snow', chargedMove: 'Avalanche', type: 'Ice' },
-          { name: 'Kyogre', dexId: 382, fastMove: 'Waterfall', chargedMove: 'Surf', type: 'Water' }
+          { name: 'Togekiss', dexId: 468, fastMove: 'Charm', chargedMove: 'Aura Sphere', type: 'Fairy' },
+          { name: 'Gardevoir', dexId: 282, fastMove: 'Charm', chargedMove: 'Dazzling Gleam', type: 'Fairy' },
+          { name: 'Primarina', dexId: 730, fastMove: 'Charm', chargedMove: 'Disarming Voice', type: 'Fairy' }
         ]
       }
     ],
     slot2: [
       {
-        name: 'Milotic',
-        dexId: 350,
+        name: 'Blastoise',
+        dexId: 9,
         types: ['Water'],
         counters: [
           { name: 'Kartana', dexId: 798, fastMove: 'Razor Leaf', chargedMove: 'Leaf Blade', type: 'Grass' },
-          { name: 'Zekrom', dexId: 644, fastMove: 'Charge Beam', chargedMove: 'Wild Charge', type: 'Electric' },
-          { name: 'Raikou', dexId: 243, fastMove: 'Thunder Shock', chargedMove: 'Wild Charge', type: 'Electric' }
+          { name: 'Magnezone', dexId: 462, fastMove: 'Volt Switch', chargedMove: 'Wild Charge', type: 'Electric' }
         ]
       },
       {
-        name: 'Honchkrow',
-        dexId: 430,
-        types: ['Dark', 'Flying'],
+        name: 'Flygon',
+        dexId: 330,
+        types: ['Ground', 'Dragon'],
         counters: [
-          { name: 'Rhyperior', dexId: 464, fastMove: 'Smack Down', chargedMove: 'Rock Wrecker', type: 'Rock' },
-          { name: 'Tyranitar', dexId: 248, fastMove: 'Smack Down', chargedMove: 'Stone Edge', type: 'Rock' }
+          { name: 'Mamoswine', dexId: 473, fastMove: 'Powder Snow', chargedMove: 'Avalanche', type: 'Ice' },
+          { name: 'Togekiss', dexId: 468, fastMove: 'Charm', chargedMove: 'Dazzling Gleam', type: 'Fairy' }
         ]
       },
       {
-        name: 'Alakazam',
-        dexId: 65,
-        types: ['Psychic'],
+        name: 'Ferrothorn',
+        dexId: 598,
+        types: ['Grass', 'Steel'],
         counters: [
-          { name: 'Tyranitar', dexId: 248, fastMove: 'Bite', chargedMove: 'Brutal Swing', type: 'Dark' },
-          { name: 'Hydreigon', dexId: 635, fastMove: 'Bite', chargedMove: 'Brutal Swing', type: 'Dark' }
+          { name: 'Charizard', dexId: 6, fastMove: 'Fire Spin', chargedMove: 'Blast Burn', type: 'Fire' },
+          { name: 'Lucario', dexId: 448, fastMove: 'Force Palm', chargedMove: 'Aura Sphere', type: 'Fighting' }
         ]
       }
     ],
     slot3: [
       {
+        name: 'Steelix',
+        dexId: 208,
+        types: ['Steel', 'Ground'],
+        counters: [
+          { name: 'Lucario', dexId: 448, fastMove: 'Force Palm', chargedMove: 'Aura Sphere', type: 'Fighting' },
+          { name: 'Charizard', dexId: 6, fastMove: 'Fire Spin', chargedMove: 'Blast Burn', type: 'Fire' }
+        ]
+      },
+      {
         name: 'Houndoom',
         dexId: 229,
         types: ['Dark', 'Fire'],
         counters: [
-          { name: 'Terrakion', dexId: 639, fastMove: 'Double Kick', chargedMove: 'Sacred Sword', type: 'Fighting' },
-          { name: 'Swampert', dexId: 260, fastMove: 'Mud Shot', chargedMove: 'Hydro Cannon', type: 'Water' },
-          { name: 'Rhyperior', dexId: 464, fastMove: 'Smack Down', chargedMove: 'Rock Wrecker', type: 'Rock' }
+          { name: 'Lucario', dexId: 448, fastMove: 'Force Palm', chargedMove: 'Aura Sphere', type: 'Fighting' },
+          { name: 'Swampert', dexId: 260, fastMove: 'Mud Shot', chargedMove: 'Hydro Cannon', type: 'Water' }
         ]
       },
       {
-        name: 'Gardevoir',
-        dexId: 282,
-        types: ['Psychic', 'Fairy'],
+        name: 'Milotic',
+        dexId: 350,
+        types: ['Water'],
         counters: [
-          { name: 'Metagross', dexId: 376, fastMove: 'Bullet Punch', chargedMove: 'Meteor Mash', type: 'Steel' },
-          { name: 'Dialga', dexId: 483, fastMove: 'Metal Claw', chargedMove: 'Iron Head', type: 'Steel' }
+          { name: 'Magnezone', dexId: 462, fastMove: 'Volt Switch', chargedMove: 'Wild Charge', type: 'Electric' },
+          { name: 'Kartana', dexId: 798, fastMove: 'Razor Leaf', chargedMove: 'Leaf Blade', type: 'Grass' }
         ]
       }
     ],
     bestTeamRecommendation: {
       lead: {
-        name: 'Kartana',
-        dexId: 798,
+        name: 'Togekiss',
+        dexId: 468,
         role: {
-          cs: 'Bleskové zničení Trapinche a Milotica čistým Grass dps',
-          en: 'Melt Trapinch and Milotic with high Grass DPS',
-          ja: '圧倒的な草火力ではっぱカッター連打、トラピンチを秒殺',
-          ru: 'Мгновенный разнос Trapinch и Milotic травяным уроном'
+          cs: 'Rychle zničí Shadow Panchama v 1. slotu a hrozí i Flygonovi',
+          en: 'Shreds Shadow Pancham in slot 1 and threatens Flygon',
+          ja: '初手ヤンチャムをフェアリー技で突破しフライゴンにも対応',
+          ru: 'Быстро сносит Shadow Pancham в 1-м слоте и опасен для Flygon'
         }
       },
       shieldBreaker: {
         name: 'Lucario',
         dexId: 448,
         role: {
-          cs: 'Rychlé pálení štítů a drtivý finiš na Houndooma',
-          en: 'Shield burner and Houndoom counter',
-          ja: 'シールド剥がし兼ヘルガー対策のかくとう枠',
-          ru: 'Сбивание щитов и контер против Houndoom'
+          cs: 'Rychlé pálení štítů a krytí proti Ferrothornovi, Houndoomovi i Steelixovi',
+          en: 'Shield breaker covering Ferrothorn, Houndoom & Steelix',
+          ja: 'シールド剥がし兼ナットレイ・ヘルガー・ハガネール対策',
+          ru: 'Сбивание щитов и контер против Ferrothorn, Houndoom и Steelix'
         }
       },
       anchor: {
-        name: 'Metagross',
-        dexId: 376,
+        name: 'Magnezone',
+        dexId: 462,
         role: {
-          cs: 'Meteor Mash na Gardevoir a Alakazama s obří odolností',
-          en: 'Meteor Mash tank against Gardevoir and Alakazam',
-          ja: 'サーナイトとフーディンを完封するコメットパンチ要塞',
-          ru: 'Танк с Meteor Mash против Gardevoir и Alakazam'
+          cs: 'Čistý Electric finiš na vodní tanky Blastoise a Milotica',
+          en: 'Clean Electric sweep against Water tanks Blastoise & Milotic',
+          ja: 'カメックスとミロカロスを一掃するでんきフィニッシャー',
+          ru: 'Надежный электрический финишер против Blastoise и Milotic'
         }
       }
     },
     strategyTip: {
-      cs: '⚡ Pozor na Gardevoir: Její rychlý útok Charm má masivní základní poškození. Nechte si plně nabitý Meteor Mash u Metagrosse nebo Iron Head u Dialgy na okamžité vyřazení.',
-      en: '⚡ Gardevoir Warning: Charm hits like a freight train. Save a fully charged Meteor Mash on Metagross to one-shot her before she shreds your lineup.',
-      ja: '⚡ サーナイト注意報：「あまえる」の威力が凶悪です。メタグロスのコメットパンチを溜めておき、登場と同時に即撃破してください。',
-      ru: '⚡ Опасность: Charm у Gardevoir наносит дикий урон. Сохраните накопленный Meteor Mash на Metagross для ваншота.'
+      cs: '⚡ Pozor na Ferrothorny a Steelixe: Ferrothorn má 4× slabost na Oheň, ale odolává Fairy. Vezměte si Lucaria nebo ohnivého countera pro rychlé vyřazení obou ocelových tanků.',
+      en: '⚡ Watch for Ferrothorn & Steelix: Ferrothorn is doubly weak (4x) to Fire and resists Fairy. Pair a Fairy lead for Pancham with Lucario or a Fire attacker to handle her Steel options.',
+      ja: '⚡ ナットレイ＆ハガネール注意：ナットレイはほのお4倍弱点ですがフェアリーに耐性があります。ルカリオやほのお枠を控えに入れておきましょう。',
+      ru: '⚡ Осторожно с Ferrothorn и Steelix: У Ferrothorn двойная слабость (4x) к Огню, но он держит Fairy. Держите в команде Lucario или огненного бойца.'
     }
   },
   cliff: {
@@ -362,45 +361,44 @@ const LEADERS_DATA: Record<'giovanni' | 'sierra' | 'cliff' | 'arlo', LeaderConfi
     },
     slot1: [
       {
-        name: 'Aerodactyl',
-        dexId: 142,
-        types: ['Rock', 'Flying'],
+        name: 'Cubone',
+        dexId: 104,
+        types: ['Ground'],
         isCatchable: true,
         canBeShiny: true,
         counters: [
+          { name: 'Swampert', dexId: 260, fastMove: 'Mud Shot', chargedMove: 'Hydro Cannon', type: 'Water' },
           { name: 'Kyogre', dexId: 382, fastMove: 'Waterfall', chargedMove: 'Surf', type: 'Water' },
-          { name: 'Swampert', dexId: 260, fastMove: 'Water Gun', chargedMove: 'Hydro Cannon', type: 'Water' },
-          { name: 'Metagross', dexId: 376, fastMove: 'Bullet Punch', chargedMove: 'Meteor Mash', type: 'Steel' },
-          { name: 'Rhyperior', dexId: 464, fastMove: 'Smack Down', chargedMove: 'Rock Wrecker', type: 'Rock' }
+          { name: 'Kartana', dexId: 798, fastMove: 'Razor Leaf', chargedMove: 'Leaf Blade', type: 'Grass' }
         ]
       }
     ],
     slot2: [
       {
-        name: 'Kingdra',
-        dexId: 230,
-        types: ['Water', 'Dragon'],
+        name: 'Galarian Weezing',
+        dexId: 10167,
+        types: ['Poison', 'Fairy'],
         counters: [
-          { name: 'Togekiss', dexId: 468, fastMove: 'Charm', chargedMove: 'Dazzling Gleam', type: 'Fairy' },
-          { name: 'Gardevoir', dexId: 282, fastMove: 'Charm', chargedMove: 'Dazzling Gleam', type: 'Fairy' }
+          { name: 'Metagross', dexId: 376, fastMove: 'Bullet Punch', chargedMove: 'Meteor Mash', type: 'Steel' },
+          { name: 'Excadrill', dexId: 530, fastMove: 'Mud-Slap', chargedMove: 'Drill Run', type: 'Ground' }
         ]
       },
       {
-        name: 'Cradily',
-        dexId: 346,
-        types: ['Rock', 'Grass'],
+        name: 'Snorlax',
+        dexId: 143,
+        types: ['Normal'],
         counters: [
-          { name: 'Lucario', dexId: 448, fastMove: 'Counter', chargedMove: 'Power-Up Punch', type: 'Fighting' },
-          { name: 'Metagross', dexId: 376, fastMove: 'Bullet Punch', chargedMove: 'Meteor Mash', type: 'Steel' }
+          { name: 'Lucario', dexId: 448, fastMove: 'Force Palm', chargedMove: 'Power-Up Punch', type: 'Fighting' },
+          { name: 'Terrakion', dexId: 639, fastMove: 'Double Kick', chargedMove: 'Sacred Sword', type: 'Fighting' }
         ]
       },
       {
-        name: 'Marowak',
-        dexId: 105,
-        types: ['Ground'],
+        name: 'Golurk',
+        dexId: 623,
+        types: ['Ground', 'Ghost'],
         counters: [
-          { name: 'Kyogre', dexId: 382, fastMove: 'Waterfall', chargedMove: 'Surf', type: 'Water' },
-          { name: 'Kartana', dexId: 798, fastMove: 'Razor Leaf', chargedMove: 'Leaf Blade', type: 'Grass' }
+          { name: 'Swampert', dexId: 260, fastMove: 'Mud Shot', chargedMove: 'Hydro Cannon', type: 'Water' },
+          { name: 'Kyogre', dexId: 382, fastMove: 'Waterfall', chargedMove: 'Surf', type: 'Water' }
         ]
       }
     ],
@@ -410,58 +408,67 @@ const LEADERS_DATA: Record<'giovanni' | 'sierra' | 'cliff' | 'arlo', LeaderConfi
         dexId: 248,
         types: ['Rock', 'Dark'],
         counters: [
-          { name: 'Lucario', dexId: 448, fastMove: 'Counter', chargedMove: 'Power-Up Punch', type: 'Fighting' },
+          { name: 'Lucario', dexId: 448, fastMove: 'Force Palm', chargedMove: 'Aura Sphere', type: 'Fighting' },
           { name: 'Terrakion', dexId: 639, fastMove: 'Double Kick', chargedMove: 'Sacred Sword', type: 'Fighting' },
           { name: 'Machamp', dexId: 68, fastMove: 'Counter', chargedMove: 'Cross Chop', type: 'Fighting' }
         ]
       },
       {
-        name: 'Mamoswine',
-        dexId: 473,
-        types: ['Ice', 'Ground'],
+        name: 'Camerupt',
+        dexId: 323,
+        types: ['Fire', 'Ground'],
         counters: [
-          { name: 'Metagross', dexId: 376, fastMove: 'Bullet Punch', chargedMove: 'Meteor Mash', type: 'Steel' },
+          { name: 'Swampert', dexId: 260, fastMove: 'Mud Shot', chargedMove: 'Hydro Cannon', type: 'Water' },
           { name: 'Kyogre', dexId: 382, fastMove: 'Waterfall', chargedMove: 'Surf', type: 'Water' }
+        ]
+      },
+      {
+        name: 'Gallade',
+        dexId: 475,
+        types: ['Psychic', 'Fighting'],
+        counters: [
+          { name: 'Togekiss', dexId: 468, fastMove: 'Charm', chargedMove: 'Dazzling Gleam', type: 'Fairy' },
+          { name: 'Metagross', dexId: 376, fastMove: 'Bullet Punch', chargedMove: 'Meteor Mash', type: 'Steel' }
         ]
       }
     ],
     bestTeamRecommendation: {
       lead: {
-        name: 'Kyogre',
-        dexId: 382,
+        name: 'Swampert',
+        dexId: 260,
         role: {
-          cs: 'Odolá Rock Throw od Aerodactyla a sestřelí ho Waterfallem',
-          en: 'Hard-counters Aerodactyl with Waterfall pressure',
-          ja: 'プテラの「いわおとし」を高耐久で耐えつつたきのぼりで圧倒',
-          ru: 'Держит удары Аэродактиля и сносит его Waterfall'
+          cs: 'Rychle spálí oba štíty na Cuboneovi a drtí Golurka i Camerupta (4× Water slabost)',
+          en: 'Burns both shields on Cubone and crushes Golurk & 4x-weak Camerupt',
+          ja: 'カラカラのシールドを高速破壊し、ゴルーグとバクーダも一掃',
+          ru: 'Сбивает щиты на Cubone и уничтожает Golurk и Camerupt (4x урон водой)'
         }
       },
       shieldBreaker: {
         name: 'Lucario',
         dexId: 448,
         role: {
-          cs: 'Double-weakness (4×) Counter finiš na Tyranitara a Cradily',
-          en: '4x Fighting damage to erase Tyranitar and burn shields',
-          ja: 'バンギラスを二重弱点（格闘）で瞬殺しシールドを全剥がし',
-          ru: '4x урон от Fighting по Tyranitar и сбивание щитов'
+          cs: 'Double-weakness (4×) Fighting finiš na Tyranitara a Snorlaxe',
+          en: '4x Fighting damage to erase Tyranitar and Snorlax',
+          ja: 'バンギラスとカビゴンを格闘技で瞬殺',
+          ru: '4x урон Fighting по Tyranitar и победа над Snorlax'
         }
       },
       anchor: {
-        name: 'Togekiss',
-        dexId: 468,
+        name: 'Metagross',
+        dexId: 376,
         role: {
-          cs: 'Bezpečné zničení Kingdry s imunitou vůči Dragon útokům',
-          en: 'Fairy immunity wall against Kingdra Dragon moves',
-          ja: 'キングドラのドラゴン技を完全無効化するフェアリー壁役',
-          ru: 'Иммунитет к атакам Kingdra и добивание Чармом'
+          cs: 'Ocelová zeď na Galarian Weezinga i Galladea s Meteor Mash',
+          en: 'Steel wall against Galarian Weezing and Gallade',
+          ja: 'ガラルマタドガスとエルレイドを受け切るコメットパンチ要塞',
+          ru: 'Стальная стена против Galarian Weezing и Gallade'
         }
       }
     },
     strategyTip: {
-      cs: '⚡ Pozor na Aerodactyla: Má extrémně rychlé a silné Rock / Steel útoky. Pokud váš counter padá moc rychle, použijte výměnný trik pro 2s stun!',
-      en: '⚡ Aerodactyl Warning: Rock Throw shreds frail counters. Switch immediately on turn 1 to freeze Aerodactyl for 2 free seconds.',
-      ja: '⚡ プテラ対策：攻撃力が非常に高い難所です。初手交代テクニックを使って硬直させ、通常技を受けずにゲージを溜めましょう。',
-      ru: '⚡ Осторожно с Aerodactyl: Очень высокий урон. Обязательно делайте смену на старте для 2 сек стана.'
+      cs: '⚡ Vodní + Bojové kombo: Swampert s Hydro Cannon dokáže spálit oba štíty na Cuboneovi a navíc dává 4× poškození Cameruptovi. Lucario nebo Machamp pak vymaže Snorlaxe a Tyranitara.',
+      en: '⚡ Water + Fighting Core: Swampert (Hydro Cannon) shreds shields against Cubone and 4x-melts Camerupt, while Lucario erases Snorlax and Tyranitar.',
+      ja: '⚡ みず＋かくとう軸：ラグラージでカラカラのシールドを割り、バンギラスやカビゴンをルカリオで突破するのが王道です。',
+      ru: '⚡ Связка Вода + Бой: Swampert с Hydro Cannon сжигает щиты на Cubone и сносит Camerupt, а Lucario закрывает Snorlax и Tyranitar.'
     }
   },
   arlo: {
@@ -495,36 +502,35 @@ const LEADERS_DATA: Record<'giovanni' | 'sierra' | 'cliff' | 'arlo', LeaderConfi
     },
     slot1: [
       {
-        name: 'Bagon',
-        dexId: 371,
-        types: ['Dragon'],
+        name: 'Alolan Grimer',
+        dexId: 10112,
+        types: ['Poison', 'Dark'],
         isCatchable: true,
         canBeShiny: true,
         counters: [
-          { name: 'Mamoswine', dexId: 473, fastMove: 'Powder Snow', chargedMove: 'Avalanche', type: 'Ice' },
-          { name: 'Togekiss', dexId: 468, fastMove: 'Charm', chargedMove: 'Ancient Power', type: 'Fairy' },
-          { name: 'Gardevoir', dexId: 282, fastMove: 'Charm', chargedMove: 'Dazzling Gleam', type: 'Fairy' }
+          { name: 'Groudon', dexId: 383, fastMove: 'Mud Shot', chargedMove: 'Precipice Blades', type: 'Ground' },
+          { name: 'Excadrill', dexId: 530, fastMove: 'Mud-Slap', chargedMove: 'Drill Run', type: 'Ground' },
+          { name: 'Swampert', dexId: 260, fastMove: 'Mud Shot', chargedMove: 'Earthquake', type: 'Ground' }
         ]
       }
     ],
     slot2: [
       {
-        name: 'Charizard',
-        dexId: 6,
-        types: ['Fire', 'Flying'],
+        name: 'Slowbro',
+        dexId: 80,
+        types: ['Water', 'Psychic'],
         counters: [
-          { name: 'Rhyperior', dexId: 464, fastMove: 'Smack Down', chargedMove: 'Rock Wrecker', type: 'Rock' },
-          { name: 'Tyranitar', dexId: 248, fastMove: 'Smack Down', chargedMove: 'Stone Edge', type: 'Rock' },
-          { name: 'Kyogre', dexId: 382, fastMove: 'Waterfall', chargedMove: 'Surf', type: 'Water' }
+          { name: 'Hydreigon', dexId: 635, fastMove: 'Bite', chargedMove: 'Brutal Swing', type: 'Dark' },
+          { name: 'Tyranitar', dexId: 248, fastMove: 'Bite', chargedMove: 'Brutal Swing', type: 'Dark' }
         ]
       },
       {
-        name: 'Hypno',
-        dexId: 97,
-        types: ['Psychic'],
+        name: 'Steelix',
+        dexId: 208,
+        types: ['Steel', 'Ground'],
         counters: [
-          { name: 'Tyranitar', dexId: 248, fastMove: 'Bite', chargedMove: 'Brutal Swing', type: 'Dark' },
-          { name: 'Hydreigon', dexId: 635, fastMove: 'Bite', chargedMove: 'Brutal Swing', type: 'Dark' }
+          { name: 'Swampert', dexId: 260, fastMove: 'Mud Shot', chargedMove: 'Hydro Cannon', type: 'Water' },
+          { name: 'Reshiram', dexId: 643, fastMove: 'Fire Fang', chargedMove: 'Fusion Flare', type: 'Fire' }
         ]
       },
       {
@@ -532,69 +538,77 @@ const LEADERS_DATA: Record<'giovanni' | 'sierra' | 'cliff' | 'arlo', LeaderConfi
         dexId: 623,
         types: ['Ground', 'Ghost'],
         counters: [
-          { name: 'Swampert', dexId: 260, fastMove: 'Water Gun', chargedMove: 'Hydro Cannon', type: 'Water' },
-          { name: 'Kartana', dexId: 798, fastMove: 'Razor Leaf', chargedMove: 'Leaf Blade', type: 'Grass' }
+          { name: 'Swampert', dexId: 260, fastMove: 'Mud Shot', chargedMove: 'Hydro Cannon', type: 'Water' },
+          { name: 'Hydreigon', dexId: 635, fastMove: 'Bite', chargedMove: 'Brutal Swing', type: 'Dark' }
         ]
       }
     ],
     slot3: [
+      {
+        name: 'Charizard',
+        dexId: 6,
+        types: ['Fire', 'Flying'],
+        counters: [
+          { name: 'Rhyperior', dexId: 464, fastMove: 'Smack Down', chargedMove: 'Rock Wrecker', type: 'Rock' },
+          { name: 'Tyranitar', dexId: 248, fastMove: 'Smack Down', chargedMove: 'Stone Edge', type: 'Rock' }
+        ]
+      },
+      {
+        name: 'Alakazam',
+        dexId: 65,
+        types: ['Psychic'],
+        counters: [
+          { name: 'Tyranitar', dexId: 248, fastMove: 'Bite', chargedMove: 'Brutal Swing', type: 'Dark' },
+          { name: 'Hydreigon', dexId: 635, fastMove: 'Bite', chargedMove: 'Brutal Swing', type: 'Dark' }
+        ]
+      },
       {
         name: 'Scizor',
         dexId: 212,
         types: ['Bug', 'Steel'],
         counters: [
           { name: 'Reshiram', dexId: 643, fastMove: 'Fire Fang', chargedMove: 'Fusion Flare', type: 'Fire' },
-          { name: 'Heatran', dexId: 485, fastMove: 'Fire Spin', chargedMove: 'Magma Storm', type: 'Fire' },
           { name: 'Charizard', dexId: 6, fastMove: 'Fire Spin', chargedMove: 'Blast Burn', type: 'Fire' }
-        ]
-      },
-      {
-        name: 'Dragonite',
-        dexId: 149,
-        types: ['Dragon', 'Flying'],
-        counters: [
-          { name: 'Mamoswine', dexId: 473, fastMove: 'Powder Snow', chargedMove: 'Avalanche', type: 'Ice' },
-          { name: 'Baxcalibur', dexId: 998, fastMove: 'Ice Fang', chargedMove: 'Avalanche', type: 'Ice' }
         ]
       }
     ],
     bestTeamRecommendation: {
       lead: {
-        name: 'Mamoswine',
-        dexId: 473,
+        name: 'Excadrill',
+        dexId: 530,
         role: {
-          cs: 'Bleskový odstřel Bagona a 4× Ice slabost na Dragonita',
-          en: 'Obliterates Bagon and 4x Ice-counters Dragonite',
-          ja: 'タツベイとカイリューを二重弱点の氷雪攻撃で完封',
-          ru: 'Уничтожает Bagon и Dragonite двойным ледяным уроном'
+          cs: 'Jediná slabost Alolan Grimera (Ground) + rychlé pálení štítů přes Drill Run',
+          en: 'Hits Alolan Grimer’s sole Ground weakness and burns shields with Drill Run',
+          ja: 'アローラベトベター唯一の弱点「じめん」を突きシールドを剥がす',
+          ru: 'Бьет единственную слабость Alolan Grimer (Земля) и быстро сжигает щиты'
         }
       },
       shieldBreaker: {
-        name: 'Rhyperior',
-        dexId: 464,
+        name: 'Tyranitar',
+        dexId: 248,
         role: {
-          cs: 'Double-rock útoky na Charizarda a pálení štítů',
-          en: 'Double Rock Wrecker wall against Charizard',
-          ja: 'リザードンをいわくだき＋がんせきほうで即死させる岩壁',
-          ru: 'Каменный сокрушитель против Charizard и сбивание щитов'
+          cs: 'Kryje Slowbro, Golurka, Alakazama i Charizarda (Dark / Rock)',
+          en: 'Covers Slowbro, Golurk, Alakazam & Charizard',
+          ja: 'ヤドラン・ゴルーグ・フーディン・リザードンに広く刺さる万能枠',
+          ru: 'Закрывает Slowbro, Golurk, Alakazam и Charizard'
         }
       },
       anchor: {
         name: 'Reshiram',
         dexId: 643,
         role: {
-          cs: '4× Fire double weakness na Scizora (zničí ho během 3 sekund)',
-          en: '4x Fire melt against Scizor in under 3 seconds',
-          ja: 'ハッサムを二重弱点（炎）のクロスフレイムで一瞬で融解',
-          ru: '4x урон огнем по Scizor (испаряет за 3 секунды)'
+          cs: '4× Fire double weakness na Scizora a silná odpověď na Steelixe',
+          en: '4x Fire melt against Scizor plus strong coverage on Steelix',
+          ja: 'ハッサムを4倍弱点のほのお技で瞬殺しハガネールにも対応',
+          ru: '4x урон огнем по Scizor и отличный урон по Steelix'
         }
       }
     },
     strategyTip: {
-      cs: '⚡ Scizor má pouze 1 jedinou slabost: OHEŇ (Fire). Má však 4× double-weakness! Jakýkoli Fire útočník (Reshiram, Heatran, Charizard) ho zničí dřív, než stihne použít Charged Move.',
-      en: '⚡ Scizor Weakness: Scizor resists almost everything EXCEPT Fire (4x double-weakness). Bring any decent Fire-type to incinerate him instantly.',
-      ja: '⚡ ハッサムの弱点：ハッサムの弱点は「ほのお」のみですが、4倍の二重弱点です！レシラムやヒードランで瞬時に焼き尽くしましょう。',
-      ru: '⚡ Уязвимость Scizor: У него только 1 слабость — ОГОНЬ (х4 урон). Любой Fire-покемон уничтожит его за пару секунд.'
+      cs: '⚡ Alolan Grimer má pouze JEDINOU slabost — ZEMĚ (Ground)! Začněte s Excadrillem, Groudonem nebo Swampertem. Na 3. slotu si pohlídejte Scizora (4× slabost na Oheň).',
+      en: '⚡ Alolan Grimer only has ONE weakness: Ground! Open with Excadrill, Groudon, or Swampert, and keep a Fire attacker ready for Scizor (4x weak to Fire) in slot 3.',
+      ja: '⚡ アローラベトベターの弱点は「じめん」のみ！ドリュウズやグラードンで突破し、3枠目のハッサム対策にほのお枠を用意しましょう。',
+      ru: '⚡ У Alolan Grimer только ОДНА слабость — ЗЕМЛЯ! Начинайте с Excadrill или Groudon, а для Scizor в 3-м слоте держите огненного атакующего.'
     }
   }
 };
@@ -602,6 +616,69 @@ const LEADERS_DATA: Record<'giovanni' | 'sierra' | 'cliff' | 'arlo', LeaderConfi
 export const RocketLeadersInteractiveWidget: React.FC<RocketLeadersInteractiveWidgetProps> = ({ lang }) => {
   const [activeTab, setActiveTab] = useState<RocketLeaderTab>('giovanni');
   const [copiedQuery, setCopiedQuery] = useState<string | null>(null);
+  const [leadersData, setLeadersData] = useState(LEADERS_DATA);
+
+  // Hydrate slots dynamically from live /api/rocket so guide lineups never go stale
+  useEffect(() => {
+    let cancelled = false;
+    const syncLiveLeaders = async () => {
+      try {
+        const res = await apiFetch('/api/rocket');
+        if (!res.ok) return;
+        const live = await res.json();
+        if (cancelled || !live?.giovanni) return;
+
+        const mergeSlot = (
+          liveSlot: Array<{ name: string; types?: string[]; image?: string }> | undefined,
+          fallbackSlot: PokemonDetail[],
+          isCatchable: boolean,
+          canBeShiny: boolean
+        ): PokemonDetail[] => {
+          if (!Array.isArray(liveSlot) || liveSlot.length === 0) return fallbackSlot;
+          return liveSlot.map((p) => {
+            const match = fallbackSlot.find(
+              (f) => f.name.replace(/^Shadow\s+/i, '').toLowerCase() === p.name.replace(/^Shadow\s+/i, '').toLowerCase()
+            );
+            if (match) {
+              return { ...match, imageUrl: p.image || match.imageUrl };
+            }
+            return {
+              name: p.name,
+              dexId: 0,
+              imageUrl: p.image || getPokemonIconUrl(p.name),
+              types: Array.isArray(p.types) ? p.types : [],
+              isCatchable,
+              canBeShiny,
+              counters: fallbackSlot[0]?.counters || []
+            };
+          });
+        };
+
+        setLeadersData((prev) => {
+          const next = { ...prev };
+          const allLive = [live.giovanni, ...(Array.isArray(live.leaders) ? live.leaders : [])];
+          for (const member of allLive) {
+            const key = String(member?.name || '').toLowerCase() as 'giovanni' | 'sierra' | 'cliff' | 'arlo';
+            if (!next[key] || !member?.lineup) continue;
+            const isGio = key === 'giovanni';
+            next[key] = {
+              ...next[key],
+              slot1: mergeSlot(member.lineup.slot1, next[key].slot1, !isGio, !isGio),
+              slot2: mergeSlot(member.lineup.slot2, next[key].slot2, false, false),
+              slot3: mergeSlot(member.lineup.slot3, next[key].slot3, isGio, false),
+            };
+          }
+          return next;
+        });
+      } catch {
+        // Keep static fallback LEADERS_DATA
+      }
+    };
+    syncLiveLeaders();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Stun simulator state
   const [isStunSimActive, setIsStunSimActive] = useState(false);
@@ -639,7 +716,7 @@ export const RocketLeadersInteractiveWidget: React.FC<RocketLeadersInteractiveWi
     return dict[lang] || dict.en;
   };
 
-  const currentLeader = activeTab !== 'stun' ? LEADERS_DATA[activeTab] : null;
+  const currentLeader = activeTab !== 'stun' ? leadersData[activeTab] : null;
 
   return (
     <div className="rocket-interactive-widget">
@@ -722,7 +799,7 @@ export const RocketLeadersInteractiveWidget: React.FC<RocketLeadersInteractiveWi
                     <div className="poke-image-col">
                       <div className="shadow-flame-wrap">
                         <img 
-                          src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${poke.dexId}.png`} 
+                          src={poke.imageUrl || (poke.dexId ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${poke.dexId}.png` : getPokemonIconUrl(poke.name))} 
                           alt={poke.name} 
                           className="poke-artwork-img"
                         />
@@ -775,7 +852,7 @@ export const RocketLeadersInteractiveWidget: React.FC<RocketLeadersInteractiveWi
                     <div className="poke-image-col">
                       <div className="shadow-flame-wrap">
                         <img 
-                          src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${poke.dexId}.png`} 
+                          src={poke.imageUrl || (poke.dexId ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${poke.dexId}.png` : getPokemonIconUrl(poke.name))} 
                           alt={poke.name} 
                           className="poke-artwork-img"
                         />
@@ -820,7 +897,7 @@ export const RocketLeadersInteractiveWidget: React.FC<RocketLeadersInteractiveWi
                     <div className="poke-image-col">
                       <div className="shadow-flame-wrap boss-flame">
                         <img 
-                          src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${poke.dexId}.png`} 
+                          src={poke.imageUrl || (poke.dexId ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${poke.dexId}.png` : getPokemonIconUrl(poke.name))} 
                           alt={poke.name} 
                           className="poke-artwork-img"
                         />

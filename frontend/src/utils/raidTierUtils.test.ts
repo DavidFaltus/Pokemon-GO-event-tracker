@@ -8,6 +8,7 @@ import {
   filterActiveRaidBosses,
   getNextRaidBoundaryMs,
   formatMaxCpRange,
+  inferMaxBattleMeta,
   type MaxBattleBoss,
 } from './raidTierUtils';
 
@@ -258,6 +259,62 @@ describe('raidTierUtils', () => {
     it('finds the earliest future start/end transition timestamp', () => {
       const nowMs = Date.parse('2026-12-10T09:00:00.000Z');
       expect(getNextRaidBoundaryMs(sampleRaids, nowMs)).toBe(Date.parse('2026-12-15T22:00:00.000Z'));
+    });
+  });
+
+  describe('inferMaxBattleMeta', () => {
+    it('resolves authoritative MP costs, XP rewards, and Stardust across Tiers 1-6', () => {
+      expect(inferMaxBattleMeta('Dynamax Magikarp during Max Monday', { bossName: 'Dynamax Magikarp' })).toEqual({
+        maxType: 'dynamax',
+        tier: '1',
+        mpCost: 250,
+        xpReward: 5000,
+      });
+
+      expect(inferMaxBattleMeta('Dynamax Eevee during Max Monday', { bossName: 'Dynamax Eevee' })).toEqual({
+        maxType: 'dynamax',
+        tier: '2',
+        mpCost: 400,
+        xpReward: 6000,
+      });
+
+      expect(inferMaxBattleMeta('Dynamax Deino during Max Monday', { bossName: 'Dynamax Deino' })).toEqual({
+        maxType: 'dynamax',
+        tier: '3',
+        mpCost: 400,
+        xpReward: 7500,
+      });
+
+      expect(inferMaxBattleMeta('Dynamax Toxtricity Max Battles', { bossName: 'Dynamax Toxtricity' })).toEqual({
+        maxType: 'dynamax',
+        tier: '4',
+        mpCost: 800,
+        xpReward: 10000,
+      });
+
+      expect(inferMaxBattleMeta('Dynamax Uxie Max Battle Day', { bossName: 'Dynamax Uxie' })).toEqual({
+        maxType: 'dynamax',
+        tier: '5',
+        mpCost: 800,
+        xpReward: 15000,
+        stardustReward: 15000,
+      });
+
+      expect(inferMaxBattleMeta('Gigantamax Inteleon Max Battle Day', { isGigantamax: true, bossName: 'Inteleon' })).toEqual({
+        maxType: 'gigantamax',
+        tier: '6',
+        mpCost: 800,
+        xpReward: 25000,
+        stardustReward: 25000,
+      });
+
+      expect(inferMaxBattleMeta('Eternamax Eternatus Max Battles', { bossName: 'Eternatus' })).toEqual({
+        maxType: 'gigantamax',
+        tier: '6',
+        mpCost: 800,
+        xpReward: 50000,
+        stardustReward: 25000,
+      });
     });
   });
 });

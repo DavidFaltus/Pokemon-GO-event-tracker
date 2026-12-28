@@ -10,6 +10,7 @@ import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { formatEventDateRange } from '../utils/infographicFormatters';
 import { FORM_BADGE_LABELS } from '../utils/infographicLabels';
 import { EditableText, EditableImage, EditToolbar } from './InfographicEditable';
+import { inferMaxBattleMeta } from '../utils/raidTierUtils';
 import './MaxInfographic.css';
 
 interface MaxInfographicProps {
@@ -79,35 +80,33 @@ const MAX_COPY: Record<
   },
 };
 
-// Max Particle (MP) Costs & Limits:
-// Tier 1 Cost: 250 MP | Tier 3 Cost: 400 MP | Tier 5 / Gigantamax Cost: 800 MP
-// Daily MP Collection Cap: 800 MP per day (excluding specific bonuses or starter claims)
-// Max MP Storage: 1,000 MP
-// Note: Only Tiers 1, 3, and 5/Gigantamax exist for Max Battles — no Tier 2 or 4.
-export function getMaxBattleMpCost(eventName: string, isGigantamax: boolean): string {
-  const lower = eventName.toLowerCase();
-  if (lower.includes('eternatus') || lower.includes('eternamax')) return '800 MP';
-  if (isGigantamax || lower.includes('6-star') || lower.includes('gigantamax')) return '800 MP';
-  if (lower.includes('5-star') || lower.includes('legendary')) return '800 MP';
-  if (lower.includes('3-star')) return '400 MP';
-  if (lower.includes('1-star')) return '250 MP';
-  return '400 MP';
+// Max Particle (MP) Costs & Rewards by Tier (verified against Bulbapedia, Pokémon GO Wiki & Pokébattler):
+// Tier 1: 250 MP | 5,000 XP (e.g. Magikarp, Roggenrola, Slowpoke, Mareanie, Trapinch, starters)
+// Tier 2: 400 MP | 6,000 XP (e.g. Eevee, Darumaka, Feebas, Machop, Shuckle, Wailmer)
+// Tier 3: 400 MP | 7,500 XP (e.g. Beldum, Chansey, Cryogonal, Deino, Falinks, Sableye, Passimian)
+// Tier 4: 800 MP | 10,000 XP (e.g. Toxtricity)
+// Tier 5 (Legendary Dynamax): 800 MP | 15,000 XP + 15,000 Stardust
+// Tier 6 (Gigantamax): 800 MP | 25,000 XP + 25,000 Stardust
+// Tier 6 (Eternamax Eternatus): 800 MP | 50,000 XP + 25,000 Stardust
+// Note: MP is only consumed upon victory; +2,500 XP & +2 Premier Balls bonus for in-person battles.
+export function getMaxBattleMpCost(
+  eventName: string,
+  isGigantamax: boolean,
+  bossName?: string,
+  explicitTier?: string
+): string {
+  const meta = inferMaxBattleMeta(eventName, { isGigantamax, bossName, explicitTier });
+  return `${meta.mpCost} MP`;
 }
 
-// XP Rewards by Tier:
-// Tier 1: 5,000 XP | Tier 2: 6,000 XP | Tier 3: 7,500 XP | Tier 4: 10,000 XP | Tier 5: 15,000 XP
-// Gigantamax (Tier 6): 25,000 XP (up to 50,000 XP with Lucky Egg)
-// In-Person Bonus: +2,500 XP additional for local, in-person participation
-export function getMaxBattleXpReward(eventName: string, isGigantamax: boolean): string {
-  const lower = eventName.toLowerCase();
-  if (lower.includes('eternatus') || lower.includes('eternamax')) return '50,000 XP';
-  if (isGigantamax || lower.includes('6-star') || lower.includes('gigantamax')) return '25,000 XP';
-  if (lower.includes('5-star') || lower.includes('legendary')) return '15,000 XP';
-  if (lower.includes('4-star')) return '10,000 XP';
-  if (lower.includes('3-star')) return '7,500 XP';
-  if (lower.includes('2-star')) return '6,000 XP';
-  if (lower.includes('1-star')) return '5,000 XP';
-  return '7,500 XP';
+export function getMaxBattleXpReward(
+  eventName: string,
+  isGigantamax: boolean,
+  bossName?: string,
+  explicitTier?: string
+): string {
+  const meta = inferMaxBattleMeta(eventName, { isGigantamax, bossName, explicitTier });
+  return `${meta.xpReward.toLocaleString('en-US')} XP`;
 }
 
 export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'en', isAdmin = false }) => {
@@ -116,12 +115,13 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
   const isEditing = isAdmin && editor.isEditing;
   const copy = MAX_COPY[lang] || MAX_COPY.en;
 
-  // Extract Max Boss details (prefer structured bosses -> summaryPreview -> known Pokédex match -> cleaned title)
+  // Extract Max Boss details (prefer extraData.maxbattles -> raidbattles -> summaryPreview -> Pokédex match -> cleaned title)
   let bossName = '';
   let bossImage = '';
   let canBeShiny = true;
 
-  const firstBoss = event.extraData?.raidbattles?.bosses?.[0];
+  const firstBoss =
+    event.extraData?.maxbattles?.bosses?.[0] || event.extraData?.raidbattles?.bosses?.[0];
   if (firstBoss) {
     if (typeof firstBoss === 'string') {
       bossName = firstBoss;
@@ -185,9 +185,10 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
     ? formatEventDateRange(event.start, event.end, lang)
     : { dateStr: '', timeStr: '', isMultiDay: false };
 
-  // Exact Tier MP & XP values
-  const mpCost = getMaxBattleMpCost(event.name, Boolean(isGigantamax));
-  const xpReward = getMaxBattleXpReward(event.name, Boolean(isGigantamax));
+  // Exact Tier MP & XP values inferred from tier + boss species
+  const maxMeta = inferMaxBattleMeta(event.name, { isGigantamax: Boolean(isGigantamax), bossName });
+  const mpCost = getMaxBattleMpCost(event.name, Boolean(isGigantamax), bossName);
+  const xpReward = getMaxBattleXpReward(event.name, Boolean(isGigantamax), bossName);
 
   // Download handler
   const handleDownload = async () => {
@@ -364,6 +365,11 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
                     isEditing={isEditing} 
                     className="max-detail-val highlight" 
                   />
+                  {maxMeta.stardustReward && (
+                    <div className="max-detail-label" style={{ marginTop: '2px', opacity: 0.9 }}>
+                      + {maxMeta.stardustReward.toLocaleString('en-US')} Stardust
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

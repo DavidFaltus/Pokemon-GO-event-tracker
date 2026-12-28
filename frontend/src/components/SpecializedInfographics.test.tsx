@@ -196,7 +196,36 @@ describe('Specialized Infographic Templates', () => {
     expect(screen.getByText('キョダイ')).toBeInTheDocument();
     expect(screen.getByText('800 MP')).toBeInTheDocument();
     expect(screen.getByText('25,000 XP')).toBeInTheDocument();
+    expect(screen.getByText(/\+ 25,000 Stardust/)).toBeInTheDocument();
     expect(screen.getByText(/色違い：未実装/)).toBeInTheDocument();
+    assertNoBannedImageUrls(container);
+  });
+
+  it('MaxInfographic resolves Tier 1 Dynamax Magikarp to 250 MP and 5,000 XP from extraData.maxbattles', () => {
+    const magikarpMaxMonday: EventData = {
+      eventID: 'max-monday-2026-12-28-dynamax-magikarp',
+      name: 'Dynamax Magikarp during Max Monday',
+      eventType: 'max-mondays',
+      heading: 'Max Mondays',
+      link: 'https://pokemongo.com/en/news/monthly-content-update-dec2026',
+      image: '/images/banners/max-battle.svg',
+      start: '2026-12-28T06:00:00.000',
+      end: '2026-12-28T21:00:00.000',
+      extraData: {
+        maxbattles: {
+          bosses: [{ name: 'Dynamax Magikarp', image: '', canBeShiny: true }],
+        },
+      },
+    };
+
+    const { container } = render(
+      <MaxInfographic event={magikarpMaxMonday} lang="cs" isAdmin={false} />
+    );
+
+    expect(screen.getByText('250 MP')).toBeInTheDocument();
+    expect(screen.getByText('5,000 XP')).toBeInTheDocument();
+    expect(screen.queryByText('400 MP')).toBeNull();
+    expect(screen.queryByText('7,500 XP')).toBeNull();
     assertNoBannedImageUrls(container);
   });
 

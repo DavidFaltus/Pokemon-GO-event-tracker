@@ -92,6 +92,21 @@ describe('Event Data Quality Normalization & Max Battles Extractor', () => {
   it('extracts scheduled Dynamax & Gigantamax bosses sorted by tier desc then start asc, skipping Save-the-Date stubs', () => {
     const events: EventData[] = [
       {
+        eventID: 'max-monday-2026-12-28-dynamax-magikarp',
+        name: 'Dynamax Magikarp during Max Monday',
+        eventType: 'max-mondays',
+        heading: 'Max Mondays',
+        link: 'https://pokemongo.com/en/news/monthly',
+        image: '',
+        start: '2026-12-28T06:00:00.000',
+        end: '2026-12-28T21:00:00.000',
+        extraData: {
+          maxbattles: {
+            bosses: [{ name: 'Dynamax Magikarp', image: '', canBeShiny: true }]
+          }
+        }
+      },
+      {
         eventID: 'max-monday-2026-12-14-dynamax-eevee',
         name: 'Dynamax Eevee during Max Monday',
         eventType: 'max-mondays',
@@ -188,19 +203,23 @@ describe('Event Data Quality Normalization & Max Battles Extractor', () => {
 
     const result = extractScheduledMaxBattles(events, detailsMap);
 
-    // Save-the-Date stub with no boss must be skipped -> 5 bosses total
-    expect(result).toHaveLength(5);
+    // Save-the-Date stub with no boss must be skipped -> 6 bosses total
+    expect(result).toHaveLength(6);
 
-    // Order: tier descending (6 -> 5 -> 3 -> 1), then start ascending within tier 1
-    expect(result.map(b => `${b.name} (${b.maxType}/${b.tier}/${b.mpCost}MP)`)).toEqual([
-      'Gigantamax Inteleon (gigantamax/6/800MP)',
-      'Dynamax Articuno (dynamax/5/800MP)',
-      'Dynamax Beldum (dynamax/3/400MP)',
-      'Dynamax Deino (dynamax/1/250MP)',
-      'Dynamax Eevee (dynamax/1/250MP)'
+    // Order: tier descending (6 -> 5 -> 3 -> 2 -> 1), then start ascending within tier
+    expect(result.map(b => `${b.name} (${b.maxType}/${b.tier}/${b.mpCost}MP/${b.xpReward}XP)`)).toEqual([
+      'Gigantamax Inteleon (gigantamax/6/800MP/25000XP)',
+      'Dynamax Articuno (dynamax/5/800MP/15000XP)',
+      'Dynamax Deino (dynamax/3/400MP/7500XP)',
+      'Dynamax Beldum (dynamax/3/400MP/7500XP)',
+      'Dynamax Eevee (dynamax/2/400MP/6000XP)',
+      'Dynamax Magikarp (dynamax/1/250MP/5000XP)'
     ]);
 
     const gmax = result[0];
+    expect(gmax.stardustReward).toBe(25000);
+    expect(result[1].stardustReward).toBe(15000);
+    expect(result[5].stardustReward).toBeUndefined();
     expect(gmax.eventID).toBe('gigantamax-inteleon-max-battle-day-2026');
     expect(gmax.eventType).toBe('max-battles');
     expect(gmax.types).toEqual(['Water']);

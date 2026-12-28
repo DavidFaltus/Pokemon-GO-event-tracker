@@ -524,6 +524,15 @@ export function syncEventQualityAndMaxBattles(
 // 4. Scheduled Special Dynamax / Gigantamax Extractor (`MaxBattleBoss[]`)
 // ============================================================================
 
+const KNOWN_TIER_2_DYNAMAX_SPECIES = new Set<string>([
+  'eevee',
+  'darumaka',
+  'feebas',
+  'machop',
+  'shuckle',
+  'wailmer'
+]);
+
 const KNOWN_TIER_3_DYNAMAX_SPECIES = new Set<string>([
   'beldum',
   'metang',
@@ -532,9 +541,12 @@ const KNOWN_TIER_3_DYNAMAX_SPECIES = new Set<string>([
   'chansey',
   'passimian',
   'sableye',
-  'shuckle',
+  'deino',
+  'electabuzz',
+  'magmar',
   'hitmonlee',
   'hitmonchan',
+  'hitmontop',
   'lapras',
   'snorlax',
   'drampa',
@@ -549,7 +561,10 @@ const KNOWN_TIER_3_DYNAMAX_SPECIES = new Set<string>([
   'kabutops',
   'wailord',
   'darmanitan',
-  'excadrill',
+  'excadrill'
+]);
+
+const KNOWN_TIER_4_DYNAMAX_SPECIES = new Set<string>([
   'toxtricity'
 ]);
 
@@ -569,6 +584,9 @@ const KNOWN_TIER_5_DYNAMAX_SPECIES = new Set<string>([
   'registeel',
   'regieleki',
   'regidrago',
+  'uxie',
+  'mesprit',
+  'azelf',
   'zacian',
   'zamazenta',
   'eternatus',
@@ -606,61 +624,115 @@ function slugifyBossPart(input: string): string {
     .slice(0, 48);
 }
 
+export function getMaxBattleRewardsForTier(
+  tier: MaxBattleBoss['tier'],
+  bossName?: string
+): { mpCost: number; xpReward: number; stardustReward?: number } {
+  const lower = (bossName || '').toLowerCase();
+  if (lower.includes('eternamax') || lower.includes('eternatus')) {
+    return { mpCost: 800, xpReward: 50000, stardustReward: 25000 };
+  }
+  switch (tier) {
+    case '6':
+      return { mpCost: 800, xpReward: 25000, stardustReward: 25000 };
+    case '5':
+      return { mpCost: 800, xpReward: 15000, stardustReward: 15000 };
+    case '4':
+      return { mpCost: 800, xpReward: 10000 };
+    case '3':
+      return { mpCost: 400, xpReward: 7500 };
+    case '2':
+      return { mpCost: 400, xpReward: 6000 };
+    case '1':
+    default:
+      return { mpCost: 250, xpReward: 5000 };
+  }
+}
+
 export function inferMaxBattleTierAndCost(
   bossName: string,
-  rawDetailTier?: string
-): { maxType: 'gigantamax' | 'dynamax'; tier: '6' | '5' | '3' | '1'; mpCost: number } {
+  rawDetailTier?: string,
+  liveTierMap?: Record<string, MaxBattleBoss['tier']>
+): {
+  maxType: 'gigantamax' | 'dynamax';
+  tier: MaxBattleBoss['tier'];
+  mpCost: number;
+  xpReward: number;
+  stardustReward?: number;
+} {
   const lowerName = (bossName || '').toLowerCase().trim();
   const lowerTier = (rawDetailTier || '').toLowerCase().trim();
 
-  // Gigantamax is always 6-Star (800 MP)
+  // Gigantamax & Eternamax are always 6-Star (800 MP)
   if (
     lowerName.includes('gigantamax') ||
     lowerName.includes('g-max') ||
+    lowerName.includes('eternamax') ||
     lowerTier.includes('gigantamax') ||
     lowerTier === 'gmax' ||
     lowerTier === 'g-max' ||
     lowerTier === '6' ||
     lowerTier.includes('6-star')
   ) {
-    return { maxType: 'gigantamax', tier: '6', mpCost: 800 };
+    return { maxType: 'gigantamax', tier: '6', ...getMaxBattleRewardsForTier('6', bossName) };
   }
 
   // Explicit Dynamax tier if present in details
   if (lowerTier === '5' || lowerTier === 'max-5' || lowerTier.includes('5-star')) {
-    return { maxType: 'dynamax', tier: '5', mpCost: 800 };
+    return { maxType: 'dynamax', tier: '5', ...getMaxBattleRewardsForTier('5', bossName) };
+  }
+  if (lowerTier === '4' || lowerTier === 'max-4' || lowerTier.includes('4-star')) {
+    return { maxType: 'dynamax', tier: '4', ...getMaxBattleRewardsForTier('4', bossName) };
   }
   if (lowerTier === '3' || lowerTier === 'max-3' || lowerTier.includes('3-star')) {
-    return { maxType: 'dynamax', tier: '3', mpCost: 400 };
+    return { maxType: 'dynamax', tier: '3', ...getMaxBattleRewardsForTier('3', bossName) };
+  }
+  if (lowerTier === '2' || lowerTier === 'max-2' || lowerTier.includes('2-star')) {
+    return { maxType: 'dynamax', tier: '2', ...getMaxBattleRewardsForTier('2', bossName) };
   }
   if (lowerTier === '1' || lowerTier === 'max-1' || lowerTier.includes('1-star')) {
-    return { maxType: 'dynamax', tier: '1', mpCost: 250 };
+    return { maxType: 'dynamax', tier: '1', ...getMaxBattleRewardsForTier('1', bossName) };
   }
 
-  // Species-based inference for generic 'max' / 'dynamax' / missing tiers
-  const baseLower = lowerName
-    .replace(/^dynamax\s+/i, '')
+  // Species-based lookup: prefer live Pokébattler Max tier map when available
+  const strippedPrefix = lowerName.replace(/^dynamax\s+/i, '').trim();
+  const baseLower = strippedPrefix
     .replace(/^(alolan|galarian|hisuian|paldean)\s+/i, '')
     .replace(/\s*\([^)]*\)\s*/g, '')
     .trim();
 
+  if (liveTierMap) {
+    const liveTier = liveTierMap[strippedPrefix] || liveTierMap[baseLower];
+    if (liveTier && liveTier !== '6') {
+      return { maxType: 'dynamax', tier: liveTier, ...getMaxBattleRewardsForTier(liveTier, bossName) };
+    }
+  }
+
   if (KNOWN_TIER_5_DYNAMAX_SPECIES.has(baseLower)) {
-    return { maxType: 'dynamax', tier: '5', mpCost: 800 };
+    return { maxType: 'dynamax', tier: '5', ...getMaxBattleRewardsForTier('5', bossName) };
   }
 
   const species = lookupPokemonSpecies(bossName, { forCatchStats: true });
   if (species?.tags) {
     const tagSet = new Set(species.tags.map(t => t.toLowerCase()));
     if (tagSet.has('legendary') || tagSet.has('mythical') || tagSet.has('ultrabeast')) {
-      return { maxType: 'dynamax', tier: '5', mpCost: 800 };
+      return { maxType: 'dynamax', tier: '5', ...getMaxBattleRewardsForTier('5', bossName) };
     }
   }
 
-  if (KNOWN_TIER_3_DYNAMAX_SPECIES.has(baseLower)) {
-    return { maxType: 'dynamax', tier: '3', mpCost: 400 };
+  if (KNOWN_TIER_4_DYNAMAX_SPECIES.has(baseLower)) {
+    return { maxType: 'dynamax', tier: '4', ...getMaxBattleRewardsForTier('4', bossName) };
   }
 
-  return { maxType: 'dynamax', tier: '1', mpCost: 250 };
+  if (KNOWN_TIER_3_DYNAMAX_SPECIES.has(baseLower)) {
+    return { maxType: 'dynamax', tier: '3', ...getMaxBattleRewardsForTier('3', bossName) };
+  }
+
+  if (KNOWN_TIER_2_DYNAMAX_SPECIES.has(baseLower)) {
+    return { maxType: 'dynamax', tier: '2', ...getMaxBattleRewardsForTier('2', bossName) };
+  }
+
+  return { maxType: 'dynamax', tier: '1', ...getMaxBattleRewardsForTier('1', bossName) };
 }
 
 function buildLocalizedMaxBossName(
@@ -703,23 +775,28 @@ function getMaxTierOrderRank(tier: MaxBattleBoss['tier']): number {
       return 0;
     case '5':
       return 1;
-    case '3':
+    case '4':
       return 2;
-    case '1':
+    case '3':
       return 3;
-    default:
+    case '2':
       return 4;
+    case '1':
+      return 5;
+    default:
+      return 6;
   }
 }
 
 /**
  * Extracts all scheduled Dynamax & Gigantamax bosses from `events` + `detailsMap`
  * (`max-battles` and `max-mondays` events, skipping `isSaveTheDate` stubs with no boss).
- * Sorted by `tier` descending (`6 -> 5 -> 3 -> 1`), then `start` ascending.
+ * Sorted by `tier` descending (`6 -> 5 -> 4 -> 3 -> 2 -> 1`), then `start` ascending.
  */
 export function extractScheduledMaxBattles(
   events: EventData[],
-  detailsMap?: Record<string, SpecialEventDetails>
+  detailsMap?: Record<string, SpecialEventDetails>,
+  liveTierMap?: Record<string, MaxBattleBoss['tier']>
 ): MaxBattleBoss[] {
   if (!Array.isArray(events)) return [];
 
@@ -771,9 +848,10 @@ export function extractScheduledMaxBattles(
     if (bossCandidates.size === 0) continue;
 
     for (const candidate of bossCandidates.values()) {
-      const { maxType, tier, mpCost } = inferMaxBattleTierAndCost(
+      const { maxType, tier, mpCost, xpReward, stardustReward } = inferMaxBattleTierAndCost(
         candidate.name,
-        candidate.rawTier
+        candidate.rawTier,
+        liveTierMap
       );
       const computed = computeEncounterStats(candidate.name);
       const id = `${syncedEv.eventID}--${slugifyBossPart(candidate.name)}`;
@@ -787,6 +865,8 @@ export function extractScheduledMaxBattles(
         maxType,
         tier,
         mpCost,
+        xpReward,
+        ...(stardustReward ? { stardustReward } : {}),
         canBeShiny: candidate.canBeShiny,
         image: resolveCleanPokemonSprite(candidate.name, { isShiny: false }),
         types: computed?.types ? [...computed.types] : [],

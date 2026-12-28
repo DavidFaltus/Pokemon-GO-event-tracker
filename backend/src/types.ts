@@ -488,8 +488,10 @@ export interface MaxBattleBoss {
   name: string;
   localizedName?: Record<Language, string>;
   maxType: 'gigantamax' | 'dynamax';
-  tier: '6' | '5' | '3' | '1';
-  mpCost: number; // 800 for G-Max/5*, 400 for 3*, 250 for 1*
+  tier: '6' | '5' | '4' | '3' | '2' | '1';
+  mpCost: number; // 800 for G-Max/5*/4*, 400 for 3*/2*, 250 for 1*
+  xpReward?: number; // 5000 (1*), 6000 (2*), 7500 (3*), 10000 (4*), 15000 (5*), 25000 (6* G-Max), 50000 (Eternamax)
+  stardustReward?: number; // 15000 (5*), 25000 (6* G-Max/Eternamax)
   canBeShiny: boolean;
   image: string;
   types: string[];

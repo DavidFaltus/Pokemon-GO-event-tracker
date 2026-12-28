@@ -174,47 +174,53 @@ const SEED_RAW_ROCKET: RawRocketInput[] = [
     title: 'Team GO Rocket Boss',
     firstPokemon: [{ name: 'Persian', types: ['Normal'] }],
     secondPokemon: [
+      { name: 'Machamp', types: ['Fighting'] },
       { name: 'Kangaskhan', types: ['Normal'] },
-      { name: 'Rhyperior', types: ['Ground', 'Rock'] },
-      { name: 'Machamp', types: ['Fighting'] }
+      { name: 'Rhyperior', types: ['Ground', 'Rock'] }
     ],
-    thirdPokemon: [{ name: 'Zekrom', types: ['Dragon', 'Electric'], isEncounter: true }]
+    thirdPokemon: [{ name: 'Zekrom', types: ['Dragon', 'Electric'], isEncounter: true, canBeShiny: true }]
   },
   {
     name: 'Cliff',
     title: 'Team GO Rocket Leader',
-    firstPokemon: [{ name: 'Axew', types: ['Dragon'], isEncounter: true, canBeShiny: true }],
+    firstPokemon: [{ name: 'Cubone', types: ['Ground'], isEncounter: true, canBeShiny: true }],
     secondPokemon: [
+      { name: 'Galarian Weezing', types: ['Poison', 'Fairy'] },
       { name: 'Snorlax', types: ['Normal'] },
       { name: 'Golurk', types: ['Ground', 'Ghost'] }
     ],
     thirdPokemon: [
       { name: 'Tyranitar', types: ['Rock', 'Dark'] },
+      { name: 'Camerupt', types: ['Fire', 'Ground'] },
       { name: 'Gallade', types: ['Psychic', 'Fighting'] }
     ]
   },
   {
     name: 'Arlo',
     title: 'Team GO Rocket Leader',
-    firstPokemon: [{ name: 'Tyrunt', types: ['Rock', 'Dragon'], isEncounter: true, canBeShiny: true }],
+    firstPokemon: [{ name: 'Alolan Grimer', types: ['Poison', 'Dark'], isEncounter: true, canBeShiny: true }],
     secondPokemon: [
+      { name: 'Slowbro', types: ['Water', 'Psychic'] },
       { name: 'Steelix', types: ['Steel', 'Ground'] },
-      { name: 'Slowbro', types: ['Water', 'Psychic'] }
+      { name: 'Golurk', types: ['Ground', 'Ghost'] }
     ],
     thirdPokemon: [
       { name: 'Charizard', types: ['Fire', 'Flying'] },
+      { name: 'Alakazam', types: ['Psychic'] },
       { name: 'Scizor', types: ['Bug', 'Steel'] }
     ]
   },
   {
     name: 'Sierra',
     title: 'Team GO Rocket Leader',
-    firstPokemon: [{ name: 'Amaura', types: ['Rock', 'Ice'], isEncounter: true, canBeShiny: true }],
+    firstPokemon: [{ name: 'Pancham', types: ['Fighting'], isEncounter: true, canBeShiny: true }],
     secondPokemon: [
       { name: 'Blastoise', types: ['Water'] },
-      { name: 'Flygon', types: ['Ground', 'Dragon'] }
+      { name: 'Flygon', types: ['Ground', 'Dragon'] },
+      { name: 'Ferrothorn', types: ['Grass', 'Steel'] }
     ],
     thirdPokemon: [
+      { name: 'Steelix', types: ['Steel', 'Ground'] },
       { name: 'Houndoom', types: ['Dark', 'Fire'] },
       { name: 'Milotic', types: ['Water'] }
     ]
@@ -224,21 +230,33 @@ const SEED_RAW_ROCKET: RawRocketInput[] = [
     title: 'Team GO Rocket Grunt',
     type: 'Dragon',
     quote: "ROAR! ...How'd that sound?",
-    firstPokemon: [{ name: 'Dratini', types: ['Dragon'], isEncounter: true }]
+    firstPokemon: [
+      { name: 'Axew', types: ['Dragon'], isEncounter: true },
+      { name: 'Deino', types: ['Dark', 'Dragon'], isEncounter: true },
+      { name: 'Noibat', types: ['Flying', 'Dragon'], isEncounter: true }
+    ]
   },
   {
     name: 'Fire Grunt',
     title: 'Team GO Rocket Grunt',
     type: 'Fire',
     quote: 'Do you know how hot Pokémon fire breath can get?',
-    firstPokemon: [{ name: 'Litwick', types: ['Ghost', 'Fire'], isEncounter: true }]
+    firstPokemon: [
+      { name: 'Ponyta', types: ['Fire'], isEncounter: true },
+      { name: 'Torchic', types: ['Fire'], isEncounter: true },
+      { name: 'Litwick', types: ['Ghost', 'Fire'], isEncounter: true }
+    ]
   },
   {
     name: 'Water Grunt',
     title: 'Team GO Rocket Grunt',
     type: 'Water',
     quote: 'These waters are treacherous!',
-    firstPokemon: [{ name: 'Mudkip', types: ['Water'], isEncounter: true }]
+    firstPokemon: [
+      { name: 'Mudkip', types: ['Water'], isEncounter: true },
+      { name: 'Tentacool', types: ['Water', 'Poison'], isEncounter: true },
+      { name: 'Krabby', types: ['Water'], isEncounter: true }
+    ]
   }
 ];
 

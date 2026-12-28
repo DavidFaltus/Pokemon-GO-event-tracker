@@ -49,6 +49,8 @@ export interface PokemonGoApiRaidsPayload {
   currentList?: Record<string, PokemonGoApiRaidBossItem[]>;
 }
 
+export type MaxBattleTier = '1' | '2' | '3' | '4' | '5' | '6';
+
 export interface LiveCommunityRaidsResult {
   source: 'pokebattler' | 'pokemon-go-api' | 'cache' | 'none';
   /** Underlying upstream provider even when served from cache */
@@ -56,6 +58,7 @@ export interface LiveCommunityRaidsResult {
   fetchedAt: string;
   raids: RawRaidInput[];
   upcomingRaids?: RawRaidInput[];
+  maxBattleTierMap?: Record<string, MaxBattleTier>;
 }
 
 interface LiveCommunityRaidsCacheEntry {
@@ -64,6 +67,7 @@ interface LiveCommunityRaidsCacheEntry {
   fetchedAtMs: number;
   raids: RawRaidInput[];
   upcomingRaids?: RawRaidInput[];
+  maxBattleTierMap?: Record<string, MaxBattleTier>;
 }
 
 /**
@@ -420,6 +424,74 @@ export function parsePokebattlerUpcomingRaidsResponse(
   return results;
 }
 
+const POKEBATTLER_MAX_TIER_MAP: Record<string, { tier: MaxBattleTier; isLegacy: boolean }> = {
+  RAID_LEVEL_6_MAX: { tier: '6', isLegacy: false },
+  RAID_LEVEL_6_MAX_LEGACY: { tier: '6', isLegacy: true },
+  RAID_LEVEL_5_MAX: { tier: '5', isLegacy: false },
+  RAID_LEVEL_5_MAX_LEGACY: { tier: '5', isLegacy: true },
+  RAID_LEVEL_4_MAX: { tier: '4', isLegacy: false },
+  RAID_LEVEL_4_MAX_LEGACY: { tier: '4', isLegacy: true },
+  RAID_LEVEL_3_MAX: { tier: '3', isLegacy: false },
+  RAID_LEVEL_3_MAX_LEGACY: { tier: '3', isLegacy: true },
+  RAID_LEVEL_2_MAX: { tier: '2', isLegacy: false },
+  RAID_LEVEL_2_MAX_LEGACY: { tier: '2', isLegacy: true },
+  RAID_LEVEL_1_MAX: { tier: '1', isLegacy: false },
+  RAID_LEVEL_1_MAX_LEGACY: { tier: '1', isLegacy: true }
+};
+
+/**
+ * Pure parser for Pokébattler's `RAID_LEVEL_{1..6}_MAX` (active + legacy) buckets.
+ * Produces a lowercase species/form -> MaxBattleTier map where currently active tiers
+ * take precedence over legacy entries, while Gigantamax entries stay scoped to `gigantamax <species>`.
+ */
+export function parsePokebattlerMaxBattleTiers(
+  payload: PokebattlerRaidsPayload | null | undefined
+): Record<string, MaxBattleTier> {
+  if (!payload || !Array.isArray(payload.tiers)) return {};
+
+  const legacyMap: Record<string, MaxBattleTier> = {};
+  const activeMap: Record<string, MaxBattleTier> = {};
+
+  for (const tierGroup of payload.tiers) {
+    if (!tierGroup || typeof tierGroup.tier !== 'string') continue;
+    const mapping = POKEBATTLER_MAX_TIER_MAP[tierGroup.tier.trim().toUpperCase()];
+    if (!mapping) continue;
+
+    for (const raid of tierGroup.raids || []) {
+      if (!raid || typeof raid !== 'object') continue;
+      const rawId = String(raid.pokemon || raid.pokemonId || '').trim().toUpperCase();
+      if (!rawId) continue;
+
+      const isGmax = rawId.includes('_GIGANTAMAX') || rawId.includes('ETERNAMAX');
+      const cleanedId = rawId
+        .replace(/_GIGANTAMAX$/, '')
+        .replace(/_ETERNAMAX_FORM$/, '');
+      const formatted = formatPokebattlerPokemonId(cleanedId);
+      if (!formatted) continue;
+
+      const target = mapping.isLegacy ? legacyMap : activeMap;
+      if (isGmax) {
+        const gmaxKey = `gigantamax ${formatted.toLowerCase()}`;
+        target[gmaxKey] = '6';
+        if (rawId.includes('ETERNAMAX')) {
+          target['eternamax eternatus'] = '6';
+          target['eternatus'] = '6';
+        }
+      } else {
+        const baseKey = formatted.toLowerCase();
+        target[baseKey] = mapping.tier;
+        // Also store base species without parenthetical form (e.g. 'toxtricity (amped)' -> 'toxtricity')
+        const stripped = baseKey.replace(/\s*\([^)]*\)\s*/g, '').trim();
+        if (stripped && !target[stripped]) {
+          target[stripped] = mapping.tier;
+        }
+      }
+    }
+  }
+
+  return { ...legacyMap, ...activeMap };
+}
+
 /**
  * Pure parser for fallback source `https://pokemon-go-api.github.io/pokemon-go-api/api/raidboss.json`.
  * Strips all upstream `assets` URLs and outputs only factual `{ name, tier, canBeShiny }` entries.
@@ -521,7 +593,8 @@ export async function fetchLiveCommunityRaids(options?: {
       provider: cached.source,
       fetchedAt: cached.fetchedAt,
       raids: cached.raids,
-      upcomingRaids: cached.upcomingRaids || []
+      upcomingRaids: cached.upcomingRaids || [],
+      maxBattleTierMap: cached.maxBattleTierMap
     };
   }
 
@@ -543,13 +616,15 @@ export async function fetchLiveCommunityRaids(options?: {
     const pbPayload = (await httpGet(POKEBATTLER_RAIDS_URL)) as PokebattlerRaidsPayload;
     const parsed = parsePokebattlerRaidsResponse(pbPayload, { nowMs });
     const upcomingRaids = parsePokebattlerUpcomingRaidsResponse(pbPayload, { nowMs });
+    const maxBattleTierMap = parsePokebattlerMaxBattleTiers(pbPayload);
     if (parsed.length > 0) {
       const entry: LiveCommunityRaidsCacheEntry = {
         source: 'pokebattler',
         fetchedAt: new Date(nowMs).toISOString(),
         fetchedAtMs: nowMs,
         raids: parsed,
-        upcomingRaids
+        upcomingRaids,
+        maxBattleTierMap
       };
       await dataStore.set(cacheKey, entry).catch(() => {});
       return {
@@ -557,7 +632,8 @@ export async function fetchLiveCommunityRaids(options?: {
         provider: 'pokebattler',
         fetchedAt: entry.fetchedAt,
         raids: parsed,
-        upcomingRaids
+        upcomingRaids,
+        maxBattleTierMap
       };
     }
   } catch (err: any) {
@@ -604,4 +680,17 @@ export async function fetchLiveCommunityRaids(options?: {
   }
 
   return { source: 'none', provider: 'none', fetchedAt: new Date(nowMs).toISOString(), raids: [], upcomingRaids: [] };
+}
+
+/**
+ * Returns the live species -> MaxBattleTier map from Pokébattler (reusing the cached
+ * `/raids` payload without issuing duplicate network requests when already fresh).
+ */
+export async function getLiveMaxBattleTierMap(options?: {
+  force?: boolean;
+  allowInTest?: boolean;
+  httpGet?: (url: string) => Promise<any>;
+}): Promise<Record<string, MaxBattleTier>> {
+  const res = await fetchLiveCommunityRaids(options).catch(() => null);
+  return res?.maxBattleTierMap || {};
 }

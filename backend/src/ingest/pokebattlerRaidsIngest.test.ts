@@ -5,6 +5,7 @@ import {
   POKEMON_GO_API_RAIDS_URL,
   fetchLiveCommunityRaids,
   formatPokebattlerPokemonId,
+  parsePokebattlerMaxBattleTiers,
   parsePokebattlerRaidsResponse,
   parsePokemonGoApiRaidsResponse
 } from './pokebattlerRaidsIngest';
@@ -131,6 +132,32 @@ describe('pokebattlerRaidsIngest', () => {
       ]);
       // Zero upstream image URLs leak into RawRaidInput
       expect(parsed.every(r => r.image === undefined)).toBe(true);
+    });
+  });
+
+  describe('parsePokebattlerMaxBattleTiers', () => {
+    it('extracts live Max Battle species -> tier mapping (1-6) with active overriding legacy', () => {
+      const tierMap = parsePokebattlerMaxBattleTiers({
+        tiers: [
+          { tier: 'RAID_LEVEL_1_MAX', raids: [{ pokemon: 'MAGIKARP' }, { pokemon: 'ROGGENROLA' }] },
+          { tier: 'RAID_LEVEL_2_MAX', raids: [{ pokemon: 'EEVEE' }, { pokemon: 'MACHOP' }] },
+          { tier: 'RAID_LEVEL_3_MAX', raids: [{ pokemon: 'DEINO' }, { pokemon: 'BELDUM' }] },
+          { tier: 'RAID_LEVEL_4_MAX', raids: [{ pokemon: 'TOXTRICITY' }] },
+          { tier: 'RAID_LEVEL_5_MAX_LEGACY', raids: [{ pokemon: 'ARTICUNO' }] },
+          { tier: 'RAID_LEVEL_6_MAX', raids: [{ pokemon: 'INTELEON_GIGANTAMAX' }] },
+          { tier: 'RAID_LEVEL_1_MAX_LEGACY', raids: [{ pokemon: 'MACHOP' }] }
+        ]
+      });
+
+      expect(tierMap['magikarp']).toBe('1');
+      expect(tierMap['roggenrola']).toBe('1');
+      expect(tierMap['eevee']).toBe('2');
+      expect(tierMap['machop']).toBe('2'); // active RAID_LEVEL_2_MAX overrides legacy RAID_LEVEL_1_MAX_LEGACY
+      expect(tierMap['deino']).toBe('3');
+      expect(tierMap['beldum']).toBe('3');
+      expect(tierMap['toxtricity']).toBe('4');
+      expect(tierMap['articuno']).toBe('5');
+      expect(tierMap['gigantamax inteleon']).toBe('6');
     });
   });
 
