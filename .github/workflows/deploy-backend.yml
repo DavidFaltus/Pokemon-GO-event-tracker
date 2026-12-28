@@ -67,3 +67,34 @@ jobs:
           source: ./backend
           project_id: ${{ secrets.GCP_PROJECT_ID || 'pokego-event-tracker-2026' }}
           flags: '--port=8080 --allow-unauthenticated --update-env-vars=NODE_ENV=production,USE_GCS=true'
+
+      - name: Prune old Artifact Registry images & Cloud Run source zips
+        continue-on-error: true
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID || 'pokego-event-tracker-2026' }}
+        run: |
+          IMAGE="europe-west3-docker.pkg.dev/${GCP_PROJECT_ID}/cloud-run-source-deploy/pogo-tracker-backend"
+          echo "Pruning old untagged Artifact Registry digests in ${IMAGE} (keeping newest 6 + tagged)..."
+          gcloud artifacts docker images list "${IMAGE}" \
+            --project="${GCP_PROJECT_ID}" \
+            --include-tags \
+            --sort-by="~CREATE_TIME" \
+            --format="value(DIGEST,TAGS)" \
+            | awk 'NR > 6 && $2 == "" { print $1 }' \
+            | while read -r DIGEST; do
+                [ -n "$DIGEST" ] || continue
+                echo "Deleting old untagged digest: ${DIGEST}"
+                gcloud artifacts docker images delete "${IMAGE}@${DIGEST}" \
+                  --project="${GCP_PROJECT_ID}" \
+                  --quiet \
+                  --async || true
+              done
+
+          BUCKET_PREFIX="gs://run-sources-${GCP_PROJECT_ID}-europe-west3/services/pogo-tracker-backend/*.zip"
+          echo "Pruning old Cloud Run source zips in ${BUCKET_PREFIX} (keeping newest 2)..."
+          gcloud storage ls -l "${BUCKET_PREFIX}" \
+            --project="${GCP_PROJECT_ID}" 2>/dev/null \
+            | awk '/\.zip$/ { print $2, $3 }' \
+            | sort -r \
+            | awk 'NR > 2 { print $2 }' \
+            | xargs -r gcloud storage rm --project="${GCP_PROJECT_ID}" --quiet || true
