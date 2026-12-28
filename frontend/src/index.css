@@ -13,7 +13,7 @@ html {
 
 :root, [data-theme="dark"] {
   /* Shared Global CSS Variable Contract — L2 · Soumrak před raidem (Dark Default) */
-  --font-sans: var(--font-figtree), 'Figtree', var(--font-outfit), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--font-figtree), 'Figtree', var(--font-outfit), 'Noto Sans CJK JP', 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Color Emoji', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Core Surfaces */
   --bg-body: #0F1A2B;

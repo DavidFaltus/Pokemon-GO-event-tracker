@@ -219,6 +219,15 @@ export const RenderInfographicClient: React.FC = () => {
     document.documentElement.setAttribute('data-theme', 'dark');
     document.body.classList.remove('light-mode');
 
+    // Ensure Japanese font stylesheet is loaded when rendering lang=ja infographics (prevents CJK tofu boxes in headless Linux Chrome)
+    if (resolvedLang === 'ja' && !document.getElementById('pogo-noto-sans-jp')) {
+      const link = document.createElement('link');
+      link.id = 'pogo-noto-sans-jp';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=block';
+      document.head.appendChild(link);
+    }
+
     const loadData = async () => {
       try {
         let eventsList: EventData[] = [];
@@ -366,7 +375,7 @@ export const RenderInfographicClient: React.FC = () => {
       // Wait for fonts & force eager image loading (PokemonCostumeArtwork defaults to loading="lazy")
       if ((document as any).fonts?.ready) {
         try {
-          await waitWithTimeout(Promise.resolve((document as any).fonts.ready), 1500);
+          await waitWithTimeout(Promise.resolve((document as any).fonts.ready), lang === 'ja' ? 3000 : 1500);
         } catch {}
       }
 

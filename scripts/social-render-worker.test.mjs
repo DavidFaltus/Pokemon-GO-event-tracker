@@ -673,6 +673,9 @@ describe('social-render-worker: real-infographic slide-to-scene mapping & summar
       }
     );
     assert.ok(htmlJa.includes('Noto+Sans+JP'));
+    assert.ok(htmlJa.includes('display=block'));
+    assert.ok(htmlJa.includes('Noto Sans CJK JP'));
+    assert.ok(htmlJa.includes('Noto Color Emoji'));
     assert.ok(htmlJa.includes('イベントガイド'));
     assert.ok(!htmlJa.includes('class="slide-pill"'));
     // Kicker hidden when scene.badge duplicates topBadge

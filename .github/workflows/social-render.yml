@@ -30,13 +30,22 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verify Chrome & Install FFmpeg
+      - name: Verify Chrome, Install FFmpeg & Japanese/Emoji Fonts
         run: |
           set -o pipefail
           google-chrome --version || chromium --version
+          sudo apt-get update -qq
+          PACKAGES="fonts-noto-cjk fonts-noto-color-emoji fontconfig"
           if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq ffmpeg
+            PACKAGES="ffmpeg $PACKAGES"
+          fi
+          sudo apt-get install -y -qq $PACKAGES
+          fc-cache -f
+          echo "Installed Japanese fonts:"
+          fc-list :lang=ja | head -n 8
+          if [ -z "$(fc-list :lang=ja)" ]; then
+            echo "::error::No Japanese fonts found after installing fonts-noto-cjk"
+            exit 1
           fi
           ffmpeg -version | head -n 1
 

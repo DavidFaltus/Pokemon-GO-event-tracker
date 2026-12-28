@@ -1576,7 +1576,7 @@ body.light-mode .events-page-theme .filter-pill.max-pill.active {
 .rocket-poster-container,
 .ssi-poster,
 .month-summary-poster {
-  font-family: var(--font-figtree), 'Figtree', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: var(--font-sans) !important;
   border: 1.5px solid #2F456B !important;
   box-shadow: inset 0 3px 0 #2A75BB, 0 14px 36px rgba(11, 17, 32, 0.38) !important;
 }

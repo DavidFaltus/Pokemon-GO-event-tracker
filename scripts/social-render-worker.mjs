@@ -421,11 +421,11 @@ export function buildFormatBSlideHtml(
     : `<div class="bg-fallback"></div>`;
 
   const fontLink = isJa
-    ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&display=swap" />'
+    ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=block" />'
     : '';
   const fontStack = isJa
-    ? "'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', system-ui, sans-serif"
-    : "'Outfit', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif";
+    ? "'Noto Sans CJK JP', 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Color Emoji', system-ui, sans-serif"
+    : "'Outfit', 'Inter', 'Segoe UI', 'Noto Color Emoji', system-ui, -apple-system, sans-serif";
 
   const posterHtml = infographicDataUri
     ? `<img class="poster-img" src="${infographicDataUri}" alt="${escapeHtml(scene?.headline || resolvedTopBadge)}" />`
@@ -688,22 +688,24 @@ export function buildFormatBSlideHtml(
 </body></html>`;
 }
 
-export function detectSlideCountWithChrome(url, waitMs = 9000, chromeBin = CHROME_BIN) {
+export function detectSlideCountWithChrome(url, waitMs = 9000, chromeBin = CHROME_BIN, lang = 'en') {
   try {
-    const dom = execFileSync(
-      chromeBin,
-      [
-        '--headless=new',
-        '--no-sandbox',
-        '--disable-gpu',
-        '--disable-dev-shm-usage',
-        '--window-size=1080,1350',
-        `--virtual-time-budget=${waitMs}`,
-        '--dump-dom',
-        url,
-      ],
-      { stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000, maxBuffer: 15 * 1024 * 1024 }
-    ).toString('utf8');
+    const args = [
+      '--headless=new',
+      '--no-sandbox',
+      '--disable-gpu',
+      '--disable-dev-shm-usage',
+      '--window-size=1080,1350',
+      ...(lang === 'ja' ? ['--lang=ja-JP'] : []),
+      `--virtual-time-budget=${waitMs}`,
+      '--dump-dom',
+      url,
+    ];
+    const dom = execFileSync(chromeBin, args, {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 60_000,
+      maxBuffer: 15 * 1024 * 1024,
+    }).toString('utf8');
     if (/data-error=["']true["']/i.test(dom)) {
       console.warn(`[Render][Infographic] Render page reported data-error="true" for ${url}`);
     }
@@ -717,23 +719,29 @@ export function detectSlideCountWithChrome(url, waitMs = 9000, chromeBin = CHROM
   return null;
 }
 
-export function screenshotUrlWithChrome(url, outPngPath, width, height, waitMs = 4500, chromeBin = CHROME_BIN) {
-  execFileSync(
-    chromeBin,
-    [
-      '--headless=new',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--disable-dev-shm-usage',
-      '--hide-scrollbars',
-      `--window-size=${width},${height}`,
-      '--force-device-scale-factor=1',
-      `--virtual-time-budget=${waitMs}`,
-      `--screenshot=${outPngPath}`,
-      url,
-    ],
-    { stdio: 'pipe', timeout: 60_000 }
-  );
+export function screenshotUrlWithChrome(
+  url,
+  outPngPath,
+  width,
+  height,
+  waitMs = 4500,
+  chromeBin = CHROME_BIN,
+  lang = 'en'
+) {
+  const args = [
+    '--headless=new',
+    '--no-sandbox',
+    '--disable-gpu',
+    '--disable-dev-shm-usage',
+    '--hide-scrollbars',
+    `--window-size=${width},${height}`,
+    '--force-device-scale-factor=1',
+    ...(lang === 'ja' ? ['--lang=ja-JP'] : []),
+    `--virtual-time-budget=${waitMs}`,
+    `--screenshot=${outPngPath}`,
+    url,
+  ];
+  execFileSync(chromeBin, args, { stdio: 'pipe', timeout: 60_000 });
 }
 
 /**
@@ -764,8 +772,9 @@ export async function captureInfographicSlides(
   }
 
   const summaryKind = getSummaryJobKind(job);
+  const lang = job?.lang === 'ja' ? 'ja' : 'en';
   const probeUrl = buildInfographicRenderUrl(job, 0, siteUrl);
-  const detected = detectSlideCountFn(probeUrl, waitMs, chromeBin);
+  const detected = detectSlideCountFn(probeUrl, waitMs, chromeBin, lang);
   const fallbackMax = summaryKind === 'monthly' ? 4 : summaryKind === 'weekly' ? 4 : 3;
   const targetSlides = Math.max(1, Math.min(maxSlidesCap, detected || fallbackMax));
 
@@ -776,7 +785,6 @@ export async function captureInfographicSlides(
   const storageDir = outDir || runState?.runTempDir || os.tmpdir();
   fs.mkdirSync(storageDir, { recursive: true });
   const safeSlug = resolveSafeAssetSlug(job);
-  const lang = job?.lang === 'ja' ? 'ja' : 'en';
   const capturedPaths = [];
   const seenHashes = new Set();
 
@@ -784,7 +792,7 @@ export async function captureInfographicSlides(
     const targetUrl = buildInfographicRenderUrl(job, slide, siteUrl);
     const pngPath = path.join(storageDir, `infographic-${safeSlug}-${lang}-slide-${slide + 1}.png`);
     logger.log?.(`[Render][Infographic] Capturing ${targetUrl}`);
-    screenshotFn(targetUrl, pngPath, 1080, 1350, waitMs, chromeBin);
+    screenshotFn(targetUrl, pngPath, 1080, 1350, waitMs, chromeBin, lang);
 
     if (!fs.existsSync(pngPath)) {
       if (slide === 0) {
@@ -973,7 +981,8 @@ export async function renderFormatBVideoToFile(
       1080,
       1920,
       lang === 'ja' ? 3500 : 1800,
-      chromeBin
+      chromeBin,
+      lang
     );
     sceneFramePngs.push(pngPath);
   }

@@ -103,7 +103,7 @@
   padding: 18px 18px 14px;
   color: #fff;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
-  font-family: 'Figtree', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans, 'Figtree', 'Outfit', 'Noto Sans CJK JP', 'Noto Sans JP', 'Noto Color Emoji', sans-serif);
   box-sizing: border-box;
   overflow: hidden;
   display: flex;
