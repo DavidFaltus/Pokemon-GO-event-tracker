@@ -27,6 +27,7 @@ import {
   resolveLocalItemIcon
 } from './pokemonStatsEngine';
 import { evaluateBonusImpact } from '../meta/bonusWeights';
+import { normalizeMultiPokemonEntries, splitMultiPokemonNames } from './multiPokemonUtils';
 import {
   getPokedexMetaIndex,
   getPvPokeGamemasterCache,
@@ -965,7 +966,7 @@ export function inferSummaryArchetype(
     return isMultiFeatureCd ? 'festival' : 'single-feature';
   }
   if (eventType === 'pokemon-spotlight-hour') {
-    return 'single-feature';
+    return (details?.spawns?.length || 0) >= 4 ? 'festival' : 'single-feature';
   }
   if (
     eventType === 'raid-day' ||
@@ -1461,13 +1462,19 @@ export function enrichSpecialEventDetails(
     }
   }
 
-  // GO Pass featured encounter & ranks
-  if (out.goPass?.featuredEncounter) {
-    const gpMeta = resolvePokemonStatSnapshot(out.goPass.featuredEncounter, 'go-pass') || undefined;
+  // GO Pass featured encounter(s) & ranks
+  const goPassEncounters = normalizeMultiPokemonEntries(
+    Array.isArray(out.goPass?.featuredEncounters) && out.goPass!.featuredEncounters!.length > 0
+      ? out.goPass!.featuredEncounters
+      : out.goPass?.featuredEncounter,
+    Boolean(out.goPass?.canBeShiny ?? true)
+  );
+  for (const gpEnc of goPassEncounters) {
+    const gpMeta = resolvePokemonStatSnapshot(gpEnc.name, 'go-pass') || undefined;
     registerCandidate(
-      out.goPass.featuredEncounter,
-      resolveCleanPokemonSprite(out.goPass.featuredEncounter, { isShiny: false }),
-      Boolean(out.goPass.canBeShiny),
+      gpEnc.name,
+      resolveCleanPokemonSprite(gpEnc.name, { isShiny: false }),
+      gpEnc.canBeShiny,
       'go-pass',
       gpMeta
     );
@@ -1480,6 +1487,22 @@ export function enrichSpecialEventDetails(
         registerCandidate(rew.name, rew.image || resolveCleanPokemonSprite(rew.name), false, 'go-pass', gpMeta);
       }
     }
+  }
+
+  // Catch Mastery featured Pokémon list
+  const catchMasteryNames =
+    Array.isArray(out.catchMastery?.featuredPokemonList) && out.catchMastery!.featuredPokemonList!.length > 0
+      ? out.catchMastery!.featuredPokemonList!.flatMap(n => splitMultiPokemonNames(n))
+      : splitMultiPokemonNames(out.catchMastery?.featuredPokemon);
+  for (const cmName of catchMasteryNames) {
+    const cmMeta = resolvePokemonStatSnapshot(cmName, 'wild') || undefined;
+    registerCandidate(
+      cmName,
+      resolveCleanPokemonSprite(cmName, { isShiny: false }),
+      Boolean(out.catchMastery?.shinyRateBoosted ?? true),
+      'wild',
+      cmMeta
+    );
   }
 
   // Rescue fallback for legacy cached GO Pass / special events with 0 structured Pokémon pools

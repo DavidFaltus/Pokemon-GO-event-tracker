@@ -42,6 +42,10 @@ import {
   resolveCleanPokemonSprite
 } from '../ingest/pokemonStatsEngine';
 import {
+  normalizeMultiPokemonEntries,
+  splitMultiPokemonNames
+} from '../ingest/multiPokemonUtils';
+import {
   buildSynthesizedEventDetails,
   findPokemonMeta,
   GRUNT_MAP,
@@ -559,12 +563,14 @@ function deepSanitizeExtraData(node: any, fallbackName: string): any {
   if (typeof node === 'object') {
     const out: Record<string, any> = {};
     const hasOwnPokemonName = typeof node.name === 'string' && node.name.trim().length > 0;
-    const localName = hasOwnPokemonName ? node.name.trim() : fallbackName;
+    const rawLocalName = hasOwnPokemonName ? node.name.trim() : fallbackName;
+    // Always resolve primary sprite from the FIRST species in compound strings (e.g. "Plusle and Minun" -> "Plusle")
+    const primaryLocalName = splitMultiPokemonNames(rawLocalName)[0] || rawLocalName;
     for (const [key, val] of Object.entries(node)) {
       if (key === 'image' && hasOwnPokemonName && typeof val === 'string') {
         const isPokeApiSprite = val.includes('PokeAPI/sprites');
         if (!val.trim() || isProhibitedImageUrl(val) || isPokeApiSprite) {
-          out[key] = resolveCleanPokemonSprite(localName, { isShiny: false });
+          out[key] = resolveCleanPokemonSprite(primaryLocalName, { isShiny: false });
           continue;
         }
       }
@@ -572,16 +578,17 @@ function deepSanitizeExtraData(node: any, fallbackName: string): any {
         if (key.toLowerCase().includes('link') || key.toLowerCase().includes('url')) {
           out[key] = OFFICIAL_NEWS_LISTING_URL;
         } else {
-          out[key] = resolveCleanPokemonSprite(localName, { isShiny: false });
+          out[key] = resolveCleanPokemonSprite(primaryLocalName, { isShiny: false });
         }
       } else {
-        out[key] = deepSanitizeExtraData(val, localName);
+        out[key] = deepSanitizeExtraData(val, primaryLocalName);
       }
     }
     return out;
   }
   if (typeof node === 'string' && isProhibitedImageUrl(node)) {
-    return resolveCleanPokemonSprite(fallbackName, { isShiny: false });
+    const primaryFallback = splitMultiPokemonNames(fallbackName)[0] || fallbackName;
+    return resolveCleanPokemonSprite(primaryFallback, { isShiny: false });
   }
   return node;
 }
@@ -609,10 +616,30 @@ export function sanitizeEventForPublic(raw: any): EventData {
       ? deepSanitizeExtraData(raw.extraData, name)
       : undefined;
 
+  // Backfill extraData.spotlight.list[] cleanly so single/multi spotlights always carry structured per-Pokémon entries
+  if (cleanExtraData?.spotlight && typeof cleanExtraData.spotlight === 'object') {
+    const sp = cleanExtraData.spotlight;
+    const defaultShiny = typeof sp.canBeShiny === 'boolean' ? sp.canBeShiny : true;
+    const entries = normalizeMultiPokemonEntries(
+      Array.isArray(sp.list) && sp.list.length > 0 ? sp.list : sp.name,
+      defaultShiny
+    );
+    if (entries.length > 0) {
+      sp.list = entries.map(e => ({
+        name: e.name,
+        image: resolveCleanPokemonSprite(e.name, { isShiny: false }),
+        canBeShiny: e.canBeShiny
+      }));
+      sp.image = sp.list[0].image;
+      sp.canBeShiny = sp.list.some((item: { canBeShiny: boolean }) => item.canBeShiny);
+    }
+  }
+
   const primaryFeaturedName =
-    cleanExtraData?.raidbattles?.bosses?.[0]?.name ||
-    cleanExtraData?.maxbattles?.bosses?.[0]?.name ||
-    cleanExtraData?.spotlight?.name?.split(/\s+and\s+|\s*&\s*|,/i)[0]?.trim() ||
+    splitMultiPokemonNames(cleanExtraData?.raidbattles?.bosses?.[0]?.name || '')[0] ||
+    splitMultiPokemonNames(cleanExtraData?.maxbattles?.bosses?.[0]?.name || '')[0] ||
+    cleanExtraData?.spotlight?.list?.[0]?.name ||
+    splitMultiPokemonNames(cleanExtraData?.spotlight?.name || '')[0] ||
     name;
 
   const rawImg = typeof raw?.image === 'string' ? raw.image.trim() : '';
@@ -771,31 +798,78 @@ export function sanitizeMonthlySchedule(
   const safe = input && typeof input === 'object' ? input : {};
 
   const spotlightHours = (Array.isArray(safe.spotlightHours) ? safe.spotlightHours : [])
-    .filter(item => item && typeof item.date === 'string' && typeof item.pokemon === 'string')
-    .map(item => ({
-      date: item.date.trim().slice(0, 10),
-      pokemon: item.pokemon.trim(),
-      bonusEn: String(item.bonusEn || '2x Catch Stardust').trim(),
-      canBeShiny: item.canBeShiny ?? true
-    }))
+    .filter(
+      item =>
+        item &&
+        typeof item.date === 'string' &&
+        (typeof item.pokemon === 'string' || (Array.isArray(item.pokemons) && item.pokemons.length > 0))
+    )
+    .map(item => {
+      const defaultShiny = item.canBeShiny ?? true;
+      const entries = normalizeMultiPokemonEntries(
+        Array.isArray(item.pokemons) && item.pokemons.length > 0 ? item.pokemons : item.pokemon,
+        defaultShiny
+      );
+      const pokemon =
+        typeof item.pokemon === 'string' && item.pokemon.trim()
+          ? item.pokemon.trim()
+          : entries.map(e => e.name).join(' & ');
+      return {
+        date: item.date.trim().slice(0, 10),
+        pokemon,
+        ...(entries.length > 0 ? { pokemons: entries } : {}),
+        bonusEn: String(item.bonusEn || '2x Catch Stardust').trim(),
+        canBeShiny: entries.length > 0 ? entries.some(e => e.canBeShiny) : defaultShiny
+      };
+    })
     .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.pokemon.length > 0);
 
   const raidHours = (Array.isArray(safe.raidHours) ? safe.raidHours : [])
-    .filter(item => item && typeof item.date === 'string' && Array.isArray(item.bosses))
-    .map(item => ({
-      date: item.date.trim().slice(0, 10),
-      bosses: item.bosses.map(b => String(b || '').trim()).filter(Boolean),
-      canBeShiny: item.canBeShiny ?? true
-    }))
+    .filter(
+      item =>
+        item &&
+        typeof item.date === 'string' &&
+        (Array.isArray(item.bosses) || Array.isArray(item.bossDetails))
+    )
+    .map(item => {
+      const defaultShiny = item.canBeShiny ?? true;
+      const bossDetails = normalizeMultiPokemonEntries(
+        Array.isArray(item.bossDetails) && item.bossDetails.length > 0 ? item.bossDetails : item.bosses,
+        defaultShiny
+      );
+      return {
+        date: item.date.trim().slice(0, 10),
+        bosses: bossDetails.map(b => b.name),
+        ...(bossDetails.length > 0 ? { bossDetails } : {}),
+        canBeShiny: bossDetails.length > 0 ? bossDetails.some(b => b.canBeShiny) : defaultShiny
+      };
+    })
     .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.bosses.length > 0);
 
   const maxMondays = (Array.isArray(safe.maxMondays) ? safe.maxMondays : [])
-    .filter(item => item && typeof item.date === 'string' && typeof item.pokemon === 'string')
-    .map(item => ({
-      date: item.date.trim().slice(0, 10),
-      pokemon: item.pokemon.trim(),
-      canBeShiny: item.canBeShiny ?? true
-    }))
+    .filter(
+      item =>
+        item &&
+        typeof item.date === 'string' &&
+        (typeof item.pokemon === 'string' || (Array.isArray(item.pokemons) && item.pokemons.length > 0))
+    )
+    .map(item => {
+      const defaultShiny = item.canBeShiny ?? true;
+      const entries = normalizeMultiPokemonEntries(
+        Array.isArray(item.pokemons) && item.pokemons.length > 0 ? item.pokemons : item.pokemon,
+        defaultShiny
+      );
+      const pokemon =
+        typeof item.pokemon === 'string' && item.pokemon.trim()
+          ? item.pokemon.trim()
+          : entries.map(e => e.name).join(' & ');
+      return {
+        date: item.date.trim().slice(0, 10),
+        pokemon,
+        ...(entries.length > 0 ? { pokemons: entries } : {}),
+        canBeShiny: entries.length > 0 ? entries.some(e => e.canBeShiny) : defaultShiny
+      };
+    })
     .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.pokemon.length > 0);
 
   const raidRotations = (Array.isArray(safe.raidRotations) ? safe.raidRotations : [])
@@ -804,18 +878,24 @@ export function sanitizeMonthlySchedule(
         item &&
         typeof item.start === 'string' &&
         typeof item.end === 'string' &&
-        Array.isArray(item.bosses)
+        (Array.isArray(item.bosses) || Array.isArray(item.bossDetails))
     )
     .map(item => {
       const rawTier = String(item.tier || '5').toLowerCase().trim();
       const tier: '5' | 'mega' | 'shadow-5' =
         rawTier === 'mega' ? 'mega' : rawTier === 'shadow-5' || rawTier === 'shadow' ? 'shadow-5' : '5';
+      const defaultShiny = item.canBeShiny ?? true;
+      const bossDetails = normalizeMultiPokemonEntries(
+        Array.isArray(item.bossDetails) && item.bossDetails.length > 0 ? item.bossDetails : item.bosses,
+        defaultShiny
+      );
       return {
         start: item.start.trim(),
         end: item.end.trim(),
         tier,
-        bosses: item.bosses.map(b => String(b || '').trim()).filter(Boolean),
-        canBeShiny: item.canBeShiny ?? true
+        bosses: bossDetails.map(b => b.name),
+        ...(bossDetails.length > 0 ? { bossDetails } : {}),
+        canBeShiny: bossDetails.length > 0 ? bossDetails.some(b => b.canBeShiny) : defaultShiny
       };
     })
     .filter(

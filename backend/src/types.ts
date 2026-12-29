@@ -149,6 +149,11 @@ export interface EventData {
       image: string;
       canBeShiny: boolean;
       bonus: string;
+      list?: {
+        name: string;
+        image: string;
+        canBeShiny: boolean;
+      }[];
     };
     maxbattles?: {
       bosses: {
@@ -290,6 +295,10 @@ export interface EventHighlights {
 
 export interface SpecialEventGoPass {
   featuredEncounter?: string;
+  featuredEncounters?: {
+    name: string;
+    canBeShiny?: boolean;
+  }[];
   canBeShiny?: boolean;
   deluxeHighlight?: Partial<Record<Language, string>>;
   ranks?: {
@@ -303,6 +312,7 @@ export interface SpecialEventGoPass {
 
 export interface SpecialEventCatchMastery {
   featuredPokemon?: string;
+  featuredPokemonList?: string[];
   shinyRateBoosted?: boolean;
   estimatedShinyRate?: string;
   throwBonuses?: {
@@ -661,9 +671,15 @@ export interface RotationReport {
 // Monthly Recurring Schedule Types (Spotlight, Raid Hour, Max Monday, Raids)
 // ============================================================================
 
+export interface MonthlyPokemonEntry {
+  name: string;
+  canBeShiny?: boolean;
+}
+
 export interface MonthlySpotlightHour {
   date: string; // YYYY-MM-DD (Tuesday 18:00-19:00)
   pokemon: string;
+  pokemons?: Array<string | MonthlyPokemonEntry>;
   bonusEn: string;
   canBeShiny?: boolean;
 }
@@ -671,12 +687,14 @@ export interface MonthlySpotlightHour {
 export interface MonthlyRaidHour {
   date: string; // YYYY-MM-DD (Wednesday 18:00-19:00)
   bosses: string[];
+  bossDetails?: MonthlyPokemonEntry[];
   canBeShiny?: boolean;
 }
 
 export interface MonthlyMaxMonday {
   date: string; // YYYY-MM-DD (Monday 18:00-19:00)
   pokemon: string;
+  pokemons?: Array<string | MonthlyPokemonEntry>;
   canBeShiny?: boolean;
 }
 
@@ -685,6 +703,7 @@ export interface MonthlyRaidRotation {
   end: string;   // ISO string or YYYY-MM-DD
   tier: '5' | 'mega' | 'shadow-5';
   bosses: string[];
+  bossDetails?: MonthlyPokemonEntry[];
   canBeShiny?: boolean;
 }
 

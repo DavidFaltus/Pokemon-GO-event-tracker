@@ -7,6 +7,7 @@ import type { EventDaySummary } from '../types';
 import { translations } from '../data/translations';
 import type { Language } from '../data/translations';
 import { resolveImage } from '../utils/imageResolver';
+import { splitMultiPokemonNames } from '../utils/multiPokemonUtils';
 
 interface TimelineViewProps {
   events: EventData[];
@@ -98,36 +99,72 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
     return 'other-event';
   };
 
-  // Helper to extract pokemon icon (supports daySummary & summaryPreview.featuredPokemon)
-  const getEventIcon = (event: EventData, daySummary?: EventDaySummary): string | null => {
-    const dayMon = daySummary?.featuredPokemon?.[0];
-    if (dayMon?.image || dayMon?.name) {
-      return resolveImage(dayMon.image, event.eventType, dayMon.name);
+  // Helper to extract 1–3 pokemon icons for calendar tiles (supports multi-Pokémon Spotlight, Raid, Max, CD, daySummary)
+  const getEventIcons = (event: EventData, daySummary?: EventDaySummary): string[] => {
+    const icons: string[] = [];
+    const seen = new Set<string>();
+    const pushIcon = (img?: string, name?: string) => {
+      if (icons.length >= 3) return;
+      const url = resolveImage(img, event.eventType, name || event.name);
+      if (url && !seen.has(url)) {
+        seen.add(url);
+        icons.push(url);
+      }
+    };
+
+    if (Array.isArray(daySummary?.featuredPokemon) && daySummary!.featuredPokemon.length > 0) {
+      daySummary!.featuredPokemon.slice(0, 3).forEach((m) => pushIcon(m.image, m.name));
+      if (icons.length > 0) return icons;
     }
-    if (event.eventType === 'pokemon-spotlight-hour' && event.extraData?.spotlight?.image) {
-      return resolveImage(event.extraData.spotlight.image, event.eventType, event.extraData.spotlight.name);
+
+    if (event.eventType === 'pokemon-spotlight-hour' || event.extraData?.spotlight) {
+      const spList = event.extraData?.spotlight?.list;
+      if (Array.isArray(spList) && spList.length > 0) {
+        spList.slice(0, 3).forEach((m) => pushIcon(m.image, m.name));
+        if (icons.length > 0) return icons;
+      }
+      if (event.extraData?.spotlight?.name) {
+        const names = splitMultiPokemonNames(event.extraData.spotlight.name);
+        if (names.length > 1) {
+          names.slice(0, 3).forEach((n) => pushIcon(undefined, n));
+          if (icons.length > 0) return icons;
+        }
+        pushIcon(event.extraData.spotlight.image, event.extraData.spotlight.name);
+        if (icons.length > 0) return icons;
+      }
     }
-    if (event.eventType === 'community-day' && event.extraData?.communityday?.spawns?.[0]?.image) {
-      return resolveImage(event.extraData.communityday.spawns[0].image, event.eventType, event.extraData.communityday.spawns[0].name);
+
+    if (event.eventType === 'community-day' && Array.isArray(event.extraData?.communityday?.spawns) && event.extraData.communityday.spawns.length > 0) {
+      event.extraData.communityday.spawns.slice(0, 3).forEach((s) => pushIcon(s.image, s.name));
+      if (icons.length > 0) return icons;
     }
-    if ((event.eventType === 'raid-hour' || event.eventType === 'raid-battles') && event.extraData?.raidbattles?.bosses?.[0]) {
-      const boss = event.extraData.raidbattles.bosses[0];
-      const bossName = typeof boss === 'string' ? boss : (boss?.name || event.name);
-      const bossImg = typeof boss === 'object' ? boss?.image : undefined;
-      return resolveImage(bossImg, event.eventType, bossName);
+
+    if (Array.isArray(event.extraData?.raidbattles?.bosses) && event.extraData.raidbattles.bosses.length > 0) {
+      event.extraData.raidbattles.bosses.slice(0, 3).forEach((boss: any) => {
+        const bossName = typeof boss === 'string' ? boss : (boss?.name || event.name);
+        const bossImg = typeof boss === 'object' ? boss?.image : undefined;
+        pushIcon(bossImg, bossName);
+      });
+      if (icons.length > 0) return icons;
     }
+
     const extra = event.extraData as any;
-    if ((event.eventType.includes('max') || event.eventType.includes('dynamax') || event.name.toLowerCase().includes('max monday')) && extra?.maxbattles?.bosses?.[0]) {
-      const boss = extra.maxbattles.bosses[0];
-      const bossName = typeof boss === 'string' ? boss : (boss?.name || event.name);
-      const bossImg = typeof boss === 'object' ? boss?.image : undefined;
-      return resolveImage(bossImg, event.eventType, bossName);
+    if (Array.isArray(extra?.maxbattles?.bosses) && extra.maxbattles.bosses.length > 0) {
+      extra.maxbattles.bosses.slice(0, 3).forEach((boss: any) => {
+        const bossName = typeof boss === 'string' ? boss : (boss?.name || event.name);
+        const bossImg = typeof boss === 'object' ? boss?.image : undefined;
+        pushIcon(bossImg, bossName);
+      });
+      if (icons.length > 0) return icons;
     }
-    const previewMon = event.extraData?.summaryPreview?.featuredPokemon?.[0];
-    if (previewMon?.image || previewMon?.name) {
-      return resolveImage(previewMon.image, event.eventType, previewMon.name);
+
+    const previewMons = event.extraData?.summaryPreview?.featuredPokemon;
+    if (Array.isArray(previewMons) && previewMons.length > 0) {
+      previewMons.slice(0, 3).forEach((m) => pushIcon(m.image, m.name));
+      if (icons.length > 0) return icons;
     }
-    return null;
+
+    return icons;
   };
 
   // Formats time to HH:MM
@@ -361,7 +398,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                 >
                   {week.multiLayout.map(({ event, startCol, span, trackIdx }, eIdx) => {
                     const colorClass = getEventColorClass(event.eventType, event.name);
-                    const iconUrl = getEventIcon(event);
+                    const iconUrls = getEventIcons(event);
 
                     return (
                       <div
@@ -376,16 +413,22 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                         onClick={() => setActiveModalState({ event, dayIndex: null })}
                         title={`${event.localizedName?.[lang]?.trim() || event.name} (${new Date(event.start).toLocaleString(dateLocale)} - ${new Date(event.end).toLocaleString(dateLocale)})`}
                       >
-                        {iconUrl && (
-                          <img
-                            src={iconUrl}
-                            className="short-event-icon"
-                            width={18}
-                            height={18}
-                            loading="lazy"
-                            decoding="async"
-                            alt=""
-                          />
+                        {iconUrls.length > 0 && (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                            {iconUrls.map((url, iIdx) => (
+                              <img
+                                key={`${url}-${iIdx}`}
+                                src={url}
+                                className="short-event-icon"
+                                width={18}
+                                height={18}
+                                loading="lazy"
+                                decoding="async"
+                                alt=""
+                                style={iIdx > 0 ? { marginLeft: '-5px' } : undefined}
+                              />
+                            ))}
+                          </span>
                         )}
                         <a
                           href={`/${lang}/events/${event.eventID}`}
@@ -431,7 +474,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                         <div className="calendar-day-events-list">
                           {dayEntries.map(({ event: e, timeLabel, daySummary }, idx) => {
                             const colorClass = getEventColorClass(e.eventType, e.name);
-                            const iconUrl = getEventIcon(e, daySummary);
+                            const iconUrls = getEventIcons(e, daySummary);
                             const baseTitle = e.localizedName?.[lang]?.trim() || e.name;
                             const daySuffix = daySummary
                               ? ` (${getLocalizedText(daySummary.label, lang) || `Day ${daySummary.dayIndex}`})`
@@ -450,16 +493,22 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ events, lang, timezo
                                 <div className="short-event-meta">
                                   <span className="short-event-dot" aria-hidden="true" />
                                   <span className="short-event-time">{timeLabel}</span>
-                                  {iconUrl && (
-                                    <img
-                                      src={iconUrl}
-                                      className="short-event-icon"
-                                      width={16}
-                                      height={16}
-                                      loading="lazy"
-                                      decoding="async"
-                                      alt=""
-                                    />
+                                  {iconUrls.length > 0 && (
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', marginLeft: 'auto' }}>
+                                      {iconUrls.map((url, iIdx) => (
+                                        <img
+                                          key={`${url}-${iIdx}`}
+                                          src={url}
+                                          className="short-event-icon"
+                                          width={16}
+                                          height={16}
+                                          loading="lazy"
+                                          decoding="async"
+                                          alt=""
+                                          style={iIdx > 0 ? { marginLeft: '-4px' } : undefined}
+                                        />
+                                      ))}
+                                    </span>
                                   )}
                                 </div>
                                 <a

@@ -6,6 +6,11 @@ import type { Language } from '../data/translations';
 import { resolveImage, handlePokemonImageError, getBasePokemonNames } from '../utils/imageResolver';
 import { getPokemonImage } from '../data/specialEvents';
 import { getPokemonName } from '../utils/pokemonTranslator';
+import {
+  joinLocalizedPokemonNames,
+  matchesPokemonWordBoundary,
+  splitMultiPokemonNames,
+} from '../utils/multiPokemonUtils';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { formatEventDateRange } from '../utils/infographicFormatters';
 import { FORM_BADGE_LABELS } from '../utils/infographicLabels';
@@ -17,6 +22,7 @@ interface MaxInfographicProps {
   event: EventData;
   lang: Language;
   timezone?: string;
+  specialDetails?: any;
   isAdmin?: boolean;
 }
 
@@ -109,68 +115,107 @@ export function getMaxBattleXpReward(
   return `${meta.xpReward.toLocaleString('en-US')} XP`;
 }
 
-export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'en', isAdmin = false }) => {
+export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'en', specialDetails, isAdmin = false }) => {
   const editor = useInfographicEditor(event.eventID, 'max');
   const { posterRef, isExporting, exportSuccess, exportAsPng } = useInfographicExport();
   const isEditing = isAdmin && editor.isEditing;
   const copy = MAX_COPY[lang] || MAX_COPY.en;
 
-  // Extract Max Boss details (prefer extraData.maxbattles -> raidbattles -> summaryPreview -> Pokédex match -> cleaned title)
-  let bossName = '';
-  let bossImage = '';
-  let canBeShiny = true;
+  // Extract 1–3 Max Boss entries (prefer extraData.maxbattles -> specialDetails.raids -> raidbattles -> summaryPreview -> word-boundary title match)
+  const bossItems: Array<{ name: string; image: string; canBeShiny: boolean; explicitTier?: string }> = [];
+  const seenBosses = new Set<string>();
+  const pushBoss = (rawName: string, image?: string, shiny?: boolean, explicitTier?: string) => {
+    const parts = splitMultiPokemonNames(rawName);
+    const targets = parts.length > 0 ? parts : rawName.trim() ? [rawName.trim()] : [];
+    for (const part of targets) {
+      const key = part.toLowerCase();
+      if (!key || seenBosses.has(key) || bossItems.length >= 3) continue;
+      seenBosses.add(key);
+      bossItems.push({
+        name: part,
+        image: parts.length === 1 && image ? image : getPokemonImage(part),
+        canBeShiny: typeof shiny === 'boolean' ? shiny : true,
+        explicitTier,
+      });
+    }
+  };
 
-  const firstBoss =
-    event.extraData?.maxbattles?.bosses?.[0] || event.extraData?.raidbattles?.bosses?.[0];
-  if (firstBoss) {
-    if (typeof firstBoss === 'string') {
-      bossName = firstBoss;
-    } else {
-      bossName = firstBoss.name || '';
-      bossImage = firstBoss.image || '';
-      if (typeof firstBoss.canBeShiny === 'boolean') {
-        canBeShiny = firstBoss.canBeShiny;
+  if (Array.isArray(event.extraData?.maxbattles?.bosses)) {
+    event.extraData.maxbattles.bosses.forEach((b: any) => {
+      if (typeof b === 'string') pushBoss(b);
+      else if (b?.name) pushBoss(b.name, b.image, b.canBeShiny, b.tier);
+    });
+  }
+  if (bossItems.length === 0 && Array.isArray(specialDetails?.raids)) {
+    specialDetails.raids.forEach((g: any) => {
+      if (Array.isArray(g?.list)) {
+        g.list.forEach((b: any) => {
+          if (typeof b === 'string') pushBoss(b, undefined, true, g.tier);
+          else if (b?.name) pushBoss(b.name, b.image, b.canBeShiny, b.tier || g.tier);
+        });
       }
-    }
+    });
   }
-
-  const previewMon = event.extraData?.summaryPreview?.featuredPokemon?.[0];
-  if (!bossName && previewMon?.name) {
-    bossName = previewMon.name;
-    bossImage = previewMon.image || '';
-    if (typeof (previewMon as any).canBeShiny === 'boolean') {
-      canBeShiny = (previewMon as any).canBeShiny;
-    } else if (typeof (previewMon as any).isShinyAvailable === 'boolean') {
-      canBeShiny = (previewMon as any).isShinyAvailable;
-    }
+  if (bossItems.length === 0 && Array.isArray(event.extraData?.raidbattles?.bosses)) {
+    event.extraData.raidbattles.bosses.forEach((b: any) => {
+      if (typeof b === 'string') pushBoss(b);
+      else if (b?.name) pushBoss(b.name, b.image, b.canBeShiny, b.tier);
+    });
   }
-
-  if (!bossName) {
-    const knownNames = getBasePokemonNames();
-    const eventNameLower = event.name.toLowerCase();
+  if (bossItems.length === 0 && Array.isArray(event.extraData?.summaryPreview?.featuredPokemon)) {
+    event.extraData.summaryPreview.featuredPokemon.forEach((p: any) => {
+      if (p?.name) {
+        const shinyVal =
+          typeof p.canBeShiny === 'boolean'
+            ? p.canBeShiny
+            : typeof p.isShinyAvailable === 'boolean'
+              ? p.isShinyAvailable
+              : true;
+        pushBoss(p.name, p.image, shinyVal);
+      }
+    });
+  }
+  if (bossItems.length === 0) {
+    const knownNames = [...getBasePokemonNames()].sort((a, b) => b.length - a.length);
     for (const p of knownNames) {
-      if (eventNameLower.includes(p.toLowerCase())) {
-        bossName = p;
-        break;
+      if (p.length >= 3 && matchesPokemonWordBoundary(event.name, p)) {
+        pushBoss(p);
       }
     }
   }
-
-  if (!bossName) {
-    bossName = event.name
-      .replace(/during\s+max\s+monday/gi, '')
-      .replace(/during/gi, '')
-      .replace(/max\s*monday/gi, '')
-      .replace(/max\s*battles?/gi, '')
-      .replace(/dynamax/gi, '')
-      .replace(/gigantamax/gi, '')
-      .trim() || copy.fallbackBoss;
+  if (bossItems.length === 0) {
+    const fallbackName =
+      event.name
+        .replace(/during\s+max\s+monday/gi, '')
+        .replace(/during/gi, '')
+        .replace(/max\s*monday/gi, '')
+        .replace(/max\s*battles?/gi, '')
+        .replace(/dynamax/gi, '')
+        .replace(/gigantamax/gi, '')
+        .trim() || copy.fallbackBoss;
+    pushBoss(fallbackName);
   }
 
-  const pokemonImg = bossImage || getPokemonImage(bossName);
+  const isMultiBoss = bossItems.length > 1;
+  const primaryBoss = bossItems[0];
+  const bossName = primaryBoss.name;
+  const pokemonImg = primaryBoss.image || getPokemonImage(bossName);
+  const canBeShiny = bossItems.some((b) => b.canBeShiny);
+  const localizedBossTitle = joinLocalizedPokemonNames(
+    bossItems.map((b) => getPokemonName(b.name, lang)),
+    lang
+  );
   const eventNameLower = event.name.toLowerCase();
-  const isGigantamax = eventNameLower.includes('gigantamax') || event.eventType?.toLowerCase().includes('gigantamax');
-  const isHighTierMax = isGigantamax || eventNameLower.includes('5-star') || eventNameLower.includes('6-star') || eventNameLower.includes('legendary') || eventNameLower.includes('eternatus');
+  const isGigantamax =
+    eventNameLower.includes('gigantamax') ||
+    event.eventType?.toLowerCase().includes('gigantamax') ||
+    bossItems.some((b) => /^(?:gigantamax|g-max)\s+/i.test(b.name));
+  const isHighTierMax =
+    isGigantamax ||
+    eventNameLower.includes('5-star') ||
+    eventNameLower.includes('6-star') ||
+    eventNameLower.includes('legendary') ||
+    eventNameLower.includes('eternatus');
   const formBadgeText = isGigantamax
     ? FORM_BADGE_LABELS.gigantamax[lang]
     : FORM_BADGE_LABELS.dynamax[lang];
@@ -185,10 +230,25 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
     ? formatEventDateRange(event.start, event.end, lang)
     : { dateStr: '', timeStr: '', isMultiDay: false };
 
-  // Exact Tier MP & XP values inferred from tier + boss species
-  const maxMeta = inferMaxBattleMeta(event.name, { isGigantamax: Boolean(isGigantamax), bossName });
-  const mpCost = getMaxBattleMpCost(event.name, Boolean(isGigantamax), bossName);
-  const xpReward = getMaxBattleXpReward(event.name, Boolean(isGigantamax), bossName);
+  // Per-boss exact Tier MP & XP values inferred from tier + boss species
+  const bossMetas = bossItems.map((b) =>
+    inferMaxBattleMeta(event.name, {
+      isGigantamax: Boolean(isGigantamax || /^(?:gigantamax|g-max)\s+/i.test(b.name)),
+      bossName: b.name,
+      explicitTier: b.explicitTier,
+    })
+  );
+  const maxMeta = bossMetas[0];
+  const minMp = Math.min(...bossMetas.map((m) => m.mpCost));
+  const maxMp = Math.max(...bossMetas.map((m) => m.mpCost));
+  const minXp = Math.min(...bossMetas.map((m) => m.xpReward));
+  const maxXp = Math.max(...bossMetas.map((m) => m.xpReward));
+  const hasMixedTiers = minMp !== maxMp || minXp !== maxXp;
+  const mpCost = minMp === maxMp ? `${minMp} MP` : `${minMp}–${maxMp} MP`;
+  const xpReward =
+    minXp === maxXp
+      ? `${minXp.toLocaleString('en-US')} XP`
+      : `${minXp.toLocaleString('en-US')}–${maxXp.toLocaleString('en-US')} XP`;
 
   // Download handler
   const handleDownload = async () => {
@@ -261,56 +321,106 @@ export const MaxInfographic: React.FC<MaxInfographicProps> = ({ event, lang = 'e
             )}
           </div>
           <EditableText 
-            value={editor.getTextOverride('title', getPokemonName(bossName, lang))} 
+            value={editor.getTextOverride('title', localizedBossTitle)} 
             onChange={(v) => editor.setTextOverride('title', v)} 
             isEditing={isEditing} 
             as="h2" 
-            className="max-poster-title" 
+            className={`max-poster-title${isMultiBoss ? ' is-multi' : ''}`} 
           />
         </div>
 
         {/* Main Section */}
         <div className="max-poster-main">
-          {/* 1. Max Boss Showcase (Normal & Shiny Sprites Side-by-Side at the top) */}
-          <div className="max-poke-showcase">
-            <div className="max-sprites-pair">
-              <div className="max-sprite-box">
-                <EditableImage 
-                  src={editor.getImageOverride('normalSprite', resolveImage(pokemonImg, event.eventType, bossName, false))} 
-                  alt={bossName} 
-                  onChange={(url) => editor.setImageOverride('normalSprite', url)} 
-                  isEditing={isEditing} 
-                  className="max-poke-sprite"
-                  onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, bossName, false)}
-                  pokemonName={bossName}
-                />
-                <EditableText 
-                  value={editor.getTextOverride('normalTag', copy.normalTag)} 
-                  onChange={(v) => editor.setTextOverride('normalTag', v)} 
-                  isEditing={isEditing} 
-                  className="sprite-tag" 
-                />
+          {/* 1. Max Boss Showcase (Single giant pair OR compact 2–3 Max Boss rows) */}
+          <div className={`max-poke-showcase${isMultiBoss ? ` is-multi count-${bossItems.length}` : ''}`}>
+            {isMultiBoss ? (
+              <div className={`max-multi-list count-${bossItems.length}`}>
+                {bossItems.map((boss, idx) => {
+                  const meta = bossMetas[idx];
+                  return (
+                    <div key={`${boss.name}-${idx}`} className="max-multi-row">
+                      <div className="max-multi-name">
+                        <span>{getPokemonName(boss.name, lang)}</span>
+                        {hasMixedTiers && (
+                          <span className="max-multi-tier-pill">
+                            {meta.tier}★ • {meta.mpCost} MP
+                          </span>
+                        )}
+                      </div>
+                      <div className="max-multi-sprites">
+                        <div className="max-multi-sprite-cell">
+                          <EditableImage
+                            src={editor.getImageOverride(`normalSprite_${idx}`, resolveImage(boss.image, event.eventType, boss.name, false))}
+                            alt={boss.name}
+                            onChange={(url) => editor.setImageOverride(`normalSprite_${idx}`, url)}
+                            isEditing={isEditing}
+                            className="max-multi-sprite"
+                            onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, boss.name, false)}
+                            pokemonName={boss.name}
+                          />
+                          <span className="sprite-tag">{copy.normalTag}</span>
+                        </div>
+                        {boss.canBeShiny ? (
+                          <div className="max-multi-sprite-cell">
+                            <EditableImage
+                              src={editor.getImageOverride(`shinySprite_${idx}`, resolveImage(boss.image, event.eventType, boss.name, true))}
+                              alt={`${boss.name} Shiny`}
+                              onChange={(url) => editor.setImageOverride(`shinySprite_${idx}`, url)}
+                              isEditing={isEditing}
+                              className="max-multi-sprite shiny-glow"
+                              onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, boss.name, true)}
+                              pokemonName={boss.name}
+                            />
+                            <span className="sprite-tag shiny">{copy.shinyTag}</span>
+                          </div>
+                        ) : (
+                          <div className="max-multi-no-shiny">🚫</div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-              {canBeShiny && (
+            ) : (
+              <div className="max-sprites-pair">
                 <div className="max-sprite-box">
                   <EditableImage 
-                    src={editor.getImageOverride('shinySprite', resolveImage(pokemonImg, event.eventType, bossName, true))} 
-                    alt={`${bossName} Shiny`} 
-                    onChange={(url) => editor.setImageOverride('shinySprite', url)} 
+                    src={editor.getImageOverride('normalSprite', resolveImage(pokemonImg, event.eventType, bossName, false))} 
+                    alt={bossName} 
+                    onChange={(url) => editor.setImageOverride('normalSprite', url)} 
                     isEditing={isEditing} 
-                    className="max-poke-sprite shiny-glow"
-                    onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, bossName, true)}
+                    className="max-poke-sprite"
+                    onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, bossName, false)}
                     pokemonName={bossName}
                   />
                   <EditableText 
-                    value={editor.getTextOverride('shinyTag', copy.shinyTag)} 
-                    onChange={(v) => editor.setTextOverride('shinyTag', v)} 
+                    value={editor.getTextOverride('normalTag', copy.normalTag)} 
+                    onChange={(v) => editor.setTextOverride('normalTag', v)} 
                     isEditing={isEditing} 
-                    className="sprite-tag shiny" 
+                    className="sprite-tag" 
                   />
                 </div>
-              )}
-            </div>
+                {canBeShiny && (
+                  <div className="max-sprite-box">
+                    <EditableImage 
+                      src={editor.getImageOverride('shinySprite', resolveImage(pokemonImg, event.eventType, bossName, true))} 
+                      alt={`${bossName} Shiny`} 
+                      onChange={(url) => editor.setImageOverride('shinySprite', url)} 
+                      isEditing={isEditing} 
+                      className="max-poke-sprite shiny-glow"
+                      onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, bossName, true)}
+                      pokemonName={bossName}
+                    />
+                    <EditableText 
+                      value={editor.getTextOverride('shinyTag', copy.shinyTag)} 
+                      onChange={(v) => editor.setTextOverride('shinyTag', v)} 
+                      isEditing={isEditing} 
+                      className="sprite-tag shiny" 
+                    />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* 2. Event Info Box */}

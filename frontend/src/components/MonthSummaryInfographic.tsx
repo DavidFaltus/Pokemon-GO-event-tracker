@@ -476,23 +476,63 @@ const MONTH_SUMMARY_COPY: Record<
 };
 
 /**
- * Resolves a verified Pokémon species name ONLY via summaryPreview or Pokédex-validated extractor
- * (NEVER blind first-word guessing like "winter" or "december").
+ * Resolves 1–3 verified Pokémon entries for weekly/monthly calendar rows
+ * (supports multi-Pokémon Spotlight Hours, Raid Hours, Max Mondays, Dual CDs, daySummaries).
  */
+const resolveVerifiedEventPokemons = (
+  item: EventData,
+  daySummary?: EventDaySummary
+): Array<{ name: string; image?: string }> => {
+  const results: Array<{ name: string; image?: string }> = [];
+  const seen = new Set<string>();
+  const pushMon = (name?: string, image?: string) => {
+    if (!name || results.length >= 3) return;
+    const key = name.trim().toLowerCase();
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    results.push({ name: name.trim(), image });
+  };
+
+  if (Array.isArray(daySummary?.featuredPokemon) && daySummary!.featuredPokemon.length > 0) {
+    daySummary!.featuredPokemon.forEach((m) => pushMon(m.name, m.image));
+    if (results.length > 0) return results;
+  }
+
+  if (Array.isArray(item.extraData?.spotlight?.list) && item.extraData.spotlight.list.length > 0) {
+    item.extraData.spotlight.list.forEach((m) => pushMon(m.name, m.image));
+    if (results.length > 0) return results;
+  }
+
+  if (Array.isArray(item.extraData?.maxbattles?.bosses) && item.extraData.maxbattles.bosses.length > 0) {
+    item.extraData.maxbattles.bosses.forEach((b: any) => {
+      if (typeof b === 'string') pushMon(b);
+      else if (b?.name) pushMon(b.name, b.image);
+    });
+    if (results.length > 0) return results;
+  }
+
+  if (Array.isArray(item.extraData?.raidbattles?.bosses) && item.extraData.raidbattles.bosses.length > 0) {
+    item.extraData.raidbattles.bosses.forEach((b: any) => {
+      if (typeof b === 'string') pushMon(b);
+      else if (b?.name) pushMon(b.name, b.image);
+    });
+    if (results.length > 0) return results;
+  }
+
+  if (Array.isArray(item.extraData?.summaryPreview?.featuredPokemon) && item.extraData.summaryPreview.featuredPokemon.length > 0) {
+    item.extraData.summaryPreview.featuredPokemon.forEach((m) => pushMon(m.name, m.image));
+    if (results.length > 0) return results;
+  }
+
+  extractEventPokemonNames(item).forEach((name) => pushMon(name));
+  return results;
+};
+
 const resolveVerifiedEventPokemon = (
   item: EventData,
   daySummary?: EventDaySummary
 ): { name: string; image?: string } | null => {
-  const dayMon = daySummary?.featuredPokemon?.[0];
-  if (dayMon?.name) return { name: dayMon.name, image: dayMon.image };
-
-  const previewMon = item.extraData?.summaryPreview?.featuredPokemon?.[0];
-  if (previewMon?.name) return { name: previewMon.name, image: previewMon.image };
-
-  const extracted = extractEventPokemonNames(item);
-  if (extracted.length > 0) return { name: extracted[0] };
-
-  return null;
+  return resolveVerifiedEventPokemons(item, daySummary)[0] || null;
 };
 
 /**
@@ -1237,7 +1277,27 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                           </div>
 
                           <div className="event-visual">
-                            <EdImg fKey={`day_${idx}_img`} src={getEventVisualSrc(day.event, day.daySummary)} alt={day.event.name} className="event-visual-icon" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(day.event, day.daySummary)?.name || day.event.name)} />
+                            {(() => {
+                              const mons = resolveVerifiedEventPokemons(day.event, day.daySummary);
+                              if (mons.length >= 2) {
+                                return (
+                                  <div className={`month-multi-visual-cluster count-${Math.min(mons.length, 3)}`}>
+                                    {mons.slice(0, 3).map((m, mIdx) => (
+                                      <img
+                                        key={`${m.name}-${mIdx}`}
+                                        src={m.image || getPokemonDbUrl(m.name, false)}
+                                        alt={m.name}
+                                        className="month-multi-visual-img"
+                                        onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, m.name)}
+                                      />
+                                    ))}
+                                  </div>
+                                );
+                              }
+                              return (
+                                <EdImg fKey={`day_${idx}_img`} src={getEventVisualSrc(day.event, day.daySummary)} alt={day.event.name} className="event-visual-icon" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(day.event, day.daySummary)?.name || day.event.name)} />
+                              );
+                            })()}
                           </div>
                         </div>
                       );
@@ -1262,7 +1322,27 @@ export const MonthSummaryInfographic: React.FC<MonthSummaryInfographicProps> = (
                           return (
                             <div key={item.eventID} className="monthly-event-card">
                               <div className="card-image-holder">
-                                <EdImg fKey={`slide_event_${item.eventID}_img`} src={getEventVisualSrc(item)} alt={item.name} className="card-main-image" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(item)?.name || item.name)} />
+                                {(() => {
+                                  const mons = resolveVerifiedEventPokemons(item);
+                                  if (mons.length >= 2) {
+                                    return (
+                                      <div className={`month-multi-visual-cluster count-${Math.min(mons.length, 3)}`}>
+                                        {mons.slice(0, 3).map((m, mIdx) => (
+                                          <img
+                                            key={`${m.name}-${mIdx}`}
+                                            src={m.image || getPokemonDbUrl(m.name, false)}
+                                            alt={m.name}
+                                            className="month-multi-visual-img"
+                                            onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, m.name)}
+                                          />
+                                        ))}
+                                      </div>
+                                    );
+                                  }
+                                  return (
+                                    <EdImg fKey={`slide_event_${item.eventID}_img`} src={getEventVisualSrc(item)} alt={item.name} className="card-main-image" onError={(e: any) => handlePokemonImageError(e.target as HTMLImageElement, resolveVerifiedEventPokemon(item)?.name || item.name)} />
+                                  );
+                                })()}
                               </div>
                               <div className="card-text-holder">
                                 <span className="card-date-badge">

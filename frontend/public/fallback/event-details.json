@@ -4531,7 +4531,7 @@
       "ru": "Час спавна: Plusle and Minun"
     },
     "editorialSummary": {
-      "cs": "[object Object] Pokémon Spotlight Hour (2026-12-31, 18:00–19:00) výrazně navyšuje výskyt Plusle and Minun v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× Candy za chytání Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
+      "cs": "Čtvrteční Pokémon Spotlight Hour (2026-12-31, 18:00–19:00) výrazně navyšuje výskyt Plusle and Minun v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× Candy za chytání Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
       "en": "Thursday's Pokémon Spotlight Hour (2026-12-31, 6:00 p.m. – 7:00 p.m. local time) boosts wild spawns of Plusle and Minun for one full hour.\n\nFeatured bonus: 2× Catch Candy. Activate a matching-type Mega Evolution for extra Catch Candy/XL Candy and pair the hour with Star Pieces or Lucky Eggs if relevant.",
       "ja": "木曜日のスポットライトアワー（2026-12-31 18:00〜19:00）では Plusle and Minun が野生で大量発生します。\n\nボーナスは「ポケモン捕獲時のアメ2倍」です。同タイプのメガシンカを発動してアメとアメXLの獲得効率を高めましょう。",
       "ru": "Час спавна (2026-12-31, 18:00–19:00) значительно увеличивает появление Plusle and Minun в дикой природе на один час.\n\nБонус часа: 2× Конфеты за поимку. Активируйте подходящую Мега-эволюцию для дополнительных конфет и XL-конфет."
@@ -4942,7 +4942,13 @@
         "en": "",
         "ja": "",
         "ru": ""
-      }
+      },
+      "featuredEncounters": [
+        {
+          "name": "Treecko",
+          "canBeShiny": true
+        }
+      ]
     },
     "highlights": {
       "pveTopPicks": [
@@ -5440,7 +5446,13 @@
         "en": "Get a Lucky Trinket, additional Pokémon encounters, and upgraded gift bonuses.",
         "ja": "ラッキートリニティ、追加のポケモンとの遭遇、アップグレードされたギフトボーナスを獲得しよう。",
         "ru": "Получите Счастливую безделушку, дополнительные встречи с покемонами и улучшенные бонусы подарков."
-      }
+      },
+      "featuredEncounters": [
+        {
+          "name": "Reshiram",
+          "canBeShiny": true
+        }
+      ]
     },
     "highlights": {
       "pveTopPicks": [
@@ -6262,7 +6274,13 @@
         "en": "Unlock GO Pass Deluxe rewards including Incubators, Super Incubators, Rare Candy XL, and additional Pokémon encounters.",
         "ja": "ふ卵装置、スーパーふ卵装置、アメXL、追加のポケモンとの遭遇を含むGOパスデラックスの報酬をアンロック。",
         "ru": "Разблокируйте награды GO Pass Deluxe, включая инкубаторы, супер-инкубаторы, редкие конфеты XL и дополнительные встречи с покемонами."
-      }
+      },
+      "featuredEncounters": [
+        {
+          "name": "Pikachu wearing a marathon visor",
+          "canBeShiny": true
+        }
+      ]
     },
     "highlights": {
       "pveTopPicks": [
@@ -7001,7 +7019,7 @@
       "ru": "Час спавна: Machop"
     },
     "editorialSummary": {
-      "cs": "[object Object] Pokémon Spotlight Hour (2027-01-07, 18:00–19:00) výrazně navyšuje výskyt Machop v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× Candy za přenos (Transfer) Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
+      "cs": "Čtvrteční Pokémon Spotlight Hour (2027-01-07, 18:00–19:00) výrazně navyšuje výskyt Machop v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× Candy za přenos (Transfer) Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
       "en": "Thursday's Pokémon Spotlight Hour (2027-01-07, 6:00 p.m. – 7:00 p.m. local time) boosts wild spawns of Machop for one full hour.\n\nFeatured bonus: 2× Transfer Candy. Activate a matching-type Mega Evolution for extra Catch Candy/XL Candy and pair the hour with Star Pieces or Lucky Eggs if relevant.",
       "ja": "木曜日のスポットライトアワー（2027-01-07 18:00〜19:00）では Machop が野生で大量発生します。\n\nボーナスは「博士に送った際のアメ2倍」です。同タイプのメガシンカを発動してアメとアメXLの獲得効率を高めましょう。",
       "ru": "Час спавна (2027-01-07, 18:00–19:00) значительно увеличивает появление Machop в дикой природе на один час.\n\nБонус часа: 2× Конфеты за передачу покемонов. Активируйте подходящую Мега-эволюцию для дополнительных конфет и XL-конфет."
@@ -8238,7 +8256,7 @@
       "ru": "Час спавна: Shroomish"
     },
     "editorialSummary": {
-      "cs": "[object Object] Pokémon Spotlight Hour (2027-01-14, 18:00–19:00) výrazně navyšuje výskyt Shroomish v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× Stardust za chytání Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
+      "cs": "Čtvrteční Pokémon Spotlight Hour (2027-01-14, 18:00–19:00) výrazně navyšuje výskyt Shroomish v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× Stardust za chytání Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
       "en": "Thursday's Pokémon Spotlight Hour (2027-01-14, 6:00 p.m. – 7:00 p.m. local time) boosts wild spawns of Shroomish for one full hour.\n\nFeatured bonus: 2× Catch Stardust. Activate a matching-type Mega Evolution for extra Catch Candy/XL Candy and pair the hour with Star Pieces or Lucky Eggs if relevant.",
       "ja": "木曜日のスポットライトアワー（2027-01-14 18:00〜19:00）では Shroomish が野生で大量発生します。\n\nボーナスは「ポケモン捕獲時のほしのすな2倍」です。同タイプのメガシンカを発動してアメとアメXLの獲得効率を高めましょう。",
       "ru": "Час спавна (2027-01-14, 18:00–19:00) значительно увеличивает появление Shroomish в дикой природе на один час.\n\nБонус часа: 2× Звёздная пыль за поимку. Активируйте подходящую Мега-эволюцию для дополнительных конфет и XL-конфет."
@@ -8773,7 +8791,13 @@
         "en": "",
         "ja": "",
         "ru": ""
-      }
+      },
+      "featuredEncounters": [
+        {
+          "name": "Charcadet",
+          "canBeShiny": true
+        }
+      ]
     },
     "highlights": {
       "pveTopPicks": [
@@ -9736,7 +9760,13 @@
         "en": "Earn upgraded rewards, an avatar pose, and additional event Pokémon encounters.",
         "ja": "豪華な報酬、ポーズ、追加のポケモンとの遭遇を獲得できます。",
         "ru": "Получайте улучшенные награды, позу аватарки и дополнительные встречи."
-      }
+      },
+      "featuredEncounters": [
+        {
+          "name": "Wishiwashi",
+          "canBeShiny": false
+        }
+      ]
     },
     "highlights": {
       "pveTopPicks": [
@@ -10665,7 +10695,7 @@
       "ru": "Час спавна: Goldeen, Remoraid, Finneon"
     },
     "editorialSummary": {
-      "cs": "[object Object] Pokémon Spotlight Hour (2027-01-21, 18:00–19:00) výrazně navyšuje výskyt Goldeen, Remoraid, Finneon v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× XP za evoluci Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
+      "cs": "Čtvrteční Pokémon Spotlight Hour (2027-01-21, 18:00–19:00) výrazně navyšuje výskyt Goldeen, Remoraid, Finneon v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× XP za evoluci Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
       "en": "Thursday's Pokémon Spotlight Hour (2027-01-21, 6:00 p.m. – 7:00 p.m. local time) boosts wild spawns of Goldeen, Remoraid, Finneon for one full hour.\n\nFeatured bonus: 2× Evolution XP. Activate a matching-type Mega Evolution for extra Catch Candy/XL Candy and pair the hour with Star Pieces or Lucky Eggs if relevant.",
       "ja": "木曜日のスポットライトアワー（2027-01-21 18:00〜19:00）では Goldeen, Remoraid, Finneon が野生で大量発生します。\n\nボーナスは「ポケモン進化時のXP2倍」です。同タイプのメガシンカを発動してアメとアメXLの獲得効率を高めましょう。",
       "ru": "Час спавна (2027-01-21, 18:00–19:00) значительно увеличивает появление Goldeen, Remoraid, Finneon в дикой природе на один час.\n\nБонус часа: 2× XP за эволюцию. Активируйте подходящую Мега-эволюцию для дополнительных конфет и XL-конфет."
@@ -11264,7 +11294,13 @@
         "en": "",
         "ja": "",
         "ru": ""
-      }
+      },
+      "featuredEncounters": [
+        {
+          "name": "PokéXciting! Pikachu (Red)",
+          "canBeShiny": true
+        }
+      ]
     },
     "highlights": {
       "pveTopPicks": [
@@ -12337,7 +12373,7 @@
       "ru": "Час спавна: Stunky"
     },
     "editorialSummary": {
-      "cs": "[object Object] Pokémon Spotlight Hour (2027-01-28, 18:00–19:00) výrazně navyšuje výskyt Stunky v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× XP za chytání Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
+      "cs": "Čtvrteční Pokémon Spotlight Hour (2027-01-28, 18:00–19:00) výrazně navyšuje výskyt Stunky v divočině po celou jednu hodinu.\n\nAktivní bonus: 2× XP za chytání Pokémonů. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.",
       "en": "Thursday's Pokémon Spotlight Hour (2027-01-28, 6:00 p.m. – 7:00 p.m. local time) boosts wild spawns of Stunky for one full hour.\n\nFeatured bonus: 2× Catch XP. Activate a matching-type Mega Evolution for extra Catch Candy/XL Candy and pair the hour with Star Pieces or Lucky Eggs if relevant.",
       "ja": "木曜日のスポットライトアワー（2027-01-28 18:00〜19:00）では Stunky が野生で大量発生します。\n\nボーナスは「ポケモン捕獲時のXP2倍」です。同タイプのメガシンカを発動してアメとアメXLの獲得効率を高めましょう。",
       "ru": "Час спавна (2027-01-28, 18:00–19:00) значительно увеличивает появление Stunky в дикой природе на один час.\n\nБонус часа: 2× XP за поимку. Активируйте подходящую Мега-эволюцию для дополнительных конфет и XL-конфет."
@@ -13201,7 +13237,13 @@
         "en": "",
         "ja": "",
         "ru": ""
-      }
+      },
+      "featuredEncounters": [
+        {
+          "name": "Type: Null",
+          "canBeShiny": true
+        }
+      ]
     },
     "highlights": {
       "pveTopPicks": [],

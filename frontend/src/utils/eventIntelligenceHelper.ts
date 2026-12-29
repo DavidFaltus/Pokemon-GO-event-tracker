@@ -19,6 +19,7 @@ import {
   type PokemonUniqueBadge,
 } from './pokemonTraitsHelper';
 import { getRaidTierRank, inferMaxBattleMeta } from './raidTierUtils';
+import { splitMultiPokemonNames } from './multiPokemonUtils';
 import type { EventData } from '../components/EventCard';
 import type { Language } from '../data/translations';
 
@@ -721,16 +722,7 @@ const FORM_PREFIX_RE =
   /\b(Mega|Primal|Alolan|Galarian|Hisuian|Paldean|Gigantamax|G-Max|Shadow|Origin(?:\s+Forme)?|Therian(?:\s+Forme)?|Crowned\s+Sword|Crowned\s+Shield|Dusk\s+Mane|Dawn\s+Wings)\b/i;
 
 function splitMultiPokemonString(raw: string): string[] {
-  if (!raw || typeof raw !== 'string') return [];
-  const trimmed = raw.trim();
-  if (!trimmed || /^unannounced$/i.test(trimmed)) return [];
-  if (/\b(?:and|&)\b|,/i.test(trimmed) && !/wearing/i.test(trimmed)) {
-    return trimmed
-      .split(/\s+and\s+|\s*&\s*|\s*,\s*/i)
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0 && !/^unannounced$/i.test(s));
-  }
-  return [trimmed];
+  return splitMultiPokemonNames(raw);
 }
 
 function findCatalogEntryForName(rawName: string): PokedexCatalogEntry | null {
@@ -1014,7 +1006,7 @@ export function extractEventFeaturedPokemon(
         localizedName: localizeDisplayPokemonName(part, entry, lang),
         imageUrl: art.imageUrl,
         fallbackUrl: art.fallbackUrl,
-        canBeShiny: shinyFlag || entry.canBeShinyInGo,
+        canBeShiny: typeof canBeShiny === 'boolean' ? canBeShiny : entry.canBeShinyInGo,
         role,
         tier: resolvedTier,
         exclusiveMove,
@@ -1062,15 +1054,20 @@ export function extractEventFeaturedPokemon(
     });
   }
 
-  // 3. Spotlight Hour
-  if (extra?.spotlight?.name) {
-    registerPokemon(extra.spotlight.name, 'spotlight', Boolean(extra.spotlight.canBeShiny));
-  }
-  if (Array.isArray(extra?.spotlight?.list)) {
+  // 3. Spotlight Hour (prefer structured list[] with per-Pokémon canBeShiny before falling back to spotlight.name)
+  if (Array.isArray(extra?.spotlight?.list) && extra.spotlight.list.length > 0) {
     extra.spotlight.list.forEach((item: any) => {
       const name = typeof item === 'string' ? item : extractText(item?.name || item, 'en');
-      registerPokemon(name, 'spotlight', Boolean(item?.canBeShiny || item?.isShinyAvailable));
+      const itemShiny =
+        typeof item === 'object' && typeof item?.canBeShiny === 'boolean'
+          ? item.canBeShiny
+          : typeof item === 'object' && typeof item?.isShinyAvailable === 'boolean'
+            ? item.isShinyAvailable
+            : Boolean(extra.spotlight.canBeShiny);
+      registerPokemon(name, 'spotlight', itemShiny);
     });
+  } else if (extra?.spotlight?.name) {
+    registerPokemon(extra.spotlight.name, 'spotlight', Boolean(extra.spotlight.canBeShiny));
   }
 
   // 4. Featured Attacks
@@ -1584,7 +1581,7 @@ export function buildEventIntelligence(
   let spotlightSummary: EventSpotlightSummary | null = null;
   if (archetype === 'spotlight') {
     const spotlightMons = featuredPokemon.filter((fp) => fp.role === 'spotlight' || fp.role === 'spawn');
-    const chosenMons = spotlightMons.length > 0 ? spotlightMons : featuredPokemon.slice(0, 2);
+    const chosenMons = spotlightMons.length > 0 ? spotlightMons : featuredPokemon.slice(0, 4);
     const rawBonus =
       event.localizedBonuses?.[lang]?.[0] ||
       (extra?.spotlight?.bonus ? localizeEventBonus(extra.spotlight.bonus, lang) || extra.spotlight.bonus : '');
@@ -1614,7 +1611,8 @@ export function buildEventIntelligence(
     spotlightSummary = {
       bonusLabel: rawBonus,
       pokemon: monItems,
-      searchString: dexCsv ? `${dexCsv}&4*,${dexCsv}&shiny` : '',
+      // PoGo search syntax: comma binds inside each '&' clause -> "(dex1 OR dex2) AND (4* OR shiny)"
+      searchString: dexCsv ? `${dexCsv}&4*,shiny` : '',
     };
   }
 

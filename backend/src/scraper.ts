@@ -36,6 +36,7 @@ import {
   populateSpecialEventDetailsImages,
   resolveCleanPokemonSprite
 } from './ingest/pokemonStatsEngine';
+import { splitMultiPokemonNames } from './ingest/multiPokemonUtils';
 import { classifyDocumentSections } from './parsers/semanticClassifier';
 import { parseSpawnsFromSections, isMetaRelevantPokemon } from './parsers/habitatParser';
 import { parseFeaturedAttacksFromSections } from './parsers/moveParser';
@@ -2349,11 +2350,22 @@ export function buildSynthesizedEventDetails(event: EventData): SpecialEventDeta
   const spawns: NonNullable<SpecialEventDetails['spawns']> = [];
   const raids: NonNullable<SpecialEventDetails['raids']> = [];
 
-  // 1. Spotlight Hour -> featured wild spawn(s)
-  if (extra.spotlight?.name) {
-    const names = splitSpotlightPokemonNames(String(extra.spotlight.name));
+  // 1. Spotlight Hour -> featured wild spawn(s) (prefer structured list[] for per-Pokémon shiny)
+  if (Array.isArray(extra.spotlight?.list) && extra.spotlight.list.length > 0) {
+    for (const item of extra.spotlight.list) {
+      const names = splitMultiPokemonNames(String(item?.name || ''));
+      for (const pName of names) {
+        spawns.push({
+          name: pName,
+          image: resolveCleanPokemonSprite(pName, { isShiny: false }),
+          isShinyAvailable: typeof item?.canBeShiny === 'boolean' ? item.canBeShiny : Boolean(extra.spotlight.canBeShiny),
+          isHighPriority: true
+        });
+      }
+    }
+  } else if (extra.spotlight?.name) {
+    const names = splitMultiPokemonNames(String(extra.spotlight.name));
     for (const pName of names) {
-      if (/^unannounced$/i.test(pName) || /^\?+$/.test(pName)) continue;
       spawns.push({
         name: pName,
         image: resolveCleanPokemonSprite(pName, { isShiny: false }),
@@ -2368,11 +2380,13 @@ export function buildSynthesizedEventDetails(event: EventData): SpecialEventDeta
     const tier = inferSynthesizedRaidTier(eventID, event.name);
     const bossList = extra.raidbattles.bosses
       .filter((b: any) => b && typeof b.name === 'string' && b.name.trim().length > 0)
-      .map((b: any) => ({
-        name: b.name.trim(),
-        image: resolveCleanPokemonSprite(b.name.trim(), { isShiny: false }),
-        canBeShiny: Boolean(b.canBeShiny)
-      }));
+      .flatMap((b: any) =>
+        splitMultiPokemonNames(b.name.trim()).map(cleanName => ({
+          name: cleanName,
+          image: resolveCleanPokemonSprite(cleanName, { isShiny: false }),
+          canBeShiny: Boolean(b.canBeShiny)
+        }))
+      );
     if (bossList.length > 0) {
       raids.push({ tier, list: bossList });
     }
@@ -2382,11 +2396,13 @@ export function buildSynthesizedEventDetails(event: EventData): SpecialEventDeta
   if (Array.isArray(extra.maxbattles?.bosses) && extra.maxbattles.bosses.length > 0) {
     const maxList = extra.maxbattles.bosses
       .filter((b: any) => b && typeof b.name === 'string' && b.name.trim().length > 0)
-      .map((b: any) => ({
-        name: b.name.trim(),
-        image: resolveCleanPokemonSprite(b.name.trim(), { isShiny: false }),
-        canBeShiny: Boolean(b.canBeShiny)
-      }));
+      .flatMap((b: any) =>
+        splitMultiPokemonNames(b.name.trim()).map(cleanName => ({
+          name: cleanName,
+          image: resolveCleanPokemonSprite(cleanName, { isShiny: false }),
+          canBeShiny: Boolean(b.canBeShiny)
+        }))
+      );
     if (maxList.length > 0) {
       const hasGmax = maxList.some((b: { name: string }) => /^(gigantamax|g-max)\s+/i.test(b.name));
       raids.push({ tier: hasGmax ? 'gigantamax' : 'max', list: maxList });

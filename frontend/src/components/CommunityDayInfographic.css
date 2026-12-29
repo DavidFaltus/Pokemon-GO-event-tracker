@@ -589,3 +589,55 @@ body.light-mode .cd-poster-container p,
     height: 68px;
   }
 }
+
+
+/* ── Dual / Branched-Evolution Community Day Support ── */
+.cd-attack-multi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cd-attack-name.is-multi-item {
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+.cd-multi-sprites-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+.cd-multi-sprite-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cd-featured-img-wrapper.is-compact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cd-featured-img.is-compact {
+  width: 66px;
+  height: 66px;
+  max-width: 66px;
+  max-height: 66px;
+  object-fit: contain;
+}
+
+.cd-multi-sprites-stack.count-3 .cd-featured-img.is-compact {
+  width: 52px;
+  height: 52px;
+  max-width: 52px;
+  max-height: 52px;
+}

@@ -13,6 +13,11 @@ import {
   inferEventScope,
   inferSummaryArchetype
 } from './eventStatsEnricher';
+import {
+  buildLocalizedPokemonListRecord,
+  normalizeMultiPokemonEntries,
+  splitMultiPokemonNames
+} from './multiPokemonUtils';
 
 const CYRILLIC_RE = /[\u0400-\u04FF]/;
 
@@ -309,6 +314,94 @@ export function normalizeSpecialEventDetailsQuality(
     });
   }
 
+  // 1b. Repair legacy "[object Object] Pokémon Spotlight Hour" bug in cached Czech editorial summaries
+  if (out.editorialSummary?.cs && out.editorialSummary.cs.includes('[object Object]')) {
+    const startDatePart = (event?.start || '').slice(0, 10);
+    const csDayNames = ['Nedělní', 'Pondělní', 'Úterní', 'Středeční', 'Čtvrteční', 'Páteční', 'Sobotní'];
+    let dayPrefix = 'Úterní';
+    const dParts = startDatePart.split('-').map(n => parseInt(n, 10));
+    if (dParts.length === 3 && !dParts.some(Number.isNaN)) {
+      dayPrefix = csDayNames[new Date(Date.UTC(dParts[0], dParts[1] - 1, dParts[2])).getUTCDay()] || 'Úterní';
+    }
+    out.editorialSummary = {
+      ...out.editorialSummary,
+      cs: out.editorialSummary.cs.replace(/\[object Object\]/g, dayPrefix)
+    };
+  }
+
+  // 1c. Defensively expand any compound multi-Pokémon names in spawns / debuts / raids / eggs / goPass / catchMastery
+  if (Array.isArray(out.spawns) && out.spawns.length > 0) {
+    const expandedSpawns: NonNullable<SpecialEventDetails['spawns']> = [];
+    const seenSpawns = new Set<string>();
+    for (const s of out.spawns) {
+      if (!s?.name) continue;
+      const parts = splitMultiPokemonNames(s.name);
+      const targets = parts.length > 0 ? parts : [s.name.trim()];
+      for (const pName of targets) {
+        const key = pName.toLowerCase();
+        if (seenSpawns.has(key)) continue;
+        seenSpawns.add(key);
+        expandedSpawns.push({
+          ...s,
+          name: pName,
+          image: parts.length > 1 ? resolveCleanPokemonSprite(pName, { isShiny: false }) : s.image
+        });
+      }
+    }
+    out.spawns = expandedSpawns;
+  }
+
+  if (Array.isArray(out.debuts) && out.debuts.length > 0) {
+    const expandedDebuts: NonNullable<SpecialEventDetails['debuts']> = [];
+    const seenDebuts = new Set<string>();
+    for (const d of out.debuts) {
+      if (!d?.name) continue;
+      const parts = splitMultiPokemonNames(d.name);
+      const targets = parts.length > 0 ? parts : [d.name.trim()];
+      for (const pName of targets) {
+        const key = pName.toLowerCase();
+        if (seenDebuts.has(key)) continue;
+        seenDebuts.add(key);
+        expandedDebuts.push({
+          ...d,
+          name: pName,
+          image: parts.length > 1 ? resolveCleanPokemonSprite(pName, { isShiny: false }) : d.image
+        });
+      }
+    }
+    out.debuts = expandedDebuts;
+  }
+
+  if (out.goPass && typeof out.goPass === 'object') {
+    const encEntries = normalizeMultiPokemonEntries(
+      Array.isArray(out.goPass.featuredEncounters) && out.goPass.featuredEncounters.length > 0
+        ? out.goPass.featuredEncounters
+        : out.goPass.featuredEncounter,
+      Boolean(out.goPass.canBeShiny ?? true)
+    );
+    if (encEntries.length > 0) {
+      out.goPass = {
+        ...out.goPass,
+        featuredEncounter: out.goPass.featuredEncounter || encEntries.map(e => e.name).join(' & '),
+        featuredEncounters: encEntries
+      };
+    }
+  }
+
+  if (out.catchMastery && typeof out.catchMastery === 'object') {
+    const cmNames = Array.isArray(out.catchMastery.featuredPokemonList) && out.catchMastery.featuredPokemonList.length > 0
+      ? out.catchMastery.featuredPokemonList.flatMap(n => splitMultiPokemonNames(n))
+      : splitMultiPokemonNames(out.catchMastery.featuredPokemon);
+    const dedupCm = Array.from(new Set(cmNames));
+    if (dedupCm.length > 0) {
+      out.catchMastery = {
+        ...out.catchMastery,
+        featuredPokemon: out.catchMastery.featuredPokemon || dedupCm.join(' & '),
+        featuredPokemonList: dedupCm
+      };
+    }
+  }
+
   // 2. Normalize raids[] tiers (Gigantamax -> 'gigantamax', Super Mega -> 'super-mega') & sort descending
   if (Array.isArray(out.raids) && out.raids.length > 0) {
     const normalizedGroups: NonNullable<SpecialEventDetails['raids']> = [];
@@ -316,8 +409,26 @@ export function normalizeSpecialEventDetailsQuality(
     for (const group of out.raids) {
       if (!group || !Array.isArray(group.list) || group.list.length === 0) continue;
 
-      const gmaxBosses = group.list.filter(b => /^(gigantamax|g-max)\s+/i.test(b?.name || ''));
-      const otherBosses = group.list.filter(b => !/^(gigantamax|g-max)\s+/i.test(b?.name || ''));
+      const expandedGroupList: typeof group.list = [];
+      const seenInGroup = new Set<string>();
+      for (const b of group.list) {
+        if (!b?.name) continue;
+        const parts = splitMultiPokemonNames(b.name);
+        const targets = parts.length > 0 ? parts : [b.name.trim()];
+        for (const pName of targets) {
+          const key = pName.toLowerCase();
+          if (seenInGroup.has(key)) continue;
+          seenInGroup.add(key);
+          expandedGroupList.push({
+            ...b,
+            name: pName,
+            image: parts.length > 1 ? resolveCleanPokemonSprite(pName, { isShiny: false }) : b.image
+          });
+        }
+      }
+
+      const gmaxBosses = expandedGroupList.filter(b => /^(gigantamax|g-max)\s+/i.test(b?.name || ''));
+      const otherBosses = expandedGroupList.filter(b => !/^(gigantamax|g-max)\s+/i.test(b?.name || ''));
 
       if (gmaxBosses.length > 0) {
         normalizedGroups.push({
@@ -437,6 +548,102 @@ export function syncEventQualityAndMaxBattles(
     };
   }
 
+  // Repair legacy "[object Object] Pokémon Spotlight Hour" bug in cached Czech editorial summaries
+  if (out.editorialSummary?.cs && out.editorialSummary.cs.includes('[object Object]')) {
+    const startDatePart = (out.start || '').slice(0, 10);
+    const csDayNames = ['Nedělní', 'Pondělní', 'Úterní', 'Středeční', 'Čtvrteční', 'Páteční', 'Sobotní'];
+    let dayPrefix = 'Úterní';
+    const dParts = startDatePart.split('-').map(n => parseInt(n, 10));
+    if (dParts.length === 3 && !dParts.some(Number.isNaN)) {
+      dayPrefix = csDayNames[new Date(Date.UTC(dParts[0], dParts[1] - 1, dParts[2])).getUTCDay()] || 'Úterní';
+    }
+    out.editorialSummary = {
+      ...out.editorialSummary,
+      cs: out.editorialSummary.cs.replace(/\[object Object\]/g, dayPrefix)
+    };
+  }
+
+  // Idempotent backfill for Spotlight Hour events: populate extraData.spotlight.list[], fix primary image & 4-lang localization
+  const eventTypeLower = String(out.eventType || '').toLowerCase().trim();
+  if (
+    eventTypeLower === 'pokemon-spotlight-hour' ||
+    eventTypeLower === 'spotlight-hour' ||
+    out.extraData?.spotlight
+  ) {
+    const sp = out.extraData?.spotlight;
+    const rawSpotlightName =
+      (sp?.name && String(sp.name).trim()) ||
+      (out.name || '').replace(/spotlight\s*hour/gi, '').trim();
+    const defaultShiny = typeof sp?.canBeShiny === 'boolean' ? sp.canBeShiny : true;
+    const entries = normalizeMultiPokemonEntries(
+      Array.isArray(sp?.list) && sp.list.length > 0 ? sp.list : rawSpotlightName,
+      defaultShiny
+    );
+    if (entries.length > 0) {
+      const normalizedList = entries.map(e => ({
+        name: e.name,
+        image: resolveCleanPokemonSprite(e.name, { isShiny: false }),
+        canBeShiny: e.canBeShiny
+      }));
+      const names = normalizedList.map(item => item.name);
+      const locList = buildLocalizedPokemonListRecord(names);
+      out.extraData = {
+        ...(out.extraData || {}),
+        spotlight: {
+          name: locList.en || rawSpotlightName,
+          image: normalizedList[0].image,
+          canBeShiny: normalizedList.some(item => item.canBeShiny),
+          bonus: sp?.bonus || out.localizedBonuses?.en?.[0] || '',
+          list: normalizedList
+        }
+      };
+      // Ensure primary card image matches the first featured Spotlight Pokémon
+      if (!out.image || out.image.includes('PokeAPI/sprites') || out.image.includes('poke-ball')) {
+        out.image = normalizedList[0].image;
+      }
+      // Repair untranslated English names in cached JA/RU/CS spotlight titles
+      if (out.localizedName) {
+        out.localizedName = {
+          cs: `Spotlight Hour: ${locList.cs}`,
+          en: `${locList.en} Spotlight Hour`,
+          ja: `スポットライトアワー：${locList.ja}`,
+          ru: `Час спавна: ${locList.ru}`
+        };
+      }
+    }
+  }
+
+  // Idempotent backfill for Raid Hour / Raid Battles: expand any compound boss names
+  const existingRaidBosses = out.extraData?.raidbattles?.bosses;
+  if (Array.isArray(existingRaidBosses) && existingRaidBosses.length > 0) {
+    const expandedBosses: typeof existingRaidBosses = [];
+    const seenRaidBoss = new Set<string>();
+    for (const b of existingRaidBosses) {
+      if (!b?.name) continue;
+      const parts = splitMultiPokemonNames(b.name);
+      const targets = parts.length > 0 ? parts : [b.name.trim()];
+      for (const pName of targets) {
+        const key = pName.toLowerCase();
+        if (seenRaidBoss.has(key)) continue;
+        seenRaidBoss.add(key);
+        expandedBosses.push({
+          ...b,
+          name: pName,
+          image: resolveCleanPokemonSprite(pName, { isShiny: false })
+        });
+      }
+    }
+    if (expandedBosses.length > 0) {
+      out.extraData = {
+        ...(out.extraData || {}),
+        raidbattles: {
+          ...out.extraData!.raidbattles,
+          bosses: expandedBosses
+        }
+      };
+    }
+  }
+
   // Propagate concise summary metadata & lightweight summaryPreview from enriched details onto EventData
   if (details) {
     if (!out.shortTagline && details.shortTagline) {
@@ -455,15 +662,54 @@ export function syncEventQualityAndMaxBattles(
     out.summaryArchetype = inferSummaryArchetype(out);
   }
 
-  const eventType = String(out.eventType || '').toLowerCase().trim();
+  const eventType = eventTypeLower;
   if (eventType !== 'max-battles' && eventType !== 'max-mondays') {
+    // Backfill lightweight summaryPreview.featuredPokemon for Spotlight / Raid Hour when full details are not attached
+    if (!out.extraData?.summaryPreview?.featuredPokemon?.length) {
+      const quickFeatured: Array<{ name: string; image: string; isShinyAvailable?: boolean }> = [];
+      if (Array.isArray(out.extraData?.spotlight?.list) && out.extraData.spotlight.list.length > 0) {
+        for (const spItem of out.extraData.spotlight.list.slice(0, 4)) {
+          quickFeatured.push({
+            name: spItem.name,
+            image: spItem.image,
+            ...(spItem.canBeShiny ? { isShinyAvailable: true } : {})
+          });
+        }
+      } else if (Array.isArray(out.extraData?.raidbattles?.bosses) && out.extraData.raidbattles.bosses.length > 0) {
+        for (const rb of out.extraData.raidbattles.bosses.slice(0, 4)) {
+          quickFeatured.push({
+            name: rb.name,
+            image: rb.image,
+            ...(rb.canBeShiny ? { isShinyAvailable: true } : {})
+          });
+        }
+      }
+      if (quickFeatured.length > 0) {
+        out.extraData = {
+          ...(out.extraData || {}),
+          summaryPreview: {
+            ...(out.extraData?.summaryPreview || { topBonuses: [] }),
+            featuredPokemon: quickFeatured,
+            summaryArchetype: out.summaryArchetype
+          }
+        };
+      }
+    }
     return out;
   }
 
   const existingBosses = Array.isArray(out.extraData?.maxbattles?.bosses)
-    ? out.extraData!.maxbattles!.bosses.filter(
-        b => b && typeof b.name === 'string' && b.name.trim() && !/^unannounced|\?+$/i.test(b.name.trim())
-      )
+    ? out.extraData!.maxbattles!.bosses
+        .filter(
+          b => b && typeof b.name === 'string' && b.name.trim() && !/^unannounced|\?+$/i.test(b.name.trim())
+        )
+        .flatMap(b =>
+          splitMultiPokemonNames(b.name).map(cleanName => ({
+            name: cleanName,
+            image: resolveCleanPokemonSprite(cleanName, { isShiny: false }),
+            canBeShiny: Boolean(b.canBeShiny)
+          }))
+        )
     : [];
 
   const detailBosses: Array<{ name: string; image: string; canBeShiny: boolean }> = [];
@@ -472,11 +718,13 @@ export function syncEventQualityAndMaxBattles(
       for (const b of group.list || []) {
         const cleanName = (b?.name || '').trim();
         if (!cleanName || /^unannounced|\?+$/i.test(cleanName)) continue;
-        detailBosses.push({
-          name: cleanName,
-          image: resolveCleanPokemonSprite(cleanName, { isShiny: false }),
-          canBeShiny: Boolean(b.canBeShiny)
-        });
+        for (const part of splitMultiPokemonNames(cleanName)) {
+          detailBosses.push({
+            name: part,
+            image: resolveCleanPokemonSprite(part, { isShiny: false }),
+            canBeShiny: Boolean(b.canBeShiny)
+          });
+        }
       }
     }
   }
@@ -493,28 +741,43 @@ export function syncEventQualityAndMaxBattles(
     });
   }
 
-  // Fallback for dedicated non-Save-The-Date max-battles events whose title names the boss
+  // Fallback for dedicated non-Save-The-Date max-battles events whose title names 1+ bosses
   if (mergedMap.size === 0 && !out.extraData?.isSaveTheDate) {
-    const titleMatch = (out.name || '').match(
-      /\b((?:Gigantamax|Dynamax)\s+[A-Z][a-zA-Z0-9'’.-]+(?:\s+(?:Alolan|Galarian|Hisuian|Paldean)\s+[A-Z][a-zA-Z0-9'’.-]+)?)/
+    const titleMatches = Array.from(
+      (out.name || '').matchAll(
+        /\b((?:Gigantamax|Dynamax)\s+[A-Z][a-zA-Z0-9'’.-]+(?:\s+(?:Alolan|Galarian|Hisuian|Paldean)\s+[A-Z][a-zA-Z0-9'’.-]+)?(?:\s*(?:,|&|\band\b)\s*(?:(?:Gigantamax|Dynamax)\s+)?[A-Z][a-zA-Z0-9'’.-]+)*)/g
+      )
     );
-    if (titleMatch) {
-      const bossName = titleMatch[1].trim();
-      mergedMap.set(bossName.toLowerCase(), {
-        name: bossName,
-        image: resolveCleanPokemonSprite(bossName, { isShiny: false }),
-        canBeShiny: true
-      });
+    for (const m of titleMatches) {
+      for (const bossName of splitMultiPokemonNames(m[1])) {
+        mergedMap.set(bossName.toLowerCase(), {
+          name: bossName,
+          image: resolveCleanPokemonSprite(bossName, { isShiny: false }),
+          canBeShiny: true
+        });
+      }
     }
   }
 
   if (mergedMap.size > 0) {
+    const bossesArray = Array.from(mergedMap.values());
     out.extraData = {
       ...(out.extraData || {}),
       maxbattles: {
-        bosses: Array.from(mergedMap.values())
+        bosses: bossesArray
       }
     };
+    if (!out.extraData.summaryPreview?.featuredPokemon?.length) {
+      out.extraData.summaryPreview = {
+        ...(out.extraData.summaryPreview || { topBonuses: [] }),
+        featuredPokemon: bossesArray.slice(0, 4).map(b => ({
+          name: b.name,
+          image: b.image,
+          ...(b.canBeShiny ? { isShinyAvailable: true } : {})
+        })),
+        summaryArchetype: out.summaryArchetype
+      };
+    }
   }
 
   return out;

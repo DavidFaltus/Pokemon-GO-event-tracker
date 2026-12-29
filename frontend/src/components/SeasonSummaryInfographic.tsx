@@ -4,6 +4,7 @@ import { Download, Layers, Trophy, Calendar, Gift, Star, Sparkles, Check } from 
 import type { EventData } from './EventCard';
 import { getLocalizedText } from './EventCard';
 import type { Language } from '../data/translations';
+import { splitMultiPokemonNames } from '../utils/multiPokemonUtils';
 import type { PriorityTarget } from '../types';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { EditableText, EditToolbar } from './InfographicEditable';
@@ -133,16 +134,25 @@ export const SeasonSummaryInfographic: React.FC<SeasonSummaryInfographicProps> =
       list.push(t);
     };
 
-    if (goPass?.featuredEncounter) {
+    const goPassEncounters: Array<{ name: string; canBeShiny?: boolean }> =
+      Array.isArray(goPass?.featuredEncounters) && goPass.featuredEncounters.length > 0
+        ? goPass.featuredEncounters
+        : goPass?.featuredEncounter
+          ? splitMultiPokemonNames(goPass.featuredEncounter).map((name) => ({
+              name,
+              canBeShiny: Boolean(goPass.canBeShiny),
+            }))
+          : [];
+    goPassEncounters.forEach((enc) => {
       addTarget({
-        name: goPass.featuredEncounter,
+        name: enc.name,
         image: '',
-        isShinyAvailable: Boolean(goPass.canBeShiny),
+        isShinyAvailable: Boolean(enc.canBeShiny ?? goPass?.canBeShiny),
         source: 'go-pass',
         reasonTag: 'pve-top',
         meta: { dexId: 0, types: [] },
       });
-    }
+    });
 
     const rawDebuts: any[] = specialDetails?.debuts || extra?.debuts || [];
     rawDebuts.forEach((d: any) => {

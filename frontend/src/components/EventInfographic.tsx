@@ -1807,9 +1807,16 @@ export const EventInfographic: React.FC<EventInfographicProps> = ({
                 <div className="ei-gopass-box">
                   <div className="ei-gopass-header">
                     <span>🎟️ {t.goPassTitle}</span>
-                    {goPass.featuredEncounter && (
-                      <span>{getPokemonName(goPass.featuredEncounter, lang)}</span>
-                    )}
+                    {(() => {
+                      const encNames: string[] =
+                        Array.isArray(goPass.featuredEncounters) && goPass.featuredEncounters.length > 0
+                          ? goPass.featuredEncounters.map((e: any) => e?.name).filter(Boolean)
+                          : goPass.featuredEncounter
+                            ? [goPass.featuredEncounter]
+                            : [];
+                      if (encNames.length === 0) return null;
+                      return <span>{getPokemonName(encNames.join(' & '), lang)}</span>;
+                    })()}
                   </div>
                   {Array.isArray(goPass.ranks) && goPass.ranks.length > 0 && (
                     <div className="ei-gopass-ranks-grid">

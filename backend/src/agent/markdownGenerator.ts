@@ -1,5 +1,6 @@
 import { EventData, ScrapedRaidBoss, EnrichedResearchTask, EnrichedEggGroup, SpecialEventDetails } from '../types';
 import { CANONICAL_RAID_TIER_ORDER, sortRaidBossesDescending } from '../ingest/enrichmentPipelines';
+import { formatLocalizedPokemonList, localizeSinglePokemonName, splitMultiPokemonNames } from '../ingest/multiPokemonUtils';
 
 export type AgentLanguage = 'cs' | 'en' | 'ja' | 'ru';
 
@@ -210,9 +211,76 @@ export function generateSingleEventMarkdown(
     md += `\n`;
   }
 
+  if (details?.debuts && details.debuts.length > 0) {
+    md += `## ${lang === 'cs' ? 'Nové debüty' : lang === 'ja' ? '初登場ポケモン' : lang === 'ru' ? 'Дебюты' : 'Event Debuts'}\n\n`;
+    for (const d of details.debuts) {
+      const desc = getLocalizedText(d.description, lang);
+      md += `- **${localizeSinglePokemonName(d.name, lang)}**${desc ? ` — ${desc}` : ''}\n`;
+    }
+    md += `\n`;
+  }
+
+  if (details?.featuredAttacks && details.featuredAttacks.length > 0) {
+    md += `## ${lang === 'cs' ? 'Exkluzivní útoky' : lang === 'ja' ? '特別なわざ' : lang === 'ru' ? 'Особые атаки' : 'Featured Attacks'}\n\n`;
+    for (const fa of details.featuredAttacks) {
+      md += `- **${localizeSinglePokemonName(fa.pokemonName, lang)}** — ${fa.moveName}${fa.isEliteMove ? ' (Elite)' : ''}\n`;
+    }
+    md += `\n`;
+  }
+
   if (details?.spawns && details.spawns.length > 0) {
     md += `## ${lang === 'cs' ? 'Výskyty v divočině (Wild Spawns)' : lang === 'ja' ? '野生出現' : lang === 'ru' ? 'Спавны в дикой природе' : 'Wild Spawns'}\n\n`;
-    md += details.spawns.map(s => `- **${s.name}**${s.isShinyAvailable ? ' ✨ (Shiny available)' : ''}`).join('\n') + `\n\n`;
+    md += details.spawns.map(s => `- **${localizeSinglePokemonName(s.name, lang)}**${s.isShinyAvailable ? ' ✨ (Shiny available)' : ''}`).join('\n') + `\n\n`;
+  } else if (ev.extraData?.spotlight) {
+    const spList =
+      Array.isArray(ev.extraData.spotlight.list) && ev.extraData.spotlight.list.length > 0
+        ? ev.extraData.spotlight.list
+        : splitMultiPokemonNames(ev.extraData.spotlight.name).map(name => ({
+            name,
+            canBeShiny: Boolean(ev.extraData?.spotlight?.canBeShiny)
+          }));
+    if (spList.length > 0) {
+      md += `## ${lang === 'cs' ? 'Spotlight Pokémoni' : lang === 'ja' ? 'スポットライト対象ポケモン' : lang === 'ru' ? 'Покемоны часа спавна' : 'Featured Spotlight Pokémon'}\n\n`;
+      md += spList.map(s => `- **${localizeSinglePokemonName(s.name, lang)}**${s.canBeShiny ? ' ✨ (Shiny available)' : ''}`).join('\n') + `\n\n`;
+    }
+  }
+
+  if (details?.raids && details.raids.length > 0) {
+    md += `## ${lang === 'cs' ? 'Raid & Max Bossové' : lang === 'ja' ? 'レイド＆マックスボス' : lang === 'ru' ? 'Рейд и Макс-боссы' : 'Raid & Max Battle Bosses'}\n\n`;
+    for (const group of details.raids) {
+      const listStr = (group.list || [])
+        .map(b => `${localizeSinglePokemonName(b.name, lang)}${b.canBeShiny ? ' ✨' : ''}`)
+        .join(', ');
+      if (listStr) {
+        md += `- **Tier ${group.tier}**: ${listStr}\n`;
+      }
+    }
+    md += `\n`;
+  } else {
+    const extraBosses = [
+      ...(Array.isArray(ev.extraData?.raidbattles?.bosses) ? ev.extraData!.raidbattles!.bosses : []),
+      ...(Array.isArray(ev.extraData?.maxbattles?.bosses) ? ev.extraData!.maxbattles!.bosses : [])
+    ];
+    if (extraBosses.length > 0) {
+      md += `## ${lang === 'cs' ? 'Bossové události' : lang === 'ja' ? '登場ボス' : lang === 'ru' ? 'Боссы события' : 'Featured Bosses'}\n\n`;
+      md += extraBosses
+        .map(b => `- **${formatLocalizedPokemonList(b.name, lang)}**${b.canBeShiny ? ' ✨ (Shiny available)' : ''}`)
+        .join('\n') + `\n\n`;
+    }
+  }
+
+  if (details?.daySchedules && details.daySchedules.length >= 2) {
+    md += `## ${lang === 'cs' ? 'Rozpis po dnech' : lang === 'ja' ? '日程別スケジュール' : lang === 'ru' ? 'Расписание по дням' : 'Day-by-Day Schedule'}\n\n`;
+    for (const day of details.daySchedules) {
+      const label = getLocalizedText(day.label, lang) || `Day ${day.dayIndex}`;
+      const timeWindow = day.startTime && day.endTime ? ` (${day.startTime}–${day.endTime})` : '';
+      const dayMons = [
+        ...(day.spawns || []).map(s => localizeSinglePokemonName(s.name, lang)),
+        ...(day.raids || []).flatMap(g => (g.list || []).map(b => localizeSinglePokemonName(b.name, lang)))
+      ];
+      md += `- **${label}** [${day.date}${timeWindow}]${dayMons.length > 0 ? `: ${dayMons.join(', ')}` : ''}\n`;
+    }
+    md += `\n`;
   }
 
   if (details?.eggs && details.eggs.length > 0) {

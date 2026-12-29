@@ -416,3 +416,100 @@ body.light-mode .spotlight-poster-container p,
     min-height: 115px;
   }
 }
+
+
+/* ── Multi-Pokémon Spotlight Hour Layout (2–3 Featured Pokémon on 1 4:5 Poster) ── */
+.spotlight-poster-title.is-multi {
+  font-size: 20px;
+}
+
+.spotlight-poke-showcase.is-multi {
+  padding: 8px 10px;
+  justify-content: center;
+}
+
+.spotlight-multi-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+}
+
+.spotlight-multi-list.count-3 {
+  gap: 5px;
+}
+
+.spotlight-multi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 6px 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.spotlight-multi-list.count-3 .spotlight-multi-row {
+  padding: 4px 10px;
+}
+
+.spotlight-multi-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f8fafc;
+  min-width: 82px;
+  max-width: 120px;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.spotlight-multi-list.count-3 .spotlight-multi-name {
+  font-size: 12.5px;
+  min-width: 72px;
+}
+
+.spotlight-multi-sprites {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  flex: 1;
+}
+
+.spotlight-multi-sprite-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.spotlight-multi-sprite {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.75));
+}
+
+.spotlight-multi-list.count-3 .spotlight-multi-sprite {
+  width: 64px;
+  height: 64px;
+}
+
+.spotlight-multi-sprite.shiny-glow {
+  filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.85)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7));
+}
+
+.spotlight-multi-no-shiny {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  opacity: 0.55;
+}

@@ -4,6 +4,7 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 import type { EventData } from './EventCard';
 import type { Language } from '../data/translations';
+import { splitMultiPokemonNames } from '../utils/multiPokemonUtils';
 
 const SpotlightInfographic = dynamic(
   () => import('./SpotlightInfographic').then((m) => ({ default: m.SpotlightInfographic })),
@@ -105,7 +106,11 @@ export function resolveInfographicArchetype(
   const name = rawName.toLowerCase();
 
   if (type === 'pokemon-spotlight-hour' || type === 'spotlight-hour' || name.includes('spotlight')) {
-    return 'spotlight';
+    const spCount =
+      (Array.isArray(event.extraData?.spotlight?.list) ? event.extraData.spotlight.list.length : 0) ||
+      (Array.isArray(specialDetails?.spawns) ? specialDetails.spawns.length : 0) ||
+      splitMultiPokemonNames(event.extraData?.spotlight?.name || '').length;
+    return spCount >= 4 ? 'special-event' : 'spotlight';
   }
 
   // Strictly single-Pokémon Community Day -> community-day; multi-day/recap CD -> special-event (EventInfographic)
@@ -155,7 +160,12 @@ export function resolveInfographicArchetype(
     name.includes('dynamax') ||
     name.includes('gigantamax')
   ) {
-    return 'max';
+    const maxCount =
+      (Array.isArray(event.extraData?.maxbattles?.bosses) ? event.extraData.maxbattles.bosses.length : 0) ||
+      (Array.isArray(specialDetails?.raids)
+        ? specialDetails.raids.reduce((acc: number, g: any) => acc + (Array.isArray(g?.list) ? g.list.length : 1), 0)
+        : 0);
+    return maxCount >= 4 ? 'special-event' : 'max';
   }
 
   // Raids (Raid Battles, Raid Hour, Raid Day, Mega Raid, Shadow Raid)
@@ -226,7 +236,15 @@ export const EventInfographicRouter: React.FC<EventInfographicRouterProps> = ({
 
   switch (archetype) {
     case 'spotlight':
-      return <SpotlightInfographic event={event} lang={lang} timezone={timezone} isAdmin={isAdmin} />;
+      return (
+        <SpotlightInfographic
+          event={event}
+          lang={lang}
+          timezone={timezone}
+          specialDetails={specialDetails}
+          isAdmin={isAdmin}
+        />
+      );
     case 'community-day':
       return (
         <CommunityDayInfographic
@@ -254,7 +272,15 @@ export const EventInfographicRouter: React.FC<EventInfographicRouterProps> = ({
     case 'rocket':
       return <RocketInfographic event={event} lang={lang} timezone={timezone} isAdmin={isAdmin} />;
     case 'max':
-      return <MaxInfographic event={event} lang={lang} timezone={timezone} isAdmin={isAdmin} />;
+      return (
+        <MaxInfographic
+          event={event}
+          lang={lang}
+          timezone={timezone}
+          specialDetails={specialDetails}
+          isAdmin={isAdmin}
+        />
+      );
     case 'season-gopass':
       return (
         <SeasonSummaryInfographic

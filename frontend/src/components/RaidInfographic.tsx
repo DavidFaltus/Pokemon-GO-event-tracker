@@ -6,6 +6,7 @@ import type { Language } from '../data/translations';
 import { resolveImage, handlePokemonImageError, getBasePokemonNames, MEGA_ICON_URL, SHADOW_ICON_URL, PRIMAL_ICON_URL } from '../utils/imageResolver';
 import { getPokemonImage } from '../data/specialEvents';
 import { getPokemonName } from '../utils/pokemonTranslator';
+import { matchesPokemonWordBoundary, splitMultiPokemonNames } from '../utils/multiPokemonUtils';
 import { getRegionalInfo } from '../utils/regionalHelper';
 import { findRaidCounters } from '../data/raidCounters';
 import { TypeBadge } from './EventCard';
@@ -311,26 +312,31 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({
   const nameSet = new Set<string>();
 
   const pushBossEntry = (b: any) => {
-    const bName = typeof b === 'string' ? b : b?.name;
-    if (!bName || nameSet.has(bName.toLowerCase())) return;
-    nameSet.add(bName.toLowerCase());
+    const rawName = typeof b === 'string' ? b : b?.name;
+    if (!rawName || typeof rawName !== 'string') return;
+    const splitNames = splitMultiPokemonNames(rawName);
+    const targets = splitNames.length > 0 ? splitNames : [rawName.trim()];
     const obj = typeof b === 'object' && b ? b : {};
-    bossesList.push({
-      name: bName,
-      image: obj.image || getPokemonImage(bName),
-      canBeShiny: typeof obj.canBeShiny === 'boolean' ? obj.canBeShiny : true,
-      ...(obj.minCp ? { minCp: obj.minCp } : {}),
-      ...(obj.maxCp ? { maxCp: obj.maxCp } : {}),
-      ...(obj.minBoostedCp ? { minBoostedCp: obj.minBoostedCp } : {}),
-      ...(obj.maxBoostedCp ? { maxBoostedCp: obj.maxBoostedCp } : {}),
-      ...(obj.cpRange ? { cpRange: obj.cpRange } : {}),
-      ...(obj.boostedCpRange ? { boostedCpRange: obj.boostedCpRange } : {}),
-      ...(Array.isArray(obj.weatherBoosts) ? { weatherBoosts: obj.weatherBoosts } : {}),
-      ...(obj.tier ? { tier: obj.tier } : {}),
-      ...(obj.playersRecommended ? { playersRecommended: obj.playersRecommended } : {}),
-      ...(obj.difficultyTier ? { difficultyTier: obj.difficultyTier } : {}),
-      ...(obj.difficultyNotes ? { difficultyNotes: obj.difficultyNotes } : {}),
-    });
+    for (const bName of targets) {
+      if (!bName || nameSet.has(bName.toLowerCase())) continue;
+      nameSet.add(bName.toLowerCase());
+      bossesList.push({
+        name: bName,
+        image: (targets.length === 1 && obj.image) || getPokemonImage(bName),
+        canBeShiny: typeof obj.canBeShiny === 'boolean' ? obj.canBeShiny : true,
+        ...(obj.minCp ? { minCp: obj.minCp } : {}),
+        ...(obj.maxCp ? { maxCp: obj.maxCp } : {}),
+        ...(obj.minBoostedCp ? { minBoostedCp: obj.minBoostedCp } : {}),
+        ...(obj.maxBoostedCp ? { maxBoostedCp: obj.maxBoostedCp } : {}),
+        ...(obj.cpRange ? { cpRange: obj.cpRange } : {}),
+        ...(obj.boostedCpRange ? { boostedCpRange: obj.boostedCpRange } : {}),
+        ...(Array.isArray(obj.weatherBoosts) ? { weatherBoosts: obj.weatherBoosts } : {}),
+        ...(obj.tier ? { tier: obj.tier } : {}),
+        ...(obj.playersRecommended ? { playersRecommended: obj.playersRecommended } : {}),
+        ...(obj.difficultyTier ? { difficultyTier: obj.difficultyTier } : {}),
+        ...(obj.difficultyNotes ? { difficultyNotes: obj.difficultyNotes } : {}),
+      });
+    }
   };
 
   if (raidData?.bosses && raidData.bosses.length > 0) {
@@ -355,10 +361,9 @@ export const RaidInfographic: React.FC<RaidInfographicProps> = ({
   }
 
   if (bossesList.length === 0) {
-    const knownNames = getBasePokemonNames();
-    const eventNameLower = event.name.toLowerCase();
+    const knownNames = [...getBasePokemonNames()].sort((a, b) => b.length - a.length);
     knownNames.forEach(n => {
-      if (eventNameLower.includes(n.toLowerCase()) && !nameSet.has(n.toLowerCase())) {
+      if (n.length >= 3 && matchesPokemonWordBoundary(event.name, n) && !nameSet.has(n.toLowerCase())) {
         pushBossEntry({ name: n, image: getPokemonImage(n), canBeShiny: true });
       }
     });

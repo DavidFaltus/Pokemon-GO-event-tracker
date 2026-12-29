@@ -2,6 +2,11 @@ import fs from 'fs';
 import path from 'path';
 import { GEMINI_PRIMARY_MODEL } from '../ai/aiFallbackIngest';
 import {
+  formatLocalizedPokemonList,
+  splitMultiPokemonNames
+} from '../ingest/multiPokemonUtils';
+import { lookupPokemonSpecies } from '../ingest/pokemonStatsEngine';
+import {
   CHANNEL_META,
   SocialChannelKey,
   SocialCopyBundle,
@@ -499,7 +504,15 @@ export function localizePokemonName(rawName: string, lang: SocialLanguage): stri
   const cleaned = String(rawName || '')
     .replace(/\s+wearing.*$/i, '')
     .trim();
-  if (!cleaned || lang !== 'ja') return cleaned;
+  if (!cleaned) return cleaned;
+
+  // Handle compound multi-Pokémon names cleanly (e.g. "Plusle and Minun" -> "プラスル・マイナン" / "Plusle & Minun")
+  const splitParts = splitMultiPokemonNames(cleaned);
+  if (splitParts.length > 1) {
+    return formatLocalizedPokemonList(splitParts, lang);
+  }
+
+  if (lang !== 'ja') return cleaned;
 
   const lookup = getPokemonJaLookup();
   const direct = lookup.get(cleaned.toLowerCase());
@@ -707,7 +720,19 @@ export function extractFeaturedSprites(
   const seen = new Set<number>();
 
   const pushSprite = (name?: string, image?: string, dexId?: number | null, tag?: string) => {
-    const resolvedDex = dexId && dexId > 0 ? dexId : extractDexIdFromUrl(image);
+    const splitNames = name ? splitMultiPokemonNames(name) : [];
+    if (splitNames.length > 1) {
+      for (const part of splitNames) {
+        const sp = lookupPokemonSpecies(part, { forCatchStats: true });
+        pushSprite(part, undefined, sp?.dex ?? null, tag);
+      }
+      return;
+    }
+    const resolvedDex =
+      dexId && dexId > 0
+        ? dexId
+        : extractDexIdFromUrl(image) ||
+          (name ? lookupPokemonSpecies(name, { forCatchStats: true })?.dex ?? null : null);
     if (!resolvedDex || seen.has(resolvedDex)) return;
     seen.add(resolvedDex);
     const baseName = (name || `Pokémon #${resolvedDex}`).replace(/\s+wearing.*$/i, '').trim();
@@ -718,10 +743,39 @@ export function extractFeaturedSprites(
     });
   };
 
+  // Spotlight Hour (prefer structured list[] for per-Pokémon shiny & sprites)
+  const spotlightData = event.extraData?.spotlight;
+  if (spotlightData) {
+    if (Array.isArray(spotlightData.list) && spotlightData.list.length > 0) {
+      for (const item of spotlightData.list) {
+        pushSprite(item?.name, item?.image, item?.dexId, item?.canBeShiny ? 'Shiny ✨' : 'Spotlight');
+      }
+    } else if (spotlightData.name) {
+      for (const part of splitMultiPokemonNames(spotlightData.name)) {
+        pushSprite(part, undefined, null, spotlightData.canBeShiny ? 'Shiny ✨' : 'Spotlight');
+      }
+    }
+  }
+
+  // Max Battles / Max Mondays bosses
+  const maxBossesList = event.extraData?.maxbattles?.bosses;
+  if (Array.isArray(maxBossesList)) {
+    for (const b of maxBossesList) {
+      if (typeof b === 'string') {
+        pushSprite(b, undefined, null, 'Max ✨');
+      } else if (b?.name) {
+        pushSprite(b.name, b.image, b.dexId || b.meta?.dexId, b.canBeShiny ? 'Shiny ✨' : 'Max');
+      }
+    }
+  }
+
   const raidBossesList = event.extraData?.raidbattles?.bosses;
   if (Array.isArray(raidBossesList)) {
     for (const b of raidBossesList) {
-      if (typeof b === 'string') continue;
+      if (typeof b === 'string') {
+        pushSprite(b, undefined, null, 'Raid');
+        continue;
+      }
       pushSprite(
         b?.name,
         b?.image,
@@ -1176,31 +1230,65 @@ function getMaxBattleXpReward(eventName: string, isGigantamax: boolean): string 
   return '7,500 XP';
 }
 
-function extractPrimaryFeaturedName(
+function extractFeaturedNamesList(
   event: SocialEventInput,
   details: SocialEventDetailsInput | undefined,
   sprites: SocialSceneSprite[],
-  lang: SocialLanguage,
-  fallbackEn: string,
-  fallbackJa: string
-): string {
-  const firstBoss = event.extraData?.raidbattles?.bosses?.[0];
-  if (firstBoss) {
-    const raw = typeof firstBoss === 'string' ? firstBoss : firstBoss.name;
-    if (raw) return localizePokemonName(raw, lang);
+  lang: SocialLanguage
+): string[] {
+  const rawNames: string[] = [];
+  const pushRaw = (val?: string) => {
+    if (!val || typeof val !== 'string') return;
+    for (const part of splitMultiPokemonNames(val)) {
+      if (!rawNames.some((n) => n.toLowerCase() === part.toLowerCase())) {
+        rawNames.push(part);
+      }
+    }
+  };
+
+  if (Array.isArray(event.extraData?.spotlight?.list) && event.extraData.spotlight.list.length > 0) {
+    for (const item of event.extraData.spotlight.list) pushRaw(item?.name);
+  } else if (event.extraData?.spotlight?.name) {
+    pushRaw(event.extraData.spotlight.name);
   }
-  const spotlightName = event.extraData?.spotlight?.name;
-  if (spotlightName) return localizePokemonName(spotlightName, lang);
 
-  const previewMon = event.extraData?.summaryPreview?.featuredPokemon?.[0]?.name;
-  if (previewMon) return localizePokemonName(previewMon, lang);
+  if (rawNames.length === 0 && Array.isArray(event.extraData?.maxbattles?.bosses)) {
+    for (const b of event.extraData.maxbattles.bosses) {
+      pushRaw(typeof b === 'string' ? b : b?.name);
+    }
+  }
 
-  const firstDetailMon =
-    details?.debuts?.[0]?.name || details?.raids?.[0]?.name || details?.spawns?.[0]?.name;
-  if (firstDetailMon) return localizePokemonName(firstDetailMon, lang);
+  if (rawNames.length === 0 && Array.isArray(event.extraData?.raidbattles?.bosses)) {
+    for (const b of event.extraData.raidbattles.bosses) {
+      pushRaw(typeof b === 'string' ? b : b?.name);
+    }
+  }
 
-  if (sprites[0]?.name && !(sprites[0].dexId === 25 && !/pikachu/i.test(event.name || ''))) {
-    return sprites[0].name;
+  if (rawNames.length === 0 && Array.isArray(event.extraData?.summaryPreview?.featuredPokemon)) {
+    for (const p of event.extraData.summaryPreview.featuredPokemon) pushRaw(p?.name);
+  }
+
+  if (rawNames.length === 0) {
+    for (const d of details?.debuts || []) pushRaw(d?.name);
+    for (const rg of details?.raids || []) {
+      if (Array.isArray(rg?.list)) {
+        for (const b of rg.list) pushRaw(b?.name);
+      } else {
+        pushRaw(rg?.name);
+      }
+    }
+    for (const s of details?.spawns || []) pushRaw(s?.name);
+  }
+
+  if (rawNames.length > 0) {
+    return rawNames.slice(0, 3).map((n) => localizePokemonName(n, lang));
+  }
+
+  const realSprites = sprites.filter(
+    (s) => s.name && !(s.dexId === 25 && !/pikachu/i.test(event.name || ''))
+  );
+  if (realSprites.length > 0) {
+    return realSprites.slice(0, 3).map((s) => s.name);
   }
 
   const stripped = (event.name || '')
@@ -1211,7 +1299,26 @@ function extractPrimaryFeaturedName(
     .replace(/raid\s*(?:hour|day|battles?|weekend)/gi, '')
     .replace(/team\s*go\s*rocket\s*(?:takeover|taken\s*over)?/gi, '')
     .trim();
-  if (stripped) return localizePokemonName(stripped, lang);
+  if (stripped) {
+    return splitMultiPokemonNames(stripped)
+      .slice(0, 3)
+      .map((n) => localizePokemonName(n, lang));
+  }
+  return [];
+}
+
+function extractPrimaryFeaturedName(
+  event: SocialEventInput,
+  details: SocialEventDetailsInput | undefined,
+  sprites: SocialSceneSprite[],
+  lang: SocialLanguage,
+  fallbackEn: string,
+  fallbackJa: string
+): string {
+  const list = extractFeaturedNamesList(event, details, sprites, lang);
+  if (list.length > 0) {
+    return formatNameList(list, lang, 3);
+  }
   return lang === 'ja' ? fallbackJa : fallbackEn;
 }
 
@@ -1575,7 +1682,14 @@ function buildMaxVideoScenes(
     eventNameLower.includes('legendary') ||
     eventNameLower.includes('eternatus');
 
-  const rawBossName = extractPrimaryFeaturedName(event, details, sprites, lang, 'Max Boss', 'マックスボス');
+  const featuredNames = extractFeaturedNamesList(event, details, sprites, lang);
+  const isMultiBoss = featuredNames.length > 1;
+  const rawBossName =
+    featuredNames.length > 0
+      ? formatNameList(featuredNames, lang, 3)
+      : lang === 'ja'
+        ? 'マックスボス'
+        : 'Max Boss';
   const bossName = (() => {
     const lowerBoss = rawBossName.toLowerCase();
     if (isGigantamax) {
@@ -1596,16 +1710,22 @@ function buildMaxVideoScenes(
   const mpCost = getMaxBattleMpCost(event.name || '', isGigantamax);
   const xpReward = getMaxBattleXpReward(event.name || '', isGigantamax);
 
-  const firstBoss = event.extraData?.raidbattles?.bosses?.[0];
+  const maxBosses: any[] =
+    (Array.isArray(event.extraData?.maxbattles?.bosses) && event.extraData.maxbattles.bosses.length > 0
+      ? event.extraData.maxbattles.bosses
+      : Array.isArray(event.extraData?.raidbattles?.bosses)
+        ? event.extraData.raidbattles.bosses
+        : []);
   const previewMon = event.extraData?.summaryPreview?.featuredPokemon?.[0];
   const canBeShiny =
-    typeof firstBoss?.canBeShiny === 'boolean'
-      ? firstBoss.canBeShiny
+    maxBosses.length > 0
+      ? maxBosses.some((b: any) => (typeof b?.canBeShiny === 'boolean' ? b.canBeShiny : true))
       : typeof previewMon?.canBeShiny === 'boolean'
         ? previewMon.canBeShiny
         : typeof previewMon?.isShinyAvailable === 'boolean'
           ? previewMon.isShinyAvailable
           : true;
+  const maxSprites = sprites.slice(0, Math.max(2, Math.min(3, featuredNames.length || 2)));
 
   if (lang === 'ja') {
     const modeLabel = isGigantamax
@@ -1690,9 +1810,9 @@ function buildMaxVideoScenes(
   const dateWithTime = timeWindow ? `${dateRange}, ${timeWindow}` : dateRange;
   const shinyLine = canBeShiny
     ? isHighTier
-      ? `Shiny ${bossName} is boosted to roughly 1 in 20 odds!`
-      : `Shiny ${bossName} is live on encounter!`
-    : `${bossName} takes over local Power Spots!`;
+      ? `Shiny ${bossName} ${isMultiBoss ? 'are' : 'is'} boosted to roughly 1 in 20 odds!`
+      : `Shiny ${bossName} ${isMultiBoss ? 'are' : 'is'} live on encounter!`
+    : `${bossName} ${isMultiBoss ? 'take' : 'takes'} over local Power Spots!`;
 
   return [
     {
@@ -1704,7 +1824,7 @@ function buildMaxVideoScenes(
       voiceover: `${modeSpoken} features ${bossName} on ${dateWithTime}! Here are the exact stats from the poster.`,
       caption: truncateAtBoundary(`${modeSpoken}: ${bossName} • ${dateWithTime}`, 64, 'en'),
       accent: '#f43f5e',
-      sprites: sprites.slice(0, 2),
+      sprites: maxSprites,
       stats: [
         { label: 'DATE', value: truncateAtBoundary(dateRange, 16, 'en') },
         { label: 'MP COST', value: mpCost },
@@ -1721,7 +1841,7 @@ function buildMaxVideoScenes(
       voiceover: `${shinyLine} Each Power Spot costs ${mpCost} and rewards ${xpReward}.`,
       caption: truncateAtBoundary(`${mpCost} • ${xpReward}${canBeShiny ? ' • Shiny Live ✨' : ''}`, 64, 'en'),
       accent: '#a855f7',
-      sprites: sprites.slice(0, 2),
+      sprites: maxSprites,
       stats: [
         { label: 'MP COST', value: mpCost },
         { label: 'XP REWARD', value: xpReward },
@@ -1758,15 +1878,22 @@ function buildSpotlightVideoScenes(
 ): SocialVideoSceneSpec[] {
   const dateRange = formatEventDateRange(event.start, event.end, lang);
   const timeWindow = formatShortTimeWindow(event.start, event.end, lang);
-  const pokeName = extractPrimaryFeaturedName(
-    event,
-    details,
-    sprites,
-    lang,
-    'Spotlight Pokémon',
-    'スポットライトポケモン'
-  );
-  const canBeShiny = event.extraData?.spotlight?.canBeShiny ?? true;
+  const featuredNames = extractFeaturedNamesList(event, details, sprites, lang);
+  const isMultiSpotlight = featuredNames.length > 1;
+  const pokeName =
+    featuredNames.length > 0
+      ? formatNameList(featuredNames, lang, 3)
+      : lang === 'ja'
+        ? 'スポットライトポケモン'
+        : 'Spotlight Pokémon';
+  const spotlightList = Array.isArray(event.extraData?.spotlight?.list)
+    ? event.extraData.spotlight.list
+    : [];
+  const canBeShiny =
+    spotlightList.length > 0
+      ? spotlightList.some((p: any) => Boolean(p?.canBeShiny))
+      : (event.extraData?.spotlight?.canBeShiny ?? true);
+  const spotlightSprites = sprites.slice(0, Math.max(2, Math.min(3, featuredNames.length || 2)));
   const rawBonus =
     event.extraData?.spotlight?.bonus ||
     getLocalizedBonuses(event, details, lang)[0] ||
@@ -1843,7 +1970,7 @@ function buildSpotlightVideoScenes(
       voiceover: `${pokeName} Spotlight Hour hits on ${dateWithTime}! Here is what is on the poster.`,
       caption: truncateAtBoundary(`${pokeName} Spotlight Hour • ${dateWithTime}`, 64, 'en'),
       accent: '#f59e0b',
-      sprites: sprites.slice(0, 2),
+      sprites: spotlightSprites,
       stats: [
         { label: 'DATE', value: truncateAtBoundary(dateRange, 16, 'en') },
         { label: 'BONUS', value: truncateAtBoundary(bonusText, 16, 'en') },
@@ -1857,10 +1984,10 @@ function buildSpotlightVideoScenes(
       badge: 'ACTIVE HOUR BONUS',
       headline: truncateAtBoundary(bonusText.toUpperCase(), 38, 'en'),
       subline: canBeShiny ? 'Shiny Rate ~1 in 500 ✨' : 'Spotlight Hour Bonus Active',
-      voiceover: `Active for the full hour: ${bonusText}. ${canBeShiny ? `Shiny ${pokeName} is also available at standard odds.` : `Great window to grind Candy and IVs.`}`,
+      voiceover: `Active for the full hour: ${bonusText}. ${canBeShiny ? `Shiny ${pokeName} ${isMultiSpotlight ? 'are' : 'is'} also available at standard odds.` : `Great window to grind Candy and IVs.`}`,
       caption: truncateAtBoundary(`${bonusText}${canBeShiny ? ' • Shiny Live ✨' : ''}`, 64, 'en'),
       accent: '#38bdf8',
-      sprites: sprites.slice(0, 2),
+      sprites: spotlightSprites,
       stats: [
         { label: 'BONUS', value: truncateAtBoundary(bonusText, 16, 'en') },
         { label: 'SHINY', value: canBeShiny ? '~1 in 500 ✨' : 'N/A' },
@@ -1905,9 +2032,23 @@ function buildCommunityDayVideoScenes(
     'コミュニティ・デイ'
   );
   const bonuses = getLocalizedBonuses(event, details, lang);
-  const firstAttack = details?.featuredAttacks?.[0];
-  const moveName = firstAttack?.move ? String(firstAttack.move).trim() : '';
-  const movePokemon = firstAttack?.pokemon ? localizePokemonName(String(firstAttack.pokemon), lang) : '';
+  const rawAttacks = Array.isArray(details?.featuredAttacks) ? details.featuredAttacks : [];
+  const parsedAttacks = rawAttacks
+    .map((att: any) => ({
+      moveName: String(att?.moveName || att?.move || '').trim(),
+      pokemonName: String(att?.pokemonName || att?.pokemon || '').trim(),
+    }))
+    .filter((att) => att.moveName.length > 0);
+  const moveNames = Array.from(new Set(parsedAttacks.map((a) => a.moveName)));
+  const moveName = formatNameList(moveNames, lang, 3);
+  const movePokemonList = Array.from(
+    new Set(
+      parsedAttacks
+        .map((a) => (a.pokemonName ? localizePokemonName(a.pokemonName, lang) : ''))
+        .filter(Boolean)
+    )
+  );
+  const movePokemon = formatNameList(movePokemonList, lang, 3);
 
   if (lang === 'ja') {
     const cleanDate = dateRange.replace(' (JST)', '');

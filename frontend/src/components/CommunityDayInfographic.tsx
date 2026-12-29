@@ -8,6 +8,7 @@ import { resolveImage, handlePokemonImageError } from '../utils/imageResolver';
 import { getSpecialEventDetails, getPokemonImage } from '../data/specialEvents';
 import { findPokemonMeta } from '../data/pokemonMeta';
 import { getPokemonName } from '../utils/pokemonTranslator';
+import { joinLocalizedPokemonNames, splitMultiPokemonNames } from '../utils/multiPokemonUtils';
 import { formatEventDateRange } from '../utils/infographicFormatters';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { EditableText, EditableImage, EditToolbar } from './InfographicEditable';
@@ -242,30 +243,68 @@ export const CommunityDayInfographic: React.FC<CommunityDayInfographicProps> = (
   }
 
   const cdData = event.extraData?.communityday;
-  const summaryPreviewMon = event.extraData?.summaryPreview?.featuredPokemon?.[0];
-  const liveSpawn = specialDetails?.spawns?.[0];
   const staticDetails = specialDetails || getSpecialEventDetails(event.eventID, event.name);
 
-  const mainPokemonName =
-    cdData?.spawns?.[0]?.name ||
-    liveSpawn?.name ||
-    summaryPreviewMon?.name ||
-    featuredPokemon ||
-    copy.featuredFallback;
+  // Extract 1–3 featured Community Day species (supports Dual CDs like Karrablast & Shelmet)
+  const featuredSpawns: Array<{ name: string; image: string }> = [];
+  const seenCdSpawns = new Set<string>();
+  const pushCdSpawn = (rawName?: string, image?: string) => {
+    if (!rawName) return;
+    const parts = splitMultiPokemonNames(rawName);
+    const targets = parts.length > 0 ? parts : [rawName.trim()];
+    for (const part of targets) {
+      const key = part.toLowerCase();
+      if (!key || seenCdSpawns.has(key) || featuredSpawns.length >= 3) continue;
+      seenCdSpawns.add(key);
+      featuredSpawns.push({
+        name: part,
+        image: parts.length === 1 && image ? image : getPokemonImage(part),
+      });
+    }
+  };
+
+  if (Array.isArray(cdData?.spawns) && cdData.spawns.length > 0) {
+    cdData.spawns.forEach((s) => pushCdSpawn(s.name, s.image));
+  }
+  if (featuredSpawns.length === 0 && Array.isArray(specialDetails?.spawns) && specialDetails.spawns.length > 0) {
+    specialDetails.spawns.forEach((s: any) => pushCdSpawn(s.name, s.image));
+  }
+  if (featuredSpawns.length === 0 && Array.isArray(event.extraData?.summaryPreview?.featuredPokemon)) {
+    event.extraData.summaryPreview.featuredPokemon.forEach((p) => pushCdSpawn(p.name, p.image));
+  }
+  if (featuredSpawns.length === 0 && featuredPokemon) {
+    pushCdSpawn(featuredPokemon);
+  }
+  if (featuredSpawns.length === 0) {
+    featuredSpawns.push({ name: copy.featuredFallback, image: getPokemonImage(copy.featuredFallback) });
+  }
+
+  const isMultiCd = featuredSpawns.length > 1;
+  const mainPokemonName = featuredSpawns[0].name;
+  const localizedFeaturedTitle = joinLocalizedPokemonNames(
+    featuredSpawns.map((s) => getPokemonName(s.name, lang)),
+    lang
+  );
   const meta = findPokemonMeta(mainPokemonName);
-  const pokemonImg =
-    cdData?.spawns?.[0]?.image ||
-    liveSpawn?.image ||
-    summaryPreviewMon?.image ||
-    getPokemonImage(mainPokemonName);
-  const liveAttack = specialDetails?.featuredAttacks?.[0];
-  const finalEvolution = liveAttack?.pokemonName || (meta ? meta.evolution : mainPokemonName);
+  const pokemonImg = featuredSpawns[0].image || getPokemonImage(mainPokemonName);
+
+  // Extract ALL exclusive moves (handles branched evolutions like Charcadet -> Armarouge & Ceruledge AND dual CDs!)
+  const liveAttacks: Array<{ pokemonName: string; moveName: string }> = Array.isArray(specialDetails?.featuredAttacks)
+    ? specialDetails.featuredAttacks
+        .filter((a: any) => a && (a.moveName || a.move))
+        .map((a: any) => ({
+          pokemonName: String(a.pokemonName || a.pokemon || mainPokemonName).trim(),
+          moveName: String(a.moveName || a.move).trim(),
+        }))
+        .slice(0, 3)
+    : [];
+  const finalEvolution = liveAttacks[0]?.pokemonName || (meta ? meta.evolution : mainPokemonName);
   const localizedFinalEvo = getPokemonName(finalEvolution, lang);
 
-  // Extract special move (prefer live specialDetails.featuredAttacks[0])
-  let specialMove = liveAttack?.moveName
-    ? `${getPokemonName(liveAttack.pokemonName, lang)} — ${liveAttack.moveName}`
-    : '';
+  let specialMove =
+    liveAttacks.length > 0
+      ? liveAttacks.map((a) => `${getPokemonName(a.pokemonName, lang)} — ${a.moveName}`).join(' • ')
+      : '';
   if (!specialMove && staticDetails?.bonuses) {
     const moveBonus = staticDetails.bonuses.find((b: any) => b.icon === '⚔️' || b.category === 'move');
     if (moveBonus) {
@@ -346,56 +385,98 @@ export const CommunityDayInfographic: React.FC<CommunityDayInfographicProps> = (
         </div>
 
         {/* Featured Pokemon Showcase */}
-        <div className="cd-poster-showcase">
+        <div className={`cd-poster-showcase${isMultiCd ? ' is-multi-cd' : ''}`}>
           <div className="cd-showcase-left">
             <EditableText value={editor.getTextOverride('featuredLabel', copy.featuredPokemon)} onChange={(v) => editor.setTextOverride('featuredLabel', v)} isEditing={isEditing} as="div" className="cd-featured-label" />
-            <EditableText value={editor.getTextOverride('pokemonTitle', getPokemonName(mainPokemonName, lang))} onChange={(v) => editor.setTextOverride('pokemonTitle', v)} isEditing={isEditing} as="h3" className="cd-pokemon-title" />
+            <EditableText value={editor.getTextOverride('pokemonTitle', localizedFeaturedTitle)} onChange={(v) => editor.setTextOverride('pokemonTitle', v)} isEditing={isEditing} as="h3" className="cd-pokemon-title" />
 
             <div className="cd-shiny-rate-chip">
               <Sparkles size={13} />
               <EditableText value={editor.getTextOverride('shinyRate', copy.shinyRate)} onChange={(v) => editor.setTextOverride('shinyRate', v)} isEditing={isEditing} as="span" />
             </div>
 
-            {/* Featured Special Attack */}
+            {/* Featured Special Attack(s) */}
             <div className="cd-attack-box">
               <div className="cd-attack-header">
                 <Flame size={14} />
                 <EditableText value={editor.getTextOverride('specialMoveHeader', copy.specialMoveHeader)} onChange={(v) => editor.setTextOverride('specialMoveHeader', v)} isEditing={isEditing} as="span" />
               </div>
-              <EditableText value={editor.getTextOverride('specialMoveName', specialMove || copy.evolveInto(localizedFinalEvo))} onChange={(v) => editor.setTextOverride('specialMoveName', v)} isEditing={isEditing} as="div" className="cd-attack-name" />
+              {liveAttacks.length > 1 ? (
+                <div className="cd-attack-multi-list">
+                  {liveAttacks.map((att, aIdx) => (
+                    <div key={`${att.pokemonName}-${att.moveName}-${aIdx}`} className="cd-attack-name is-multi-item">
+                      {getPokemonName(att.pokemonName, lang)} — {att.moveName}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <EditableText value={editor.getTextOverride('specialMoveName', specialMove || copy.evolveInto(localizedFinalEvo))} onChange={(v) => editor.setTextOverride('specialMoveName', v)} isEditing={isEditing} as="div" className="cd-attack-name" />
+              )}
               <EditableText value={editor.getTextOverride('specialMoveNote', copy.specialMoveNote)} onChange={(v) => editor.setTextOverride('specialMoveNote', v)} isEditing={isEditing} as="div" className="cd-attack-note" />
             </div>
           </div>
 
           <div className="cd-showcase-right">
             <div className="cd-image-halo"></div>
-            <div className="cd-sprites-pair-container">
-              <div className="cd-featured-img-wrapper">
-                <EditableImage
-                  src={editor.getImageOverride('normalSprite', resolveImage(pokemonImg, event.eventType, mainPokemonName, false))}
-                  alt={mainPokemonName}
-                  className="cd-featured-img"
-                  onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, mainPokemonName, false)}
-                  isEditing={isEditing}
-                  onChange={(v) => editor.setImageOverride('normalSprite', v)}
-                  pokemonName={mainPokemonName}
-                />
-                <EditableText value={editor.getTextOverride('tagNormal', copy.normalTag)} onChange={(v) => editor.setTextOverride('tagNormal', v)} isEditing={isEditing} as="span" className="cd-sprite-tag normal" />
+            {isMultiCd ? (
+              <div className={`cd-multi-sprites-stack count-${featuredSpawns.length}`}>
+                {featuredSpawns.map((sp, sIdx) => (
+                  <div key={`${sp.name}-${sIdx}`} className="cd-multi-sprite-row">
+                    <div className="cd-featured-img-wrapper is-compact">
+                      <EditableImage
+                        src={editor.getImageOverride(`normalSprite_${sIdx}`, resolveImage(sp.image, event.eventType, sp.name, false))}
+                        alt={sp.name}
+                        className="cd-featured-img is-compact"
+                        onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, sp.name, false)}
+                        isEditing={isEditing}
+                        onChange={(v) => editor.setImageOverride(`normalSprite_${sIdx}`, v)}
+                        pokemonName={sp.name}
+                      />
+                    </div>
+                    <div className="cd-featured-img-wrapper is-compact">
+                      <EditableImage
+                        src={editor.getImageOverride(`shinySprite_${sIdx}`, resolveImage(sp.image, event.eventType, sp.name, true))}
+                        alt={`${sp.name} Shiny`}
+                        className="cd-featured-img shiny-sprite is-compact"
+                        style={{ filter: 'drop-shadow(0 0 10px rgba(251, 191, 36, 0.65))' }}
+                        onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, sp.name, true)}
+                        isEditing={isEditing}
+                        onChange={(v) => editor.setImageOverride(`shinySprite_${sIdx}`, v)}
+                        pokemonName={sp.name}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="cd-featured-img-wrapper">
-                <EditableImage
-                  src={editor.getImageOverride('shinySprite', resolveImage(pokemonImg, event.eventType, mainPokemonName, true))}
-                  alt={`${mainPokemonName} Shiny`}
-                  className="cd-featured-img shiny-sprite"
-                  style={{ filter: 'drop-shadow(0 0 12px rgba(251, 191, 36, 0.65))' }}
-                  onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, mainPokemonName, true)}
-                  isEditing={isEditing}
-                  onChange={(v) => editor.setImageOverride('shinySprite', v)}
-                  pokemonName={mainPokemonName}
-                />
-                <EditableText value={editor.getTextOverride('tagShiny', copy.shinyTag)} onChange={(v) => editor.setTextOverride('tagShiny', v)} isEditing={isEditing} as="span" className="cd-sprite-tag shiny" />
+            ) : (
+              <div className="cd-sprites-pair-container">
+                <div className="cd-featured-img-wrapper">
+                  <EditableImage
+                    src={editor.getImageOverride('normalSprite', resolveImage(pokemonImg, event.eventType, mainPokemonName, false))}
+                    alt={mainPokemonName}
+                    className="cd-featured-img"
+                    onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, mainPokemonName, false)}
+                    isEditing={isEditing}
+                    onChange={(v) => editor.setImageOverride('normalSprite', v)}
+                    pokemonName={mainPokemonName}
+                  />
+                  <EditableText value={editor.getTextOverride('tagNormal', copy.normalTag)} onChange={(v) => editor.setTextOverride('tagNormal', v)} isEditing={isEditing} as="span" className="cd-sprite-tag normal" />
+                </div>
+                <div className="cd-featured-img-wrapper">
+                  <EditableImage
+                    src={editor.getImageOverride('shinySprite', resolveImage(pokemonImg, event.eventType, mainPokemonName, true))}
+                    alt={`${mainPokemonName} Shiny`}
+                    className="cd-featured-img shiny-sprite"
+                    style={{ filter: 'drop-shadow(0 0 12px rgba(251, 191, 36, 0.65))' }}
+                    onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, mainPokemonName, true)}
+                    isEditing={isEditing}
+                    onChange={(v) => editor.setImageOverride('shinySprite', v)}
+                    pokemonName={mainPokemonName}
+                  />
+                  <EditableText value={editor.getTextOverride('tagShiny', copy.shinyTag)} onChange={(v) => editor.setTextOverride('tagShiny', v)} isEditing={isEditing} as="span" className="cd-sprite-tag shiny" />
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 

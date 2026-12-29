@@ -1,6 +1,7 @@
 import dexIndexRaw from '../data/pokemonDexIndex.json';
 import { apiFetch, CLOUD_RUN_BACKEND_URL } from '../config';
 import { normalizeCostumeSlug, resolveCostumeVisual } from './costumeVisualResolver';
+import { matchesPokemonWordBoundary, splitMultiPokemonNames } from './multiPokemonUtils';
 
 interface PokemonDexIndexData {
   entries: Array<[number, string, string?]>;
@@ -1372,17 +1373,40 @@ export function getEventHeaderAvatar(
 export function extractEventPokemonNames(event: { name?: string; eventType?: string; extraData?: any }): string[] {
   if (!event) return [];
   const foundNames: string[] = [];
-  const addName = (n: string) => {
+  const addSingleName = (n: string) => {
     if (!n || typeof n !== 'string') return;
     const base = getBasePokemonName(n);
     if (base && !foundNames.some((existing) => existing.toLowerCase() === base.toLowerCase())) {
       foundNames.push(base);
     }
   };
+  const addName = (n: string) => {
+    if (!n || typeof n !== 'string') return;
+    const parts = splitMultiPokemonNames(n);
+    if (parts.length > 1) {
+      parts.forEach(addSingleName);
+    } else {
+      addSingleName(n);
+    }
+  };
 
   const extra = event.extraData || {};
 
-  if (extra.spotlight?.name) addName(extra.spotlight.name);
+  if (Array.isArray(extra.spotlight?.list) && extra.spotlight.list.length > 0) {
+    extra.spotlight.list.forEach((item: any) => {
+      if (typeof item === 'string') addName(item);
+      else if (typeof item === 'object' && item?.name) addName(item.name);
+    });
+  } else if (extra.spotlight?.name) {
+    addName(extra.spotlight.name);
+  }
+
+  if (Array.isArray(extra.communityday?.spawns) && extra.communityday.spawns.length > 0) {
+    extra.communityday.spawns.forEach((item: any) => {
+      if (typeof item === 'string') addName(item);
+      else if (typeof item === 'object' && item?.name) addName(item.name);
+    });
+  }
   if (extra.communityday?.name) addName(extra.communityday.name);
   if (extra.communityday?.featuredPokemon) addName(extra.communityday.featuredPokemon);
 
@@ -1396,20 +1420,41 @@ export function extractEventPokemonNames(event: { name?: string; eventType?: str
     }
   });
 
+  if (foundNames.length === 0 && Array.isArray(extra.summaryPreview?.featuredPokemon)) {
+    extra.summaryPreview.featuredPokemon.forEach((item: any) => {
+      if (typeof item === 'string') addName(item);
+      else if (typeof item === 'object' && item?.name) addName(item.name);
+    });
+  }
+
   const name = event.name || '';
-  if (name) {
-    const baseFromTitle = getBasePokemonName(name);
-    if (baseFromTitle) {
-      addName(baseFromTitle);
+  if (name && foundNames.length === 0) {
+    const cleanedTitle = name
+      .replace(/spotlight\s*hour/gi, '')
+      .replace(/during\s+max\s+monday/gi, '')
+      .replace(/max\s*mondays?/gi, '')
+      .replace(/max\s*battles?/gi, '')
+      .replace(/raid\s*(?:hour|day|battles?|rotation|weekend)/gi, '')
+      .replace(/community\s*day(?:\s*classic)?/gi, '')
+      .trim();
+    const titleParts = splitMultiPokemonNames(cleanedTitle);
+    if (titleParts.length > 1) {
+      titleParts.forEach(addSingleName);
     }
 
-    const known = getBasePokemonNames();
-    const lowerName = name.toLowerCase();
+    if (foundNames.length === 0) {
+      const baseFromTitle = getBasePokemonName(name);
+      if (baseFromTitle) {
+        addSingleName(baseFromTitle);
+      }
+    }
 
+    // Word-boundary safe scan (sorted longest-first so "Mewtwo" matches before "Mew", never matching "Aron" in "Marathon")
+    const known = [...getBasePokemonNames()].sort((a, b) => b.length - a.length);
     for (const pkmn of known) {
-      const lowerPkmn = pkmn.toLowerCase();
-      if (lowerName.includes(lowerPkmn)) {
-        addName(pkmn);
+      if (pkmn.length < 3) continue;
+      if (matchesPokemonWordBoundary(name, pkmn)) {
+        addSingleName(pkmn);
       }
     }
   }

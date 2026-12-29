@@ -11,6 +11,11 @@ import {
 } from '../types';
 import { computeEncounterStats, resolveCleanPokemonSprite } from './pokemonStatsEngine';
 import {
+  buildLocalizedPokemonListRecord,
+  normalizeMultiPokemonEntries,
+  splitMultiPokemonNames
+} from './multiPokemonUtils';
+import {
   MonthlyContentUpdateTeaserEvent,
   parseMonthlyScheduleWithGemini
 } from '../ai/aiFallbackIngest';
@@ -1308,20 +1313,42 @@ export function synthesizeRecurringScheduleEvents(
 
   // 1. Pokémon Spotlight Hours (18:00–19:00 local time)
   for (const item of schedule.spotlightHours || []) {
-    if (!item?.date || !item?.pokemon) continue;
+    if (!item?.date || (!item?.pokemon && !(Array.isArray(item?.pokemons) && item.pokemons.length > 0))) continue;
     const dateStr = item.date.slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
 
-    const pokemon = item.pokemon.trim();
+    const rawPokemonLabel = (item.pokemon || '').trim();
+    const defaultShiny = item.canBeShiny ?? true;
+    const normalizedEntries = normalizeMultiPokemonEntries(
+      Array.isArray(item.pokemons) && item.pokemons.length > 0 ? item.pokemons : rawPokemonLabel,
+      defaultShiny
+    );
+    const fallbackEntries =
+      normalizedEntries.length > 0
+        ? normalizedEntries
+        : rawPokemonLabel
+          ? [{ name: rawPokemonLabel, canBeShiny: defaultShiny }]
+          : [];
+    if (fallbackEntries.length === 0) continue;
+
+    const pokemonList = fallbackEntries.map(entry => ({
+      name: entry.name,
+      image: resolveCleanPokemonSprite(entry.name, { isShiny: false }),
+      canBeShiny: entry.canBeShiny
+    }));
+    const names = pokemonList.map(p => p.name);
+    const localizedList = buildLocalizedPokemonListRecord(names);
+    const displayEn = localizedList.en || rawPokemonLabel;
+    const slugSource = rawPokemonLabel || names.join(' and ');
     const bonusTrans = translateSpotlightBonus(item.bonusEn || '2x Catch Stardust');
-    const sprite = resolveCleanPokemonSprite(pokemon.split(/\s+and\s+|\s*&\s*|,/i)[0].trim() || pokemon);
-    const canBeShiny = item.canBeShiny ?? true;
-    const eventID = `spotlight-${dateStr}-${slugifyPart(pokemon, 30)}`;
+    const sprite = pokemonList[0].image;
+    const anyCanBeShiny = pokemonList.some(p => p.canBeShiny);
+    const eventID = `spotlight-${dateStr}-${slugifyPart(slugSource, 30)}`;
     const dayLabel = getWeekdayLabel(dateStr);
 
     events.push({
       eventID,
-      name: `${pokemon} Spotlight Hour`,
+      name: `${displayEn} Spotlight Hour`,
       eventType: 'pokemon-spotlight-hour',
       heading: 'Pokémon Spotlight Hour',
       link: resolvedSourceUrl,
@@ -1329,26 +1356,26 @@ export function synthesizeRecurringScheduleEvents(
       start: toLocalIso(dateStr, 18, 0),
       end: toLocalIso(dateStr, 19, 0),
       localizedName: {
-        cs: `Spotlight Hour: ${pokemon}`,
-        en: `${pokemon} Spotlight Hour`,
-        ja: `スポットライトアワー：${pokemon}`,
-        ru: `Час спавна: ${pokemon}`
+        cs: `Spotlight Hour: ${localizedList.cs}`,
+        en: `${displayEn} Spotlight Hour`,
+        ja: `スポットライトアワー：${localizedList.ja}`,
+        ru: `Час спавна: ${localizedList.ru}`
       },
       editorialSummary: {
         cs: [
-          `${dayLabel} Pokémon Spotlight Hour (${dateStr}, 18:00–19:00) výrazně navyšuje výskyt ${pokemon} v divočině po celou jednu hodinu.`,
+          `${dayLabel.cs} Pokémon Spotlight Hour (${dateStr}, 18:00–19:00) výrazně navyšuje výskyt ${localizedList.cs} v divočině po celou jednu hodinu.`,
           `Aktivní bonus: ${bonusTrans.cs}. Doporučujeme zapnout Mega evoluci shodného typu a připravit si dostatek Pokéballů, Pinap Berry a případně Star Piece nebo Lucky Egg.`
         ].join('\n\n'),
         en: [
-          `${dayLabel.en} Pokémon Spotlight Hour (${dateStr}, 6:00 p.m. – 7:00 p.m. local time) boosts wild spawns of ${pokemon} for one full hour.`,
+          `${dayLabel.en} Pokémon Spotlight Hour (${dateStr}, 6:00 p.m. – 7:00 p.m. local time) boosts wild spawns of ${displayEn} for one full hour.`,
           `Featured bonus: ${bonusTrans.en}. Activate a matching-type Mega Evolution for extra Catch Candy/XL Candy and pair the hour with Star Pieces or Lucky Eggs if relevant.`
         ].join('\n\n'),
         ja: [
-          `${dayLabel.ja}のスポットライトアワー（${dateStr} 18:00〜19:00）では ${pokemon} が野生で大量発生します。`,
+          `${dayLabel.ja}のスポットライトアワー（${dateStr} 18:00〜19:00）では ${localizedList.ja} が野生で大量発生します。`,
           `ボーナスは「${bonusTrans.ja}」です。同タイプのメガシンカを発動してアメとアメXLの獲得効率を高めましょう。`
         ].join('\n\n'),
         ru: [
-          `Час спавна (${dateStr}, 18:00–19:00) значительно увеличивает появление ${pokemon} в дикой природе на один час.`,
+          `Час спавна (${dateStr}, 18:00–19:00) значительно увеличивает появление ${localizedList.ru} в дикой природе на один час.`,
           `Бонус часа: ${bonusTrans.ru}. Активируйте подходящую Мега-эволюцию для дополнительных конфет и XL-конфет.`
         ].join('\n\n')
       },
@@ -1361,10 +1388,11 @@ export function synthesizeRecurringScheduleEvents(
       source: 'pokemongo.com',
       extraData: {
         spotlight: {
-          name: pokemon,
+          name: displayEn,
           image: sprite,
-          canBeShiny,
-          bonus: bonusTrans.en
+          canBeShiny: anyCanBeShiny,
+          bonus: bonusTrans.en,
+          list: pokemonList
         }
       }
     });
@@ -1372,14 +1400,19 @@ export function synthesizeRecurringScheduleEvents(
 
   // 2. Raid Hours (Wednesdays 18:00–19:00)
   for (const item of schedule.raidHours || []) {
-    if (!item?.date || !Array.isArray(item.bosses) || item.bosses.length === 0) continue;
+    if (!item?.date || (!Array.isArray(item.bosses) && !Array.isArray(item.bossDetails))) continue;
     const dateStr = item.date.slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
 
-    const cleanBosses = item.bosses.map(b => b.trim()).filter(Boolean);
-    if (cleanBosses.length === 0) continue;
+    const bossEntries = normalizeMultiPokemonEntries(
+      Array.isArray(item.bossDetails) && item.bossDetails.length > 0 ? item.bossDetails : item.bosses,
+      item.canBeShiny ?? true
+    );
+    if (bossEntries.length === 0) continue;
 
-    const bossesLabel = cleanBosses.join(', ');
+    const cleanBosses = bossEntries.map(b => b.name);
+    const localizedBosses = buildLocalizedPokemonListRecord(cleanBosses);
+    const bossesLabel = localizedBosses.en || cleanBosses.join(', ');
     const primarySprite = resolveCleanPokemonSprite(cleanBosses[0]);
     const eventID = `raid-hour-${dateStr}-${slugifyPart(cleanBosses[0], 30)}`;
 
@@ -1393,14 +1426,14 @@ export function synthesizeRecurringScheduleEvents(
       start: toLocalIso(dateStr, 18, 0),
       end: toLocalIso(dateStr, 19, 0),
       localizedName: {
-        cs: `Raid Hour: ${bossesLabel}`,
+        cs: `Raid Hour: ${localizedBosses.cs}`,
         en: `${bossesLabel} Raid Hour`,
-        ja: `レイドアワー：${bossesLabel}`,
-        ru: `Час рейдов: ${bossesLabel}`
+        ja: `レイドアワー：${localizedBosses.ja}`,
+        ru: `Час рейдов: ${localizedBosses.ru}`
       },
       editorialSummary: {
         cs: [
-          `Středeční Raid Hour (${dateStr}, 18:00–19:00) přináší zvýšený výskyt 5★ Raidů s ${bossesLabel} na většině Gymů.`,
+          `Středeční Raid Hour (${dateStr}, 18:00–19:00) přináší zvýšený výskyt 5★ Raidů s ${localizedBosses.cs} na většině Gymů.`,
           `Ideální příležitost pro rychlé farmení XL Candy a 100% IV s lokální komunitou nebo Party Play bonusem.`
         ].join('\n\n'),
         en: [
@@ -1408,11 +1441,11 @@ export function synthesizeRecurringScheduleEvents(
           `Team up with local trainers and activate Party Play to chain raids quickly for XL Candy and Hundo hunting.`
         ].join('\n\n'),
         ja: [
-          `水曜日のレイドアワー（${dateStr} 18:00〜19:00）では、ほとんどのジムに ${bossesLabel} の伝説レイドが出現します。`,
+          `水曜日のレイドアワー（${dateStr} 18:00〜19:00）では、ほとんどのジムに ${localizedBosses.ja} の伝説レイドが出現します。`,
           `チームコラボを活用して高個体値とアメXLを効率よく狙いましょう。`
         ].join('\n\n'),
         ru: [
-          `Час рейдов по средам (${dateStr}, 18:00–19:00) открывает массовые 5★ рейды на ${bossesLabel} почти на всех гимах.`,
+          `Час рейдов по средам (${dateStr}, 18:00–19:00) открывает массовые 5★ рейды на ${localizedBosses.ru} почти на всех гимах.`,
           `Отличная возможность быстро пофармить XL-конфеты и 100% IV в компании с Party Play.`
         ].join('\n\n')
       },
@@ -1425,12 +1458,13 @@ export function synthesizeRecurringScheduleEvents(
       source: 'pokemongo.com',
       extraData: {
         raidbattles: {
-          bosses: cleanBosses.map(b => {
+          bosses: bossEntries.map(entry => {
+            const b = entry.name;
             const stats = computeEncounterStats(b);
             return {
               name: b,
               image: resolveCleanPokemonSprite(b),
-              canBeShiny: resolveBossShiny(b, item.canBeShiny),
+              canBeShiny: resolveBossShiny(b, entry.canBeShiny),
               ...(stats
                 ? {
                     dexId: stats.dex,
@@ -1451,19 +1485,39 @@ export function synthesizeRecurringScheduleEvents(
 
   // 3. Max Mondays (Mondays 06:00–21:00 local time)
   for (const item of schedule.maxMondays || []) {
-    if (!item?.date || !item?.pokemon) continue;
+    if (!item?.date || (!item?.pokemon && !(Array.isArray(item?.pokemons) && item.pokemons.length > 0))) continue;
     const dateStr = item.date.slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
 
-    const pokemon = item.pokemon.trim();
-    const spriteName = pokemon.replace(/^dynamax\s+/i, '').trim() || pokemon;
-    const sprite = resolveCleanPokemonSprite(spriteName);
-    const canBeShiny = item.canBeShiny ?? true;
-    const eventID = `max-monday-${dateStr}-${slugifyPart(pokemon, 30)}`;
+    const rawMaxLabel = (item.pokemon || '').trim();
+    const defaultShiny = item.canBeShiny ?? true;
+    const normalizedEntries = normalizeMultiPokemonEntries(
+      Array.isArray(item.pokemons) && item.pokemons.length > 0 ? item.pokemons : rawMaxLabel,
+      defaultShiny
+    );
+    const fallbackEntries =
+      normalizedEntries.length > 0
+        ? normalizedEntries
+        : rawMaxLabel
+          ? [{ name: rawMaxLabel, canBeShiny: defaultShiny }]
+          : [];
+    if (fallbackEntries.length === 0) continue;
+
+    const maxBosses = fallbackEntries.map(entry => ({
+      name: entry.name,
+      image: resolveCleanPokemonSprite(entry.name.replace(/^dynamax\s+/i, '').trim() || entry.name),
+      canBeShiny: entry.canBeShiny
+    }));
+    const names = maxBosses.map(b => b.name);
+    const localizedMax = buildLocalizedPokemonListRecord(names);
+    const displayEn = localizedMax.en || rawMaxLabel;
+    const slugSource = rawMaxLabel || names.join(' and ');
+    const sprite = maxBosses[0].image;
+    const eventID = `max-monday-${dateStr}-${slugifyPart(slugSource, 30)}`;
 
     events.push({
       eventID,
-      name: `${pokemon} during Max Monday`,
+      name: `${displayEn} during Max Monday`,
       eventType: 'max-mondays',
       heading: 'Max Mondays',
       link: resolvedSourceUrl,
@@ -1471,45 +1525,39 @@ export function synthesizeRecurringScheduleEvents(
       start: toLocalIso(dateStr, 6, 0),
       end: toLocalIso(dateStr, 21, 0),
       localizedName: {
-        cs: `Max Monday: ${pokemon}`,
-        en: `${pokemon} during Max Monday`,
-        ja: `マックスマンデー：${pokemon}`,
-        ru: `Макс-понедельник: ${pokemon}`
+        cs: `Max Monday: ${localizedMax.cs}`,
+        en: `${displayEn} during Max Monday`,
+        ja: `マックスマンデー：${localizedMax.ja}`,
+        ru: `Макс-понедельник: ${localizedMax.ru}`
       },
       editorialSummary: {
         cs: [
-          `Pondělní Max Monday (${dateStr}, 06:00–21:00) zaplaví Power Spoty souboji Max Battles s ${pokemon}.`,
+          `Pondělní Max Monday (${dateStr}, 06:00–21:00) zaplaví Power Spoty souboji Max Battles s ${localizedMax.cs}.`,
           `Připravte si zásobu Max Particles a tým silných Dynamax counterů pro rychlý grind Candy a vysokého IV.`
         ].join('\n\n'),
         en: [
-          `Max Monday (${dateStr}, 6:00 a.m. – 9:00 p.m. local time) features ${pokemon} taking over Power Spots in Max Battles.`,
+          `Max Monday (${dateStr}, 6:00 a.m. – 9:00 p.m. local time) features ${displayEn} taking over Power Spots in Max Battles.`,
           `Bank Max Particles beforehand and bring upgraded Dynamax counters to farm high-IV encounters and Candy efficiently.`
         ].join('\n\n'),
         ja: [
-          `月曜日のマックスマンデー（${dateStr} 06:00〜21:00）では、パワースポットに ${pokemon} のマックスバトルが登場します。`,
+          `月曜日のマックスマンデー（${dateStr} 06:00〜21:00）では、パワースポットに ${localizedMax.ja} のマックスバトルが登場します。`,
           `マックス粒子を事前に貯めておき、強化したダイマックスポケモンで挑みましょう。`
         ].join('\n\n'),
         ru: [
-          `Макс-понедельник (${dateStr}, 06:00–21:00) заполняет Power Spots Макс-битвами против ${pokemon}.`,
+          `Макс-понедельник (${dateStr}, 06:00–21:00) заполняет Power Spots Макс-битвами против ${localizedMax.ru}.`,
           `Заранее накопите Max Particles и подготовьте усиленных Dynamax-покемонов для быстрого фарма.`
         ].join('\n\n')
       },
       localizedBonuses: {
-        cs: [`${pokemon} na Power Spotech během Max Monday (06:00–21:00)`],
-        en: [`${pokemon} appearing at Power Spots during Max Monday (6:00 a.m. – 9:00 p.m.)`],
-        ja: [`06:00〜21:00にパワースポットで${pokemon}が登場`],
-        ru: [`${pokemon} на Power Spots в течение Max Monday (06:00–21:00)`]
+        cs: [`${localizedMax.cs} na Power Spotech během Max Monday (06:00–21:00)`],
+        en: [`${displayEn} appearing at Power Spots during Max Monday (6:00 a.m. – 9:00 p.m.)`],
+        ja: [`06:00〜21:00にパワースポットで${localizedMax.ja}が登場`],
+        ru: [`${localizedMax.ru} на Power Spots в течение Max Monday (06:00–21:00)`]
       },
       source: 'pokemongo.com',
       extraData: {
         maxbattles: {
-          bosses: [
-            {
-              name: pokemon,
-              image: sprite,
-              canBeShiny
-            }
-          ]
+          bosses: maxBosses
         }
       }
     });
@@ -1517,18 +1565,23 @@ export function synthesizeRecurringScheduleEvents(
 
   // 4. Raid Rotations (5-Star, Mega, Shadow 5-Star)
   for (const item of schedule.raidRotations || []) {
-    if (!item?.start || !item?.end || !Array.isArray(item.bosses) || item.bosses.length === 0) {
+    if (!item?.start || !item?.end || (!Array.isArray(item.bosses) && !Array.isArray(item.bossDetails))) {
       continue;
     }
-    const cleanBosses = item.bosses.map(b => b.trim()).filter(Boolean);
-    if (cleanBosses.length === 0) continue;
+    const bossEntries = normalizeMultiPokemonEntries(
+      Array.isArray(item.bossDetails) && item.bossDetails.length > 0 ? item.bossDetails : item.bosses,
+      item.canBeShiny ?? true
+    );
+    if (bossEntries.length === 0) continue;
+    const cleanBosses = bossEntries.map(b => b.name);
 
     const startIso = toLocalIso(item.start.trim(), 6, 0);
     const endIso = toLocalIso(item.end.trim(), 22, 0);
     if (Number.isNaN(Date.parse(startIso)) || Number.isNaN(Date.parse(endIso))) continue;
 
     const tier = item.tier === 'mega' || item.tier === 'shadow-5' ? item.tier : '5';
-    const bossesLabel = cleanBosses.join(', ');
+    const localizedBosses = buildLocalizedPokemonListRecord(cleanBosses);
+    const bossesLabel = localizedBosses.en || cleanBosses.join(', ');
     const primarySprite = resolveCleanPokemonSprite(cleanBosses[0]);
     const eventID = `raid-rotation-${tier}-${startIso.slice(0, 10)}-${slugifyPart(cleanBosses[0], 28)}`;
 
@@ -1569,14 +1622,14 @@ export function synthesizeRecurringScheduleEvents(
       start: startIso,
       end: endIso,
       localizedName: {
-        cs: `${bossesLabel} v ${tierTextCs}`,
+        cs: `${localizedBosses.cs} v ${tierTextCs}`,
         en: name,
-        ja: `${tierTextJa}：${bossesLabel}`,
-        ru: `${bossesLabel} в ${tierTextRu}`
+        ja: `${tierTextJa}：${localizedBosses.ja}`,
+        ru: `${localizedBosses.ru} в ${tierTextRu}`
       },
       editorialSummary: {
         cs: [
-          `${bossesLabel} se objevuje v ${tierTextCs} od ${startIso.slice(0, 10)} do ${endIso.slice(0, 10)}.`,
+          `${localizedBosses.cs} se objevuje v ${tierTextCs} od ${startIso.slice(0, 10)} do ${endIso.slice(0, 10)}.`,
           tier === 'mega'
             ? `Sbírejte Mega Energy pro aktivaci Mega evoluce a posílení útoků i Candy bonusů celého týmu.`
             : tier === 'shadow-5'
@@ -1592,29 +1645,30 @@ export function synthesizeRecurringScheduleEvents(
               : `Check optimal type counters in the Raids tab and maximize your daily free Raid Passes.`
         ].join('\n\n'),
         ja: [
-          `${startIso.slice(0, 10)}〜${endIso.slice(0, 10)}の期間中、${tierTextJa}に ${bossesLabel} が登場します。`,
+          `${startIso.slice(0, 10)}〜${endIso.slice(0, 10)}の期間中、${tierTextJa}に ${localizedBosses.ja} が登場します。`,
           `レイド対策ポケモンを準備して高個体値や色違いを狙いましょう。`
         ].join('\n\n'),
         ru: [
-          `${bossesLabel} появляется в ${tierTextRu} с ${startIso.slice(0, 10)} по ${endIso.slice(0, 10)}.`,
+          `${localizedBosses.ru} появляется в ${tierTextRu} с ${startIso.slice(0, 10)} по ${endIso.slice(0, 10)}.`,
           `Подберите лучших контр-покемонов во вкладке Рейды и используйте ежедневные бесплатные пассы.`
         ].join('\n\n')
       },
       localizedBonuses: {
-        cs: [`Aktivní rotace: ${bossesLabel} (${tierTextCs})`],
+        cs: [`Aktivní rotace: ${localizedBosses.cs} (${tierTextCs})`],
         en: [`Active rotation: ${bossesLabel} (${tierTextEn})`],
-        ja: [`登場ボス：${bossesLabel}（${tierTextJa}）`],
-        ru: [`Активная ротация: ${bossesLabel} (${tierTextRu})`]
+        ja: [`登場ボス：${localizedBosses.ja}（${tierTextJa}）`],
+        ru: [`Активная ротация: ${localizedBosses.ru} (${tierTextRu})`]
       },
       source: 'pokemongo.com',
       extraData: {
         raidbattles: {
-          bosses: cleanBosses.map(b => {
+          bosses: bossEntries.map(entry => {
+            const b = entry.name;
             const stats = computeEncounterStats(b);
             return {
               name: b,
               image: resolveCleanPokemonSprite(b),
-              canBeShiny: resolveBossShiny(b, item.canBeShiny),
+              canBeShiny: resolveBossShiny(b, entry.canBeShiny),
               ...(stats
                 ? {
                     dexId: stats.dex,
@@ -1785,11 +1839,7 @@ export function parseMonthlyScheduleTextDeterministic(
       if (!stripped) continue;
 
       const canBeShiny = stripped.includes('*') || stripped.includes('✨') || !lower.includes('no shiny');
-      const bosses = stripped
-        .replace(/[*✨]/g, '')
-        .split(/,|\/|\band\b/i)
-        .map(b => b.trim())
-        .filter(Boolean);
+      const bosses = splitMultiPokemonNames(stripped.replace(/[*✨]/g, ''));
       if (bosses.length === 0) continue;
 
       const tier: MonthlyRaidRotation['tier'] =
@@ -1824,20 +1874,21 @@ export function parseMonthlyScheduleTextDeterministic(
       const pokemonRaw = (parenMatch ? parenMatch[1] : pipeMatch ? pipeMatch[1] : remainder).trim();
       const bonusRaw = (parenMatch ? parenMatch[2] : pipeMatch ? pipeMatch[2] : '2x Catch Stardust').trim();
       const pokemon = pokemonRaw.replace(/[*✨]/g, '').trim();
+      const splitMons = splitMultiPokemonNames(pokemon);
+      const defaultShiny = !lower.includes('no shiny');
       if (pokemon) {
         spotlightHours.push({
           date: singleDate,
           pokemon,
+          ...(splitMons.length > 0
+            ? { pokemons: splitMons.map(name => ({ name, canBeShiny: defaultShiny })) }
+            : {}),
           bonusEn: bonusRaw,
-          canBeShiny: !lower.includes('no shiny')
+          canBeShiny: defaultShiny
         });
       }
     } else if (lineMode === 'raid-hour') {
-      const bosses = remainder
-        .replace(/[*✨]/g, '')
-        .split(/,|\/|\band\b/i)
-        .map(b => b.trim())
-        .filter(Boolean);
+      const bosses = splitMultiPokemonNames(remainder.replace(/[*✨]/g, ''));
       if (bosses.length > 0) {
         raidHours.push({
           date: singleDate,
@@ -1847,11 +1898,16 @@ export function parseMonthlyScheduleTextDeterministic(
       }
     } else if (lineMode === 'max-monday') {
       const pokemon = remainder.replace(/[*✨]/g, '').trim();
+      const splitMons = splitMultiPokemonNames(pokemon);
+      const defaultShiny = !lower.includes('no shiny');
       if (pokemon) {
         maxMondays.push({
           date: singleDate,
           pokemon,
-          canBeShiny: !lower.includes('no shiny')
+          ...(splitMons.length > 0
+            ? { pokemons: splitMons.map(name => ({ name, canBeShiny: defaultShiny })) }
+            : {}),
+          canBeShiny: defaultShiny
         });
       }
     }

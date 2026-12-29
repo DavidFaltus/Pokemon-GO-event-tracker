@@ -1,6 +1,7 @@
 import * as cheerio from 'cheerio';
 import { EventScope, Language, MonthlyScheduleData, SpecialEventBonus, SpecialEventDetails, SpecialEventResearch } from '../types';
 import { normalizeSpecialEventDetailsQuality } from '../ingest/eventDataNormalization';
+import { normalizeMultiPokemonEntries, splitMultiPokemonNames } from '../ingest/multiPokemonUtils';
 
 export const GEMINI_PRIMARY_MODEL = 'gemini-2.5-flash';
 export const GEMINI_LITE_MODEL = 'gemini-2.5-flash-lite';
@@ -294,7 +295,8 @@ Return strictly valid JSON matching this schema:
   "research": [{ "task": { "en": "...", "cs": "...", "ja": "...", "ru": "..." }, "rewards": ["Pokemon or Item"], "isShinyAvailable": false }],
   "raids": [{ "tier": "6|super-mega|primal|5|shadow-5|4|mega|3|shadow-3|1|shadow-1|gigantamax|dynamax", "list": [{ "name": "...", "image": "", "canBeShiny": true }] }],
   "featuredAttacks": [{ "pokemonName": "...", "moveName": "...", "isEliteMove": true }],
-  "goPass": { "featuredEncounter": "Pokemon Name", "canBeShiny": true, "deluxeHighlight": { "cs": "...", "en": "...", "ja": "...", "ru": "..." } },
+  "goPass": { "featuredEncounter": "Pokemon Name", "featuredEncounters": [{ "name": "Pokemon Name", "canBeShiny": true }], "canBeShiny": true, "deluxeHighlight": { "cs": "...", "en": "...", "ja": "...", "ru": "..." } },
+  "catchMastery": { "featuredPokemon": "Pokemon Name", "featuredPokemonList": ["Pokemon 1", "Pokemon 2"], "shinyRateBoosted": true },
   "paidTicket": { "price": "$4.99", "bonuses": [] }
 }
 
@@ -457,7 +459,9 @@ STRICT WRITING RULES:
 - "bonuses": extract EVERY free, ticket, and GO Pass Deluxe bonus with compact "valueBadge" (e.g. "2×", "½", "+5", "3h", "Lucky 55", "TM"), "shortLabel" (MAX 22 chars in cs/en/ja/ru), "category", and "tier".
 - "debuts": explicitly list EVERY new species, new Shiny, new costume, new Mega/Shadow/Dynamax/Gigantamax debut.
 - "research": ALWAYS list individual rewards in "rewards": ["Pokemon or Item"] (never "Mamoswine, Popplio and more").
-- "goPass": if a GO Pass is featured, extract "featuredEncounter" (e.g. "Kyurem"), "canBeShiny", "deluxeHighlight", and "milestones".
+- "goPass": if a GO Pass is featured, extract "featuredEncounter" AND "featuredEncounters" (array of { "name", "canBeShiny" } if 1+ headline encounters exist), "canBeShiny", "deluxeHighlight", and "milestones".
+- "catchMastery": if this is a Catch Mastery event, list ALL featured species in "featuredPokemonList": ["Pokemon 1", "Pokemon 2"] as well as "featuredPokemon".
+- "featuredAttacks": list EVERY Pokémon + exclusive move as separate array items (including branched evolutions like Armarouge AND Ceruledge, or dual Community Day species).
 - "daySchedules": ONLY for multi-day events with distinct per-day programs OR repeated daily time windows (e.g. December Community Day Saturday vs Sunday 14:00-17:00, GO Fest Day 1 vs Day 2, GO Tour Day 1 vs Day 2, Wild Area, or multi-part Part 1 / Part 2 events). Omit or return [] for single-day events, continuous weekly events, or raid/GBL rotations without distinct per-day programs. Keep the top-level spawns/raids/bonuses/featuredAttacks as the FULL overall summary as well.
 - If start or end date/time is not clearly specified, set start/end to null (NEVER invent dates). Use ISO 8601 ("2026-12-06T14:00:00.000").
 
@@ -479,7 +483,8 @@ Return strictly valid JSON:
   "eggs": [{ "distance": "7 km", "contents": [{ "name": "Pokemon Name", "image": "", "isShinyAvailable": true }] }],
   "research": [{ "task": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "rewards": ["Pokemon or Item"], "isShinyAvailable": false }],
   "featuredAttacks": [{ "pokemonName": "Pokemon Name", "moveName": "Move Name", "isEliteMove": true }],
-  "goPass": { "featuredEncounter": "Pokemon Name", "canBeShiny": true, "deluxeHighlight": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "milestones": [] },
+  "goPass": { "featuredEncounter": "Pokemon Name", "featuredEncounters": [{ "name": "Pokemon Name", "canBeShiny": true }], "canBeShiny": true, "deluxeHighlight": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "milestones": [] },
+  "catchMastery": { "featuredPokemon": "Pokemon Name", "featuredPokemonList": ["Pokemon 1"], "shinyRateBoosted": true },
   "paidTicket": { "name": { "cs": "...", "en": "...", "ja": "...", "ru": "..." }, "price": "$4.99", "bonuses": [] },
   "daySchedules": [{ "dayIndex": 1, "date": "YYYY-MM-DD", "startTime": "14:00", "endTime": "17:00", "label": { "cs": "Den 1 (Sobota)", "en": "Day 1 (Saturday)", "ja": "1日目（土）", "ru": "День 1 (Суббота)" }, "spawns": [{ "name": "Pokemon Name", "image": "", "isShinyAvailable": true, "isHighPriority": false }], "raids": [], "eggs": [], "bonuses": [], "featuredAttacks": [] }]
 }
@@ -546,20 +551,55 @@ ${cleanText.slice(0, 14000)}`;
         : undefined;
 
     const goPass =
-      raw.goPass && typeof raw.goPass === 'object' && (raw.goPass.featuredEncounter || raw.goPass.deluxeHighlight || Array.isArray(raw.goPass.milestones) || Array.isArray(raw.goPass.ranks))
-        ? {
-            ...(typeof raw.goPass.featuredEncounter === 'string' && raw.goPass.featuredEncounter.trim()
-              ? { featuredEncounter: raw.goPass.featuredEncounter.trim() }
-              : {}),
-            ...(typeof raw.goPass.canBeShiny === 'boolean' ? { canBeShiny: raw.goPass.canBeShiny } : {}),
-            ...(raw.goPass.deluxeHighlight && typeof raw.goPass.deluxeHighlight === 'object'
-              ? { deluxeHighlight: raw.goPass.deluxeHighlight }
-              : {}),
-            ...(Array.isArray(raw.goPass.ranks) && raw.goPass.ranks.length > 0 ? { ranks: raw.goPass.ranks } : {}),
-            ...(normalizeExtractedBonuses(raw.goPass.milestones)
-              ? { milestones: normalizeExtractedBonuses(raw.goPass.milestones) }
-              : {})
-          }
+      raw.goPass && typeof raw.goPass === 'object' && (raw.goPass.featuredEncounter || (Array.isArray(raw.goPass.featuredEncounters) && raw.goPass.featuredEncounters.length > 0) || raw.goPass.deluxeHighlight || Array.isArray(raw.goPass.milestones) || Array.isArray(raw.goPass.ranks))
+        ? (() => {
+            const rawEncounters = Array.isArray(raw.goPass.featuredEncounters) && raw.goPass.featuredEncounters.length > 0
+              ? normalizeMultiPokemonEntries(raw.goPass.featuredEncounters, Boolean(raw.goPass.canBeShiny ?? true))
+              : typeof raw.goPass.featuredEncounter === 'string' && raw.goPass.featuredEncounter.trim()
+                ? normalizeMultiPokemonEntries(raw.goPass.featuredEncounter, Boolean(raw.goPass.canBeShiny ?? true))
+                : [];
+            const primaryEnc =
+              typeof raw.goPass.featuredEncounter === 'string' && raw.goPass.featuredEncounter.trim()
+                ? raw.goPass.featuredEncounter.trim()
+                : rawEncounters.map(e => e.name).join(' & ');
+            return {
+              ...(primaryEnc ? { featuredEncounter: primaryEnc } : {}),
+              ...(rawEncounters.length > 0 ? { featuredEncounters: rawEncounters } : {}),
+              ...(typeof raw.goPass.canBeShiny === 'boolean'
+                ? { canBeShiny: raw.goPass.canBeShiny }
+                : rawEncounters.length > 0
+                  ? { canBeShiny: rawEncounters.some(e => e.canBeShiny) }
+                  : {}),
+              ...(raw.goPass.deluxeHighlight && typeof raw.goPass.deluxeHighlight === 'object'
+                ? { deluxeHighlight: raw.goPass.deluxeHighlight }
+                : {}),
+              ...(Array.isArray(raw.goPass.ranks) && raw.goPass.ranks.length > 0 ? { ranks: raw.goPass.ranks } : {}),
+              ...(normalizeExtractedBonuses(raw.goPass.milestones)
+                ? { milestones: normalizeExtractedBonuses(raw.goPass.milestones) }
+                : {})
+            };
+          })()
+        : undefined;
+
+    const catchMastery =
+      raw.catchMastery && typeof raw.catchMastery === 'object' && (raw.catchMastery.featuredPokemon || (Array.isArray(raw.catchMastery.featuredPokemonList) && raw.catchMastery.featuredPokemonList.length > 0) || raw.catchMastery.shinyRateBoosted)
+        ? (() => {
+            const list = Array.isArray(raw.catchMastery.featuredPokemonList) && raw.catchMastery.featuredPokemonList.length > 0
+              ? raw.catchMastery.featuredPokemonList.flatMap((x: any) => (typeof x === 'string' ? splitMultiPokemonNames(x) : []))
+              : typeof raw.catchMastery.featuredPokemon === 'string'
+                ? splitMultiPokemonNames(raw.catchMastery.featuredPokemon)
+                : [];
+            const dedupList = Array.from(new Set(list));
+            return {
+              ...(dedupList.length > 0
+                ? { featuredPokemon: dedupList.join(' & '), featuredPokemonList: dedupList }
+                : typeof raw.catchMastery.featuredPokemon === 'string' && raw.catchMastery.featuredPokemon.trim()
+                  ? { featuredPokemon: raw.catchMastery.featuredPokemon.trim() }
+                  : {}),
+              ...(typeof raw.catchMastery.shinyRateBoosted === 'boolean' ? { shinyRateBoosted: raw.catchMastery.shinyRateBoosted } : {}),
+              ...(typeof raw.catchMastery.estimatedShinyRate === 'string' ? { estimatedShinyRate: raw.catchMastery.estimatedShinyRate } : {})
+            };
+          })()
         : undefined;
 
     const paidTicket =
@@ -622,6 +662,7 @@ ${cleanText.slice(0, 14000)}`;
       research,
       featuredAttacks: Array.isArray(raw.featuredAttacks) ? raw.featuredAttacks : undefined,
       ...(goPass ? { goPass } : {}),
+      ...(catchMastery ? { catchMastery } : {}),
       ...(paidTicket ? { paidTicket } : {}),
       ...(daySchedules && daySchedules.length >= 2 ? { daySchedules } : {}),
       sourcesMerged: ['OfficialNews', GEMINI_PRIMARY_MODEL]
@@ -678,14 +719,15 @@ export async function parseMonthlyScheduleWithGemini(
 Extract recurring monthly events from the official text below into strictly valid JSON:
 {
   "monthLabel": "e.g. December 2026",
-  "spotlightHours": [{ "date": "YYYY-MM-DD", "pokemon": "Name", "bonusEn": "2x Catch Stardust", "canBeShiny": true }],
-  "raidHours": [{ "date": "YYYY-MM-DD", "bosses": ["Boss Name"], "canBeShiny": true }],
-  "maxMondays": [{ "date": "YYYY-MM-DD", "pokemon": "Dynamax Name", "canBeShiny": true }],
-  "raidRotations": [{ "start": "YYYY-MM-DDT10:00:00.000", "end": "YYYY-MM-DDT10:00:00.000", "tier": "5|mega|shadow-5", "bosses": ["Boss Name"], "canBeShiny": true }]
+  "spotlightHours": [{ "date": "YYYY-MM-DD", "pokemon": "Name or 'Plusle & Minun'", "pokemons": [{ "name": "Pokemon Name", "canBeShiny": true }], "bonusEn": "2x Catch Stardust", "canBeShiny": true }],
+  "raidHours": [{ "date": "YYYY-MM-DD", "bosses": ["Boss Name"], "bossDetails": [{ "name": "Boss Name", "canBeShiny": true }], "canBeShiny": true }],
+  "maxMondays": [{ "date": "YYYY-MM-DD", "pokemon": "Dynamax Name", "pokemons": [{ "name": "Dynamax Name", "canBeShiny": true }], "canBeShiny": true }],
+  "raidRotations": [{ "start": "YYYY-MM-DDT10:00:00.000", "end": "YYYY-MM-DDT10:00:00.000", "tier": "5|mega|shadow-5", "bosses": ["Boss Name"], "bossDetails": [{ "name": "Boss Name", "canBeShiny": true }], "canBeShiny": true }]
 }
 Rules:
 - Only include entries actually present in the text.
 - Use ISO dates (YYYY-MM-DD) for spotlightHours, raidHours, maxMondays.
+- Whenever a Spotlight Hour or Max Monday features 2+ Pokémon on the same date (e.g. Plusle & Minun, Goldeen / Remoraid / Finneon), list EVERY individual Pokémon separately inside "pokemons": [{ "name": "...", "canBeShiny": true|false }] AND set "pokemon" to their joined names.
 - Never invent Pokémon or dates.
 
 Schedule text:
@@ -699,12 +741,37 @@ ${rawText.trim().slice(0, 10000)}`;
     );
     if (!parsed || typeof parsed !== 'object') return null;
 
+    const normalizeMonthlyItems = <T extends { pokemon?: string; pokemons?: any[]; canBeShiny?: boolean }>(
+      arr: any
+    ): T[] => {
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .filter((x: any) => x && typeof x === 'object')
+        .map((x: any) => {
+          const entries = normalizeMultiPokemonEntries(
+            Array.isArray(x.pokemons) && x.pokemons.length > 0 ? x.pokemons : x.pokemon,
+            x.canBeShiny ?? true
+          );
+          const joined =
+            typeof x.pokemon === 'string' && x.pokemon.trim()
+              ? x.pokemon.trim()
+              : entries.map(e => e.name).join(' & ');
+          return {
+            ...x,
+            pokemon: joined,
+            ...(entries.length > 0 ? { pokemons: entries } : {}),
+            canBeShiny: entries.length > 0 ? entries.some(e => e.canBeShiny) : (x.canBeShiny ?? true)
+          };
+        })
+        .filter((x: any) => x.pokemon && x.pokemon.length > 0);
+    };
+
     return {
       monthLabel: typeof parsed.monthLabel === 'string' ? parsed.monthLabel.trim() : undefined,
       updatedAt: new Date().toISOString(),
-      spotlightHours: Array.isArray(parsed.spotlightHours) ? parsed.spotlightHours : [],
+      spotlightHours: normalizeMonthlyItems(parsed.spotlightHours),
       raidHours: Array.isArray(parsed.raidHours) ? parsed.raidHours : [],
-      maxMondays: Array.isArray(parsed.maxMondays) ? parsed.maxMondays : [],
+      maxMondays: normalizeMonthlyItems(parsed.maxMondays),
       raidRotations: Array.isArray(parsed.raidRotations) ? parsed.raidRotations : []
     };
   } catch (err: any) {
@@ -780,16 +847,39 @@ Extract EVERY entry shown in the infographics into strictly valid JSON:
 {
   "monthLabel": "e.g. December 2026",
   "spotlightHours": [
-    { "date": "YYYY-MM-DD", "pokemon": "Pokemon Name (if two share a date like Plusle & Minun, combine as 'Plusle and Minun')", "bonusEn": "e.g. 2x Transfer Candy", "canBeShiny": true }
+    {
+      "date": "YYYY-MM-DD",
+      "pokemon": "Pokemon Name (or 'Plusle & Minun' if multiple share a date)",
+      "pokemons": [{ "name": "Individual Pokemon Name", "canBeShiny": true }],
+      "bonusEn": "e.g. 2x Transfer Candy",
+      "canBeShiny": true
+    }
   ],
   "raidHours": [
-    { "date": "YYYY-MM-DD", "bosses": ["Boss Name (include form like 'Tornadus (Therian Forme)'; use 'Unannounced' if shown as ???)"], "canBeShiny": true }
+    {
+      "date": "YYYY-MM-DD",
+      "bosses": ["Boss Name (include form like 'Tornadus (Therian Forme)'; use 'Unannounced' if shown as ???)"],
+      "bossDetails": [{ "name": "Boss Name", "canBeShiny": true }],
+      "canBeShiny": true
+    }
   ],
   "maxMondays": [
-    { "date": "YYYY-MM-DD", "pokemon": "Dynamax Pokemon Name (e.g. 'Dynamax Cryogonal')", "canBeShiny": true }
+    {
+      "date": "YYYY-MM-DD",
+      "pokemon": "Dynamax Pokemon Name (e.g. 'Dynamax Cryogonal')",
+      "pokemons": [{ "name": "Dynamax Pokemon Name", "canBeShiny": true }],
+      "canBeShiny": true
+    }
   ],
   "raidRotations": [
-    { "start": "YYYY-MM-DDT06:00:00.000", "end": "YYYY-MM-DDT22:00:00.000", "tier": "5|mega|shadow-5", "bosses": ["Boss Name"], "canBeShiny": true }
+    {
+      "start": "YYYY-MM-DDT06:00:00.000",
+      "end": "YYYY-MM-DDT22:00:00.000",
+      "tier": "5|mega|shadow-5",
+      "bosses": ["Boss Name"],
+      "bossDetails": [{ "name": "Boss Name", "canBeShiny": true }],
+      "canBeShiny": true
+    }
   ],
   "upcomingEvents": [
     { "name": "Event Name (skip or label 'Unannounced Event' if shown as ???)", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD", "eventType": "event|community-day|raid-day|max-battles" }
@@ -798,10 +888,10 @@ Extract EVERY entry shown in the infographics into strictly valid JSON:
 
 STRICT RULES:
 - Read ONLY what is actually shown on the infographics. NEVER invent Pokémon, dates, or bonuses.
-- For Max Battles weekly windows (e.g. "November 30 - December 6"), set maxMondays[].date to the start Monday (YYYY-MM-DD) and prefix Pokémon with "Dynamax " if not already prefixed.
-- If two Spotlight Hour Pokémon share the same date (e.g. Plusle and Minun on December 31), merge them into ONE entry with pokemon: "Plusle and Minun".
+- For Max Battles weekly windows (e.g. "November 30 - December 6"), set maxMondays[].date to the start Monday (YYYY-MM-DD) and prefix EVERY Pokémon in "pokemons" with "Dynamax " if not already prefixed.
+- If 2+ Spotlight Hour or Max Monday Pokémon share the same date (e.g. Plusle & Minun, or Goldeen, Remoraid & Finneon), emit ONE entry for that date with EVERY individual Pokémon inside "pokemons": [{ "name": "Plusle", "canBeShiny": true }, { "name": "Minun", "canBeShiny": true }] (check the shiny ✨ icon on EACH Pokémon individually!) AND set "pokemon" to their combined label.
 - For Mega Raids, always include "Mega " prefix (e.g. "Mega Slowbro"). For Shadow Raids, include "Shadow " prefix (e.g. "Shadow Dialga").
-- If a shiny sparkle icon (✨) appears next to a Pokémon, set canBeShiny: true; otherwise false.
+- If a shiny sparkle icon (✨) appears next to a specific Pokémon, set its individual canBeShiny: true; otherwise false.
 - Return strictly valid JSON with no markdown or extra text.`;
 
     const parsed = await callGeminiJson<{
@@ -821,14 +911,37 @@ STRICT RULES:
       return null;
     }
 
+    const normalizeVisionSpotlightOrMax = (arr: any) =>
+      Array.isArray(arr)
+        ? arr
+            .filter((x: any) => x && typeof x === 'object')
+            .map((x: any) => {
+              const entries = normalizeMultiPokemonEntries(
+                Array.isArray(x.pokemons) && x.pokemons.length > 0 ? x.pokemons : x.pokemon,
+                x.canBeShiny ?? true
+              );
+              const joined =
+                typeof x.pokemon === 'string' && x.pokemon.trim()
+                  ? x.pokemon.trim()
+                  : entries.map(e => e.name).join(' & ');
+              return {
+                ...x,
+                pokemon: joined,
+                ...(entries.length > 0 ? { pokemons: entries } : {}),
+                canBeShiny: entries.length > 0 ? entries.some(e => e.canBeShiny) : (x.canBeShiny ?? true)
+              };
+            })
+            .filter((x: any) => x.pokemon && x.pokemon.length > 0)
+        : [];
+
     const schedule: MonthlyScheduleData = {
       monthLabel: typeof parsed.monthLabel === 'string' && parsed.monthLabel.trim()
         ? parsed.monthLabel.trim()
         : params.referenceMonth || params.title,
       updatedAt: new Date().toISOString(),
-      spotlightHours: Array.isArray(parsed.spotlightHours) ? parsed.spotlightHours : [],
+      spotlightHours: normalizeVisionSpotlightOrMax(parsed.spotlightHours),
       raidHours: Array.isArray(parsed.raidHours) ? parsed.raidHours : [],
-      maxMondays: Array.isArray(parsed.maxMondays) ? parsed.maxMondays : [],
+      maxMondays: normalizeVisionSpotlightOrMax(parsed.maxMondays),
       raidRotations: Array.isArray(parsed.raidRotations) ? parsed.raidRotations : []
     };
 

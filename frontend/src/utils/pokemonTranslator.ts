@@ -1,5 +1,6 @@
 import type { Language } from '../data/translations';
 import pokemonLocalizedNamesJson from '../data/pokemonLocalizedNames.json';
+import { joinLocalizedPokemonNames, splitMultiPokemonNames } from './multiPokemonUtils';
 
 const POKEMON_LOCALIZED_NAMES: Record<string, readonly string[]> = pokemonLocalizedNamesJson;
 
@@ -114,13 +115,7 @@ function translateParenSuffix(rawSuffix: string, lang: 'ja' | 'ru'): string {
   return rawSuffix;
 }
 
-/**
- * Returns a localized Pokémon name for the requested UI language.
- * - For 'cs' and 'en', preserves the official English Pokémon GO naming convention unchanged.
- * - For 'ja' and 'ru', resolves all 1,025 species from the slim pokemonLocalizedNames.json map and translates
- *   Shadow, Mega, Primal, Dynamax, Gigantamax, Regional, Fusion, and parenthesized form labels.
- */
-export function getPokemonName(englishName: string, lang: Language): string {
+function translateSinglePokemonName(englishName: string, lang: Language): string {
   if (lang === 'cs' || lang === 'en') return englishName;
   if (!englishName) return englishName;
 
@@ -180,6 +175,25 @@ export function getPokemonName(englishName: string, lang: Language): string {
   }
 
   return englishName;
+}
+
+/**
+ * Returns a localized Pokémon name (or compound multi-Pokémon name list) for the requested UI language.
+ * - Single names in 'cs' and 'en' preserve the official English Pokémon GO naming convention unchanged.
+ * - Compound names (e.g. "Plusle and Minun", "Goldeen, Remoraid, Finneon") are split, translated individually,
+ *   and joined with language-appropriate conjunctions (cs: "a", en: "&", ja: "・", ru: "и").
+ * - For 'ja' and 'ru', resolves all 1,025 species from pokemonLocalizedNames.json plus form prefixes/suffixes.
+ */
+export function getPokemonName(englishName: string, lang: Language): string {
+  if (!englishName) return englishName;
+  const parts = splitMultiPokemonNames(englishName);
+  if (parts.length > 1) {
+    return joinLocalizedPokemonNames(
+      parts.map((part) => translateSinglePokemonName(part, lang)),
+      lang
+    );
+  }
+  return translateSinglePokemonName(englishName, lang);
 }
 
 export type PokemonStatusTag = 'Shadow' | 'Mega' | 'Primal' | 'Dynamax' | 'Gigantamax';

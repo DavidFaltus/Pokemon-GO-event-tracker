@@ -14,6 +14,7 @@ import { Calendar, ExternalLink, Star, Sparkles, Gift, Leaf, Search, Swords, Fla
 import { CounterItem, WeatherIcon } from './CounterItem';
 import { resolveImage, handlePokemonImageError, getBasePokemonName, getBasePokemonNames, getPokemonIconUrl, extractEventPokemonNames } from '../utils/imageResolver';
 import { getPokemonName } from '../utils/pokemonTranslator';
+import { splitMultiPokemonNames } from '../utils/multiPokemonUtils';
 import { getRegionalInfo } from '../utils/regionalHelper';
 const DirectRaidFilterBox = dynamic(() => import('./DirectRaidFilterBox').then(m => ({ default: m.DirectRaidFilterBox })), { ssr: false });
 import { RaidDifficultyBox } from './RaidDifficultyBox';
@@ -388,10 +389,20 @@ export const EventCard: React.FC<EventCardProps> = ({
 
     const flat: any[] = [];
     list.forEach(item => {
-      if (typeof item === 'string' && item.includes(',')) {
-        item.split(',').forEach(s => { if (s.trim()) flat.push({ name: s.trim() }); });
-      } else if (typeof item === 'object' && item?.name && typeof item.name === 'string' && item.name.includes(',') && !item.isSingle) {
-        item.name.split(',').forEach((s: string) => { if (s.trim()) flat.push({ ...item, name: s.trim() }); });
+      if (typeof item === 'string') {
+        const parts = splitMultiPokemonNames(item);
+        if (parts.length > 1) {
+          parts.forEach(s => flat.push({ name: s }));
+        } else if (item.trim()) {
+          flat.push({ name: item.trim() });
+        }
+      } else if (typeof item === 'object' && item?.name && typeof item.name === 'string' && !item.isSingle) {
+        const parts = splitMultiPokemonNames(item.name);
+        if (parts.length > 1) {
+          parts.forEach((s: string) => flat.push({ ...item, name: s }));
+        } else {
+          flat.push(item);
+        }
       } else {
         flat.push(item);
       }
@@ -835,14 +846,14 @@ export const EventCard: React.FC<EventCardProps> = ({
               const extractedTitleNames = extractEventPokemonNames({
                 name: event.name,
                 eventType: event.eventType,
-                extraData: { bosses }
+                extraData: { ...(event.extraData || {}), ...(bosses.length > 0 ? { bosses } : {}) }
               });
               const isCommunityDay =
                 event.eventType?.toLowerCase().includes('community') ||
                 event.name?.toLowerCase().includes('community');
               const useMultiBoss =
                 (event.eventType?.toLowerCase().includes('spotlight') ||
-                  (isCommunityDay && !hasMultiDaySummaries && extractedTitleNames.length === 1 && previewMons.length <= 1) ||
+                  (isCommunityDay && !hasMultiDaySummaries && extractedTitleNames.length <= 3 && previewMons.length <= 3) ||
                   event.eventType?.toLowerCase().includes('max-monday') ||
                   event.eventType?.toLowerCase().includes('max-battle') ||
                   event.name?.toLowerCase().includes('spotlight') ||
@@ -855,6 +866,7 @@ export const EventCard: React.FC<EventCardProps> = ({
                 return (
                   <MultiBossAvatar
                     bosses={bosses}
+                    extraData={event.extraData}
                     eventName={event.name}
                     eventType={event.eventType}
                     size={86}
@@ -1013,17 +1025,45 @@ export const EventCard: React.FC<EventCardProps> = ({
 
             <div className="modal-header-section">
               <div className="event-img-wrapper large">
-                <img 
-                  src={resolveImage(event.image, event.eventType, event.name)} 
-                  alt={event.name}
-                  width={320}
-                  height={180}
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) => {
-                    handlePokemonImageError(e.target as HTMLImageElement, getBasePokemonName(event.name) || '');
-                  }}
-                />
+                {(() => {
+                  const modalExtracted = extractEventPokemonNames({
+                    name: event.name,
+                    eventType: event.eventType,
+                    extraData: { ...(event.extraData || {}), ...(bosses.length > 0 ? { bosses } : {}) }
+                  });
+                  const isHeroMulti =
+                    modalExtracted.length >= 2 &&
+                    modalExtracted.length <= 3 &&
+                    (event.eventType?.toLowerCase().includes('spotlight') ||
+                      event.eventType?.toLowerCase().includes('max') ||
+                      event.eventType?.toLowerCase().includes('raid') ||
+                      event.eventType?.toLowerCase().includes('community'));
+                  if (isHeroMulti) {
+                    return (
+                      <MultiBossAvatar
+                        bosses={bosses}
+                        extraData={event.extraData}
+                        eventName={event.name}
+                        eventType={event.eventType}
+                        size={96}
+                        priority={true}
+                      />
+                    );
+                  }
+                  return (
+                    <img
+                      src={resolveImage(event.image, event.eventType, event.name)}
+                      alt={event.name}
+                      width={320}
+                      height={180}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        handlePokemonImageError(e.target as HTMLImageElement, getBasePokemonName(event.name) || '');
+                      }}
+                    />
+                  );
+                })()}
                 <span className={`status-pill ${status}`}>
                   {getStatusPillLabel(status)}
                 </span>

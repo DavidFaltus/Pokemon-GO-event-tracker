@@ -19,6 +19,7 @@ import { EventCard } from './EventCard';
 import type { EventData } from './EventCard';
 import { markBrowserAsAdminExcluded } from '../utils/analytics';
 import { getPokemonIconUrl } from '../utils/imageResolver';
+import { splitMultiPokemonNames } from '../utils/multiPokemonUtils';
 import { safeStorage } from '../utils/safeStorage';
 import { copyTextToClipboard } from '../utils/clipboard';
 
@@ -547,17 +548,56 @@ const PRESET_BACKGROUNDS = [
 // Monthly Schedule Manager types, helpers & localization
 // ============================================================
 
+export interface MonthlyPokemonEntry {
+  name: string;
+  canBeShiny?: boolean;
+}
+
 export interface MonthlyScheduleData {
-  spotlightHours: Array<{ date: string; pokemon: string; bonusEn: string; canBeShiny?: boolean }>;
-  raidHours: Array<{ date: string; bosses: string[]; canBeShiny?: boolean }>;
-  maxMondays: Array<{ date: string; pokemon: string; canBeShiny?: boolean }>;
-  raidRotations: Array<{ start: string; end: string; tier: '5' | 'mega' | 'shadow-5'; bosses: string[]; canBeShiny?: boolean }>;
+  spotlightHours: Array<{
+    date: string;
+    pokemon: string;
+    pokemons?: Array<string | MonthlyPokemonEntry>;
+    bonusEn: string;
+    canBeShiny?: boolean;
+  }>;
+  raidHours: Array<{
+    date: string;
+    bosses: string[];
+    bossDetails?: MonthlyPokemonEntry[];
+    canBeShiny?: boolean;
+  }>;
+  maxMondays: Array<{
+    date: string;
+    pokemon: string;
+    pokemons?: Array<string | MonthlyPokemonEntry>;
+    canBeShiny?: boolean;
+  }>;
+  raidRotations: Array<{
+    start: string;
+    end: string;
+    tier: '5' | 'mega' | 'shadow-5';
+    bosses: string[];
+    bossDetails?: MonthlyPokemonEntry[];
+    canBeShiny?: boolean;
+  }>;
 }
 
 interface MonthlyScheduleDraft {
-  spotlightHours: Array<{ date: string; pokemon: string; bonusEn: string; canBeShiny: boolean }>;
+  spotlightHours: Array<{
+    date: string;
+    pokemon: string;
+    bonusEn: string;
+    canBeShiny: boolean;
+    pokemonShinyOverrides?: Record<string, boolean>;
+  }>;
   raidHours: Array<{ date: string; bossesText: string; canBeShiny: boolean }>;
-  maxMondays: Array<{ date: string; pokemon: string; canBeShiny: boolean }>;
+  maxMondays: Array<{
+    date: string;
+    pokemon: string;
+    canBeShiny: boolean;
+    pokemonShinyOverrides?: Record<string, boolean>;
+  }>;
   raidRotations: Array<{ start: string; end: string; tier: '5' | 'mega' | 'shadow-5'; bossesText: string; canBeShiny: boolean }>;
 }
 
@@ -580,11 +620,20 @@ const SPOTLIGHT_BONUS_SUGGESTIONS = [
   '2× Evolution XP',
 ];
 
-const splitBossNames = (text: string): string[] =>
-  text
-    .split(',')
-    .map((b) => b.trim())
-    .filter(Boolean);
+const splitBossNames = (text: string): string[] => splitMultiPokemonNames(text);
+
+const extractShinyOverrides = (
+  entries?: Array<string | MonthlyPokemonEntry>
+): Record<string, boolean> | undefined => {
+  if (!Array.isArray(entries) || entries.length === 0) return undefined;
+  const map: Record<string, boolean> = {};
+  for (const entry of entries) {
+    if (typeof entry === 'object' && entry?.name && typeof entry.canBeShiny === 'boolean') {
+      map[entry.name.toLowerCase()] = entry.canBeShiny;
+    }
+  }
+  return Object.keys(map).length > 0 ? map : undefined;
+};
 
 const normalizeIsoDateInput = (val: unknown): string => {
   if (typeof val !== 'string') return '';
@@ -609,6 +658,7 @@ const toMonthlyScheduleDraft = (raw?: Partial<MonthlyScheduleData> | null): Mont
           pokemon: typeof item?.pokemon === 'string' ? item.pokemon : '',
           bonusEn: typeof item?.bonusEn === 'string' ? item.bonusEn : '',
           canBeShiny: Boolean(item?.canBeShiny),
+          pokemonShinyOverrides: extractShinyOverrides(item?.pokemons),
         }))
       : [],
     raidHours: Array.isArray(raw.raidHours)
@@ -623,6 +673,7 @@ const toMonthlyScheduleDraft = (raw?: Partial<MonthlyScheduleData> | null): Mont
           date: normalizeIsoDateInput(item?.date),
           pokemon: typeof item?.pokemon === 'string' ? item.pokemon : '',
           canBeShiny: Boolean(item?.canBeShiny),
+          pokemonShinyOverrides: extractShinyOverrides(item?.pokemons),
         }))
       : [],
     raidRotations: Array.isArray(raw.raidRotations)
@@ -639,12 +690,20 @@ const toMonthlyScheduleDraft = (raw?: Partial<MonthlyScheduleData> | null): Mont
 
 const fromMonthlyScheduleDraft = (draft: MonthlyScheduleDraft): MonthlyScheduleData => ({
   spotlightHours: draft.spotlightHours
-    .map((row) => ({
-      date: normalizeIsoDateInput(row.date),
-      pokemon: row.pokemon.trim(),
-      bonusEn: row.bonusEn.trim(),
-      canBeShiny: row.canBeShiny,
-    }))
+    .map((row) => {
+      const names = splitMultiPokemonNames(row.pokemon);
+      const pokemons = names.map((name) => ({
+        name,
+        canBeShiny: row.pokemonShinyOverrides?.[name.toLowerCase()] ?? row.canBeShiny,
+      }));
+      return {
+        date: normalizeIsoDateInput(row.date),
+        pokemon: row.pokemon.trim(),
+        ...(pokemons.length > 0 ? { pokemons } : {}),
+        bonusEn: row.bonusEn.trim(),
+        canBeShiny: pokemons.length > 0 ? pokemons.some((p) => p.canBeShiny) : row.canBeShiny,
+      };
+    })
     .filter((row) => row.date || row.pokemon || row.bonusEn),
   raidHours: draft.raidHours
     .map((row) => ({
@@ -654,11 +713,19 @@ const fromMonthlyScheduleDraft = (draft: MonthlyScheduleDraft): MonthlyScheduleD
     }))
     .filter((row) => row.date || row.bosses.length > 0),
   maxMondays: draft.maxMondays
-    .map((row) => ({
-      date: normalizeIsoDateInput(row.date),
-      pokemon: row.pokemon.trim(),
-      canBeShiny: row.canBeShiny,
-    }))
+    .map((row) => {
+      const names = splitMultiPokemonNames(row.pokemon);
+      const pokemons = names.map((name) => ({
+        name,
+        canBeShiny: row.pokemonShinyOverrides?.[name.toLowerCase()] ?? row.canBeShiny,
+      }));
+      return {
+        date: normalizeIsoDateInput(row.date),
+        pokemon: row.pokemon.trim(),
+        ...(pokemons.length > 0 ? { pokemons } : {}),
+        canBeShiny: pokemons.length > 0 ? pokemons.some((p) => p.canBeShiny) : row.canBeShiny,
+      };
+    })
     .filter((row) => row.date || row.pokemon),
   raidRotations: draft.raidRotations
     .map((row) => ({
@@ -4707,19 +4774,25 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                                 style={inputBaseStyle}
                               />
                             </div>
-                            <div style={{ flex: '1 1 180px', minWidth: '150px' }}>
+                            <div style={{ flex: '1 1 200px', minWidth: '170px' }}>
                               <span style={fieldColLabelStyle}>{msText.colPokemon}</span>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                {row.pokemon.trim() && (
-                                  <img
-                                    src={getPokemonIconUrl(row.pokemon.trim())}
-                                    alt={row.pokemon}
-                                    style={{ width: '24px', height: '24px', objectFit: 'contain', flexShrink: 0 }}
-                                    onError={(e) => {
-                                      (e.target as HTMLImageElement).style.display = 'none';
-                                    }}
-                                  />
-                                )}
+                                {(() => {
+                                  const parsedMons = splitMultiPokemonNames(row.pokemon);
+                                  if (parsedMons.length === 1) {
+                                    return (
+                                      <img
+                                        src={getPokemonIconUrl(parsedMons[0])}
+                                        alt={parsedMons[0]}
+                                        style={{ width: '24px', height: '24px', objectFit: 'contain', flexShrink: 0 }}
+                                        onError={(e) => {
+                                          (e.target as HTMLImageElement).style.display = 'none';
+                                        }}
+                                      />
+                                    );
+                                  }
+                                  return null;
+                                })()}
                                 <input
                                   type="text"
                                   className="admin-input"
@@ -4737,6 +4810,70 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                                   style={inputBaseStyle}
                                 />
                               </div>
+                              {(() => {
+                                const parsedMons = splitMultiPokemonNames(row.pokemon);
+                                if (parsedMons.length < 2) return null;
+                                return (
+                                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
+                                    {parsedMons.map((monName) => {
+                                      const key = monName.toLowerCase();
+                                      const isShiny = row.pokemonShinyOverrides?.[key] ?? row.canBeShiny;
+                                      return (
+                                        <button
+                                          key={monName}
+                                          type="button"
+                                          onClick={() => {
+                                            setMonthlySchedule((prev) => {
+                                              const next = [...prev.spotlightHours];
+                                              const overrides = { ...(next[idx].pokemonShinyOverrides || {}) };
+                                              overrides[key] = !isShiny;
+                                              const anyShiny = parsedMons.some(
+                                                (m) => overrides[m.toLowerCase()] ?? next[idx].canBeShiny
+                                              );
+                                              next[idx] = {
+                                                ...next[idx],
+                                                pokemonShinyOverrides: overrides,
+                                                canBeShiny: anyShiny,
+                                              };
+                                              return { ...prev, spotlightHours: next };
+                                            });
+                                            setMonthlyScheduleDirty(true);
+                                          }}
+                                          style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '4px',
+                                            padding: '2px 8px',
+                                            borderRadius: '999px',
+                                            fontSize: '0.72rem',
+                                            fontWeight: 700,
+                                            cursor: 'pointer',
+                                            border: isShiny
+                                              ? '1px solid rgba(250, 204, 21, 0.5)'
+                                              : '1px solid var(--border-color)',
+                                            background: isShiny
+                                              ? 'rgba(250, 204, 21, 0.14)'
+                                              : 'rgba(148, 163, 184, 0.08)',
+                                            color: isShiny ? '#fde047' : 'var(--text-muted)',
+                                          }}
+                                          title="Toggle Shiny"
+                                        >
+                                          <img
+                                            src={getPokemonIconUrl(monName)}
+                                            alt={monName}
+                                            style={{ width: '18px', height: '18px', objectFit: 'contain' }}
+                                            onError={(e) => {
+                                              (e.target as HTMLImageElement).style.display = 'none';
+                                            }}
+                                          />
+                                          <span>{monName}</span>
+                                          <span>{isShiny ? '✨' : '🚫'}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                );
+                              })()}
                             </div>
                             <div style={{ flex: '1.2 1 200px', minWidth: '170px' }}>
                               <span style={fieldColLabelStyle}>{msText.colBonusEn}</span>
@@ -4975,16 +5112,22 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                             <div style={{ flex: '1 1 240px', minWidth: '180px' }}>
                               <span style={fieldColLabelStyle}>{msText.colPokemon}</span>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                {row.pokemon.trim() && (
-                                  <img
-                                    src={getPokemonIconUrl(row.pokemon.trim().replace(/^(Dynamax|Gigantamax)\s+/i, ''))}
-                                    alt={row.pokemon}
-                                    style={{ width: '24px', height: '24px', objectFit: 'contain', flexShrink: 0 }}
-                                    onError={(e) => {
-                                      (e.target as HTMLImageElement).style.display = 'none';
-                                    }}
-                                  />
-                                )}
+                                {(() => {
+                                  const parsedMons = splitMultiPokemonNames(row.pokemon);
+                                  if (parsedMons.length === 1) {
+                                    return (
+                                      <img
+                                        src={getPokemonIconUrl(parsedMons[0].replace(/^(Dynamax|Gigantamax)\s+/i, ''))}
+                                        alt={parsedMons[0]}
+                                        style={{ width: '24px', height: '24px', objectFit: 'contain', flexShrink: 0 }}
+                                        onError={(e) => {
+                                          (e.target as HTMLImageElement).style.display = 'none';
+                                        }}
+                                      />
+                                    );
+                                  }
+                                  return null;
+                                })()}
                                 <input
                                   type="text"
                                   className="admin-input"
@@ -5002,6 +5145,71 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                                   style={inputBaseStyle}
                                 />
                               </div>
+                              {(() => {
+                                const parsedMons = splitMultiPokemonNames(row.pokemon);
+                                if (parsedMons.length < 2) return null;
+                                return (
+                                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
+                                    {parsedMons.map((monName) => {
+                                      const key = monName.toLowerCase();
+                                      const isShiny = row.pokemonShinyOverrides?.[key] ?? row.canBeShiny;
+                                      const cleanSpriteName = monName.replace(/^(Dynamax|Gigantamax)\s+/i, '');
+                                      return (
+                                        <button
+                                          key={monName}
+                                          type="button"
+                                          onClick={() => {
+                                            setMonthlySchedule((prev) => {
+                                              const next = [...prev.maxMondays];
+                                              const overrides = { ...(next[idx].pokemonShinyOverrides || {}) };
+                                              overrides[key] = !isShiny;
+                                              const anyShiny = parsedMons.some(
+                                                (m) => overrides[m.toLowerCase()] ?? next[idx].canBeShiny
+                                              );
+                                              next[idx] = {
+                                                ...next[idx],
+                                                pokemonShinyOverrides: overrides,
+                                                canBeShiny: anyShiny,
+                                              };
+                                              return { ...prev, maxMondays: next };
+                                            });
+                                            setMonthlyScheduleDirty(true);
+                                          }}
+                                          style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '4px',
+                                            padding: '2px 8px',
+                                            borderRadius: '999px',
+                                            fontSize: '0.72rem',
+                                            fontWeight: 700,
+                                            cursor: 'pointer',
+                                            border: isShiny
+                                              ? '1px solid rgba(250, 204, 21, 0.5)'
+                                              : '1px solid var(--border-color)',
+                                            background: isShiny
+                                              ? 'rgba(250, 204, 21, 0.14)'
+                                              : 'rgba(148, 163, 184, 0.08)',
+                                            color: isShiny ? '#fde047' : 'var(--text-muted)',
+                                          }}
+                                          title="Toggle Shiny"
+                                        >
+                                          <img
+                                            src={getPokemonIconUrl(cleanSpriteName)}
+                                            alt={monName}
+                                            style={{ width: '18px', height: '18px', objectFit: 'contain' }}
+                                            onError={(e) => {
+                                              (e.target as HTMLImageElement).style.display = 'none';
+                                            }}
+                                          />
+                                          <span>{monName}</span>
+                                          <span>{isShiny ? '✨' : '🚫'}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                );
+                              })()}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '14px' }}>
                               <label className="se-shiny-checkbox">

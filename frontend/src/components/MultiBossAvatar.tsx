@@ -4,6 +4,7 @@ import { getPokemonImage } from '../data/specialEvents';
 
 interface MultiBossAvatarProps {
   bosses?: any[];
+  extraData?: any;
   eventName?: string;
   eventType?: string;
   size?: number;
@@ -12,13 +13,18 @@ interface MultiBossAvatarProps {
 
 export const MultiBossAvatar: React.FC<MultiBossAvatarProps> = ({
   bosses = [],
+  extraData,
   eventName = '',
   eventType = '',
   size = 86,
   priority = false
 }) => {
-  // Extract all pokemon names featured in this event
-  const extracted = extractEventPokemonNames({ name: eventName, eventType, extraData: { bosses } });
+  // Extract all pokemon names featured in this event (prefer structured extraData: spotlight.list, maxbattles, raidbattles, summaryPreview)
+  const extracted = extractEventPokemonNames({
+    name: eventName,
+    eventType,
+    extraData: { ...(extraData || {}), ...(bosses.length > 0 ? { bosses } : {}) }
+  });
   const namesList = extracted.slice(0, 3);
 
   const isDynamax = (eventType || '').toLowerCase().includes('max-monday') ||

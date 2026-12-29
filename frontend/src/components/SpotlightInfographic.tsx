@@ -6,6 +6,7 @@ import type { Language } from '../data/translations';
 import { resolveImage, handlePokemonImageError } from '../utils/imageResolver';
 import { getPokemonImage } from '../data/specialEvents';
 import { getPokemonName } from '../utils/pokemonTranslator';
+import { joinLocalizedPokemonNames, splitMultiPokemonNames } from '../utils/multiPokemonUtils';
 import { formatEventDateRange } from '../utils/infographicFormatters';
 import { useInfographicEditor } from '../hooks/useInfographicEditor';
 import { EditableText, EditableImage, EditToolbar } from './InfographicEditable';
@@ -18,6 +19,7 @@ interface SpotlightInfographicProps {
   event: EventData;
   lang: Language;
   timezone?: string;
+  specialDetails?: any;
   isAdmin?: boolean;
 }
 
@@ -111,7 +113,7 @@ const SPOTLIGHT_COPY: Record<
   },
 };
 
-export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ event, lang = 'en', isAdmin = false }) => {
+export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ event, lang = 'en', specialDetails, isAdmin = false }) => {
   const editor = useInfographicEditor(event.eventID, 'spotlight');
   const { posterRef, isExporting, exportSuccess, exportAsPng } = useInfographicExport();
   const isEditing = isAdmin && editor.isEditing;
@@ -119,10 +121,58 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
 
   const spotlightData = event.extraData?.spotlight;
   const cleanedName = event.name.replace(/spotlight\s*hour/gi, '').trim();
-  const pokeName = spotlightData?.name || cleanedName || copy.fallbackName;
-  const pokemonImg = spotlightData?.image || getPokemonImage(pokeName);
-  const canBeShiny = spotlightData?.canBeShiny ?? true;
-  const rawBonus = spotlightData?.bonus || '';
+  const defaultShiny = spotlightData?.canBeShiny ?? true;
+
+  // Build deduplicated list of 1–3 featured Spotlight Pokémon (supports Plusle & Minun, 3-mon spotlights, per-Pokémon Shiny)
+  const spotlightItems: Array<{ name: string; image: string; canBeShiny: boolean }> = [];
+  const seenSpotlight = new Set<string>();
+  const pushSpotlightMon = (rawName: string, image?: string, monShiny?: boolean) => {
+    const parts = splitMultiPokemonNames(rawName);
+    const targets = parts.length > 0 ? parts : rawName.trim() ? [rawName.trim()] : [];
+    for (const part of targets) {
+      const key = part.toLowerCase();
+      if (!key || seenSpotlight.has(key) || spotlightItems.length >= 3) continue;
+      seenSpotlight.add(key);
+      spotlightItems.push({
+        name: part,
+        image: parts.length === 1 && image ? image : getPokemonImage(part),
+        canBeShiny: typeof monShiny === 'boolean' ? monShiny : defaultShiny,
+      });
+    }
+  };
+
+  if (Array.isArray(spotlightData?.list) && spotlightData.list.length > 0) {
+    spotlightData.list.forEach((item) => pushSpotlightMon(item.name, item.image, item.canBeShiny));
+  }
+  if (spotlightItems.length === 0 && Array.isArray(specialDetails?.spawns) && specialDetails.spawns.length > 0) {
+    specialDetails.spawns.forEach((s: any) =>
+      pushSpotlightMon(s.name, s.image, typeof s.isShinyAvailable === 'boolean' ? s.isShinyAvailable : defaultShiny)
+    );
+  }
+  if (spotlightItems.length === 0 && spotlightData?.name) {
+    pushSpotlightMon(spotlightData.name, spotlightData.image, defaultShiny);
+  }
+  if (spotlightItems.length === 0 && Array.isArray(event.extraData?.summaryPreview?.featuredPokemon)) {
+    event.extraData.summaryPreview.featuredPokemon.forEach((p) =>
+      pushSpotlightMon(p.name, p.image, p.isShinyAvailable ?? defaultShiny)
+    );
+  }
+  if (spotlightItems.length === 0) {
+    pushSpotlightMon(cleanedName || copy.fallbackName, undefined, defaultShiny);
+  }
+
+  const isMultiSpotlight = spotlightItems.length > 1;
+  const pokeName = spotlightItems.map((p) => p.name).join(' & ');
+  const localizedTitle = joinLocalizedPokemonNames(
+    spotlightItems.map((p) => getPokemonName(p.name, lang)),
+    lang
+  );
+  const primaryMon = spotlightItems[0];
+  const pokemonImg = primaryMon?.image || getPokemonImage(pokeName);
+  const canBeShiny = spotlightItems.some((p) => p.canBeShiny);
+  const allShiny = spotlightItems.every((p) => p.canBeShiny);
+  const shinyEligibleNames = spotlightItems.filter((p) => p.canBeShiny).map((p) => getPokemonName(p.name, lang));
+  const rawBonus = spotlightData?.bonus || event.localizedBonuses?.en?.[0] || '';
 
   // Format dates & times cleanly with valid-date guard
   const hasValidDates =
@@ -181,9 +231,11 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
 
   const bonusInfo = getBonusText(rawBonus);
 
-  // Dynamic Pokemon Element Type & Thematic Background Theming
-  const types = getPokemonTypesByName(pokeName);
-  const typeStyle = getTypeBackgroundStyle(types);
+  // Dynamic Pokemon Element Type & Thematic Background Theming (combine types across all featured Spotlight Pokémon)
+  const types = Array.from(
+    new Set(spotlightItems.flatMap((p) => getPokemonTypesByName(p.name)))
+  );
+  const typeStyle = getTypeBackgroundStyle(types.length > 0 ? types : ['Normal']);
 
   const bgOverride = editor.getBackgroundOverride();
   const autoThematicBg = resolveEventThematicBackground(event);
@@ -269,41 +321,88 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
               </div>
             )}
           </div>
-          <EditableText value={editor.getTextOverride('title', getPokemonName(pokeName, lang))} onChange={(v) => editor.setTextOverride('title', v)} isEditing={isEditing} as="h2" className="spotlight-poster-title" />
+          <EditableText value={editor.getTextOverride('title', localizedTitle)} onChange={(v) => editor.setTextOverride('title', v)} isEditing={isEditing} as="h2" className={`spotlight-poster-title${isMultiSpotlight ? ' is-multi' : ''}`} />
         </div>
 
         {/* Main Section */}
         <div className="spotlight-poster-main">
-          {/* 1. Featured Pokemon Showcase (Normal & Shiny Sprites Side-by-Side, exact same sizes) */}
-          <div className="spotlight-poke-showcase">
-            <div className="spotlight-sprites-pair">
-              <div className="spotlight-sprite-box">
-                <EditableImage 
-                  src={editor.getImageOverride('normalSprite', resolveImage(pokemonImg, event.eventType, pokeName, false))}
-                  alt={pokeName}
-                  onChange={(url) => editor.setImageOverride('normalSprite', url)}
-                  isEditing={isEditing}
-                  className="spotlight-poke-sprite"
-                  onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, pokeName, false)}
-                  pokemonName={pokeName}
-                />
-                <EditableText value={editor.getTextOverride('normalTag', copy.normalTag)} onChange={(v) => editor.setTextOverride('normalTag', v)} isEditing={isEditing} as="span" className="sprite-tag" />
+          {/* 1. Featured Pokemon Showcase (Single giant pair OR compact 2–3 Pokémon rows) */}
+          <div className={`spotlight-poke-showcase${isMultiSpotlight ? ` is-multi count-${spotlightItems.length}` : ''}`}>
+            {isMultiSpotlight ? (
+              <div className={`spotlight-multi-list count-${spotlightItems.length}`}>
+                {spotlightItems.map((mon, idx) => (
+                  <div key={`${mon.name}-${idx}`} className="spotlight-multi-row">
+                    <div className="spotlight-multi-name">
+                      <EditableText
+                        value={editor.getTextOverride(`monName_${idx}`, getPokemonName(mon.name, lang))}
+                        onChange={(v) => editor.setTextOverride(`monName_${idx}`, v)}
+                        isEditing={isEditing}
+                        as="span"
+                      />
+                    </div>
+                    <div className="spotlight-multi-sprites">
+                      <div className="spotlight-multi-sprite-cell">
+                        <EditableImage
+                          src={editor.getImageOverride(`normalSprite_${idx}`, resolveImage(mon.image, event.eventType, mon.name, false))}
+                          alt={mon.name}
+                          onChange={(url) => editor.setImageOverride(`normalSprite_${idx}`, url)}
+                          isEditing={isEditing}
+                          className="spotlight-multi-sprite"
+                          onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, mon.name, false)}
+                          pokemonName={mon.name}
+                        />
+                        <span className="sprite-tag">{copy.normalTag}</span>
+                      </div>
+                      {mon.canBeShiny ? (
+                        <div className="spotlight-multi-sprite-cell">
+                          <EditableImage
+                            src={editor.getImageOverride(`shinySprite_${idx}`, resolveImage(mon.image, event.eventType, mon.name, true))}
+                            alt={`${mon.name} Shiny`}
+                            onChange={(url) => editor.setImageOverride(`shinySprite_${idx}`, url)}
+                            isEditing={isEditing}
+                            className="spotlight-multi-sprite shiny-glow"
+                            onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, mon.name, true)}
+                            pokemonName={mon.name}
+                          />
+                          <span className="sprite-tag shiny">{copy.shinyTag}</span>
+                        </div>
+                      ) : (
+                        <div className="spotlight-multi-no-shiny">🚫</div>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
-              {canBeShiny && (
+            ) : (
+              <div className="spotlight-sprites-pair">
                 <div className="spotlight-sprite-box">
-                  <EditableImage
-                    src={editor.getImageOverride('shinySprite', resolveImage(pokemonImg, event.eventType, pokeName, true))}
-                    alt={`${pokeName} Shiny`}
-                    onChange={(url) => editor.setImageOverride('shinySprite', url)}
+                  <EditableImage 
+                    src={editor.getImageOverride('normalSprite', resolveImage(pokemonImg, event.eventType, primaryMon.name, false))}
+                    alt={primaryMon.name}
+                    onChange={(url) => editor.setImageOverride('normalSprite', url)}
                     isEditing={isEditing}
-                    className="spotlight-poke-sprite shiny-glow"
-                    onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, pokeName, true)}
-                    pokemonName={pokeName}
+                    className="spotlight-poke-sprite"
+                    onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, primaryMon.name, false)}
+                    pokemonName={primaryMon.name}
                   />
-                  <EditableText value={editor.getTextOverride('shinyTag', copy.shinyTag)} onChange={(v) => editor.setTextOverride('shinyTag', v)} isEditing={isEditing} as="span" className="sprite-tag shiny" />
+                  <EditableText value={editor.getTextOverride('normalTag', copy.normalTag)} onChange={(v) => editor.setTextOverride('normalTag', v)} isEditing={isEditing} as="span" className="sprite-tag" />
                 </div>
-              )}
-            </div>
+                {canBeShiny && (
+                  <div className="spotlight-sprite-box">
+                    <EditableImage
+                      src={editor.getImageOverride('shinySprite', resolveImage(pokemonImg, event.eventType, primaryMon.name, true))}
+                      alt={`${primaryMon.name} Shiny`}
+                      onChange={(url) => editor.setImageOverride('shinySprite', url)}
+                      isEditing={isEditing}
+                      className="spotlight-poke-sprite shiny-glow"
+                      onError={(e) => handlePokemonImageError(e.target as HTMLImageElement, primaryMon.name, true)}
+                      pokemonName={primaryMon.name}
+                    />
+                    <EditableText value={editor.getTextOverride('shinyTag', copy.shinyTag)} onChange={(v) => editor.setTextOverride('shinyTag', v)} isEditing={isEditing} as="span" className="sprite-tag shiny" />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* 2. Active Hour Bonus Card */}
@@ -335,7 +434,14 @@ export const SpotlightInfographic: React.FC<SpotlightInfographicProps> = ({ even
           <div className="spotlight-shiny-rate-card">
             <Sparkles size={15} style={{ color: '#fbbf24' }} />
             <EditableText 
-              value={editor.getTextOverride('shinyRate', canBeShiny ? copy.shinyAvailable : copy.shinyUnavailable)} 
+              value={editor.getTextOverride(
+                'shinyRate',
+                !canBeShiny
+                  ? copy.shinyUnavailable
+                  : isMultiSpotlight && !allShiny
+                    ? `✨ ${joinLocalizedPokemonNames(shinyEligibleNames, lang)}: ~1/500`
+                    : copy.shinyAvailable
+              )} 
               onChange={(v) => editor.setTextOverride('shinyRate', v)} 
               isEditing={isEditing} 
               as="span" 
