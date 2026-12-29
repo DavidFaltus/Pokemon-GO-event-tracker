@@ -16,8 +16,11 @@ describe('TimelineView M2/L2 calendar structure & localization', () => {
   afterEach(() => cleanup());
 
   const now = new Date();
-  const multiStart = new Date(now.getFullYear(), now.getMonth(), Math.max(1, now.getDate() - 1));
-  const multiEnd = new Date(now.getFullYear(), now.getMonth(), Math.min(28, now.getDate() + 2));
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const multiEndDay = Math.min(daysInMonth, Math.max(3, now.getDate() + 2));
+  const multiStartDay = Math.max(1, multiEndDay - 2);
+  const multiStart = new Date(now.getFullYear(), now.getMonth(), multiStartDay);
+  const multiEnd = new Date(now.getFullYear(), now.getMonth(), multiEndDay);
 
   const sampleEvents: EventData[] = [
     {
