@@ -301,15 +301,20 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
           if (contentType.includes('application/json')) {
             const data = await res.json();
             if (Array.isArray(data) && data.length > 0 && isMounted) {
-              const mergedMap = new Map<string, GuideArticle>();
-              GUIDES_DATA.forEach((g) => mergedMap.set(g.slug, g));
-              data.forEach((g: GuideArticle) => {
-                if (g && g.slug && !mergedMap.has(g.slug)) {
-                  mergedMap.set(g.slug, g);
-                }
+              const localBySlug = new Map<string, GuideArticle>();
+              GUIDES_DATA.forEach((g) => localBySlug.set(g.slug, g));
+              const mergedList: GuideArticle[] = [];
+              const seenSlugs = new Set<string>();
+              data.forEach((g: any) => {
+                if (!g || !g.slug || g.isDeleted || g.isHidden || seenSlugs.has(g.slug)) return;
+                seenSlugs.add(g.slug);
+                const local = localBySlug.get(g.slug);
+                mergedList.push(local ? { ...local, ...g } : g);
               });
-              setArticles(Array.from(mergedMap.values()));
-              return;
+              if (mergedList.length > 0) {
+                setArticles(mergedList);
+                return;
+              }
             }
           }
         }

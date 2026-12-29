@@ -95,32 +95,74 @@ const TYPE_WEAKNESSES: Record<string, string[]> = {
   Fairy: ["Poison", "Steel"]
 };
 
+export const ALL_POKEMON_TYPES_LIST = [
+  'Normal', 'Fire', 'Water', 'Grass', 'Electric', 'Ice',
+  'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug',
+  'Rock', 'Ghost', 'Dragon', 'Steel', 'Dark', 'Fairy'
+] as const;
+
+export const CPM_LEVEL_20 = 0.5974;
+export const CPM_LEVEL_25 = 0.667934;
+
+export const TYPE_TO_WEATHER_LABEL: Record<string, string> = {
+  Fire: 'Sunny',
+  Grass: 'Sunny',
+  Ground: 'Sunny',
+  Water: 'Rainy',
+  Electric: 'Rainy',
+  Bug: 'Rainy',
+  Normal: 'Partly Cloudy',
+  Rock: 'Partly Cloudy',
+  Fairy: 'Cloudy',
+  Fighting: 'Cloudy',
+  Poison: 'Cloudy',
+  Dragon: 'Windy',
+  Flying: 'Windy',
+  Psychic: 'Windy',
+  Ice: 'Snow',
+  Steel: 'Snow',
+  Dark: 'Fog',
+  Ghost: 'Fog',
+};
+
+function normalizeTypeName(rawType: string): string {
+  const clean = String(rawType || '').trim().toLowerCase();
+  if (!clean) return '';
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
+}
+
 export interface CounterTypeInfo {
   type: string;
   multiplier: number; // 2.56 for double weakness, 1.6 for single weakness
   label: string;
 }
 
+/**
+ * Computes TRUE Pokémon GO weaknesses using the multiplicative TYPE_CHART
+ * (accounting for resistances 0.625x and immunities 0.39x).
+ * E.g. Thundurus (Electric/Flying) -> ONLY Ice (1.6x) and Rock (1.6x),
+ * never Ground (0.624x resisted) or Electric (1.0x neutral).
+ */
 export function getCounterTypes(types: string[]): CounterTypeInfo[] {
   if (!types || types.length === 0) return [];
-  const typeCounts: Record<string, number> = {};
-
-  types.forEach(t => {
-    const weaknesses = TYPE_WEAKNESSES[t] || [];
-    weaknesses.forEach(w => {
-      typeCounts[w] = (typeCounts[w] || 0) + 1;
-    });
-  });
+  const normalizedTypes = Array.from(
+    new Set(types.map(normalizeTypeName).filter(Boolean))
+  );
+  if (normalizedTypes.length === 0) return [];
 
   const result: CounterTypeInfo[] = [];
-  Object.keys(typeCounts).forEach(type => {
-    const count = typeCounts[type];
-    const multiplier = count >= 2 ? 2.56 : 1.6;
-    const label = count >= 2 ? '2.56× (Double)' : '1.6×';
-    result.push({ type, multiplier, label });
-  });
+  for (const attackType of ALL_POKEMON_TYPES_LIST) {
+    const mult = getCombinedDamageMultiplier(attackType, normalizedTypes);
+    if (mult >= 1.5) {
+      const isDouble = mult >= 2.0;
+      result.push({
+        type: attackType,
+        multiplier: isDouble ? 2.56 : 1.6,
+        label: isDouble ? '2.56× (Double)' : '1.6×',
+      });
+    }
+  }
 
-  // Sort double weaknesses first, then single weaknesses
   return result.sort((a, b) => b.multiplier - a.multiplier);
 }
 
@@ -133,33 +175,196 @@ export function calculateDefensiveMatchup(
     return { defensiveMultiplier: 1.0, defensiveRating: 'neutral', defensiveLabel: '⚔️ Neutral' };
   }
 
-  const damageFromBoss = bossTypes.map(bType => getCombinedDamageMultiplier(bType, attackerTypes));
-  const maxDamageFromBoss = Math.max(...damageFromBoss);
-  const minDamageFromBoss = Math.min(...damageFromBoss);
-
-  // 1. Excellent Defensive Matchup (Attacker RESISTS or IMMUNIZES boss attacks, NVE <= 0.65x)
-  if (minDamageFromBoss <= 0.65 || maxDamageFromBoss <= 0.65) {
-    return {
-      defensiveMultiplier: 1.35, // 35% score boost for resistant tank counters!
-      defensiveRating: 'resistant',
-      defensiveLabel: '🛡️ Odolný vůči bossu (NVE)'
-    };
+  const normAttacker = attackerTypes.map(normalizeTypeName).filter(Boolean);
+  const normBoss = bossTypes.map(normalizeTypeName).filter(Boolean);
+  if (normAttacker.length === 0 || normBoss.length === 0) {
+    return { defensiveMultiplier: 1.0, defensiveRating: 'neutral', defensiveLabel: '⚔️ Neutral' };
   }
 
-  // 2. Vulnerable / Glass Matchup (Boss deals Super Effective damage back to attacker, SE >= 1.5x)
-  if (maxDamageFromBoss >= 1.5) {
+  const damageFromBoss = normBoss.map(bType => getCombinedDamageMultiplier(bType, normAttacker));
+  const maxDamageFromBoss = Math.max(...damageFromBoss);
+  const minDamageFromBoss = Math.min(...damageFromBoss);
+  const avgDamageFromBoss = damageFromBoss.reduce((sum, val) => sum + val, 0) / damageFromBoss.length;
+
+  // 1. Vulnerable / Glass Matchup FIRST so a dual-type glass cannon is never rewarded as a tank
+  if (maxDamageFromBoss >= 1.5 && avgDamageFromBoss > 1.08) {
     return {
-      defensiveMultiplier: 0.40, // Significant penalty for glass cannons!
+      defensiveMultiplier: 0.84,
       defensiveRating: 'vulnerable',
       defensiveLabel: '⚠️ Glass Cannon / Zranitelný'
     };
   }
 
-  // 3. Neutral Matchup
+  // 2. Resistant Matchup (Attacker resists boss STAB attacks without taking SE from the other type)
+  if (maxDamageFromBoss <= 0.75 || (minDamageFromBoss <= 0.65 && maxDamageFromBoss <= 1.05)) {
+    return {
+      defensiveMultiplier: 1.08,
+      defensiveRating: 'resistant',
+      defensiveLabel: '🛡️ Odolný vůči bossu (NVE)'
+    };
+  }
+
+  // 3. Neutral / Mixed Matchup
   return {
     defensiveMultiplier: 1.0,
     defensiveRating: 'neutral',
     defensiveLabel: '⚔️ Neutrální obrana'
+  };
+}
+
+function isReleasedCounterCandidate(p: PokemonRankData): boolean {
+  if (p.pokedexId >= 9000) return true;
+  return isPokemonReleasedInGo(p);
+}
+
+interface BestBossMovesetEval {
+  fastMove: MoveData;
+  chargedMove: MoveData;
+  effectiveType: string;
+  offensiveMult: number;
+  chargedMult: number;
+  fastMult: number;
+  dualEffective: boolean;
+  movesetDpsRatio: number;
+  movesetDps: number;
+}
+
+// Cached released pool & DialgaDex ER map for O(1) repeated raid counter lookups
+let cachedReleasedPool: PokemonRankData[] | null = null;
+const cachedRawErMap = new WeakMap<PokemonRankData, number>();
+
+function getReleasedRankingsPool(allRankings: PokemonRankData[]): PokemonRankData[] {
+  if (allRankings === pokemonRankings) {
+    if (!cachedReleasedPool) {
+      cachedReleasedPool = pokemonRankings.filter(isReleasedCounterCandidate);
+    }
+    return cachedReleasedPool;
+  }
+  return allRankings.filter(isReleasedCounterCandidate);
+}
+
+function getCachedRawEr(poke: PokemonRankData): number {
+  let val = cachedRawErMap.get(poke);
+  if (val === undefined) {
+    val = calculateDialgaDexMetrics(poke).rawEr;
+    cachedRawErMap.set(poke, val);
+  }
+  return val;
+}
+
+function evaluateBestMovesetAgainstBoss(
+  poke: PokemonRankData,
+  bossTypes: string[],
+  superEffectiveTypes?: Set<string>,
+  options?: { dualMoves?: boolean }
+): BestBossMovesetEval | null {
+  const normBossTypes = bossTypes.map(normalizeTypeName).filter(Boolean);
+  if (normBossTypes.length === 0) return null;
+
+  // Fast reject when neither primary nor alternative charged moves hit any boss weakness
+  if (superEffectiveTypes) {
+    const primaryHit = poke.bestChargedMove && superEffectiveTypes.has(normalizeTypeName(poke.bestChargedMove.type));
+    let altHit = false;
+    if (!primaryHit && Array.isArray(poke.alternativeMovesets)) {
+      for (let i = 0; i < poke.alternativeMovesets.length; i++) {
+        const alt = poke.alternativeMovesets[i];
+        if (alt?.chargedMove && superEffectiveTypes.has(normalizeTypeName(alt.chargedMove.type))) {
+          altHit = true;
+          break;
+        }
+      }
+    }
+    if (!primaryHit && !altHit) return null;
+  }
+
+  const baseDps = Math.max(1, poke.dps || 15);
+  const candidateSets: Array<{ fast: MoveData; charged: MoveData; dps: number }> = [];
+  if (poke.bestFastMove && poke.bestChargedMove) {
+    candidateSets.push({
+      fast: poke.bestFastMove,
+      charged: poke.bestChargedMove,
+      dps: baseDps,
+    });
+  }
+  if (Array.isArray(poke.alternativeMovesets)) {
+    for (const alt of poke.alternativeMovesets) {
+      if (alt?.fastMove && alt?.chargedMove) {
+        candidateSets.push({
+          fast: alt.fastMove,
+          charged: alt.chargedMove,
+          dps: alt.dps || baseDps,
+        });
+      }
+    }
+  }
+
+  let best: BestBossMovesetEval | null = null;
+  let bestScore = -1;
+
+  for (const ms of candidateSets) {
+    const chargedType = normalizeTypeName(ms.charged.type);
+    const fastType = normalizeTypeName(ms.fast.type);
+    const chargedMult = getCombinedDamageMultiplier(chargedType, normBossTypes);
+    if (chargedMult < 1.5) continue;
+
+    const fastMult = getCombinedDamageMultiplier(fastType, normBossTypes);
+    const dualEffective = fastMult >= 1.5 && chargedMult >= 1.5;
+
+    if (options?.dualMoves) {
+      const hasStabMatch = poke.types.map(normalizeTypeName).includes(chargedType);
+      if (!dualEffective && !hasStabMatch) continue;
+    }
+
+    const offensiveMult = 0.28 * fastMult + 0.72 * chargedMult;
+    const movesetDpsRatio = Math.max(0.5, Math.min(1.15, (ms.dps || baseDps) / baseDps));
+    const score = offensiveMult * movesetDpsRatio;
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = {
+        fastMove: ms.fast,
+        chargedMove: ms.charged,
+        effectiveType: chargedType,
+        offensiveMult,
+        chargedMult,
+        fastMult,
+        dualEffective,
+        movesetDpsRatio,
+        movesetDps: Number((ms.dps || baseDps).toFixed(1)),
+      };
+    }
+  }
+
+  return best;
+}
+
+function findTargetPokemonForBoss(bossName: string, pool: PokemonRankData[] = pokemonRankings): PokemonRankData {
+  const lowerFull = (bossName || '').toLowerCase().trim();
+  const clean = lowerFull.replace(/^(shadow|mega|primal|apex)\s+/, '').trim();
+  const baseClean = clean.replace(/\s*\([^)]+\)/g, '').trim();
+  const resolvedTypes = getPokemonTypesByName(bossName);
+
+  const match =
+    pool.find(p => p.name.toLowerCase() === lowerFull) ||
+    pool.find(p => p.name.toLowerCase() === clean) ||
+    pool.find(p => p.name.toLowerCase() === baseClean) ||
+    pool.find(p => p.name.toLowerCase().includes(clean)) ||
+    pool.find(p => p.name.toLowerCase().includes(baseClean));
+
+  if (match) return match;
+
+  return {
+    name: bossName,
+    pokedexId: 9999,
+    types: resolvedTypes,
+    attack: 250,
+    defense: 200,
+    stamina: 200,
+    maxCp: 3800,
+    pveScore: 90,
+    dps: 25,
+    bestFastMove: { name: 'Tackle', type: resolvedTypes[0] || 'Normal' },
+    bestChargedMove: { name: 'Body Slam', type: resolvedTypes[0] || 'Normal' }
   };
 }
 
@@ -173,6 +378,8 @@ export interface CounterPokemonInfo {
   weatherBoosted?: boolean;
   isBudget?: boolean;
   dualEffective?: boolean;
+  recommendedFastMove?: MoveData;
+  recommendedChargedMove?: MoveData;
 }
 
 export interface FilteredCountersOptions {
@@ -184,6 +391,13 @@ export interface FilteredCountersOptions {
   limit?: number;
 }
 
+const BUDGET_EXCLUDED_LEGENDARY_IDS = new Set<number>([
+  144, 145, 146, 150, 151, 243, 244, 245, 249, 250, 251, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386,
+  480, 481, 482, 483, 484, 485, 486, 487, 488, 491, 492, 493, 494, 638, 639, 640, 641, 642, 643, 644, 645, 646,
+  647, 648, 649, 716, 717, 718, 719, 720, 721, 772, 773, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795,
+  796, 797, 798, 799, 800, 888, 889, 890, 891, 892, 893, 894, 895, 905
+]);
+
 export function getFilteredCountersForBoss(
   bossName: string,
   options: FilteredCountersOptions = {}
@@ -192,88 +406,55 @@ export function getFilteredCountersForBoss(
     tierMode = 'universal',
     filterStrategy = 'resistant',
     dualMoves = true,
-    excludeFrustration = true,
     limit = 12
   } = options;
 
-  const clean = bossName.toLowerCase().replace(/^(shadow|mega|primal)\s+/, '').trim();
-  const baseClean = clean.replace(/\s*\([^)]+\)/g, '').trim();
-  const resolvedTypes = getPokemonTypesByName(bossName);
+  const targetPoke = findTargetPokemonForBoss(bossName, pokemonRankings);
+  const superEffectiveTypes = new Set(getCounterTypes(targetPoke.types).map(c => c.type));
+  const pool = getReleasedRankingsPool(pokemonRankings);
+  const scored: CounterPokemonInfo[] = [];
 
-  const targetPoke = pokemonRankings.find(p => p.name.toLowerCase() === bossName.toLowerCase())
-    || pokemonRankings.find(p => p.name.toLowerCase().includes(clean))
-    || pokemonRankings.find(p => p.name.toLowerCase().includes(baseClean))
-    || {
-      name: bossName,
-      pokedexId: 9999,
-      types: resolvedTypes,
-      attack: 250,
-      defense: 200,
-      stamina: 200,
-      maxCp: 3800,
-      pveScore: 90,
-      dps: 25,
-      bestFastMove: { name: 'Tackle', type: resolvedTypes[0] || 'Normal' },
-      bestChargedMove: { name: 'Body Slam', type: resolvedTypes[0] || 'Normal' }
-    };
+  for (const poke of pool) {
+    if (poke.pokedexId === targetPoke.pokedexId && poke.name === targetPoke.name) continue;
 
-  const counterTypes = getCounterTypes(targetPoke.types);
-  const primaryCounterTypeNames = new Set(counterTypes.map(c => c.type));
-
-  const candidatePool = pokemonRankings.filter(p => {
-    if (p.pokedexId === targetPoke.pokedexId && p.name === targetPoke.name) return false;
-
-    // 1. Budget Mode: Filter out all Megas, Primals, and ultra-expensive legendaries
     if (tierMode === 'budget') {
-      if (p.isMega || p.isPrimal) return false;
-      const isLegendaryOrMythical = [
-        144, 145, 146, 150, 151, 243, 244, 245, 249, 250, 251, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386,
-        480, 481, 482, 483, 484, 485, 486, 487, 488, 491, 492, 493, 494, 638, 639, 640, 641, 642, 643, 644, 645, 646,
-        647, 648, 649, 716, 717, 718, 772, 773, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800
-      ].includes(p.pokedexId);
-      if (isLegendaryOrMythical) return false;
-      if (p.isShadow && isLegendaryOrMythical) return false;
+      if (poke.isMega || poke.isPrimal) continue;
+      if (BUDGET_EXCLUDED_LEGENDARY_IDS.has(poke.pokedexId)) continue;
     }
 
-    // Must have an effective charged move
-    const hasEffectiveCharged = primaryCounterTypeNames.has(p.bestChargedMove.type);
-    if (!hasEffectiveCharged) return false;
+    const msEval = evaluateBestMovesetAgainstBoss(poke, targetPoke.types, superEffectiveTypes, { dualMoves });
+    if (!msEval) continue;
 
-    // 2. Dual Moves Check: If enabled, fast move should also be super effective or share STAB
-    if (dualMoves) {
-      const hasEffectiveFast = primaryCounterTypeNames.has(p.bestFastMove.type);
-      const hasStabMatch = p.types.includes(p.bestChargedMove.type);
-      if (!hasEffectiveFast && !hasStabMatch) return false;
-    }
-
-    return true;
-  });
-
-  const scored: CounterPokemonInfo[] = candidatePool.map(poke => {
-    const counterInfo = counterTypes.find(c => c.type === poke.bestChargedMove.type);
-    const offensiveMult = counterInfo ? counterInfo.multiplier : 1.6;
     const defMatchup = calculateDefensiveMatchup(poke.types, targetPoke.types);
-
-    const isWeatherBoosted = tierMode === 'weather' && primaryCounterTypeNames.has(poke.bestChargedMove.type);
+    const rawEr = getCachedRawEr(poke);
+    const isWeatherBoosted = tierMode === 'weather';
     const weatherMult = isWeatherBoosted ? 1.20 : 1.0;
 
-    const baseRating = filterStrategy === 'resistant'
-      ? Math.round(poke.pveScore * (offensiveMult / 1.6) * defMatchup.defensiveMultiplier * weatherMult)
-      : Math.round(poke.pveScore * (offensiveMult / 1.6) * weatherMult);
+    const rawCounterScore =
+      rawEr *
+      msEval.movesetDpsRatio *
+      msEval.offensiveMult *
+      (filterStrategy === 'resistant' ? defMatchup.defensiveMultiplier : 1.0) *
+      weatherMult;
 
-    const isDualEffective = primaryCounterTypeNames.has(poke.bestFastMove.type) && primaryCounterTypeNames.has(poke.bestChargedMove.type);
-
-    return {
-      pokemon: poke,
-      counterRating: baseRating,
-      effectiveType: poke.bestChargedMove.type,
+    scored.push({
+      pokemon: {
+        ...poke,
+        bestFastMove: msEval.fastMove,
+        bestChargedMove: msEval.chargedMove,
+        dps: msEval.movesetDps,
+      },
+      counterRating: Math.round(rawCounterScore),
+      effectiveType: msEval.effectiveType,
       defensiveRating: defMatchup.defensiveRating,
       defensiveLabel: defMatchup.defensiveLabel,
       weatherBoosted: isWeatherBoosted,
       isBudget: tierMode === 'budget',
-      dualEffective: isDualEffective
-    };
-  });
+      dualEffective: msEval.dualEffective,
+      recommendedFastMove: msEval.fastMove,
+      recommendedChargedMove: msEval.chargedMove,
+    });
+  }
 
   scored.sort((a, b) => b.counterRating - a.counterRating);
 
@@ -311,46 +492,64 @@ export function getFilteredCountersForBoss(
   return topList;
 }
 
+const defaultCountersCache = new Map<string, CounterPokemonInfo[]>();
+
 export function getTopCountersForPokemonDetailed(
   targetPokemon: PokemonRankData,
   allRankings: PokemonRankData[],
   limit: number = 20,
   filterStrategy: 'resistant' | 'max_dps' = 'resistant'
 ): CounterPokemonInfo[] {
-  const counterTypes = getCounterTypes(targetPokemon.types);
-  const primaryCounterTypeNames = new Set(counterTypes.map(c => c.type));
+  const isDefaultPool = allRankings === pokemonRankings;
+  const cacheKey = isDefaultPool
+    ? `${targetPokemon.pokedexId}:${targetPokemon.types.join(',')}:${filterStrategy}:${limit}`
+    : '';
+  if (cacheKey && defaultCountersCache.has(cacheKey)) {
+    return defaultCountersCache.get(cacheKey)!;
+  }
 
-  const candidates = allRankings.filter(p => {
-    if (p.pokedexId === targetPokemon.pokedexId) return false;
-    return primaryCounterTypeNames.has(p.bestChargedMove.type);
-  });
+  const superEffectiveTypes = new Set(getCounterTypes(targetPokemon.types).map(c => c.type));
+  const pool = getReleasedRankingsPool(allRankings);
+  const scored: CounterPokemonInfo[] = [];
 
-  const scored = candidates.map(poke => {
-    const counterInfo = counterTypes.find(c => c.type === poke.bestChargedMove.type);
-    const offensiveMult = counterInfo ? counterInfo.multiplier : 1.6;
+  for (const poke of pool) {
+    if (poke.pokedexId === targetPokemon.pokedexId) continue;
+
+    const msEval = evaluateBestMovesetAgainstBoss(poke, targetPokemon.types, superEffectiveTypes);
+    if (!msEval) continue;
 
     const defMatchup = calculateDefensiveMatchup(poke.types, targetPokemon.types);
+    const rawEr = getCachedRawEr(poke);
 
-    const counterRating = filterStrategy === 'resistant'
-      ? Math.round(poke.pveScore * (offensiveMult / 1.6) * defMatchup.defensiveMultiplier)
-      : Math.round(poke.pveScore * (offensiveMult / 1.6));
+    const rawCounterScore =
+      rawEr *
+      msEval.movesetDpsRatio *
+      msEval.offensiveMult *
+      (filterStrategy === 'resistant' ? defMatchup.defensiveMultiplier : 1.0);
 
-    return {
-      pokemon: poke,
-      counterRating,
-      effectiveType: poke.bestChargedMove.type,
+    scored.push({
+      pokemon: {
+        ...poke,
+        bestFastMove: msEval.fastMove,
+        bestChargedMove: msEval.chargedMove,
+        dps: msEval.movesetDps,
+      },
+      counterRating: Math.round(rawCounterScore),
+      effectiveType: msEval.effectiveType,
       defensiveRating: defMatchup.defensiveRating,
-      defensiveLabel: defMatchup.defensiveLabel
-    };
-  });
+      defensiveLabel: defMatchup.defensiveLabel,
+      dualEffective: msEval.dualEffective,
+      recommendedFastMove: msEval.fastMove,
+      recommendedChargedMove: msEval.chargedMove,
+    });
+  }
 
   scored.sort((a, b) => b.counterRating - a.counterRating);
 
-  // In 'resistant' mode, strictly exclude glass cannons (vulnerable) so they don't appear in the search string!
   let candidatesToUse = scored;
   if (filterStrategy === 'resistant') {
     const nonGlass = scored.filter(c => c.defensiveRating !== 'vulnerable');
-    if (nonGlass.length >= 4) {
+    if (nonGlass.length >= Math.min(limit, 6)) {
       candidatesToUse = nonGlass;
     }
   }
@@ -359,7 +558,7 @@ export function getTopCountersForPokemonDetailed(
   const usedNames = new Set<string>();
 
   for (const item of candidatesToUse) {
-    const cleanName = item.pokemon.name.replace(/^(shadow|mega|primal)\s+/i, '').trim();
+    const cleanName = item.pokemon.name.replace(/^(shadow|mega|primal)\s+/i, '').trim().toLowerCase();
     if (!usedNames.has(cleanName)) {
       usedNames.add(cleanName);
       topList.push(item);
@@ -367,9 +566,8 @@ export function getTopCountersForPokemonDetailed(
     }
   }
 
-  // If still less than limit, add from scored allowing variants
   if (topList.length < limit) {
-    for (const item of scored) {
+    for (const item of candidatesToUse) {
       if (!topList.some(existing => existing.pokemon.name === item.pokemon.name)) {
         topList.push(item);
         if (topList.length >= limit) break;
@@ -377,27 +575,9 @@ export function getTopCountersForPokemonDetailed(
     }
   }
 
-  // If still less than limit, fallback to all rankings sorted by PVE score with matching weakness types
-  if (topList.length < limit) {
-    const weaknesses = getWeaknessesForPokemon(targetPokemon.name).map(w => w.toLowerCase().replace(/\s*\([^)]+\)/g, '').trim());
-    const remaining = allRankings
-      .filter(p => {
-        const typeMatch = p.types.some(t => weaknesses.includes(t.toLowerCase()));
-        const moveMatch = weaknesses.includes(p.bestChargedMove?.type?.toLowerCase() || '');
-        return (typeMatch || moveMatch) && !topList.some(existing => existing.pokemon.name === p.name);
-      })
-      .sort((a, b) => (b.pveScore || b.dps || 0) - (a.pveScore || a.dps || 0));
-
-    for (const p of remaining) {
-      topList.push({
-        pokemon: p,
-        counterRating: Math.round(p.pveScore * 1.6),
-        effectiveType: p.bestChargedMove?.type || p.types[0] || 'Normal',
-        defensiveRating: 'neutral',
-        defensiveLabel: '⚔️ Neutrální'
-      });
-      if (topList.length >= limit) break;
-    }
+  if (cacheKey) {
+    if (defaultCountersCache.size > 300) defaultCountersCache.clear();
+    defaultCountersCache.set(cacheKey, topList);
   }
 
   return topList;
@@ -1125,27 +1305,13 @@ export interface AccurateRaidCounter {
  * Derives top raid counters directly from pokemonRankings matching boss type weaknesses.
  */
 export function getAccurateRaidCounters(bossName: string, limit: number = 7): AccurateRaidCounter[] {
-  const clean = bossName.toLowerCase().replace(/^(shadow|mega|primal)\s+/, '').trim();
-  const baseClean = clean.replace(/\s*\([^)]+\)/g, '').trim();
-  const resolvedTypes = getPokemonTypesByName(bossName);
-
-  const targetPoke = pokemonRankings.find(p => p.name.toLowerCase() === clean || p.name.toLowerCase() === baseClean)
-    || pokemonRankings.find(p => p.name.toLowerCase().includes(clean) || clean.includes(p.name.toLowerCase()))
-    || {
-      name: bossName,
-      pokedexId: 9999,
-      types: resolvedTypes,
-      attack: 250, defense: 200, stamina: 200, maxCp: 3800, pveScore: 90, dps: 25,
-      bestFastMove: { name: 'Tackle', type: resolvedTypes[0] || 'Normal' },
-      bestChargedMove: { name: 'Body Slam', type: resolvedTypes[0] || 'Normal' }
-    };
-
+  const targetPoke = findTargetPokemonForBoss(bossName, pokemonRankings);
   const detailedCounters = getTopCountersForPokemonDetailed(targetPoke, pokemonRankings, limit, 'resistant');
 
   return detailedCounters.map((item, idx) => {
     const poke = item.pokemon;
-    const fast = poke.bestFastMove?.name || '';
-    const charged = poke.bestChargedMove?.name || '';
+    const fast = item.recommendedFastMove?.name || poke.bestFastMove?.name || '';
+    const charged = item.recommendedChargedMove?.name || poke.bestChargedMove?.name || '';
     const move = fast && charged ? `${fast} / ${charged}` : (charged || fast || '');
 
     return {
@@ -1159,4 +1325,169 @@ export function getAccurateRaidCounters(bossName: string, limit: number = 7): Ac
       isTop1: idx === 0
     };
   });
+}
+
+export interface BossEncounterCpInfo {
+  minCp: number;
+  maxCp: number;
+  minBoostedCp: number;
+  maxBoostedCp: number;
+  weatherBoosts: string[];
+  source: 'override' | 'curated' | 'computed';
+}
+
+function calcGoCp(atk: number, def: number, sta: number, ivAtk: number, ivDef: number, ivSta: number, cpm: number): number {
+  const raw = Math.floor(
+    ((atk + ivAtk) * Math.sqrt(def + ivDef) * Math.sqrt(sta + ivSta) * cpm * cpm) / 10
+  );
+  return Math.max(10, raw);
+}
+
+function parseCpRangeString(range?: string): { min?: number; max?: number } {
+  if (!range || typeof range !== 'string') return {};
+  const nums = range.match(/\d[\d,.]*/g);
+  if (!nums || nums.length === 0) return {};
+  const parsed = nums
+    .map(n => parseInt(n.replace(/[,.]/g, ''), 10))
+    .filter(n => Number.isFinite(n) && n > 0);
+  if (parsed.length >= 2) {
+    return { min: Math.min(parsed[0], parsed[1]), max: Math.max(parsed[0], parsed[1]) };
+  }
+  if (parsed.length === 1) {
+    return { min: parsed[0], max: parsed[0] };
+  }
+  return {};
+}
+
+export function deriveWeatherBoostsFromTypes(types: string[]): string[] {
+  const boosts: string[] = [];
+  for (const t of types || []) {
+    const w = TYPE_TO_WEATHER_LABEL[normalizeTypeName(t)];
+    if (w && !boosts.includes(w)) boosts.push(w);
+  }
+  return boosts;
+}
+
+/**
+ * Resolves exact Lv 20 / Lv 25 encounter CP ranges & weather boosts for any Raid Boss.
+ * Priority:
+ *  1) Explicit event/admin override on boss object (minCp/maxCp or cpRange)
+ *  2) Curated raidCountersDb (handles special catch mechanics like Fusion Necrozma)
+ *  3) Exact Pokémon GO CP formula from pokemonRankings base stats (Mega/Primal uses base catch species!)
+ * Returns null for unknown/unreleased fictional names (never fabricates fake CP).
+ */
+export function getBossEncounterCpInfo(
+  bossName: string,
+  override?: {
+    minCp?: number;
+    maxCp?: number;
+    minBoostedCp?: number;
+    maxBoostedCp?: number;
+    cpRange?: string;
+    boostedCpRange?: string;
+    weatherBoosts?: string[];
+  }
+): BossEncounterCpInfo | null {
+  if (!bossName) return null;
+
+  const bossTypes = getPokemonTypesByName(bossName);
+  const derivedWeather = deriveWeatherBoostsFromTypes(bossTypes);
+
+  const parsedNormal = parseCpRangeString(override?.cpRange);
+  const parsedBoosted = parseCpRangeString(override?.boostedCpRange);
+  const ovMin = override?.minCp ?? parsedNormal.min;
+  const ovMax = override?.maxCp ?? parsedNormal.max;
+  const ovMinB = override?.minBoostedCp ?? parsedBoosted.min;
+  const ovMaxB = override?.maxBoostedCp ?? parsedBoosted.max;
+  if (ovMin && ovMax) {
+    return {
+      minCp: ovMin,
+      maxCp: ovMax,
+      minBoostedCp: ovMinB || Math.round(ovMin * 1.25),
+      maxBoostedCp: ovMaxB || Math.round(ovMax * 1.25),
+      weatherBoosts:
+        Array.isArray(override?.weatherBoosts) && override.weatherBoosts.length > 0
+          ? override.weatherBoosts
+          : derivedWeather,
+      source: 'override',
+    };
+  }
+
+  const curated = findRaidCounters(bossName);
+  if (curated?.minCp && curated?.maxCp) {
+    return {
+      minCp: curated.minCp,
+      maxCp: curated.maxCp,
+      minBoostedCp: curated.minBoostedCp,
+      maxBoostedCp: curated.maxBoostedCp,
+      weatherBoosts: curated.weatherBoosts?.length ? curated.weatherBoosts : derivedWeather,
+      source: 'curated',
+    };
+  }
+
+  const lower = bossName.toLowerCase().trim();
+  const isShadow = /^shadow\s+/i.test(lower) || /\(shadow\)/i.test(lower);
+  const isMegaOrPrimal = /^(?:super\s+mega|mega|primal)\s+/i.test(lower);
+
+  const catchName = lower
+    .replace(/^(?:super\s+mega|mega|primal|shadow|apex|dynamax|gigantamax|g-max)\s+/i, '')
+    .replace(/\s+[xy]$/i, '')
+    .trim();
+
+  const normalizedCatch = catchName
+    .replace(/\s+forme\)/gi, ')')
+    .replace(/\s+form\)/gi, ')')
+    .trim();
+  const baseOnly = normalizedCatch.replace(/\s*\([^)]+\)/g, '').trim();
+
+  const basePool = pokemonRankings.filter(p => !p.isMega && !p.isPrimal && !p.isShadow);
+  const normalizeEntry = (n: string) =>
+    n
+      .toLowerCase()
+      .replace(/\s+forme\)/gi, ')')
+      .replace(/\s+form\)/gi, ')')
+      .trim();
+
+  const catchEntry =
+    basePool.find(p => normalizeEntry(p.name) === normalizedCatch) ||
+    basePool.find(p => normalizeEntry(p.name) === catchName) ||
+    (normalizedCatch.includes('(')
+      ? basePool.find(p => {
+          const en = normalizeEntry(p.name);
+          const formToken = normalizedCatch.match(/\(([^)]+)\)/)?.[1]?.trim() || '';
+          return en.startsWith(baseOnly) && formToken && en.includes(formToken);
+        })
+      : null) ||
+    basePool.find(p => normalizeEntry(p.name) === baseOnly) ||
+    (!isMegaOrPrimal
+      ? pokemonRankings.find(p => normalizeEntry(p.name) === normalizedCatch)
+      : null);
+
+  if (!catchEntry || !catchEntry.attack || !catchEntry.defense || !catchEntry.stamina) {
+    return null;
+  }
+
+  const ivFloor = isShadow ? 6 : 10;
+  const minCp = calcGoCp(catchEntry.attack, catchEntry.defense, catchEntry.stamina, ivFloor, ivFloor, ivFloor, CPM_LEVEL_20);
+  const maxCp =
+    catchEntry.cpRaid100 ||
+    calcGoCp(catchEntry.attack, catchEntry.defense, catchEntry.stamina, 15, 15, 15, CPM_LEVEL_20);
+  const minBoostedCp = calcGoCp(catchEntry.attack, catchEntry.defense, catchEntry.stamina, ivFloor, ivFloor, ivFloor, CPM_LEVEL_25);
+  const maxBoostedCp =
+    catchEntry.cpWeather100 ||
+    calcGoCp(catchEntry.attack, catchEntry.defense, catchEntry.stamina, 15, 15, 15, CPM_LEVEL_25);
+
+  const weatherBoosts =
+    deriveWeatherBoostsFromTypes(catchEntry.types).length > 0
+      ? deriveWeatherBoostsFromTypes(catchEntry.types)
+      : derivedWeather;
+
+  return {
+    minCp,
+    maxCp,
+    minBoostedCp,
+    maxBoostedCp,
+    weatherBoosts,
+    source: 'computed',
+  };
 }

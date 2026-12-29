@@ -9,7 +9,7 @@ import {
   MonthlySpotlightHour,
   ScrapedRaidBoss
 } from '../types';
-import { resolveCleanPokemonSprite } from './pokemonStatsEngine';
+import { computeEncounterStats, resolveCleanPokemonSprite } from './pokemonStatsEngine';
 import {
   MonthlyContentUpdateTeaserEvent,
   parseMonthlyScheduleWithGemini
@@ -1425,11 +1425,25 @@ export function synthesizeRecurringScheduleEvents(
       source: 'pokemongo.com',
       extraData: {
         raidbattles: {
-          bosses: cleanBosses.map(b => ({
-            name: b,
-            image: resolveCleanPokemonSprite(b),
-            canBeShiny: resolveBossShiny(b, item.canBeShiny)
-          }))
+          bosses: cleanBosses.map(b => {
+            const stats = computeEncounterStats(b);
+            return {
+              name: b,
+              image: resolveCleanPokemonSprite(b),
+              canBeShiny: resolveBossShiny(b, item.canBeShiny),
+              ...(stats
+                ? {
+                    dexId: stats.dex,
+                    types: stats.types,
+                    minCp: stats.lv20MinCp,
+                    maxCp: stats.lv20MaxCp,
+                    minBoostedCp: stats.lv25MinCp,
+                    maxBoostedCp: stats.lv25MaxCp,
+                    weatherBoosts: stats.weatherBoosts
+                  }
+                : {})
+            };
+          })
         }
       }
     });
@@ -1595,11 +1609,25 @@ export function synthesizeRecurringScheduleEvents(
       source: 'pokemongo.com',
       extraData: {
         raidbattles: {
-          bosses: cleanBosses.map(b => ({
-            name: b,
-            image: resolveCleanPokemonSprite(b),
-            canBeShiny: resolveBossShiny(b, item.canBeShiny)
-          }))
+          bosses: cleanBosses.map(b => {
+            const stats = computeEncounterStats(b);
+            return {
+              name: b,
+              image: resolveCleanPokemonSprite(b),
+              canBeShiny: resolveBossShiny(b, item.canBeShiny),
+              ...(stats
+                ? {
+                    dexId: stats.dex,
+                    types: stats.types,
+                    minCp: stats.lv20MinCp,
+                    maxCp: stats.lv20MaxCp,
+                    minBoostedCp: stats.lv25MinCp,
+                    maxBoostedCp: stats.lv25MaxCp,
+                    weatherBoosts: stats.weatherBoosts
+                  }
+                : {})
+            };
+          })
         }
       }
     });

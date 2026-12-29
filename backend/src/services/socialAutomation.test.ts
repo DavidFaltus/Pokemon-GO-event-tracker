@@ -23,6 +23,7 @@ import {
 } from './socialPublisherService';
 import {
   adjustForQuietHours,
+  clearSocialQueue,
   createDefaultSocialConfig,
   getIsoWeekKey,
   getSocialAutomationStatus,
@@ -31,7 +32,9 @@ import {
   planSocialJobsForEvents,
   processDueSocialJobs,
   publishSingleJobNow,
+  refreshQueuedSocialJobsForEvent,
   updateSocialAutomationConfig,
+  uploadAndAttachWorkerBinary,
 } from './socialQueueService';
 
 const SAMPLE_EVENT = {
@@ -1623,6 +1626,309 @@ describe('Social Media Automation (Wave 1: IG EN, TikTok EN, X EN/JA)', () => {
         await new Promise<void>((resolve) => server.close(() => resolve()));
         uploadSpy.mockRestore();
       }
+    });
+  });
+
+  describe('Multi-Boss Distinct-Type Raid Video Scenes (Variant A) & Job Refresh', () => {
+    const FORCES_OF_NATURE_EVENT = {
+      eventID: 'raid-day-forces-of-nature-2026',
+      name: 'Tornadus (Therian Forme), Thundurus (Therian Forme), Landorus (Therian Forme) Raid Day',
+      eventType: 'raid-day',
+      start: '2026-12-30T14:00:00.000',
+      end: '2026-12-30T17:00:00.000',
+      localizedName: {
+        en: 'Tornadus, Thundurus & Landorus Raid Day',
+        ja: 'トルネロス・ボルトロス・ランドロス レイド・デイ',
+      },
+      extraData: {
+        raidbattles: {
+          bosses: [
+            {
+              name: 'Tornadus (Therian Forme)',
+              image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10019.png',
+              canBeShiny: true,
+              types: ['Flying'],
+              minCp: 1760,
+              maxCp: 1837,
+              minBoostedCp: 2200,
+              maxBoostedCp: 2296,
+            },
+            {
+              name: 'Thundurus (Therian Forme)',
+              image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10020.png',
+              canBeShiny: true,
+              types: ['Electric', 'Flying'],
+              minCp: 2009,
+              maxCp: 2091,
+              minBoostedCp: 2512,
+              maxBoostedCp: 2614,
+            },
+            {
+              name: 'Landorus (Therian Forme)',
+              image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10021.png',
+              canBeShiny: true,
+              types: ['Ground', 'Flying'],
+              minCp: 2151,
+              maxCp: 2241,
+              minBoostedCp: 2689,
+              maxBoostedCp: 2801,
+            },
+          ],
+        },
+      },
+    };
+
+    it('generates 4 Variant A video scenes covering ALL 3 bosses with flattened slideIndices [0, 2, 4, 5], exact 100% CP, and Raid Day copy in EN & JA', () => {
+      const enScenes = buildDefaultVideoScenes(FORCES_OF_NATURE_EVENT, undefined, 'en');
+      expect(enScenes).toHaveLength(4);
+      expect(enScenes.map((s) => s.slideIndex)).toEqual([0, 2, 4, 5]);
+
+      const fullEnVo = enScenes.map((s) => s.voiceover).join(' ');
+      expect(fullEnVo).toContain('Tornadus');
+      expect(fullEnVo).toContain('Thundurus');
+      expect(fullEnVo).toContain('Landorus');
+      expect(fullEnVo).toContain('1837');
+      expect(fullEnVo).toContain('2091');
+      expect(fullEnVo).toContain('2241');
+      // Must NOT falsely say "Wednesday 6–7 PM Raid Hour" for a Raid Day!
+      expect(fullEnVo.toLowerCase()).not.toContain('raid hour');
+
+      const jaScenes = buildDefaultVideoScenes(FORCES_OF_NATURE_EVENT, undefined, 'ja');
+      expect(jaScenes).toHaveLength(4);
+      expect(jaScenes.map((s) => s.slideIndex)).toEqual([0, 2, 4, 5]);
+      const fullJaVo = jaScenes.map((s) => s.voiceover).join(' ');
+      expect(fullJaVo).toContain('トルネロス');
+      expect(fullJaVo).toContain('ボルトロス');
+      expect(fullJaVo).toContain('ランドロス');
+      expect(fullJaVo).toContain('1837');
+      expect(fullJaVo).toContain('2091');
+      expect(fullJaVo).toContain('2241');
+    });
+
+    it('refreshQueuedSocialJobsForEvent regenerates queued job scenes with updated CP while skipping published jobs', async () => {
+      const initialEvent = {
+        ...FORCES_OF_NATURE_EVENT,
+        extraData: {
+          raidbattles: {
+            bosses: [
+              { name: 'Tornadus (Therian Forme)', canBeShiny: true, types: ['Flying'] },
+              { name: 'Thundurus (Therian Forme)', canBeShiny: true, types: ['Electric', 'Flying'] },
+              { name: 'Landorus (Therian Forme)', canBeShiny: true, types: ['Ground', 'Flying'] },
+            ],
+          },
+        },
+      };
+
+      const planned = await planSocialJobsForEvents([initialEvent], {}, [], {
+        waveOverride: 'pre_event',
+        channelsOverride: ['tiktok_en', 'x_en'],
+        disableGemini: true,
+        bypassQualityGate: true,
+        nowMs: Date.parse('2026-12-29T12:00:00.000Z'),
+      });
+      expect(planned.enqueued).toHaveLength(2);
+
+      // Publish x_en job so only tiktok_en remains queued
+      const xJob = planned.enqueued.find((j) => j.channel === 'x_en')!;
+      await publishSingleJobNow(xJob.id, { forceDryRun: true });
+
+      // Now refresh with full CP ranges populated
+      const refreshed = await refreshQueuedSocialJobsForEvent(FORCES_OF_NATURE_EVENT, undefined, {
+        disableGemini: true,
+        dispatchRender: false,
+      });
+      expect(refreshed.updatedJobIds).toHaveLength(1);
+
+      const status = await getSocialAutomationStatus();
+      const ttJob = status.jobs.find((j) => j.channel === 'tiktok_en')!;
+      const pubXJob = status.jobs.find((j) => j.id === xJob.id)!;
+
+      expect(ttJob.status).toBe('queued');
+      expect(ttJob.videoScenes?.map((s) => s.voiceover).join(' ')).toContain('2091');
+      expect(pubXJob.status).toBe('published');
+    });
+  });
+
+  describe('Anti-Duplicate Safeguards & Queue Clear', () => {
+    it('prevents double-publishing the same job even when publishSingleJobNow is called concurrently or repeatedly', async () => {
+      const nowMs = Date.parse('2026-12-27T14:00:00.000Z');
+      const planned = await planSocialJobsForEvents([SAMPLE_EVENT], {}, [], {
+        waveOverride: 'pre_event',
+        channelsOverride: ['x_en'],
+        disableGemini: true,
+        nowMs,
+      });
+      expect(planned.enqueued).toHaveLength(1);
+      const jobId = planned.enqueued[0].id;
+
+      // Simulate two concurrent ticks (e.g. Cloud Scheduler + in-process cron) publishing the exact same job
+      const [first, second] = await Promise.all([
+        publishSingleJobNow(jobId, { forceDryRun: true }),
+        publishSingleJobNow(jobId, { forceDryRun: true }),
+      ]);
+
+      const publishedCount = [first, second].filter((r) => r.published).length;
+      const alreadyCount = [first, second].filter((r) => r.alreadyPublished).length;
+      expect(publishedCount).toBe(1);
+      expect(alreadyCount).toBe(1);
+
+      // A third sequential call must also refuse to re-publish and must NOT increment attempts
+      const third = await publishSingleJobNow(jobId, { forceDryRun: true });
+      expect(third.published).toBe(false);
+      expect(third.alreadyPublished).toBe(true);
+
+      const status = await getSocialAutomationStatus();
+      const job = status.jobs.find((j) => j.id === jobId)!;
+      expect(job.status).toBe('published');
+      expect(job.attempts).toBe(1);
+    });
+
+    it('skips redundant raid-hour events when a matching raid-battles rotation covers the same bosses', async () => {
+      const nowMs = Date.parse('2026-12-29T10:00:00.000Z');
+      const raidRotation = {
+        eventID: 'raid-rotation-5-2026-12-30-tornadus-therian-forme',
+        name: '5-Star Raid Battles: Tornadus, Thundurus, Landorus',
+        eventType: 'raid-battles',
+        start: '2026-12-30T10:00:00.000Z',
+        end: '2027-01-05T10:00:00.000Z',
+        localizedName: {
+          en: '5-Star Raid Battles: Tornadus, Thundurus & Landorus',
+          ja: '伝説レイド：トルネロス・ボルトロス・ランドロス',
+        },
+        extraData: {
+          raidbattles: {
+            bosses: [
+              {
+                name: 'Tornadus (Therian Forme)',
+                image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10019.png',
+                canBeShiny: true,
+              },
+              {
+                name: 'Thundurus (Therian Forme)',
+                image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10020.png',
+                canBeShiny: true,
+              },
+              {
+                name: 'Landorus (Therian Forme)',
+                image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10021.png',
+                canBeShiny: true,
+              },
+            ],
+          },
+        },
+      };
+      const raidHour = {
+        eventID: 'raid-hour-2026-12-30-tornadus-therian-forme',
+        name: 'Raid Hour: Tornadus, Thundurus, Landorus',
+        eventType: 'raid-hour',
+        start: '2026-12-30T18:00:00.000Z',
+        end: '2026-12-30T19:00:00.000Z',
+        extraData: {
+          raidbattles: {
+            bosses: [
+              {
+                name: 'Tornadus (Therian Forme)',
+                image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10019.png',
+                canBeShiny: true,
+              },
+              {
+                name: 'Thundurus (Therian Forme)',
+                image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10020.png',
+                canBeShiny: true,
+              },
+              {
+                name: 'Landorus (Therian Forme)',
+                image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10021.png',
+                canBeShiny: true,
+              },
+            ],
+          },
+        },
+      };
+
+      const planned = await planSocialJobsForEvents(
+        [raidRotation, raidHour],
+        {},
+        [raidRotation.eventID, raidHour.eventID],
+        { nowMs, disableGemini: true }
+      );
+
+      // Only raid-rotation-5 should be enqueued (4 channels, single pre_event wave — NOT breaking + pre_event, NOT raid-hour)
+      expect(planned.enqueued).toHaveLength(4);
+      expect(planned.enqueued.every((j) => j.eventID === raidRotation.eventID)).toBe(true);
+      expect(planned.enqueued.every((j) => j.wave === 'pre_event')).toBe(true);
+      expect(
+        planned.skipped.some(
+          (s) => s.eventID === raidHour.eventID && s.reason.includes('Raid Hour already covered')
+        )
+      ).toBe(true);
+    });
+
+    it('keeps multi-slide jobs queued until final slide (markReady: true) and never overwrites published jobs', async () => {
+      const uploadSpy = vi
+        .spyOn(dataStore, 'uploadBinary')
+        .mockImplementation(async (destPath: string) => ({
+          uploaded: true,
+          publicUrl: `https://storage.googleapis.com/test-bucket/${destPath}`,
+        }));
+
+      try {
+        const nowMs = Date.parse('2026-12-27T14:00:00.000Z');
+        const planned = await planSocialJobsForEvents([SAMPLE_EVENT], {}, [], {
+          waveOverride: 'pre_event',
+          channelsOverride: ['instagram_en'],
+          disableGemini: true,
+          nowMs,
+        });
+        const jobId = planned.enqueued[0].id;
+        const fakePng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+        // Slide 1 uploaded with markReady: false -> stays queued
+        const slide1 = await uploadAndAttachWorkerBinary(jobId, fakePng, 'image/png', 'slide-1.png', {
+          markReady: false,
+        });
+        expect(slide1.job?.status).toBe('queued');
+        expect(slide1.job?.mediaUrls).toHaveLength(1);
+
+        // Final slide uploaded with markReady: true -> transitions to ready
+        const slide2 = await uploadAndAttachWorkerBinary(jobId, fakePng, 'image/png', 'slide-2.png', {
+          markReady: true,
+        });
+        expect(slide2.job?.status).toBe('ready');
+        expect(slide2.job?.mediaUrls).toHaveLength(2);
+
+        // Once published, a late worker upload must NOT revert status back to ready
+        await publishSingleJobNow(jobId, { forceDryRun: true });
+        const lateSlide = await uploadAndAttachWorkerBinary(jobId, fakePng, 'image/png', 'slide-3.png', {
+          markReady: true,
+        });
+        expect(lateSlide.job?.status).toBe('published');
+        expect(lateSlide.job?.mediaUrls).toHaveLength(2);
+      } finally {
+        uploadSpy.mockRestore();
+      }
+    });
+
+    it('clearSocialQueue clears pending jobs while preserving published jobs by default, and clears all when includePublished=true', async () => {
+      const nowMs = Date.parse('2026-12-27T14:00:00.000Z');
+      const planned = await planSocialJobsForEvents([SAMPLE_EVENT], {}, [], {
+        waveOverride: 'pre_event',
+        channelsOverride: ['instagram_en', 'tiktok_en', 'x_en'],
+        disableGemini: true,
+        nowMs,
+      });
+      expect(planned.enqueued).toHaveLength(3);
+
+      // Publish 1 job, leave 2 queued
+      await publishSingleJobNow(planned.enqueued[0].id, { forceDryRun: true });
+
+      const pendingCleared = await clearSocialQueue();
+      expect(pendingCleared.removedCount).toBe(2);
+      expect(pendingCleared.remainingCount).toBe(1);
+
+      const allCleared = await clearSocialQueue({ includePublished: true });
+      expect(allCleared.removedCount).toBe(1);
+      expect(allCleared.remainingCount).toBe(0);
     });
   });
 });

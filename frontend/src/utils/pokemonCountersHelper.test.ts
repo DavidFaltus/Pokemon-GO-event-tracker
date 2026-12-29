@@ -5,9 +5,14 @@ import {
   generateRaidSearchString, 
   getTieredCountersForBoss,
   getTopCountersFilterString,
-  getFilteredCountersForBoss
+  getFilteredCountersForBoss,
+  getCounterTypes,
+  getAccurateRaidCounters,
+  getTopCountersForPokemon,
+  getBossEncounterCpInfo,
 } from './pokemonCountersHelper';
 import { pokemonRankings } from '../data/pokemonRankings';
+import { isPokemonReleasedInGo } from './pokemonReleaseHelper';
 
 describe('getPokemonRankingInfo & Metas', () => {
   it('returns up to 3 top 10 type ranks with type icons/slugs for multi-type bosses', () => {
@@ -225,5 +230,72 @@ describe('getPokemonRankingInfo & Metas', () => {
     expect(weatherCounters.length).toBeGreaterThan(0);
     const hasWeatherBoosted = weatherCounters.some(c => c.weatherBoosted === true);
     expect(hasWeatherBoosted).toBe(true);
+  });
+
+  it('computes exact multiplicative type weaknesses for dual-type bosses (Thundurus & Landorus)', () => {
+    // Thundurus (Electric/Flying): Ground is 0.624x RESISTED, Electric is 1.0x NEUTRAL -> ONLY Ice & Rock!
+    const thundurusWeak = getCounterTypes(['Electric', 'Flying']);
+    expect(thundurusWeak.map(w => w.type).sort()).toEqual(['Ice', 'Rock']);
+
+    // Landorus (Ground/Flying): Ice is 2.56x Double, Water is 1.6x -> NO Electric (0.624x), Grass (1.0x), Rock (1.0x)!
+    const landorusWeak = getCounterTypes(['Ground', 'Flying']);
+    expect(landorusWeak.map(w => w.type)).toEqual(['Ice', 'Water']);
+    expect(landorusWeak[0].multiplier).toBe(2.56);
+  });
+
+  it('produces 100% unified, accurate counters for Thundurus across RaidInfographic & Rankings (never Regieleki or Groudon)', () => {
+    const releasedPool = pokemonRankings.filter(isPokemonReleasedInGo);
+    const thundurus = pokemonRankings.find(p => p.name.toLowerCase().includes('thundurus (therian)'))
+      || pokemonRankings.find(p => p.name.toLowerCase().includes('thundurus'))!;
+    expect(thundurus).toBeDefined();
+
+    const infographicCounters = getAccurateRaidCounters('Thundurus (Therian Forme)', 7);
+    const rankingsCounters = getTopCountersForPokemon(thundurus, releasedPool, 7);
+
+    expect(infographicCounters.length).toBe(7);
+    expect(rankingsCounters.length).toBe(7);
+
+    // Exact 1-to-1 parity between Infographic and Rankings!
+    expect(infographicCounters.map(c => c.name)).toEqual(rankingsCounters.map(c => c.pokemon.name));
+
+    // NEVER suggest Regieleki (Electric = neutral) or Groudon (Ground = resisted) against Thundurus!
+    for (const c of infographicCounters) {
+      expect(c.name.toLowerCase()).not.toContain('regieleki');
+      expect(c.name.toLowerCase()).not.toContain('groudon');
+    }
+  });
+
+  it('auto-computes exact Lv 20 / Lv 25 encounter CP ranges for Tornadus, Thundurus, Landorus & Mega Falinks while returning null for unknown species', () => {
+    const tornadusCp = getBossEncounterCpInfo('Tornadus (Therian Forme)');
+    expect(tornadusCp).not.toBeNull();
+    expect(tornadusCp!.minCp).toBe(1756);
+    expect(tornadusCp!.maxCp).toBe(1837);
+    expect(tornadusCp!.minBoostedCp).toBe(2196);
+    expect(tornadusCp!.maxBoostedCp).toBe(2296);
+
+    const thundurusCp = getBossEncounterCpInfo('Thundurus (Therian Forme)');
+    expect(thundurusCp).not.toBeNull();
+    expect(thundurusCp!.minCp).toBeGreaterThanOrEqual(2000);
+    expect(thundurusCp!.maxCp).toBe(2091);
+    expect(thundurusCp!.maxBoostedCp).toBe(2614);
+
+    const landorusCp = getBossEncounterCpInfo('Landorus (Therian Forme)');
+    expect(landorusCp).not.toBeNull();
+    expect(landorusCp!.minCp).toBeGreaterThanOrEqual(2150);
+    expect(landorusCp!.maxCp).toBe(2241);
+    expect(landorusCp!.maxBoostedCp).toBe(2801);
+
+    // Explicit admin override always takes precedence
+    const overridden = getBossEncounterCpInfo('Thundurus (Therian Forme)', {
+      minCp: 1999,
+      maxCp: 2099,
+      minBoostedCp: 2500,
+      maxBoostedCp: 2625,
+    });
+    expect(overridden?.source).toBe('override');
+    expect(overridden?.maxCp).toBe(2099);
+
+    // Unknown fictional species returns null (no fabricated CP)
+    expect(getBossEncounterCpInfo('Mega Mysterymon')).toBeNull();
   });
 });

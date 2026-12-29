@@ -213,290 +213,6 @@
     "rotationSource": "both"
   },
   {
-    "name": "Charjabug wearing holiday attire",
-    "tier": "3",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/737.png",
-    "canBeShiny": true,
-    "cpRange": "912 - 970",
-    "boostedCpRange": "1140 - 1212",
-    "minCp": 912,
-    "maxCp": 970,
-    "minBoostedCp": 1140,
-    "maxBoostedCp": 1212,
-    "weatherBoosts": [
-      "Rainy"
-    ],
-    "types": [
-      "Bug",
-      "Electric"
-    ],
-    "counters": {
-      "bossName": "Charjabug wearing holiday attire",
-      "weaknesses": [
-        "Fire",
-        "Rock"
-      ],
-      "megaCounters": [
-        "Mega Blaziken",
-        "Mega Charizard Y",
-        "Mega Houndoom"
-      ],
-      "advancedCounters": [
-        "Reshiram (Fusion Flare)",
-        "Shadow Chandelure",
-        "Shadow Entei",
-        "Shadow Moltres"
-      ],
-      "budgetCounters": [
-        "Chandelure (Overheat)",
-        "Charizard (Blast Burn)",
-        "Flareon (Overheat)",
-        "Darmanitan (Overheat)"
-      ],
-      "minCp": 912,
-      "maxCp": 970,
-      "minBoostedCp": 1140,
-      "maxBoostedCp": 1212,
-      "weatherBoosts": [
-        "Rainy"
-      ],
-      "playersRecommended": "1 hráč (Solo)",
-      "difficultyTier": "solo",
-      "difficultyNotes": {
-        "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
-        "en": "Soloable by 1 player using recommended counters at Level 30+."
-      },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/CHARJABUG_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
-    },
-    "difficultyTier": "solo",
-    "playersRecommended": "1 hráč (Solo)",
-    "difficultyNotes": {
-      "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
-      "en": "Soloable by 1 player using recommended counters at Level 30+."
-    },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/CHARJABUG_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
-    "startTime": "2026-12-22T10:00:00.000",
-    "endTime": "2026-12-28T20:00:00.000",
-    "eventID": "winter-holiday-2026",
-    "eventName": "Winter Holiday",
-    "rotationSource": "official-event"
-  },
-  {
-    "name": "Clodsire wearing holiday attire",
-    "tier": "3",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/980.png",
-    "canBeShiny": true,
-    "cpRange": "1051 - 1115",
-    "boostedCpRange": "1313 - 1394",
-    "minCp": 1051,
-    "maxCp": 1115,
-    "minBoostedCp": 1313,
-    "maxBoostedCp": 1394,
-    "weatherBoosts": [
-      "Cloudy",
-      "Sunny"
-    ],
-    "types": [
-      "Poison",
-      "Ground"
-    ],
-    "counters": {
-      "bossName": "Clodsire wearing holiday attire",
-      "weaknesses": [
-        "Water",
-        "Ice",
-        "Ground",
-        "Psychic"
-      ],
-      "megaCounters": [
-        "Primal Kyogre",
-        "Mega Swampert",
-        "Mega Blastoise"
-      ],
-      "advancedCounters": [
-        "Kyogre (Origin Pulse)",
-        "Shadow Swampert",
-        "Shadow Feraligatr",
-        "Shadow Gyarados"
-      ],
-      "budgetCounters": [
-        "Swampert (Hydro Cannon)",
-        "Gyarados (Hydro Pump)",
-        "Feraligatr (Hydro Cannon)",
-        "Samurott (Hydro Cannon)"
-      ],
-      "minCp": 1051,
-      "maxCp": 1115,
-      "minBoostedCp": 1313,
-      "maxBoostedCp": 1394,
-      "weatherBoosts": [
-        "Cloudy",
-        "Sunny"
-      ],
-      "playersRecommended": "1 hráč (Solo)",
-      "difficultyTier": "solo",
-      "difficultyNotes": {
-        "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
-        "en": "Soloable by 1 player using recommended counters at Level 30+."
-      },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/CLODSIRE_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
-    },
-    "difficultyTier": "solo",
-    "playersRecommended": "1 hráč (Solo)",
-    "difficultyNotes": {
-      "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
-      "en": "Soloable by 1 player using recommended counters at Level 30+."
-    },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/CLODSIRE_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
-    "startTime": "2026-12-22T10:00:00.000",
-    "endTime": "2026-12-28T20:00:00.000",
-    "eventID": "winter-holiday-2026",
-    "eventName": "Winter Holiday",
-    "rotationSource": "official-event"
-  },
-  {
-    "name": "Sudowoodo wearing holiday attire",
-    "tier": "3",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/185.png",
-    "canBeShiny": true,
-    "cpRange": "1162 - 1227",
-    "boostedCpRange": "1452 - 1534",
-    "minCp": 1162,
-    "maxCp": 1227,
-    "minBoostedCp": 1452,
-    "maxBoostedCp": 1534,
-    "weatherBoosts": [
-      "Partly Cloudy"
-    ],
-    "types": [
-      "Rock"
-    ],
-    "counters": {
-      "bossName": "Sudowoodo wearing holiday attire",
-      "weaknesses": [
-        "Water",
-        "Grass",
-        "Fighting",
-        "Ground",
-        "Steel"
-      ],
-      "megaCounters": [
-        "Primal Kyogre",
-        "Mega Swampert",
-        "Mega Blastoise"
-      ],
-      "advancedCounters": [
-        "Kyogre (Origin Pulse)",
-        "Shadow Swampert",
-        "Shadow Feraligatr",
-        "Shadow Gyarados"
-      ],
-      "budgetCounters": [
-        "Swampert (Hydro Cannon)",
-        "Gyarados (Hydro Pump)",
-        "Feraligatr (Hydro Cannon)",
-        "Samurott (Hydro Cannon)"
-      ],
-      "minCp": 1162,
-      "maxCp": 1227,
-      "minBoostedCp": 1452,
-      "maxBoostedCp": 1534,
-      "weatherBoosts": [
-        "Partly Cloudy"
-      ],
-      "playersRecommended": "1 hráč (Solo)",
-      "difficultyTier": "solo",
-      "difficultyNotes": {
-        "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
-        "en": "Soloable by 1 player using recommended counters at Level 30+."
-      },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/SUDOWOODO_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
-    },
-    "difficultyTier": "solo",
-    "playersRecommended": "1 hráč (Solo)",
-    "difficultyNotes": {
-      "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
-      "en": "Soloable by 1 player using recommended counters at Level 30+."
-    },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/SUDOWOODO_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
-    "startTime": "2026-12-22T10:00:00.000",
-    "endTime": "2026-12-28T20:00:00.000",
-    "eventID": "winter-holiday-2026",
-    "eventName": "Winter Holiday",
-    "rotationSource": "official-event"
-  },
-  {
-    "name": "Tangrowth wearing holiday attire",
-    "tier": "3",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/465.png",
-    "canBeShiny": true,
-    "cpRange": "1653 - 1731",
-    "boostedCpRange": "2067 - 2164",
-    "minCp": 1653,
-    "maxCp": 1731,
-    "minBoostedCp": 2067,
-    "maxBoostedCp": 2164,
-    "weatherBoosts": [
-      "Sunny"
-    ],
-    "types": [
-      "Grass"
-    ],
-    "counters": {
-      "bossName": "Tangrowth wearing holiday attire",
-      "weaknesses": [
-        "Fire",
-        "Ice",
-        "Poison",
-        "Flying",
-        "Bug"
-      ],
-      "megaCounters": [
-        "Mega Blaziken",
-        "Mega Charizard Y",
-        "Mega Houndoom"
-      ],
-      "advancedCounters": [
-        "Reshiram (Fusion Flare)",
-        "Shadow Chandelure",
-        "Shadow Entei",
-        "Shadow Moltres"
-      ],
-      "budgetCounters": [
-        "Chandelure (Overheat)",
-        "Charizard (Blast Burn)",
-        "Flareon (Overheat)",
-        "Darmanitan (Overheat)"
-      ],
-      "minCp": 1653,
-      "maxCp": 1731,
-      "minBoostedCp": 2067,
-      "maxBoostedCp": 2164,
-      "weatherBoosts": [
-        "Sunny"
-      ],
-      "playersRecommended": "1 hráč (Solo)",
-      "difficultyTier": "solo",
-      "difficultyNotes": {
-        "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
-        "en": "Soloable by 1 player using recommended counters at Level 30+."
-      },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/TANGROWTH_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
-    },
-    "difficultyTier": "solo",
-    "playersRecommended": "1 hráč (Solo)",
-    "difficultyNotes": {
-      "cs": "Vhodné pro 1 hráče s doporučenými countery na úrovni 30+.",
-      "en": "Soloable by 1 player using recommended counters at Level 30+."
-    },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/TANGROWTH_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_3/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
-    "startTime": "2026-12-22T10:00:00.000",
-    "endTime": "2026-12-28T20:00:00.000",
-    "eventID": "winter-holiday-2026",
-    "eventName": "Winter Holiday",
-    "rotationSource": "official-event"
-  },
-  {
     "name": "Shadow Lapras",
     "tier": "shadow-3",
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/131.png",
@@ -699,34 +415,174 @@
     "rotationSource": "live-json"
   },
   {
-    "name": "Dedenne wearing holiday attire",
+    "name": "Hoothoot",
     "tier": "1",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/702.png",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/163.png",
     "canBeShiny": true,
-    "cpRange": "991 - 1051",
-    "boostedCpRange": "1239 - 1315",
-    "minCp": 991,
-    "maxCp": 1051,
-    "minBoostedCp": 1239,
-    "maxBoostedCp": 1315,
+    "cpRange": "349 - 387",
+    "boostedCpRange": "436 - 484",
+    "minCp": 349,
+    "maxCp": 387,
+    "minBoostedCp": 436,
+    "maxBoostedCp": 484,
     "weatherBoosts": [
-      "Rainy",
+      "Partly Cloudy",
+      "Windy"
+    ],
+    "types": [
+      "Normal",
+      "Flying"
+    ],
+    "counters": {
+      "bossName": "Hoothoot",
+      "weaknesses": [
+        "Electric",
+        "Ice",
+        "Rock"
+      ],
+      "megaCounters": [
+        "Mega Manectric",
+        "Mega Ampharos",
+        "Mega Abomasnow"
+      ],
+      "advancedCounters": [
+        "Xurkitree (Discharge)",
+        "Zekrom (Fusion Bolt)",
+        "Shadow Raikou",
+        "Shadow Electivire"
+      ],
+      "budgetCounters": [
+        "Electivire (Wild Charge)",
+        "Magnezone (Wild Charge)",
+        "Jolteon (Discharge)",
+        "Luxray (Wild Charge)"
+      ],
+      "minCp": 349,
+      "maxCp": 387,
+      "minBoostedCp": 436,
+      "maxBoostedCp": 484,
+      "weatherBoosts": [
+        "Partly Cloudy",
+        "Windy"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+        "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/HOOTHOOT/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+      "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/HOOTHOOT/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "rotationSource": "live-json"
+  },
+  {
+    "name": "Hoothoot wearing a New Year’s outfit",
+    "tier": "1",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/163.png",
+    "canBeShiny": true,
+    "cpRange": "349 - 387",
+    "boostedCpRange": "436 - 484",
+    "minCp": 349,
+    "maxCp": 387,
+    "minBoostedCp": 436,
+    "maxBoostedCp": 484,
+    "weatherBoosts": [
+      "Partly Cloudy",
+      "Windy"
+    ],
+    "types": [
+      "Normal",
+      "Flying"
+    ],
+    "counters": {
+      "bossName": "Hoothoot wearing a New Year’s outfit",
+      "weaknesses": [
+        "Electric",
+        "Ice",
+        "Rock"
+      ],
+      "megaCounters": [
+        "Mega Manectric",
+        "Mega Ampharos",
+        "Mega Abomasnow"
+      ],
+      "advancedCounters": [
+        "Xurkitree (Discharge)",
+        "Zekrom (Fusion Bolt)",
+        "Shadow Raikou",
+        "Shadow Electivire"
+      ],
+      "budgetCounters": [
+        "Electivire (Wild Charge)",
+        "Magnezone (Wild Charge)",
+        "Jolteon (Discharge)",
+        "Luxray (Wild Charge)"
+      ],
+      "minCp": 349,
+      "maxCp": 387,
+      "minBoostedCp": 436,
+      "maxBoostedCp": 484,
+      "weatherBoosts": [
+        "Partly Cloudy",
+        "Windy"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+        "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/HOOTHOOT_WEARING_A_NEW_YEAR_S_OUTFIT/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+      "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/HOOTHOOT_WEARING_A_NEW_YEAR_S_OUTFIT/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-29T10:00:00.000",
+    "endTime": "2027-01-04T20:00:00.000",
+    "eventID": "new-years-2027",
+    "eventName": "New Year’s 2027",
+    "rotationSource": "official-event"
+  },
+  {
+    "name": "Jigglypuff",
+    "tier": "1",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png",
+    "canBeShiny": true,
+    "cpRange": "370 - 413",
+    "boostedCpRange": "463 - 517",
+    "minCp": 370,
+    "maxCp": 413,
+    "minBoostedCp": 463,
+    "maxBoostedCp": 517,
+    "weatherBoosts": [
+      "Partly Cloudy",
       "Cloudy"
     ],
     "types": [
-      "Electric",
+      "Normal",
       "Fairy"
     ],
     "counters": {
-      "bossName": "Dedenne wearing holiday attire",
+      "bossName": "Jigglypuff",
       "weaknesses": [
         "Poison",
-        "Ground"
+        "Steel"
       ],
       "megaCounters": [
         "Mega Beedrill",
         "Mega Gengar",
-        "Primal Groudon"
+        "Mega Scizor"
       ],
       "advancedCounters": [
         "Nihilego (Sludge Bomb)",
@@ -740,12 +596,12 @@
         "Victreebel (Sludge Bomb)",
         "Toxicroak (Sludge Bomb)"
       ],
-      "minCp": 991,
-      "maxCp": 1051,
-      "minBoostedCp": 1239,
-      "maxBoostedCp": 1315,
+      "minCp": 370,
+      "maxCp": 413,
+      "minBoostedCp": 463,
+      "maxBoostedCp": 517,
       "weatherBoosts": [
-        "Rainy",
+        "Partly Cloudy",
         "Cloudy"
       ],
       "playersRecommended": "1 hráč (Solo)",
@@ -754,7 +610,7 @@
         "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
         "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
       },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DEDENNE_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/JIGGLYPUFF/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
     },
     "difficultyTier": "solo",
     "playersRecommended": "1 hráč (Solo)",
@@ -762,62 +618,58 @@
       "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
       "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/DEDENNE_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
-    "startTime": "2026-12-22T10:00:00.000",
-    "endTime": "2026-12-28T20:00:00.000",
-    "eventID": "winter-holiday-2026",
-    "eventName": "Winter Holiday",
-    "rotationSource": "official-event"
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/JIGGLYPUFF/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "rotationSource": "live-json"
   },
   {
-    "name": "Rolycoly",
+    "name": "Jigglypuff wearing a ribbon",
     "tier": "1",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/837.png",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png",
     "canBeShiny": true,
-    "cpRange": "315 - 349",
-    "boostedCpRange": "393 - 437",
-    "minCp": 315,
-    "maxCp": 349,
-    "minBoostedCp": 393,
-    "maxBoostedCp": 437,
+    "cpRange": "370 - 413",
+    "boostedCpRange": "463 - 517",
+    "minCp": 370,
+    "maxCp": 413,
+    "minBoostedCp": 463,
+    "maxBoostedCp": 517,
     "weatherBoosts": [
-      "Partly Cloudy"
+      "Partly Cloudy",
+      "Cloudy"
     ],
     "types": [
-      "Rock"
+      "Normal",
+      "Fairy"
     ],
     "counters": {
-      "bossName": "Rolycoly",
+      "bossName": "Jigglypuff wearing a ribbon",
       "weaknesses": [
-        "Water",
-        "Grass",
-        "Fighting",
-        "Ground",
+        "Poison",
         "Steel"
       ],
       "megaCounters": [
-        "Primal Kyogre",
-        "Mega Swampert",
-        "Mega Blastoise"
+        "Mega Beedrill",
+        "Mega Gengar",
+        "Mega Scizor"
       ],
       "advancedCounters": [
-        "Kyogre (Origin Pulse)",
-        "Shadow Swampert",
-        "Shadow Feraligatr",
-        "Shadow Gyarados"
+        "Nihilego (Sludge Bomb)",
+        "Shadow Victreebel",
+        "Shadow Skuntank",
+        "Overqwil (Gunk Shot)"
       ],
       "budgetCounters": [
-        "Swampert (Hydro Cannon)",
-        "Gyarados (Hydro Pump)",
-        "Feraligatr (Hydro Cannon)",
-        "Samurott (Hydro Cannon)"
+        "Roserade (Sludge Bomb)",
+        "Gengar (Sludge Bomb)",
+        "Victreebel (Sludge Bomb)",
+        "Toxicroak (Sludge Bomb)"
       ],
-      "minCp": 315,
-      "maxCp": 349,
-      "minBoostedCp": 393,
-      "maxBoostedCp": 437,
+      "minCp": 370,
+      "maxCp": 413,
+      "minBoostedCp": 463,
+      "maxBoostedCp": 517,
       "weatherBoosts": [
-        "Partly Cloudy"
+        "Partly Cloudy",
+        "Cloudy"
       ],
       "playersRecommended": "1 hráč (Solo)",
       "difficultyTier": "solo",
@@ -825,7 +677,7 @@
         "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
         "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
       },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/ROLYCOLY/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/JIGGLYPUFF_WEARING_A_RIBBON/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
     },
     "difficultyTier": "solo",
     "playersRecommended": "1 hráč (Solo)",
@@ -833,57 +685,57 @@
       "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
       "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/ROLYCOLY/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
-    "startTime": "2026-12-22T10:00:00.000",
-    "endTime": "2026-12-28T20:00:00.000",
-    "eventID": "winter-holiday-2026",
-    "eventName": "Winter Holiday",
-    "rotationSource": "both"
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/JIGGLYPUFF_WEARING_A_RIBBON/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-29T10:00:00.000",
+    "endTime": "2027-01-04T20:00:00.000",
+    "eventID": "new-years-2027",
+    "eventName": "New Year’s 2027",
+    "rotationSource": "official-event"
   },
   {
-    "name": "Wooloo wearing holiday attire",
+    "name": "Pikachu",
     "tier": "1",
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/831.png",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
     "canBeShiny": true,
-    "cpRange": "366 - 403",
-    "boostedCpRange": "457 - 504",
-    "minCp": 366,
-    "maxCp": 403,
-    "minBoostedCp": 457,
-    "maxBoostedCp": 504,
+    "cpRange": "493 - 536",
+    "boostedCpRange": "616 - 670",
+    "minCp": 493,
+    "maxCp": 536,
+    "minBoostedCp": 616,
+    "maxBoostedCp": 670,
     "weatherBoosts": [
-      "Partly Cloudy"
+      "Rainy"
     ],
     "types": [
-      "Normal"
+      "Electric"
     ],
     "counters": {
-      "bossName": "Wooloo wearing holiday attire",
+      "bossName": "Pikachu",
       "weaknesses": [
-        "Fighting"
+        "Ground"
       ],
       "megaCounters": [
-        "Mega Blaziken",
-        "Mega Lopunny"
+        "Primal Groudon",
+        "Mega Garchomp"
       ],
       "advancedCounters": [
-        "Terrakion (Sacred Sword)",
-        "Keldeo (Sacred Sword)",
-        "Lucario (Aura Sphere)",
-        "Shadow Machamp"
+        "Groudon (Precipice Blades)",
+        "Shadow Mamoswine",
+        "Shadow Garchomp",
+        "Landorus Therian (Sandsear Storm)"
       ],
       "budgetCounters": [
-        "Machamp (Dynamic Punch)",
-        "Hariyama (Dynamic Punch)",
-        "Conkeldurr (Dynamic Punch)",
-        "Sirfetch'd (Close Combat)"
+        "Excadrill (Drill Run)",
+        "Mamoswine (High Horsepower)",
+        "Rhyperior (Earthquake)",
+        "Krookodile (Earthquake)"
       ],
-      "minCp": 366,
-      "maxCp": 403,
-      "minBoostedCp": 457,
-      "maxBoostedCp": 504,
+      "minCp": 493,
+      "maxCp": 536,
+      "minBoostedCp": 616,
+      "maxBoostedCp": 670,
       "weatherBoosts": [
-        "Partly Cloudy"
+        "Rainy"
       ],
       "playersRecommended": "1 hráč (Solo)",
       "difficultyTier": "solo",
@@ -891,7 +743,7 @@
         "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
         "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
       },
-      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/WOOLOO_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/PIKACHU/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
     },
     "difficultyTier": "solo",
     "playersRecommended": "1 hráč (Solo)",
@@ -899,11 +751,73 @@
       "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
       "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
     },
-    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/WOOLOO_WEARING_HOLIDAY_ATTIRE/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
-    "startTime": "2026-12-22T10:00:00.000",
-    "endTime": "2026-12-28T20:00:00.000",
-    "eventID": "winter-holiday-2026",
-    "eventName": "Winter Holiday",
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/PIKACHU/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "rotationSource": "live-json"
+  },
+  {
+    "name": "Pikachu wearing a party top hat",
+    "tier": "1",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+    "canBeShiny": true,
+    "cpRange": "493 - 536",
+    "boostedCpRange": "616 - 670",
+    "minCp": 493,
+    "maxCp": 536,
+    "minBoostedCp": 616,
+    "maxBoostedCp": 670,
+    "weatherBoosts": [
+      "Rainy"
+    ],
+    "types": [
+      "Electric"
+    ],
+    "counters": {
+      "bossName": "Pikachu wearing a party top hat",
+      "weaknesses": [
+        "Ground"
+      ],
+      "megaCounters": [
+        "Primal Groudon",
+        "Mega Garchomp"
+      ],
+      "advancedCounters": [
+        "Groudon (Precipice Blades)",
+        "Shadow Mamoswine",
+        "Shadow Garchomp",
+        "Landorus Therian (Sandsear Storm)"
+      ],
+      "budgetCounters": [
+        "Excadrill (Drill Run)",
+        "Mamoswine (High Horsepower)",
+        "Rhyperior (Earthquake)",
+        "Krookodile (Earthquake)"
+      ],
+      "minCp": 493,
+      "maxCp": 536,
+      "minBoostedCp": 616,
+      "maxBoostedCp": 670,
+      "weatherBoosts": [
+        "Rainy"
+      ],
+      "playersRecommended": "1 hráč (Solo)",
+      "difficultyTier": "solo",
+      "difficultyNotes": {
+        "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+        "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+      },
+      "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/PIKACHU_WEARING_A_PARTY_TOP_HAT/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC"
+    },
+    "difficultyTier": "solo",
+    "playersRecommended": "1 hráč (Solo)",
+    "difficultyNotes": {
+      "cs": "Velmi snadný raid. Zvládne 1 hráč s jakýmikoliv běžnými pokémony.",
+      "en": "Very easy raid. Can be soloed by 1 player with any standard Pokémon."
+    },
+    "pokebattlerUrl": "https://www.pokebattler.com/raids/defenders/PIKACHU_WEARING_A_PARTY_TOP_HAT/levels/RAID_LEVEL_1/attackers/levels/40/strategies/CINEMATIC_ATTACK_WHEN_POSSIBLE/DEFENSE_RANDOM_MC",
+    "startTime": "2026-12-29T10:00:00.000",
+    "endTime": "2027-01-04T20:00:00.000",
+    "eventID": "new-years-2027",
+    "eventName": "New Year’s 2027",
     "rotationSource": "official-event"
   },
   {

@@ -204,6 +204,9 @@ export interface EventInfographicRouterProps {
   showRaidTabs?: boolean;
   isAdmin?: boolean;
   initialDayIndex?: number | null;
+  renderMode?: boolean;
+  initialSlideIndex?: number;
+  initialBossIndex?: number | null;
 }
 
 export const EventInfographicRouter: React.FC<EventInfographicRouterProps> = ({
@@ -215,6 +218,9 @@ export const EventInfographicRouter: React.FC<EventInfographicRouterProps> = ({
   showRaidTabs = false,
   isAdmin = false,
   initialDayIndex = null,
+  renderMode = false,
+  initialSlideIndex,
+  initialBossIndex = null,
 }) => {
   const archetype = resolveInfographicArchetype(event, specialDetails);
 
@@ -239,6 +245,10 @@ export const EventInfographicRouter: React.FC<EventInfographicRouterProps> = ({
           timezone={timezone}
           showTabs={showRaidTabs}
           isAdmin={isAdmin}
+          renderMode={renderMode}
+          initialSlideIndex={initialSlideIndex}
+          initialBossIndex={initialBossIndex}
+          specialDetails={specialDetails}
         />
       );
     case 'rocket':

@@ -1744,7 +1744,7 @@
                 "players": "1-2",
                 "topCounters": [
                   "Primal Kyogre",
-                  "Shadow Genesect (Douse)"
+                  "Mega Swampert"
                 ]
               }
             }
@@ -1775,8 +1775,8 @@
                 "tier": "solo",
                 "players": "1-2",
                 "topCounters": [
-                  "Shadow Blacephalon",
-                  "Mega Chandelure"
+                  "Mega Chandelure",
+                  "Mega Delphox"
                 ]
               }
             }
@@ -1814,8 +1814,8 @@
                 "tier": "solo",
                 "players": "1-2",
                 "topCounters": [
-                  "Shadow Blacephalon",
-                  "Mega Chandelure"
+                  "Mega Chandelure",
+                  "Mega Delphox"
                 ]
               }
             }
@@ -1846,8 +1846,8 @@
                 "tier": "solo",
                 "players": "1-2",
                 "topCounters": [
-                  "Primal Groudon",
-                  "Mega Garchomp"
+                  "Primal Kyogre",
+                  "Mega Swampert"
                 ]
               }
             }
@@ -1878,8 +1878,8 @@
                 "tier": "solo",
                 "players": "1",
                 "topCounters": [
-                  "Primal Groudon",
-                  "Mega Garchomp"
+                  "Mega Gengar",
+                  "Eternatus"
                 ]
               }
             }
@@ -1929,7 +1929,7 @@
                 "players": "1",
                 "topCounters": [
                   "Primal Kyogre",
-                  "Shadow Genesect (Douse)"
+                  "Mega Swampert"
                 ]
               }
             }
@@ -2270,8 +2270,8 @@
                 "tier": "trio",
                 "players": "3-5",
                 "topCounters": [
-                  "Dawn Wings Necrozma",
-                  "Mega Chandelure"
+                  "Mega Ampharos",
+                  "Black Kyurem"
                 ]
               }
             }
@@ -2327,8 +2327,8 @@
               "tier": "trio",
               "players": "3-5",
               "topCounters": [
-                "Dawn Wings Necrozma",
-                "Mega Chandelure"
+                "Mega Ampharos",
+                "Black Kyurem"
               ]
             }
           }
@@ -2426,8 +2426,8 @@
                 "tier": "duo",
                 "players": "2-3",
                 "topCounters": [
-                  "Shadow Blacephalon",
-                  "Mega Chandelure"
+                  "Mega Chandelure",
+                  "Mega Delphox"
                 ]
               }
             }
@@ -2468,8 +2468,8 @@
               "tier": "duo",
               "players": "2-3",
               "topCounters": [
-                "Shadow Blacephalon",
-                "Mega Chandelure"
+                "Mega Chandelure",
+                "Mega Delphox"
               ]
             }
           }
@@ -2488,247 +2488,6 @@
     "scope": {
       "type": "global",
       "ticketMode": "free"
-    },
-    "enrichmentVersion": 3
-  },
-  "chingling-hatch-day-2026": {
-    "eventID": "chingling-hatch-day-2026",
-    "officialLink": "https://pokemongo.com/en/news/chingling-hatch-day-2026",
-    "localizedName": {
-      "cs": "Den líhnutí Chingling",
-      "en": "Chingling Hatch Day",
-      "ja": "リーシャン孵化の日",
-      "ru": "День вылупления Чинлинга"
-    },
-    "editorialSummary": {
-      "cs": "Připravte si inkubátory a vyrazte do ulic, protože Den líhnutí Chingling přináší skvělou příležitost ulovit tohoto vzácného Pokémona ve variantě Shiny. Díky poloviční vzdálenosti pro líhnutí vajec a 2 km vajíčkům padajícím ze Zastávek budete moci roztočit své kilometry na maximum.\n\nKromě zvýšené šance na Shiny podobu na vás čeká i bonus v podobě dvojnásobného množství bonbonů z líhnutí. Pro aktivní hráče je připraveno také bezplatné i placené Timed Research, které nabízí další inkubátory, hvězdný prach a užitečné předměty pro efektivní postup hrou.",
-      "en": "Prepare your incubators and hit the road because Chingling Hatch Day brings a fantastic opportunity to hunt for this elusive Pokémon in its Shiny variant. With halved egg hatch distances and 2 km eggs dropping frequently from Pokéstops, you will be able to maximize your distance efficiency.\n\nAside from the boosted Shiny odds, trainers can also benefit from double candy rewards upon hatching eggs. Active players will find both free and paid Timed Research tracks offering extra incubators, stardust, and valuable items to boost your overall gameplay progress.",
-      "ja": "インキュベーターの準備をして外出しよう！「リーシャン孵化の日」は、色違いのリーシャンに出会える絶好のチャンスです。タマゴの孵化距離が短縮され、ポケストップから2kmタマゴが手に入りやすくなるため、効率よくタマゴを割ることができます。\n\n色違いの出現率アップに加え、孵化時のアメが2倍になるボーナスも魅力的です。無料および有料のタイムチャレンジをこなすことで、さらなるふかそうちやほしのすな、貴重な報酬を獲得し、ゲームの進行を大きく有利にしましょう。",
-      "ru": "Подготовьте инкубаторы и отправляйтесь на улицу: День вылупления Чинлинга предоставляет отличную возможность поймать этого покемона в его редкой сияющей (Shiny) форме. Благодаря уменьшенному вдвое расстоянию для вылупления и 2 км яйцам из покестопов вы сможете максимально эффективно использовать каждый пройденный километр.\n\nПомимо повышенного шанса встретить Shiny-версию, тренеров ждет бонус в виде двойных конфет за вылупление. Бесплатные и платные исследования (Timed Research) предложат дополнительные инкубаторы, звездную пыль и полезные предметы для развития вашей коллекции."
-    },
-    "localizedBonuses": {
-      "cs": [
-        "2× Candy za líhnutí vajíček",
-        "1/2 vzdálenost pro líhnutí vajíček",
-        "Zvýšená šance na vylíhnutí Shiny Chingling",
-        "Zvýšená šance na získání 2 km vajíček z PokéStopů"
-      ],
-      "en": [
-        "2× Candy from hatching Eggs",
-        "1/2 Egg Hatch Distance",
-        "Increased chance of hatching Shiny Chingling",
-        "Increased chance of receiving 2 km Eggs from spinning PokéStops"
-      ],
-      "ja": [
-        "タマゴふか時の「アメ」が2倍",
-        "タマゴをかえすのに必要な距離が1/2",
-        "色違いの「リーシャン」と出会いやすくなる",
-        "ポケストップを回した際に「2kmタマゴ」が手に入りやすくなる"
-      ],
-      "ru": [
-        "Двойные конфеты за вылупление яиц",
-        "Половина расстояния для вылупления яиц",
-        "Повышенный шанс вылупления Shiny Чинлинга",
-        "Повышенный шанс получения 2 км яиц из покестопов"
-      ]
-    },
-    "contentHash": "52361a7a217f5ffaad2cb582c19416988e25629749106c729c7817e69bc516f0",
-    "bonuses": [
-      {
-        "text": {
-          "cs": "2× Candy za líhnutí vajíček",
-          "en": "2× Candy from hatching Eggs",
-          "ja": "タマゴふか時の「アメ」が2倍",
-          "ru": "Двойные конфеты за вылупление яиц"
-        },
-        "icon": "🍬",
-        "category": "hatch",
-        "iconAsset": "/images/items/super-incubator.svg",
-        "valueBadge": "2×",
-        "shortLabel": {
-          "cs": "Líhnutí vajec",
-          "en": "Hatch Dist.",
-          "ja": "タマゴふか",
-          "ru": "Инкубаторы"
-        },
-        "tier": "free"
-      },
-      {
-        "text": {
-          "cs": "1/2 vzdálenost pro líhnutí vajíček",
-          "en": "1/2 Egg Hatch Distance",
-          "ja": "タマゴをかえすのに必要な距離が1/2",
-          "ru": "Половина расстояния для вылупления яиц"
-        },
-        "icon": "🥚",
-        "category": "hatch",
-        "iconAsset": "/images/items/super-incubator.svg",
-        "valueBadge": "½",
-        "shortLabel": {
-          "cs": "Líhnutí vajec",
-          "en": "Hatch Dist.",
-          "ja": "タマゴふか",
-          "ru": "Инкубаторы"
-        },
-        "tier": "free"
-      },
-      {
-        "text": {
-          "cs": "Zvýšená šance na vylíhnutí Shiny Chingling",
-          "en": "Increased chance of hatching Shiny Chingling",
-          "ja": "色違いの「リーシャン」と出会いやすくなる",
-          "ru": "Повышенный шанс вылупления Shiny Чинлинга"
-        },
-        "icon": "✨",
-        "category": "hatch",
-        "iconAsset": "/images/items/super-incubator.svg",
-        "shortLabel": {
-          "cs": "Líhnutí vajec",
-          "en": "Hatch Dist.",
-          "ja": "タマゴふか",
-          "ru": "Инкубаторы"
-        },
-        "tier": "free"
-      },
-      {
-        "text": {
-          "cs": "Zvýšená šance na získání 2 km vajíček z PokéStopů",
-          "en": "Increased chance of receiving 2 km Eggs from spinning PokéStops",
-          "ja": "ポケストップを回した際に「2kmタマゴ」が手に入りやすくなる",
-          "ru": "Повышенный шанс получения 2 км яиц из покестопов"
-        },
-        "icon": "🎁",
-        "category": "general",
-        "iconAsset": "/images/items/egg-badge.svg",
-        "shortLabel": {
-          "cs": "Event bonus",
-          "en": "Event Bonus",
-          "ja": "イベント特典",
-          "ru": "Бонус события"
-        },
-        "tier": "free"
-      }
-    ],
-    "debuts": [],
-    "spawns": [],
-    "eggs": [
-      {
-        "distance": "2 km",
-        "contents": [
-          {
-            "name": "Chingling",
-            "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/433.png",
-            "isShinyAvailable": true,
-            "meta": {
-              "dexId": 433,
-              "types": [
-                "Psychic"
-              ],
-              "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/433.png",
-              "hundoCp": {
-                "l20": 574
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "research": [
-      {
-        "task": {
-          "cs": "Event-exclusive Timed Research",
-          "en": "Event-exclusive Timed Research",
-          "ja": "イベント限定のタイムチャレンジ",
-          "ru": "Эксклюзивные временные исследования"
-        },
-        "reward": "Incubator and XP",
-        "image": "/images/items/super-incubator.svg",
-        "isShinyAvailable": false,
-        "rewardItems": [
-          {
-            "name": "Incubator",
-            "kind": "item",
-            "image": "/images/items/super-incubator.svg"
-          },
-          {
-            "name": "XP",
-            "kind": "item",
-            "image": "/images/items/xp-badge.svg"
-          }
-        ]
-      },
-      {
-        "task": {
-          "cs": "Paid Timed Research",
-          "en": "Paid Timed Research",
-          "ja": "有料のタイムチャレンジ",
-          "ru": "Платные временные исследования"
-        },
-        "reward": "Star Piece, Super Incubators and more",
-        "image": "/images/items/super-incubator.svg",
-        "isShinyAvailable": false,
-        "rewardItems": [
-          {
-            "name": "Star Piece",
-            "kind": "item",
-            "image": "/images/items/star-piece.svg"
-          },
-          {
-            "name": "Super Incubators",
-            "kind": "item",
-            "image": "/images/items/super-incubator.svg"
-          }
-        ]
-      }
-    ],
-    "raids": [],
-    "sourcesMerged": [
-      "OfficialNews",
-      "gemini-2.5-flash"
-    ],
-    "featuredAttacks": [],
-    "showcases": [],
-    "highlights": {
-      "pveTopPicks": [],
-      "pvpTopPicks": [],
-      "mustDoBonuses": [
-        "🍬 2× Candy za líhnutí vajíček",
-        "🥚 1/2 vzdálenost pro líhnutí vajíček",
-        "✨ Zvýšená šance na vylíhnutí Shiny Chingling"
-      ],
-      "grindScore": "A",
-      "priorityTargets": [
-        {
-          "name": "Chingling",
-          "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/433.png",
-          "isShinyAvailable": true,
-          "source": "egg",
-          "reasonTag": "xl-farm",
-          "meta": {
-            "dexId": 433,
-            "types": [
-              "Psychic"
-            ],
-            "shinyImage": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/433.png",
-            "hundoCp": {
-              "l20": 574
-            }
-          }
-        }
-      ],
-      "valueMeter": {
-        "shinyScore": 1,
-        "pvpScore": 0,
-        "pveScore": 0,
-        "farmScore": 2,
-        "shinyCount": 1,
-        "debutCount": 0
-      }
-    },
-    "summaryArchetype": "hatch-research",
-    "scope": {
-      "type": "global",
-      "ticketMode": "optional-ticket"
     },
     "enrichmentVersion": 3
   },
@@ -2822,8 +2581,8 @@
                 "tier": "duo",
                 "players": "2-4",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Sceptile",
+                  "Mega Chesnaught"
                 ]
               }
             }
@@ -2882,8 +2641,8 @@
               "tier": "duo",
               "players": "2-4",
               "topCounters": [
-                "Shadow Regieleki",
-                "Shadow Deoxys (Attack)"
+                "Mega Sceptile",
+                "Mega Chesnaught"
               ]
             }
           }
@@ -3736,7 +3495,7 @@
                 "players": "1",
                 "topCounters": [
                   "Mega Gengar",
-                  "Mega Beedrill"
+                  "Eternatus"
                 ]
               }
             }
@@ -3762,8 +3521,8 @@
                 "tier": "solo",
                 "players": "1",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Ampharos",
+                  "Black Kyurem"
                 ]
               }
             }
@@ -4098,8 +3857,8 @@
                 "tier": "trio",
                 "players": "3-5",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Ampharos",
+                  "Black Kyurem"
                 ]
               }
             }
@@ -4130,7 +3889,7 @@
                 "players": "3-5",
                 "topCounters": [
                   "Black Kyurem",
-                  "Shadow Galarian Darmanitan (Zen Mode)"
+                  "Shadow Mewtwo"
                 ]
               }
             }
@@ -4166,7 +3925,7 @@
                 "players": "3-5",
                 "topCounters": [
                   "Black Kyurem",
-                  "Shadow Galarian Darmanitan (Zen Mode)"
+                  "Shadow Mewtwo"
                 ]
               }
             }
@@ -4225,7 +3984,7 @@
               "players": "3-5",
               "topCounters": [
                 "Black Kyurem",
-                "Shadow Galarian Darmanitan (Zen Mode)"
+                "Shadow Mewtwo"
               ]
             }
           }
@@ -4258,7 +4017,7 @@
               "players": "3-5",
               "topCounters": [
                 "Black Kyurem",
-                "Shadow Galarian Darmanitan (Zen Mode)"
+                "Shadow Mewtwo"
               ]
             }
           }
@@ -4289,8 +4048,8 @@
               "tier": "trio",
               "players": "3-5",
               "topCounters": [
-                "Shadow Regieleki",
-                "Shadow Deoxys (Attack)"
+                "Mega Ampharos",
+                "Black Kyurem"
               ]
             }
           }
@@ -4395,7 +4154,7 @@
                 "players": "2-3",
                 "topCounters": [
                   "Mega Rayquaza",
-                  "Shadow Enamorus"
+                  "Mega Salamence"
                 ]
               }
             }
@@ -4445,7 +4204,7 @@
               "players": "2-3",
               "topCounters": [
                 "Mega Rayquaza",
-                "Shadow Enamorus"
+                "Mega Salamence"
               ]
             }
           }
@@ -4548,8 +4307,8 @@
                 "tier": "trio",
                 "players": "3-5",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Ampharos",
+                  "Black Kyurem"
                 ]
               }
             }
@@ -4580,7 +4339,7 @@
                 "players": "3-5",
                 "topCounters": [
                   "Black Kyurem",
-                  "Shadow Galarian Darmanitan (Zen Mode)"
+                  "Shadow Mewtwo"
                 ]
               }
             }
@@ -4616,7 +4375,7 @@
                 "players": "3-5",
                 "topCounters": [
                   "Black Kyurem",
-                  "Shadow Galarian Darmanitan (Zen Mode)"
+                  "Shadow Mewtwo"
                 ]
               }
             }
@@ -4675,7 +4434,7 @@
               "players": "3-5",
               "topCounters": [
                 "Black Kyurem",
-                "Shadow Galarian Darmanitan (Zen Mode)"
+                "Shadow Mewtwo"
               ]
             }
           }
@@ -4708,7 +4467,7 @@
               "players": "3-5",
               "topCounters": [
                 "Black Kyurem",
-                "Shadow Galarian Darmanitan (Zen Mode)"
+                "Shadow Mewtwo"
               ]
             }
           }
@@ -4739,8 +4498,8 @@
               "tier": "trio",
               "players": "3-5",
               "topCounters": [
-                "Shadow Regieleki",
-                "Shadow Deoxys (Attack)"
+                "Mega Ampharos",
+                "Black Kyurem"
               ]
             }
           }
@@ -5345,7 +5104,7 @@
                 "players": "2-4",
                 "topCounters": [
                   "Primal Kyogre",
-                  "Shadow Genesect (Douse)"
+                  "Mega Swampert"
                 ]
               }
             }
@@ -5396,7 +5155,7 @@
               "players": "2-4",
               "topCounters": [
                 "Primal Kyogre",
-                "Shadow Genesect (Douse)"
+                "Mega Swampert"
               ]
             }
           }
@@ -6811,7 +6570,7 @@
                 "players": "2-3",
                 "topCounters": [
                   "Black Kyurem",
-                  "Shadow Galarian Darmanitan (Zen Mode)"
+                  "Shadow Mewtwo"
                 ]
               }
             }
@@ -6870,7 +6629,7 @@
               "players": "2-3",
               "topCounters": [
                 "Black Kyurem",
-                "Shadow Galarian Darmanitan (Zen Mode)"
+                "Shadow Mewtwo"
               ]
             }
           }
@@ -7151,7 +6910,7 @@
                 "players": "3-5",
                 "topCounters": [
                   "Black Kyurem",
-                  "Shadow Galarian Darmanitan (Zen Mode)"
+                  "Shadow Mewtwo"
                 ]
               }
             }
@@ -7210,7 +6969,7 @@
               "players": "3-5",
               "topCounters": [
                 "Black Kyurem",
-                "Shadow Galarian Darmanitan (Zen Mode)"
+                "Shadow Mewtwo"
               ]
             }
           }
@@ -7672,8 +7431,8 @@
                 "tier": "hard-group",
                 "players": "5-8",
                 "topCounters": [
-                  "Shadow Blacephalon",
-                  "Mega Chandelure"
+                  "Mega Chandelure",
+                  "Mega Delphox"
                 ]
               }
             }
@@ -7892,8 +7651,8 @@
                 "tier": "duo",
                 "players": "2-4",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Sceptile",
+                  "Mega Chesnaught"
                 ]
               }
             }
@@ -7944,8 +7703,8 @@
               "tier": "duo",
               "players": "2-4",
               "topCounters": [
-                "Shadow Regieleki",
-                "Shadow Deoxys (Attack)"
+                "Mega Sceptile",
+                "Mega Chesnaught"
               ]
             }
           }
@@ -8221,7 +7980,7 @@
                 "players": "2-3",
                 "topCounters": [
                   "Black Kyurem",
-                  "Shadow Galarian Darmanitan (Zen Mode)"
+                  "Shadow Mewtwo"
                 ]
               }
             }
@@ -8278,7 +8037,7 @@
               "players": "2-3",
               "topCounters": [
                 "Black Kyurem",
-                "Shadow Galarian Darmanitan (Zen Mode)"
+                "Shadow Mewtwo"
               ]
             }
           }
@@ -8390,7 +8149,7 @@
                 "players": "3-5",
                 "topCounters": [
                   "Black Kyurem",
-                  "Shadow Galarian Darmanitan (Zen Mode)"
+                  "Shadow Mewtwo"
                 ]
               }
             }
@@ -8447,7 +8206,7 @@
               "players": "3-5",
               "topCounters": [
                 "Black Kyurem",
-                "Shadow Galarian Darmanitan (Zen Mode)"
+                "Shadow Mewtwo"
               ]
             }
           }
@@ -9290,8 +9049,8 @@
                 "tier": "hard-group",
                 "players": "8+",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Sceptile",
+                  "Mega Chesnaught"
                 ]
               }
             }
@@ -9360,8 +9119,8 @@
               "tier": "hard-group",
               "players": "8+",
               "topCounters": [
-                "Shadow Regieleki",
-                "Shadow Deoxys (Attack)"
+                "Mega Sceptile",
+                "Mega Chesnaught"
               ]
             }
           }
@@ -9460,8 +9219,8 @@
                 "tier": "duo",
                 "players": "2-4",
                 "topCounters": [
-                  "Primal Groudon",
-                  "Mega Garchomp"
+                  "Mega Ampharos",
+                  "Black Kyurem"
                 ]
               }
             }
@@ -9503,8 +9262,8 @@
               "tier": "duo",
               "players": "2-4",
               "topCounters": [
-                "Primal Groudon",
-                "Mega Garchomp"
+                "Mega Ampharos",
+                "Black Kyurem"
               ]
             }
           }
@@ -9836,8 +9595,8 @@
                 "tier": "solo",
                 "players": "1-2",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Sceptile",
+                  "Mega Chesnaught"
                 ]
               }
             }
@@ -9865,8 +9624,8 @@
                 "tier": "solo",
                 "players": "1-2",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Sceptile",
+                  "Mega Chesnaught"
                 ]
               }
             }
@@ -10089,8 +9848,8 @@
               "tier": "solo",
               "players": "1-2",
               "topCounters": [
-                "Shadow Regieleki",
-                "Shadow Deoxys (Attack)"
+                "Mega Sceptile",
+                "Mega Chesnaught"
               ]
             }
           }
@@ -10315,7 +10074,7 @@
                 "players": "3-5",
                 "topCounters": [
                   "Primal Kyogre",
-                  "Shadow Genesect (Douse)"
+                  "Mega Swampert"
                 ]
               }
             }
@@ -10338,8 +10097,8 @@
                 "tier": "trio",
                 "players": "3-5",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Sceptile",
+                  "Mega Chesnaught"
                 ]
               }
             }
@@ -10427,7 +10186,7 @@
               "players": "3-5",
               "topCounters": [
                 "Primal Kyogre",
-                "Shadow Genesect (Douse)"
+                "Mega Swampert"
               ]
             }
           }
@@ -10452,8 +10211,8 @@
               "tier": "trio",
               "players": "3-5",
               "topCounters": [
-                "Shadow Regieleki",
-                "Shadow Deoxys (Attack)"
+                "Mega Sceptile",
+                "Mega Chesnaught"
               ]
             }
           }
@@ -10552,8 +10311,8 @@
                 "tier": "duo",
                 "players": "2-3",
                 "topCounters": [
-                  "Shadow Blacephalon",
-                  "Mega Chandelure"
+                  "Mega Chandelure",
+                  "Mega Delphox"
                 ]
               }
             }
@@ -10595,8 +10354,8 @@
               "tier": "duo",
               "players": "2-3",
               "topCounters": [
-                "Shadow Blacephalon",
-                "Mega Chandelure"
+                "Mega Chandelure",
+                "Mega Delphox"
               ]
             }
           }
@@ -10736,7 +10495,7 @@
                 "players": "3-5",
                 "topCounters": [
                   "Primal Kyogre",
-                  "Shadow Genesect (Douse)"
+                  "Mega Swampert"
                 ]
               }
             }
@@ -10759,8 +10518,8 @@
                 "tier": "trio",
                 "players": "3-5",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Sceptile",
+                  "Mega Chesnaught"
                 ]
               }
             }
@@ -10848,7 +10607,7 @@
               "players": "3-5",
               "topCounters": [
                 "Primal Kyogre",
-                "Shadow Genesect (Douse)"
+                "Mega Swampert"
               ]
             }
           }
@@ -10873,8 +10632,8 @@
               "tier": "trio",
               "players": "3-5",
               "topCounters": [
-                "Shadow Regieleki",
-                "Shadow Deoxys (Attack)"
+                "Mega Sceptile",
+                "Mega Chesnaught"
               ]
             }
           }
@@ -11411,8 +11170,8 @@
                 "tier": "hard-group",
                 "players": "8+",
                 "topCounters": [
-                  "Shadow Blacephalon",
-                  "Mega Chandelure"
+                  "Mega Chandelure",
+                  "Mega Delphox"
                 ]
               }
             }
@@ -11447,8 +11206,8 @@
                 "tier": "hard-group",
                 "players": "8+",
                 "topCounters": [
-                  "Mega Diancie",
-                  "Shadow Glimmora"
+                  "Mega Tyranitar",
+                  "Mega Diancie"
                 ]
               }
             }
@@ -11482,8 +11241,8 @@
                 "tier": "hard-group",
                 "players": "8+",
                 "topCounters": [
-                  "Shadow Regieleki",
-                  "Shadow Deoxys (Attack)"
+                  "Mega Sceptile",
+                  "Mega Chesnaught"
                 ]
               }
             }
@@ -11581,8 +11340,8 @@
               "tier": "hard-group",
               "players": "8+",
               "topCounters": [
-                "Shadow Regieleki",
-                "Shadow Deoxys (Attack)"
+                "Mega Sceptile",
+                "Mega Chesnaught"
               ]
             }
           }
@@ -11619,8 +11378,8 @@
               "tier": "hard-group",
               "players": "8+",
               "topCounters": [
-                "Mega Diancie",
-                "Shadow Glimmora"
+                "Mega Tyranitar",
+                "Mega Diancie"
               ]
             }
           }
@@ -11652,8 +11411,8 @@
               "tier": "hard-group",
               "players": "8+",
               "topCounters": [
-                "Shadow Blacephalon",
-                "Mega Chandelure"
+                "Mega Chandelure",
+                "Mega Delphox"
               ]
             }
           }
@@ -11834,7 +11593,7 @@
                 "players": "2-4",
                 "topCounters": [
                   "Primal Kyogre",
-                  "Shadow Genesect (Douse)"
+                  "Mega Swampert"
                 ]
               }
             }
@@ -11876,7 +11635,7 @@
               "players": "2-4",
               "topCounters": [
                 "Primal Kyogre",
-                "Shadow Genesect (Douse)"
+                "Mega Swampert"
               ]
             }
           }
@@ -12152,8 +11911,8 @@
                 "tier": "trio",
                 "players": "3-5",
                 "topCounters": [
-                  "Mega Rayquaza",
-                  "Eternatus"
+                  "Primal Groudon",
+                  "Mega Garchomp"
                 ]
               }
             }
@@ -12209,8 +11968,8 @@
               "tier": "trio",
               "players": "3-5",
               "topCounters": [
-                "Mega Rayquaza",
-                "Eternatus"
+                "Primal Groudon",
+                "Mega Garchomp"
               ]
             }
           }
@@ -12320,8 +12079,8 @@
                 "tier": "duo",
                 "players": "2-3",
                 "topCounters": [
-                  "Shadow Blacephalon",
-                  "Mega Chandelure"
+                  "Mega Chandelure",
+                  "Mega Delphox"
                 ]
               }
             }
@@ -12378,8 +12137,8 @@
               "tier": "duo",
               "players": "2-3",
               "topCounters": [
-                "Shadow Blacephalon",
-                "Mega Chandelure"
+                "Mega Chandelure",
+                "Mega Delphox"
               ]
             }
           }
@@ -12488,8 +12247,8 @@
                 "tier": "trio",
                 "players": "3-5",
                 "topCounters": [
-                  "Mega Rayquaza",
-                  "Eternatus"
+                  "Primal Groudon",
+                  "Mega Garchomp"
                 ]
               }
             }
@@ -12545,8 +12304,8 @@
               "tier": "trio",
               "players": "3-5",
               "topCounters": [
-                "Mega Rayquaza",
-                "Eternatus"
+                "Primal Groudon",
+                "Mega Garchomp"
               ]
             }
           }

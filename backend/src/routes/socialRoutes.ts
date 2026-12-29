@@ -8,6 +8,7 @@ import {
 } from '../types/social';
 import {
   attachRenderedMediaToJob,
+  clearSocialQueue,
   deleteSocialJob,
   getPendingRenderJobs,
   getSocialAutomationStatus,
@@ -273,11 +274,13 @@ export function createSocialRouter(deps: SocialRouterDeps): express.Router {
           .split(';')[0]
           .trim();
         const filename = String(req.query.filename || `asset-${Date.now()}.bin`);
+        const markReady = req.query.markReady !== 'false';
         const result = await uploadAndAttachWorkerBinary(
           req.params.id,
           req.body,
           contentType,
-          filename
+          filename,
+          { markReady }
         );
         if (!result.job || !result.publicUrl) {
           return res
@@ -438,6 +441,18 @@ export function createSocialRouter(deps: SocialRouterDeps): express.Router {
       return res.json(result);
     } catch (err) {
       return res.status(500).json({ error: safeSocialError(err, 'Failed to store Meta token') });
+    }
+  });
+
+  // DELETE /api/admin/social/queue — bulk clear non-published (or all) jobs
+  router.delete('/queue', requireAuth, async (req, res) => {
+    try {
+      const includePublished = req.query.includePublished === 'true';
+      const eventID = typeof req.query.eventID === 'string' ? req.query.eventID.trim() : undefined;
+      const result = await clearSocialQueue({ includePublished, eventID });
+      res.json({ success: true, ...result });
+    } catch (err) {
+      res.status(500).json({ error: safeSocialError(err, 'Failed to clear social queue') });
     }
   });
 

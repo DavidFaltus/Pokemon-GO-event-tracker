@@ -105,6 +105,12 @@ interface RaidBoss {
   name: string;
   canBeShiny?: boolean;
   image?: string;
+  minCp?: number;
+  maxCp?: number;
+  minBoostedCp?: number;
+  maxBoostedCp?: number;
+  cpRange?: string;
+  boostedCpRange?: string;
 }
 
 const POPULAR_POKEMON_SUGGESTIONS = [
@@ -387,11 +393,51 @@ const StructuredEditor: React.FC<{
         </div>
         <div className="se-items-list">
           {raidBosses.map((r, i) => (
-            <div key={i} className="se-pokemon-row">
+            <div key={i} className="se-pokemon-row" style={{ flexWrap: 'wrap', gap: '6px' }}>
               <PokemonIconPicker
                 value={formatLocalizedString(r.name, 'en')}
                 onChange={(name) => { const nr = [...raidBosses]; nr[i] = { ...nr[i], name }; setRaidBosses(nr); }}
                 onEditIcon={onEditIcon}
+              />
+              <input
+                type="text"
+                value={r.cpRange ?? (r.minCp && r.maxCp ? `${r.minCp} - ${r.maxCp}` : '')}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const nums = val.match(/\d+/g)?.map((n) => parseInt(n, 10)).filter((n) => Number.isFinite(n)) || [];
+                  const nr = [...raidBosses];
+                  nr[i] = {
+                    ...nr[i],
+                    cpRange: val || undefined,
+                    minCp: nums.length >= 2 ? Math.min(nums[0], nums[1]) : nums[0],
+                    maxCp: nums.length >= 2 ? Math.max(nums[0], nums[1]) : nums[0],
+                  };
+                  setRaidBosses(nr);
+                }}
+                placeholder={lang === 'cs' ? 'CP Lv20 (např. 2009 - 2091)' : 'Lv20 CP (e.g. 2009 - 2091)'}
+                className="se-text-input"
+                style={{ width: '155px', fontSize: '0.76rem' }}
+                title={lang === 'cs' ? 'Rozsah CP Lv 20 (nechte prázdné pro automatický výpočet)' : 'Lv 20 CP Range (leave empty to auto-calculate)'}
+              />
+              <input
+                type="text"
+                value={r.boostedCpRange ?? (r.minBoostedCp && r.maxBoostedCp ? `${r.minBoostedCp} - ${r.maxBoostedCp}` : '')}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const nums = val.match(/\d+/g)?.map((n) => parseInt(n, 10)).filter((n) => Number.isFinite(n)) || [];
+                  const nr = [...raidBosses];
+                  nr[i] = {
+                    ...nr[i],
+                    boostedCpRange: val || undefined,
+                    minBoostedCp: nums.length >= 2 ? Math.min(nums[0], nums[1]) : nums[0],
+                    maxBoostedCp: nums.length >= 2 ? Math.max(nums[0], nums[1]) : nums[0],
+                  };
+                  setRaidBosses(nr);
+                }}
+                placeholder={lang === 'cs' ? 'CP Lv25 (např. 2512 - 2614)' : 'Lv25 CP (e.g. 2512 - 2614)'}
+                className="se-text-input"
+                style={{ width: '155px', fontSize: '0.76rem' }}
+                title={lang === 'cs' ? 'Rozsah CP Lv 25 Počasí (nechte prázdné pro automatický výpočet)' : 'Lv 25 Weather-Boosted CP Range'}
               />
               <label className="se-shiny-checkbox">
                 <input
@@ -1103,9 +1149,11 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
   const [scraperRunning, setScraperRunning] = useState(false);
   const [cacheStats, setCacheStats] = useState<any>(null);
 
-  // Rescrape state
+  // Rescrape & Single-Event Refresh state
   const [rescrapeUrl, setRescrapeUrl] = useState<string>('');
   const [rescrapeLoading, setRescrapeLoading] = useState(false);
+  const [refreshEventLoading, setRefreshEventLoading] = useState(false);
+  const [refreshSyncSocial, setRefreshSyncSocial] = useState(true);
   const [rescrapeMsg, setRescrapeMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
@@ -2390,6 +2438,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         safeStorage.removeItem('pogo_events_cache_v2');
         safeStorage.removeItem('pogo_events_cache_time_v2');
         safeStorage.removeItem(`pogo_scraped_details_${formEventID}`);
+        safeStorage.removeItem(`pogo_scraped_details_v3_${formEventID}`);
         window.dispatchEvent(new CustomEvent('pogo_events_updated', { detail: { eventID: formEventID } }));
         fetchAdminData(token);
         setSelectedEvent(eventPayload);
@@ -2421,6 +2470,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         safeStorage.removeItem('pogo_events_cache_v2');
         safeStorage.removeItem('pogo_events_cache_time_v2');
         safeStorage.removeItem(`pogo_scraped_details_${selectedEvent.eventID}`);
+        safeStorage.removeItem(`pogo_scraped_details_v3_${selectedEvent.eventID}`);
         window.dispatchEvent(new CustomEvent('pogo_events_updated', { detail: { eventID: selectedEvent.eventID } }));
         setSelectedEvent(null);
         fetchAdminData(token);
@@ -2505,6 +2555,8 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
         });
         // Invalidate local cache
         safeStorage.removeItem(`pogo_scraped_details_${selectedEvent.eventID}`);
+        safeStorage.removeItem(`pogo_scraped_details_v3_${selectedEvent.eventID}`);
+        window.dispatchEvent(new CustomEvent('pogo_events_updated', { detail: { eventID: selectedEvent.eventID } }));
       } else {
         setRescrapeMsg({
           type: 'error',
@@ -2515,6 +2567,60 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
       setRescrapeMsg({ type: 'error', text: lang === 'cs' ? '❌ Chyba sítě' : '❌ Network error' });
     } finally {
       setRescrapeLoading(false);
+    }
+  };
+
+  const handleRefreshSingleEvent = async (forceAi: boolean = false) => {
+    if (!selectedEvent) return;
+    setRefreshEventLoading(true);
+    setRescrapeMsg(null);
+    try {
+      const res = await apiFetch(`/api/admin/events/${encodeURIComponent(selectedEvent.eventID)}/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({
+          forceAi,
+          refreshSocialJobs: refreshSyncSocial,
+          url: rescrapeUrl.trim() || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({ error: 'Failed to refresh event' }));
+      if (res.ok && data.success) {
+        const mergedExtra = {
+          ...(data.event?.extraData || {}),
+          ...(data.details || {}),
+        };
+        setFormExtraData(mergedExtra);
+        setFormExtraDataJson(JSON.stringify(mergedExtra, null, 2));
+        if (data.event) {
+          setSelectedEvent(data.event);
+        }
+        safeStorage.removeItem('pogo_events_cache');
+        safeStorage.removeItem('pogo_events_cache_time');
+        safeStorage.removeItem('pogo_events_cache_v2');
+        safeStorage.removeItem('pogo_events_cache_time_v2');
+        safeStorage.removeItem(`pogo_scraped_details_${selectedEvent.eventID}`);
+        safeStorage.removeItem(`pogo_scraped_details_v3_${selectedEvent.eventID}`);
+        window.dispatchEvent(new CustomEvent('pogo_events_updated', { detail: { eventID: selectedEvent.eventID } }));
+        const socialCount = data.socialRefresh?.updatedJobIds?.length || 0;
+        setRescrapeMsg({
+          type: 'success',
+          text:
+            lang === 'cs'
+              ? `✅ Event obnoven (${data.source === 'official_article' ? 'oficiální článek' : 'Gamemaster CP/statistiky'})${socialCount > 0 ? ` • Aktualizováno ${socialCount} social jobů` : ''}`
+              : `✅ Event refreshed (${data.source === 'official_article' ? 'official article' : 'Gamemaster CP/stats'})${socialCount > 0 ? ` • Updated ${socialCount} social job(s)` : ''}`,
+        });
+        fetchAdminData(token);
+      } else {
+        setRescrapeMsg({
+          type: 'error',
+          text: (lang === 'cs' ? '❌ Chyba obnovení: ' : '❌ Refresh failed: ') + (data.error || 'Unknown error'),
+        });
+      }
+    } catch {
+      setRescrapeMsg({ type: 'error', text: lang === 'cs' ? '❌ Chyba sítě' : '❌ Network error' });
+    } finally {
+      setRefreshEventLoading(false);
     }
   };
 
@@ -3823,6 +3929,37 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ lang, onBack }) 
                             : <><RefreshCw size={14} /> {lang === 'cs' ? 'Scrapovat' : 'Scrape'}</>
                           }
                         </button>
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginTop: '10px' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleRefreshSingleEvent(false)}
+                          disabled={refreshEventLoading || rescrapeLoading}
+                          className="admin-btn btn-secondary"
+                          style={{ whiteSpace: 'nowrap', opacity: refreshEventLoading ? 0.6 : 1 }}
+                        >
+                          <RefreshCw size={13} className={refreshEventLoading ? 'spin-icon' : ''} />{' '}
+                          {lang === 'cs' ? 'Obnovit & doplnit CP / statistiky' : 'Refresh & Re-enrich CP / Stats'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRefreshSingleEvent(true)}
+                          disabled={refreshEventLoading || rescrapeLoading}
+                          className="admin-btn btn-secondary"
+                          style={{ whiteSpace: 'nowrap', opacity: refreshEventLoading ? 0.6 : 1 }}
+                          title={lang === 'cs' ? 'Vynutí znovustažení oficiálního článku přes AI i při shodném hashi' : 'Force AI re-parse of official article'}
+                        >
+                          <Sparkles size={13} />{' '}
+                          {lang === 'cs' ? 'Vynutit AI re-parse' : 'Force AI Re-parse'}
+                        </button>
+                        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#cbd5e1', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={refreshSyncSocial}
+                            onChange={(e) => setRefreshSyncSocial(e.target.checked)}
+                          />
+                          {lang === 'cs' ? 'Přegenerovat i nepublikovaná videa/posty' : 'Also regenerate queued social posts/videos'}
+                        </label>
                       </div>
                       {rescrapeMsg && (
                         <div style={{

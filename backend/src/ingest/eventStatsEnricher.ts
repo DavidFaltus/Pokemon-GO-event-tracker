@@ -151,16 +151,35 @@ function loadEnrichmentDatasets(): EnrichmentDatasets {
     }
   }
 
-  // 4. PvE Rankings (6,673 variants — maxCp, pveScore, dps, top attackers by type)
+  // 4. PvE Rankings (6,673 variants — maxCp, pveScore, dps, top released attackers by type)
   const rawRankings = readJsonSafe<RankingRow[]>('pokemonRankings.json');
   if (Array.isArray(rawRankings)) {
+    const UNRELEASED_COUNTER_RE =
+      /\b(?:zen mode|eternamax|ultra necrozma|ash greninja|calyrex|koraidon|miraidon|terapagos|pecharunt|flutter mane|roaring moon|great tusk|iron valiant|iron bundle|iron hands|iron moth|iron jugulis|iron treads|iron thorns|scream tail|brute bonnet|slither wing|sandy shocks|walking wake|iron leaves|gouging fire|raging bolt|iron boulder|iron crown)\b/i;
+    const RELEASED_SHADOW_LEGENDARY_DEX = new Set<number>([
+      144, 145, 146, 150, 243, 244, 245, 249, 250, 377, 378, 379, 380, 381, 382, 383,
+      483, 484, 485, 486, 487, 488, 643, 645
+    ]);
+    const isReleasedRankingRow = (row: RankingRow): boolean => {
+      const name = String(row.name || '');
+      if (UNRELEASED_COUNTER_RE.test(name)) return false;
+      if (row.isShadow) {
+        if (/galarian/i.test(name)) return false;
+        if (row.pokedexId >= 810) return false;
+        if (row.pokedexId >= 638 && row.pokedexId <= 809 && !RELEASED_SHADOW_LEGENDARY_DEX.has(row.pokedexId)) {
+          return false;
+        }
+      }
+      return true;
+    };
+
     const byAttackType = new Map<string, RankingRow[]>();
     for (const row of rawRankings) {
       if (!row || typeof row.pokedexId !== 'number') continue;
       if (!rankingsByDex.has(row.pokedexId)) rankingsByDex.set(row.pokedexId, []);
       rankingsByDex.get(row.pokedexId)!.push(row);
 
-      if (row.attackType && typeof row.dps === 'number') {
+      if (row.attackType && typeof row.dps === 'number' && isReleasedRankingRow(row)) {
         const t = capitalizeType(row.attackType);
         if (t) {
           if (!byAttackType.has(t)) byAttackType.set(t, []);
@@ -170,7 +189,7 @@ function loadEnrichmentDatasets(): EnrichmentDatasets {
     }
 
     for (const [typeName, rows] of byAttackType.entries()) {
-      rows.sort((a, b) => (b.dps || 0) - (a.dps || 0));
+      rows.sort((a, b) => (b.pveScore || b.dps || 0) - (a.pveScore || a.dps || 0));
       const seenDex = new Set<number>();
       const topNames: string[] = [];
       for (const r of rows) {
@@ -199,63 +218,42 @@ function loadEnrichmentDatasets(): EnrichmentDatasets {
 // 2. Type Effectiveness & Raid Counter Computation (Zero Circular Deps)
 // ============================================================================
 
-const TYPE_WEAKNESSES: Record<string, string[]> = {
-  Normal: ['Fighting'],
-  Fire: ['Water', 'Ground', 'Rock'],
-  Water: ['Electric', 'Grass'],
-  Electric: ['Ground'],
-  Grass: ['Fire', 'Ice', 'Poison', 'Flying', 'Bug'],
-  Ice: ['Fire', 'Fighting', 'Rock', 'Steel'],
-  Fighting: ['Flying', 'Psychic', 'Fairy'],
-  Poison: ['Ground', 'Psychic'],
-  Ground: ['Water', 'Grass', 'Ice'],
-  Flying: ['Electric', 'Ice', 'Rock'],
-  Psychic: ['Bug', 'Ghost', 'Dark'],
-  Bug: ['Fire', 'Flying', 'Rock'],
-  Rock: ['Water', 'Grass', 'Fighting', 'Ground', 'Steel'],
-  Ghost: ['Ghost', 'Dark'],
-  Dragon: ['Ice', 'Dragon', 'Fairy'],
-  Dark: ['Fighting', 'Bug', 'Fairy'],
-  Steel: ['Fire', 'Fighting', 'Ground'],
-  Fairy: ['Poison', 'Steel']
-};
-
-const TYPE_RESISTANCES: Record<string, string[]> = {
-  Normal: ['Ghost'],
-  Fire: ['Fire', 'Grass', 'Ice', 'Bug', 'Steel', 'Fairy'],
-  Water: ['Fire', 'Water', 'Ice', 'Steel'],
-  Electric: ['Electric', 'Flying', 'Steel'],
-  Grass: ['Water', 'Electric', 'Grass', 'Ground'],
-  Ice: ['Ice'],
-  Fighting: ['Bug', 'Rock', 'Dark'],
-  Poison: ['Grass', 'Fighting', 'Poison', 'Bug', 'Fairy'],
-  Ground: ['Poison', 'Rock', 'Electric'],
-  Flying: ['Grass', 'Fighting', 'Bug', 'Ground'],
-  Psychic: ['Fighting', 'Psychic'],
-  Bug: ['Grass', 'Fighting', 'Ground'],
-  Rock: ['Normal', 'Fire', 'Poison', 'Flying'],
-  Ghost: ['Poison', 'Bug', 'Normal', 'Fighting'],
-  Dragon: ['Fire', 'Water', 'Electric', 'Grass'],
-  Dark: ['Ghost', 'Dark', 'Psychic'],
-  Steel: ['Normal', 'Grass', 'Ice', 'Flying', 'Psychic', 'Bug', 'Rock', 'Dragon', 'Steel', 'Fairy', 'Poison'],
-  Fairy: ['Fighting', 'Bug', 'Dark', 'Dragon']
+// Exact Pokémon GO multiplicative type chart (1.6 SE, 0.625 NVE, 0.390625 Immunity/Double NVE)
+const POGO_TYPE_CHART: Record<string, Record<string, number>> = {
+  Normal:   { Rock: 0.625, Ghost: 0.390625, Steel: 0.625 },
+  Fire:     { Fire: 0.625, Water: 0.625, Grass: 1.6, Ice: 1.6, Bug: 1.6, Rock: 0.625, Dragon: 0.625, Steel: 1.6 },
+  Water:    { Fire: 1.6, Water: 0.625, Grass: 0.625, Ground: 1.6, Rock: 1.6, Dragon: 0.625 },
+  Grass:    { Fire: 0.625, Water: 1.6, Grass: 0.625, Poison: 0.625, Ground: 1.6, Flying: 0.625, Bug: 0.625, Rock: 1.6, Dragon: 0.625, Steel: 0.625 },
+  Electric: { Water: 1.6, Grass: 0.625, Electric: 0.625, Ground: 0.390625, Flying: 1.6, Dragon: 0.625 },
+  Ice:      { Fire: 0.625, Water: 0.625, Grass: 1.6, Ice: 0.625, Ground: 1.6, Flying: 1.6, Dragon: 1.6, Steel: 0.625 },
+  Fighting: { Normal: 1.6, Ice: 1.6, Poison: 0.625, Flying: 0.625, Psychic: 0.625, Bug: 0.625, Rock: 1.6, Ghost: 0.390625, Dark: 1.6, Steel: 1.6, Fairy: 0.625 },
+  Poison:   { Grass: 1.6, Poison: 0.625, Ground: 0.625, Rock: 0.625, Ghost: 0.625, Steel: 0.390625, Fairy: 1.6 },
+  Ground:   { Fire: 1.6, Electric: 1.6, Grass: 0.625, Poison: 1.6, Flying: 0.390625, Bug: 0.625, Rock: 1.6, Steel: 1.6 },
+  Flying:   { Grass: 1.6, Electric: 0.625, Fighting: 1.6, Bug: 1.6, Rock: 0.625, Steel: 0.625 },
+  Psychic:  { Fighting: 1.6, Poison: 1.6, Psychic: 0.625, Dark: 0.390625, Steel: 0.625 },
+  Bug:      { Fire: 0.625, Grass: 1.6, Fighting: 0.625, Poison: 0.625, Flying: 0.625, Psychic: 1.6, Ghost: 0.625, Dark: 1.6, Steel: 0.625, Fairy: 0.625 },
+  Rock:     { Fire: 1.6, Ice: 1.6, Fighting: 0.625, Ground: 0.625, Flying: 1.6, Bug: 1.6, Steel: 0.625 },
+  Ghost:    { Normal: 0.390625, Psychic: 1.6, Ghost: 1.6, Dark: 0.625 },
+  Dragon:   { Dragon: 1.6, Steel: 0.625, Fairy: 0.390625 },
+  Dark:     { Fighting: 0.625, Psychic: 1.6, Ghost: 1.6, Dark: 0.625, Fairy: 0.625 },
+  Steel:    { Fire: 0.625, Water: 0.625, Electric: 0.625, Ice: 1.6, Rock: 1.6, Steel: 0.625, Fairy: 1.6 },
+  Fairy:    { Fire: 0.625, Fighting: 1.6, Poison: 0.625, Dragon: 1.6, Dark: 1.6, Steel: 0.625 }
 };
 
 function computeWeaknesses(types: string[]): string[] {
-  const scores = new Map<string, number>();
-  for (const rawT of types) {
-    const t = capitalizeType(rawT);
-    for (const w of TYPE_WEAKNESSES[t] || []) {
-      scores.set(w, (scores.get(w) || 0) + 1);
+  const defenderTypes = Array.from(new Set(types.map(capitalizeType).filter(Boolean)));
+  if (defenderTypes.length === 0) return [];
+  const results: Array<{ type: string; mult: number }> = [];
+  for (const [atkType, matchups] of Object.entries(POGO_TYPE_CHART)) {
+    let mult = 1.0;
+    for (const defType of defenderTypes) {
+      mult *= matchups[defType] ?? 1.0;
     }
-    for (const r of TYPE_RESISTANCES[t] || []) {
-      scores.set(r, (scores.get(r) || 0) - 1);
+    if (mult >= 1.5) {
+      results.push({ type: atkType, mult });
     }
   }
-  return Array.from(scores.entries())
-    .filter(([, score]) => score > 0)
-    .sort((a, b) => b[1] - a[1])
-    .map(([type]) => type);
+  return results.sort((a, b) => b.mult - a.mult).map(r => r.type);
 }
 
 function computeRaidDifficultySnapshot(

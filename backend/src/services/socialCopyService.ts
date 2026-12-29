@@ -718,6 +718,19 @@ export function extractFeaturedSprites(
     });
   };
 
+  const raidBossesList = event.extraData?.raidbattles?.bosses;
+  if (Array.isArray(raidBossesList)) {
+    for (const b of raidBossesList) {
+      if (typeof b === 'string') continue;
+      pushSprite(
+        b?.name,
+        b?.image,
+        b?.dexId || b?.meta?.dexId,
+        b?.canBeShiny ? 'Shiny ✨' : 'Raid'
+      );
+    }
+  }
+
   const previewList = event.extraData?.summaryPreview?.featuredPokemon;
   if (Array.isArray(previewList)) {
     for (const p of previewList) {
@@ -730,7 +743,18 @@ export function extractFeaturedSprites(
     }
   }
 
-  for (const list of [details?.debuts, details?.raids, details?.spawns]) {
+  const flatRaids: any[] = [];
+  if (Array.isArray(details?.raids)) {
+    for (const entry of details.raids) {
+      if (Array.isArray(entry?.list)) {
+        flatRaids.push(...entry.list);
+      } else if (entry) {
+        flatRaids.push(entry);
+      }
+    }
+  }
+
+  for (const list of [details?.debuts, flatRaids, details?.spawns]) {
     if (!Array.isArray(list)) continue;
     for (const p of list) {
       pushSprite(
@@ -925,6 +949,7 @@ export function evaluateEventSocialQuality(
     (details?.raids?.length || 0) > 0 ||
     (details?.eggs?.length || 0) > 0 ||
     (details?.research?.length || 0) > 0 ||
+    (event.extraData?.raidbattles?.bosses?.length || 0) > 0 ||
     (event.extraData?.summaryPreview?.featuredPokemon?.length || 0) > 0;
 
   if (!hasRealContent) {
@@ -2140,6 +2165,197 @@ function buildRocketVideoScenes(
   ];
 }
 
+export interface ExtractedSocialRaidBoss {
+  rawName: string;
+  localizedName: string;
+  dexId?: number | null;
+  types?: string[];
+  hundoL20?: number;
+  hundoL25?: number;
+  canBeShiny?: boolean;
+}
+
+const KNOWN_RAID_BOSS_TYPES: Record<string, string[]> = {
+  tornadus: ['Flying'],
+  thundurus: ['Electric', 'Flying'],
+  landorus: ['Ground', 'Flying'],
+  enamorus: ['Fairy', 'Flying'],
+  uxie: ['Psychic'],
+  mesprit: ['Psychic'],
+  azelf: ['Psychic'],
+  articuno: ['Ice', 'Flying'],
+  zapdos: ['Electric', 'Flying'],
+  moltres: ['Fire', 'Flying'],
+  raikou: ['Electric'],
+  entei: ['Fire'],
+  suicune: ['Water'],
+  kyogre: ['Water'],
+  groudon: ['Ground'],
+  rayquaza: ['Dragon', 'Flying'],
+  dialga: ['Steel', 'Dragon'],
+  palkia: ['Water', 'Dragon'],
+  giratina: ['Ghost', 'Dragon'],
+  reshiram: ['Dragon', 'Fire'],
+  zekrom: ['Dragon', 'Electric'],
+  kyurem: ['Dragon', 'Ice'],
+  cobalion: ['Steel', 'Fighting'],
+  terrakion: ['Rock', 'Fighting'],
+  virizion: ['Grass', 'Fighting'],
+  xerneas: ['Fairy'],
+  yveltal: ['Dark', 'Flying'],
+  zacian: ['Fairy'],
+  zamazenta: ['Fighting'],
+  'tapu koko': ['Electric', 'Fairy'],
+  'tapu lele': ['Psychic', 'Fairy'],
+  'tapu bulu': ['Grass', 'Fairy'],
+  'tapu fini': ['Water', 'Fairy'],
+  latias: ['Dragon', 'Psychic'],
+  latios: ['Dragon', 'Psychic'],
+  regirock: ['Rock'],
+  regice: ['Ice'],
+  registeel: ['Steel'],
+  regieleki: ['Electric'],
+  regidrago: ['Dragon'],
+};
+
+function inferKnownBossTypes(rawName: string): string[] | undefined {
+  const clean = rawName
+    .toLowerCase()
+    .replace(/^(?:shadow|mega|primal|apex)\s+/i, '')
+    .replace(/\s*\([^)]+\)/g, '')
+    .trim();
+  if (KNOWN_RAID_BOSS_TYPES[clean]) return KNOWN_RAID_BOSS_TYPES[clean];
+  for (const [k, types] of Object.entries(KNOWN_RAID_BOSS_TYPES)) {
+    if (clean.includes(k)) return types;
+  }
+  return undefined;
+}
+
+export function extractAllRaidBosses(
+  event: SocialEventInput,
+  details: SocialEventDetailsInput | undefined,
+  lang: SocialLanguage
+): ExtractedSocialRaidBoss[] {
+  const bosses: ExtractedSocialRaidBoss[] = [];
+  const byLower = new Map<string, ExtractedSocialRaidBoss>();
+
+  const upsertBoss = (
+    rawName?: string,
+    meta?: {
+      dexId?: number | null;
+      image?: string;
+      types?: string[];
+      hundoL20?: number;
+      hundoL25?: number;
+      canBeShiny?: boolean;
+    }
+  ) => {
+    const cleanName = String(rawName || '').trim();
+    if (!cleanName) return;
+    const key = cleanName.toLowerCase();
+    const resolvedDex = meta?.dexId || extractDexIdFromUrl(meta?.image);
+    const existing = byLower.get(key);
+    if (existing) {
+      if (!existing.dexId && resolvedDex) existing.dexId = resolvedDex;
+      if ((!existing.types || existing.types.length === 0) && meta?.types?.length) {
+        existing.types = meta.types;
+      }
+      if (!existing.hundoL20 && meta?.hundoL20) existing.hundoL20 = meta.hundoL20;
+      if (!existing.hundoL25 && meta?.hundoL25) existing.hundoL25 = meta.hundoL25;
+      if (existing.canBeShiny === undefined && meta?.canBeShiny !== undefined) {
+        existing.canBeShiny = meta.canBeShiny;
+      }
+      return;
+    }
+    const entry: ExtractedSocialRaidBoss = {
+      rawName: cleanName,
+      localizedName: localizePokemonName(cleanName, lang),
+      dexId: resolvedDex || null,
+      types: meta?.types?.length ? meta.types : inferKnownBossTypes(cleanName),
+      hundoL20: meta?.hundoL20,
+      hundoL25: meta?.hundoL25,
+      canBeShiny: meta?.canBeShiny,
+    };
+    byLower.set(key, entry);
+    bosses.push(entry);
+  };
+
+  // 1. Primary source: event.extraData.raidbattles.bosses (canonical order matching RaidInfographic!)
+  const extraBosses = event.extraData?.raidbattles?.bosses;
+  if (Array.isArray(extraBosses)) {
+    for (const b of extraBosses) {
+      if (typeof b === 'string') {
+        b.split(',').forEach((part) => upsertBoss(part));
+      } else if (b && typeof b === 'object') {
+        upsertBoss(b.name, {
+          dexId: b.dexId || b.meta?.dexId,
+          image: b.image,
+          types: b.types || b.meta?.types,
+          hundoL20: b.maxCp || b.meta?.hundoCp?.l20,
+          hundoL25: b.maxBoostedCp || b.meta?.hundoCp?.l25,
+          canBeShiny: b.canBeShiny,
+        });
+      }
+    }
+  }
+
+  // 2. Enrich or populate from details.raids (handles BOTH grouped { tier, list } and flat arrays)
+  if (Array.isArray(details?.raids)) {
+    for (const entry of details.raids) {
+      const items = Array.isArray(entry?.list) ? entry.list : [entry];
+      for (const item of items) {
+        if (!item) continue;
+        upsertBoss(typeof item === 'string' ? item : item.name, {
+          dexId: item?.meta?.dexId || item?.dexId,
+          image: item?.image,
+          types: item?.meta?.types || item?.types,
+          hundoL20: item?.meta?.hundoCp?.l20 || item?.maxCp,
+          hundoL25: item?.meta?.hundoCp?.l25 || item?.maxBoostedCp,
+          canBeShiny: item?.canBeShiny ?? item?.isShinyAvailable,
+        });
+      }
+    }
+  }
+
+  // 3. Fallback to summaryPreview.featuredPokemon if bosses list still empty
+  if (bosses.length === 0 && Array.isArray(event.extraData?.summaryPreview?.featuredPokemon)) {
+    for (const p of event.extraData.summaryPreview.featuredPokemon) {
+      upsertBoss(p?.name, {
+        dexId: p?.dexId || p?.meta?.dexId,
+        image: p?.image,
+        types: p?.types || p?.meta?.types,
+        hundoL20: p?.meta?.hundoCp?.l20,
+        hundoL25: p?.meta?.hundoCp?.l25,
+        canBeShiny: p?.isShinyAvailable ?? p?.canBeShiny,
+      });
+    }
+  }
+
+  return bosses.slice(0, 4);
+}
+
+function areExtractedRaidBossesDistinctTypes(bosses: ExtractedSocialRaidBoss[]): boolean {
+  if (bosses.length <= 1) return false;
+  const firstSig = (bosses[0].types || []).map((t) => t.toLowerCase()).sort().join(',');
+  if (!firstSig) return true;
+  return bosses.some((b) => {
+    const sig = (b.types || []).map((t) => t.toLowerCase()).sort().join(',');
+    return !sig || sig !== firstSig;
+  });
+}
+
+function formatBossCpHint(boss: ExtractedSocialRaidBoss, lang: SocialLanguage): string {
+  if (boss.hundoL20 && boss.hundoL25) {
+    return lang === 'ja'
+      ? `100%CP ${boss.hundoL20}／ブースト${boss.hundoL25}`
+      : `100% CP ${boss.hundoL20} / ${boss.hundoL25} boosted`;
+  }
+  if (boss.hundoL20) {
+    return lang === 'ja' ? `100%CP ${boss.hundoL20}` : `100% CP ${boss.hundoL20}`;
+  }
+  return '';
+}
+
 function buildRaidVideoScenes(
   event: SocialEventInput,
   details: SocialEventDetailsInput | undefined,
@@ -2147,24 +2363,360 @@ function buildRaidVideoScenes(
   sprites: SocialSceneSprite[]
 ): SocialVideoSceneSpec[] {
   const dateRange = formatEventDateRange(event.start, event.end, lang);
-  const bossName = extractPrimaryFeaturedName(event, details, sprites, lang, 'Raid Boss', 'レイドボス');
+  const timeWindow = formatShortTimeWindow(event.start, event.end, lang);
+  const allBosses = extractAllRaidBosses(event, details, lang);
+  const isDistinctMultiBoss = areExtractedRaidBossesDistinctTypes(allBosses);
+  const bossName =
+    allBosses.length > 1
+      ? formatNameList(
+          allBosses.map((b) => b.localizedName),
+          lang,
+          4
+        )
+      : allBosses[0]?.localizedName ||
+        extractPrimaryFeaturedName(event, details, sprites, lang, 'Raid Boss', 'レイドボス');
+
   const lower = `${event.eventType || ''} ${event.name || ''}`.toLowerCase();
   const isRaidDay = lower.includes('raid day') || lower.includes('raid-day');
+  const isRaidHour = lower.includes('raid hour') || lower.includes('raid-hour');
   const isMega = lower.includes('mega');
   const shinyOddsEn = isRaidDay ? '1 in 10' : isMega ? '1 in 64' : '1 in 20';
   const shinyOddsJa = isRaidDay ? '約1/10' : isMega ? '約1/64' : '約1/20';
 
+  // ── Variant A: Multi-Boss Distinct-Type Raids (e.g. Tornadus, Thundurus & Landorus) ──
+  // Mirrors RaidInfographic renderMode flattened slides: 2 slides per boss
+  // (even slideIndex = bossIdx*2 Info/CP, odd slideIndex = bossIdx*2+1 Top Counters).
+  if (isDistinctMultiBoss && allBosses.length >= 2) {
+    const cleanDateJa = dateRange.replace(' (JST)', '');
+    const dateWithTimeEn = timeWindow ? `${dateRange}, ${timeWindow}` : dateRange;
+    const dateWithTimeJa = timeWindow ? `${cleanDateJa} ${timeWindow}` : cleanDateJa;
+    const allNamesLabel = formatNameList(
+      allBosses.map((b) => b.localizedName),
+      lang,
+      4
+    );
+    const modeBadgeEn = isRaidDay ? 'RAID DAY' : isRaidHour ? 'RAID HOUR' : '5★ RAID ROTATION';
+    const modeBadgeJa = isRaidDay ? 'レイド・デイ' : isRaidHour ? 'レイドアワー' : '伝説レイド';
+    const accents = ['#ef4444', '#38bdf8', '#f59e0b', '#a855f7'];
+
+    const pickSpriteForBoss = (boss: ExtractedSocialRaidBoss): SocialSceneSprite[] => {
+      if (boss.dexId) {
+        const matched = sprites.find((s) => s.dexId === boss.dexId);
+        if (matched) return [matched];
+        return [{ name: boss.localizedName, dexId: boss.dexId, tag: localizeSpriteTag('Shiny ✨', lang) }];
+      }
+      return sprites.slice(0, 2);
+    };
+
+    const scenes: SocialVideoSceneSpec[] = [];
+
+    // 2 distinct bosses (4 slides: 0,1,2,3) -> 4 scenes covering each boss + its counters
+    if (allBosses.length === 2) {
+      const [b1, b2] = allBosses;
+      const b1Cp = formatBossCpHint(b1, lang);
+      const b2Cp = formatBossCpHint(b2, lang);
+
+      if (lang === 'ja') {
+        return [
+          {
+            id: 'scene1',
+            slideIndex: 0,
+            badge: `${modeBadgeJa} 1/2 • ${cleanDateJa}`,
+            headline: truncateAtBoundary(b1.localizedName, 22, 'ja'),
+            subline: truncateAtBoundary(b1Cp || `色違い確率 ${shinyOddsJa} ✨`, 32, 'ja'),
+            voiceover: sanitizeVoiceover(
+              `${dateWithTimeJa}の${modeBadgeJa}に${allNamesLabel}が登場！1体目の${b1.localizedName}は${b1Cp ? `${b1Cp}、` : ''}色違い確率${shinyOddsJa}です。`,
+              'ja'
+            ),
+            caption: truncateAtBoundary(`${b1.localizedName}（${b1Cp || `色違い${shinyOddsJa}`}）`, 42, 'ja'),
+            accent: '#ef4444',
+            sprites: pickSpriteForBoss(b1),
+            stats: [
+              { label: '登場ボス', value: '全2種' },
+              { label: '色違い確率', value: `${shinyOddsJa} ✨` },
+            ],
+            aiPrompt:
+              'Vertical 9:16 blazing crimson and electric indigo battle arena sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+          },
+          {
+            id: 'scene2',
+            slideIndex: 1,
+            badge: `${truncateAtBoundary(b1.localizedName, 14, 'ja')} 対策`,
+            headline: 'おすすめ対策トップ7',
+            subline: truncateAtBoundary(`${b1.localizedName}に有利な高火力パーティ`, 32, 'ja'),
+            voiceover: sanitizeVoiceover(
+              `${b1.localizedName}の最強対策パーティはこちら！弱点タイプで一気に攻略しましょう。`,
+              'ja'
+            ),
+            caption: truncateAtBoundary(`${b1.localizedName} 最強レイド対策`, 42, 'ja'),
+            accent: '#38bdf8',
+            sprites: pickSpriteForBoss(b1),
+            stats: [
+              { label: '対策パーティ', value: '最強DPS順' },
+              { label: '高個体値', value: b1.hundoL20 ? `CP ${b1.hundoL20}` : 'PL20 / 25' },
+            ],
+            aiPrompt:
+              'Vertical 9:16 electric cyan lightning and storm clouds over stadium, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+          },
+          {
+            id: 'scene3',
+            slideIndex: 2,
+            badge: `${modeBadgeJa} 2/2 • ${cleanDateJa}`,
+            headline: truncateAtBoundary(b2.localizedName, 22, 'ja'),
+            subline: truncateAtBoundary(b2Cp || `色違い確率 ${shinyOddsJa} ✨`, 32, 'ja'),
+            voiceover: sanitizeVoiceover(
+              `続いて2体目は${b2.localizedName}！${b2Cp ? `${b2Cp}をチェックして` : ''}高個体値と色違いを狙いましょう。`,
+              'ja'
+            ),
+            caption: truncateAtBoundary(`${b2.localizedName}（${b2Cp || `色違い${shinyOddsJa}`}）`, 42, 'ja'),
+            accent: '#f59e0b',
+            sprites: pickSpriteForBoss(b2),
+            stats: [
+              { label: 'ボス #2', value: truncateAtBoundary(b2.localizedName, 12, 'ja') },
+              { label: '100%CP', value: b2.hundoL20 ? `${b2.hundoL20}` : 'PL20 / 25' },
+            ],
+            aiPrompt:
+              'Vertical 9:16 glowing amber and violet fantasy battle arena sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+          },
+          {
+            id: 'scene4',
+            slideIndex: 3,
+            badge: '全ボス対策＆CP表',
+            headline: 'POGOEVENTS.APP',
+            subline: '全ボスの最強対策・検索文字列・100%CP表',
+            voiceover: sanitizeVoiceover(
+              `${b2.localizedName}の最強対策もチェック！全ボスの対策と検索文字列はポゴイベンツ・ドット・アップで！`,
+              'ja'
+            ),
+            caption: '全ボス対策＆個体値100%表 → pogoevents.app/ja',
+            accent: '#22c55e',
+            sprites: sprites.slice(0, 2),
+            stats: [
+              { label: '日本語対応', value: 'pogoevents.app' },
+              { label: '対策パーティ', value: '全2種対応' },
+            ],
+            aiPrompt:
+              'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+          },
+        ];
+      }
+
+      return [
+        {
+          id: 'scene1',
+          slideIndex: 0,
+          badge: `${modeBadgeEn} 1/2 • ${dateRange.toUpperCase()}`,
+          headline: truncateAtBoundary(b1.localizedName.toUpperCase(), 38, 'en'),
+          subline: truncateAtBoundary(b1Cp || `Shiny Odds ~${shinyOddsEn} ✨`, 52, 'en'),
+          voiceover: sanitizeVoiceover(
+            `${allNamesLabel} headline ${isRaidDay ? 'Raid Day' : isRaidHour ? 'Raid Hour' : '5-Star Raids'} on ${dateWithTimeEn}! First up, ${b1.localizedName}${b1Cp ? ` with ${b1Cp}` : ''}.`,
+            'en'
+          ),
+          caption: truncateAtBoundary(`${b1.localizedName} • ${b1Cp || `~${shinyOddsEn} Shiny`}`, 64, 'en'),
+          accent: '#ef4444',
+          sprites: pickSpriteForBoss(b1),
+          stats: [
+            { label: 'BOSSES', value: '2 Featured' },
+            { label: 'SHINY ODDS', value: `~${shinyOddsEn} ✨` },
+          ],
+          aiPrompt:
+            'Vertical 9:16 blazing crimson and electric indigo battle arena sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+        },
+        {
+          id: 'scene2',
+          slideIndex: 1,
+          badge: `${truncateAtBoundary(b1.localizedName.toUpperCase(), 22, 'en')} COUNTERS`,
+          headline: 'TOP RAID COUNTERS',
+          subline: truncateAtBoundary(`Best attackers against ${b1.localizedName}`, 52, 'en'),
+          voiceover: sanitizeVoiceover(
+            `Bring these top counters to take down ${b1.localizedName} fast and save Raid Passes.`,
+            'en'
+          ),
+          caption: truncateAtBoundary(`Top Counters for ${b1.localizedName}`, 64, 'en'),
+          accent: '#38bdf8',
+          sprites: pickSpriteForBoss(b1),
+          stats: [
+            { label: 'COUNTERS', value: 'Live ER Rank' },
+            { label: 'HUNDO CP', value: b1.hundoL20 ? `${b1.hundoL20}` : 'Lvl 20 / 25' },
+          ],
+          aiPrompt:
+            'Vertical 9:16 electric cyan lightning and storm clouds over stadium, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+        },
+        {
+          id: 'scene3',
+          slideIndex: 2,
+          badge: `${modeBadgeEn} 2/2 • ${dateRange.toUpperCase()}`,
+          headline: truncateAtBoundary(b2.localizedName.toUpperCase(), 38, 'en'),
+          subline: truncateAtBoundary(b2Cp || `Shiny Odds ~${shinyOddsEn} ✨`, 52, 'en'),
+          voiceover: sanitizeVoiceover(
+            `Boss two is ${b2.localizedName}${b2Cp ? `—watch for ${b2Cp}` : ''} with ~${shinyOddsEn} shiny odds!`,
+            'en'
+          ),
+          caption: truncateAtBoundary(`${b2.localizedName} • ${b2Cp || `~${shinyOddsEn} Shiny`}`, 64, 'en'),
+          accent: '#f59e0b',
+          sprites: pickSpriteForBoss(b2),
+          stats: [
+            { label: 'BOSS #2', value: truncateAtBoundary(b2.localizedName, 16, 'en') },
+            { label: 'HUNDO CP', value: b2.hundoL20 ? `${b2.hundoL20}` : 'Lvl 20 / 25' },
+          ],
+          aiPrompt:
+            'Vertical 9:16 glowing amber and violet fantasy battle arena sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+        },
+        {
+          id: 'scene4',
+          slideIndex: 3,
+          badge: 'COUNTERS & 100% IVS',
+          headline: 'POGOEVENTS.APP',
+          subline: 'All Boss Counters • Search Strings • 100% IVs',
+          voiceover: sanitizeVoiceover(
+            `Check top ${b2.localizedName} counters and copy search strings for both bosses at Pogo Events dot app!`,
+            'en'
+          ),
+          caption: 'All Boss Counters & 100% IVs → pogoevents.app',
+          accent: '#22c55e',
+          sprites: sprites.slice(0, 2),
+          stats: [
+            { label: 'COUNTERS', value: 'All 2 Bosses' },
+            { label: 'LINK IN BIO', value: 'pogoevents.app' },
+          ],
+          aiPrompt:
+            'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+        },
+      ];
+    }
+
+    // 3 or 4 distinct bosses (6 or 8 slides: 2 per boss):
+    // 1 dedicated Info/CP scene per boss (slideIndex = bossIdx * 2) + 1 final Counters & CTA scene (slideIndex = last boss's counters slide)
+    allBosses.forEach((boss, idx) => {
+      const cpHint = formatBossCpHint(boss, lang);
+      const bossTypesStr = (boss.types || []).join('/');
+      const isFirst = idx === 0;
+      const slideIdx = idx * 2;
+      const accent = accents[idx % accents.length];
+
+      if (lang === 'ja') {
+        const vo = isFirst
+          ? `${dateWithTimeJa}の${modeBadgeJa}に${allNamesLabel}の全${allBosses.length}種が登場！まずは${boss.localizedName}、${cpHint ? `${cpHint}、` : ''}色違い確率${shinyOddsJa}です。`
+          : `${idx + 1}体目は${boss.localizedName}！${cpHint ? `${cpHint}をチェック、` : ''}${bossTypesStr ? `${bossTypesStr}タイプなので専用対策で挑みましょう。` : '高個体値と色違いを狙いましょう。'}`;
+
+        scenes.push({
+          id: `scene${idx + 1}`,
+          slideIndex: slideIdx,
+          badge: `${modeBadgeJa} ${idx + 1}/${allBosses.length} • ${cleanDateJa}`,
+          headline: truncateAtBoundary(boss.localizedName, 22, 'ja'),
+          subline: truncateAtBoundary(cpHint || `色違い確率 ${shinyOddsJa} ✨`, 32, 'ja'),
+          voiceover: sanitizeVoiceover(vo, 'ja'),
+          caption: truncateAtBoundary(
+            `${idx + 1}/${allBosses.length} ${boss.localizedName}${cpHint ? `（${cpHint}）` : ''}`,
+            42,
+            'ja'
+          ),
+          accent,
+          sprites: pickSpriteForBoss(boss),
+          stats: [
+            { label: '登場ボス', value: `${idx + 1}/${allBosses.length}` },
+            { label: boss.hundoL20 ? '100%CP' : '色違い', value: boss.hundoL20 ? `${boss.hundoL20}` : `${shinyOddsJa} ✨` },
+          ],
+          aiPrompt:
+            'Vertical 9:16 blazing crimson and electric indigo battle arena sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+        });
+      } else {
+        const vo = isFirst
+          ? `${allNamesLabel} hit ${isRaidDay ? 'Raid Day' : isRaidHour ? 'Raid Hour' : '5-Star Raids'} on ${dateWithTimeEn}! First up, ${boss.localizedName}${cpHint ? `—${cpHint}` : ''} with ~${shinyOddsEn} shiny odds.`
+          : `Next up, ${boss.localizedName}${cpHint ? ` with ${cpHint}` : ''}${bossTypesStr ? ` (${bossTypesStr} type)` : ''}—check its specific type counters on the poster!`;
+
+        scenes.push({
+          id: `scene${idx + 1}`,
+          slideIndex: slideIdx,
+          badge: `${modeBadgeEn} ${idx + 1}/${allBosses.length} • ${dateRange.toUpperCase()}`,
+          headline: truncateAtBoundary(boss.localizedName.toUpperCase(), 38, 'en'),
+          subline: truncateAtBoundary(cpHint || `Shiny Odds ~${shinyOddsEn} ✨`, 52, 'en'),
+          voiceover: sanitizeVoiceover(vo, 'en'),
+          caption: truncateAtBoundary(
+            `${idx + 1}/${allBosses.length} ${boss.localizedName}${cpHint ? ` • ${cpHint}` : ''}`,
+            64,
+            'en'
+          ),
+          accent,
+          sprites: pickSpriteForBoss(boss),
+          stats: [
+            { label: 'BOSS', value: `${idx + 1} of ${allBosses.length}` },
+            { label: boss.hundoL20 ? '100% CP' : 'SHINY', value: boss.hundoL20 ? `${boss.hundoL20}` : `~${shinyOddsEn} ✨` },
+          ],
+          aiPrompt:
+            'Vertical 9:16 blazing crimson and electric indigo battle arena sky, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+        });
+      }
+    });
+
+    // Final Counters + CTA scene mapped to the final boss's counters slide
+    const finalCountersSlideIdx = allBosses.length * 2 - 1;
+    if (lang === 'ja') {
+      scenes.push({
+        id: `scene${allBosses.length + 1}`,
+        slideIndex: finalCountersSlideIdx,
+        badge: '全ボス最強対策＆検索文字列',
+        headline: 'POGOEVENTS.APP',
+        subline: `全${allBosses.length}種の最強対策・個体値100%CP表・検索文字列`,
+        voiceover: sanitizeVoiceover(
+          `${allNamesLabel}それぞれの最強対策パーティと100%CP表は、ポゴイベンツ・ドット・アップで今すぐチェック！`,
+          'ja'
+        ),
+        caption: `全${allBosses.length}種対策＆100%CP表 → pogoevents.app/ja`,
+        accent: '#22c55e',
+        sprites: sprites.slice(0, 3),
+        stats: [
+          { label: '全ボス対応', value: `全${allBosses.length}種` },
+          { label: '日本語対応', value: 'pogoevents.app' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      });
+    } else {
+      scenes.push({
+        id: `scene${allBosses.length + 1}`,
+        slideIndex: finalCountersSlideIdx,
+        badge: 'ALL BOSS COUNTERS & 100% IVS',
+        headline: 'POGOEVENTS.APP',
+        subline: `Top Counters for All ${allBosses.length} Bosses • Search Strings`,
+        voiceover: sanitizeVoiceover(
+          `Grab top raid counters, search strings, and 100% IV tables for ${allNamesLabel} anytime at Pogo Events dot app!`,
+          'en'
+        ),
+        caption: `Counters for All ${allBosses.length} Bosses → pogoevents.app`,
+        accent: '#22c55e',
+        sprites: sprites.slice(0, 3),
+        stats: [
+          { label: 'COUNTERS', value: `All ${allBosses.length} Bosses` },
+          { label: 'LINK IN BIO', value: 'pogoevents.app' },
+        ],
+        aiPrompt:
+          'Vertical 9:16 futuristic neon purple and emerald gaming arena outro, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
+      });
+    }
+
+    return scenes;
+  }
+
+  // ── Single Boss or Same-Type Combined Trio (e.g. Uxie/Mesprit/Azelf) ──
+  const singleCpHint = allBosses[0] ? formatBossCpHint(allBosses[0], lang) : '';
+  const dateWithTimeEn = timeWindow ? `${dateRange}, ${timeWindow}` : dateRange;
+
   if (lang === 'ja') {
     const cleanDate = dateRange.replace(' (JST)', '');
+    const dateWithTimeJa = timeWindow ? `${cleanDate} ${timeWindow}` : cleanDate;
     return [
       {
         id: 'scene1',
         slideIndex: 0,
-        badge: `レイドローテーション • ${cleanDate}`,
+        badge: `${isRaidDay ? 'レイド・デイ' : 'レイドローテーション'} • ${cleanDate}`,
         headline: truncateAtBoundary(bossName, 22, 'ja'),
-        subline: `色違い確率 ${shinyOddsJa} ✨ 個体値100%CPをチェック`,
-        voiceover: `ポケモンGOのレイドに「${bossName}」が${cleanDate}に登場！色違い確率は${shinyOddsJa}です。`,
-        caption: truncateAtBoundary(`${bossName} レイド登場（${cleanDate}・色違い${shinyOddsJa}）`, 42, 'ja'),
+        subline: truncateAtBoundary(singleCpHint || `色違い確率 ${shinyOddsJa} ✨ 個体値100%CPをチェック`, 32, 'ja'),
+        voiceover: sanitizeVoiceover(
+          `ポケモンGOの${isRaidDay ? 'レイド・デイ' : 'レイド'}に「${bossName}」が${isRaidDay ? dateWithTimeJa : cleanDate}に登場！色違い確率は${shinyOddsJa}です。`,
+          'ja'
+        ),
+        caption: truncateAtBoundary(`${bossName} ${isRaidDay ? 'レイド・デイ' : 'レイド'}（${cleanDate}・色違い${shinyOddsJa}）`, 42, 'ja'),
         accent: '#ef4444',
         sprites: sprites.slice(0, 2),
         stats: [
@@ -2177,17 +2729,25 @@ function buildRaidVideoScenes(
       {
         id: 'scene2',
         slideIndex: 1,
-        badge: 'レイドアワー＆天候ブースト',
-        headline: '水曜18時レイドアワー注目',
-        subline: '通常PL20＆天候ブーストPL25の100%CPを確認',
-        voiceover:
-          '2枚目はレイドアワーと天候ブースト情報！捕獲前にPL20とブーストPL25の個体値100%CPを確認しておきましょう。',
-        caption: 'レイドアワー・PL20/25 個体値100%CPをチェック',
+        badge: isRaidDay ? 'レイド・デイ＆100%CP' : 'レイドアワー＆天候ブースト',
+        headline: isRaidDay ? '色違い確率アップ＆無料パス' : '水曜18時レイドアワー注目',
+        subline: truncateAtBoundary(singleCpHint || '通常PL20＆天候ブーストPL25の100%CPを確認', 32, 'ja'),
+        voiceover: sanitizeVoiceover(
+          isRaidDay
+            ? `2枚目は捕獲時の個体値100%CPと天候ブースト情報！${singleCpHint ? `${singleCpHint}を` : 'PL20とPL25の100%CPを'}事前にチェックしましょう。`
+            : `2枚目はレイドアワーと天候ブースト情報！捕獲前に${singleCpHint || 'PL20とブーストPL25の個体値100%CP'}を確認しておきましょう。`,
+          'ja'
+        ),
+        caption: truncateAtBoundary(
+          isRaidDay ? `レイド・デイ ${singleCpHint || 'PL20/25 100%CPをチェック'}` : 'レイドアワー・PL20/25 個体値100%CPをチェック',
+          42,
+          'ja'
+        ),
         accent: '#38bdf8',
         sprites: sprites.slice(0, 2),
         stats: [
-          { label: 'レイドアワー', value: '水曜 18:00〜' },
-          { label: '高個体値', value: 'PL20 / PL25' },
+          { label: isRaidDay ? '開催時間' : 'レイドアワー', value: isRaidDay ? (timeWindow || cleanDate) : '水曜 18:00〜' },
+          { label: '高個体値', value: allBosses[0]?.hundoL20 ? `CP ${allBosses[0].hundoL20}` : 'PL20 / PL25' },
         ],
         aiPrompt:
           'Vertical 9:16 electric cyan lightning and storm clouds over stadium, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
@@ -2198,7 +2758,10 @@ function buildRaidVideoScenes(
         badge: '最強レイド対策＆攻略',
         headline: 'POGOEVENTS.APP',
         subline: '最強対策ランキング・推奨討伐人数・検索文字列',
-        voiceover: `3枚目の最強対策パーティで${bossName}を攻略！全対策と100%CP表はポゴイベンツ・ドット・アップで！`,
+        voiceover: sanitizeVoiceover(
+          `3枚目の最強対策パーティで${bossName}を攻略！全対策と100%CP表はポゴイベンツ・ドット・アップで！`,
+          'ja'
+        ),
         caption: '最強対策＆個体値100%表 → pogoevents.app/ja',
         accent: '#22c55e',
         sprites: sprites.slice(0, 2),
@@ -2216,11 +2779,20 @@ function buildRaidVideoScenes(
     {
       id: 'scene1',
       slideIndex: 0,
-      badge: `RAID ROTATION • ${dateRange.toUpperCase()}`,
+      badge: `${isRaidDay ? 'RAID DAY' : 'RAID ROTATION'} • ${dateRange.toUpperCase()}`,
       headline: truncateAtBoundary(bossName.toUpperCase(), 38, 'en'),
-      subline: `Shiny Odds ~${shinyOddsEn} ✨ • Catch CP & Weaknesses`,
-      voiceover: `${bossName} enters Pokémon GO Raids from ${dateRange} with roughly ${shinyOddsEn} shiny odds!`,
-      caption: truncateAtBoundary(`${bossName} Raids • ${dateRange} (~${shinyOddsEn} Shiny)`, 64, 'en'),
+      subline: truncateAtBoundary(singleCpHint || `Shiny Odds ~${shinyOddsEn} ✨ • Catch CP & Weaknesses`, 52, 'en'),
+      voiceover: sanitizeVoiceover(
+        isRaidDay
+          ? `${bossName} Raid Day runs ${dateWithTimeEn} with boosted ${shinyOddsEn} shiny odds!`
+          : `${bossName} enters Pokémon GO Raids from ${dateRange} with roughly ${shinyOddsEn} shiny odds!`,
+        'en'
+      ),
+      caption: truncateAtBoundary(
+        `${bossName} ${isRaidDay ? 'Raid Day' : 'Raids'} • ${dateRange} (~${shinyOddsEn} Shiny)`,
+        64,
+        'en'
+      ),
       accent: '#ef4444',
       sprites: sprites.slice(0, 2),
       stats: [
@@ -2233,17 +2805,33 @@ function buildRaidVideoScenes(
     {
       id: 'scene2',
       slideIndex: 1,
-      badge: 'RAID HOUR & WEATHER BOOST',
+      badge: isRaidDay ? 'RAID DAY HUNDO CP & WEATHER' : 'RAID HOUR & WEATHER BOOST',
       headline: 'CHECK YOUR HUNDO CP',
-      subline: 'Wednesday 6–7 PM Raid Hour • Lvl 20 & Lvl 25 CP',
-      voiceover:
-        'Slide two highlights Raid Hour and weather boosts—memorize both Level 20 and boosted Level 25 hundo C P before catching!',
-      caption: 'Raid Hour • Check Level 20 & Weather-Boosted Hundo CP',
+      subline: truncateAtBoundary(
+        isRaidDay
+          ? singleCpHint || `${dateWithTimeEn} • Lvl 20 & Lvl 25 Hundo CP`
+          : singleCpHint || 'Wednesday 6–7 PM Raid Hour • Lvl 20 & Lvl 25 CP',
+        52,
+        'en'
+      ),
+      voiceover: sanitizeVoiceover(
+        isRaidDay
+          ? `Slide two shows weather boosts and exact catch CP—memorize ${singleCpHint || 'both Level 20 and boosted Level 25 hundo C P'} before raiding!`
+          : `Slide two highlights Raid Hour and weather boosts—memorize ${singleCpHint || 'both Level 20 and boosted Level 25 hundo C P'} before catching!`,
+        'en'
+      ),
+      caption: truncateAtBoundary(
+        isRaidDay
+          ? `Raid Day • ${singleCpHint || 'Check Level 20 & Boosted Hundo CP'}`
+          : 'Raid Hour • Check Level 20 & Weather-Boosted Hundo CP',
+        64,
+        'en'
+      ),
       accent: '#38bdf8',
       sprites: sprites.slice(0, 2),
       stats: [
-        { label: 'RAID HOUR', value: 'Wed 6–7 PM' },
-        { label: 'HUNDO CP', value: 'Lvl 20 / 25' },
+        { label: isRaidDay ? 'WINDOW' : 'RAID HOUR', value: isRaidDay ? (timeWindow || dateRange) : 'Wed 6–7 PM' },
+        { label: 'HUNDO CP', value: allBosses[0]?.hundoL20 ? `${allBosses[0].hundoL20}` : 'Lvl 20 / 25' },
       ],
       aiPrompt:
         'Vertical 9:16 electric cyan lightning and storm clouds over stadium, NO TEXT, NO LETTERS, NO LOGOS, NO WATERMARKS, NO CHARACTERS',
@@ -2254,12 +2842,15 @@ function buildRaidVideoScenes(
       badge: 'TOP RAID COUNTERS',
       headline: 'POGOEVENTS.APP',
       subline: 'Best Counters • Recommended Party • 100% IV Tables',
-      voiceover: `Slide three lists the top ${bossName} counters! Check full DPS rankings and party size at Pogo Events dot app!`,
+      voiceover: sanitizeVoiceover(
+        `Slide three lists the top ${bossName} counters! Check full ER rankings and party size at Pogo Events dot app!`,
+        'en'
+      ),
       caption: 'Full Raid Counters & 100% IVs → pogoevents.app',
       accent: '#22c55e',
       sprites: sprites.slice(0, 2),
       stats: [
-        { label: 'COUNTERS', value: 'Live DPS Rank' },
+        { label: 'COUNTERS', value: 'Live ER Rank' },
         { label: 'LINK IN BIO', value: 'pogoevents.app' },
       ],
       aiPrompt:
@@ -2324,6 +2915,7 @@ export function buildDefaultVideoScenes(
     .map((p: any) => localizePokemonName(p?.name || '', lang))
     .filter(Boolean);
   const raidNames = (details?.raids || [])
+    .flatMap((entry: any) => (Array.isArray(entry?.list) ? entry.list : [entry]))
     .map((p: any) => localizePokemonName(p?.name || '', lang))
     .filter(Boolean);
   const eggNames = (details?.eggs || [])
@@ -2875,6 +3467,7 @@ export async function generateSocialCopyBundle(
     focus: `${sc.badge} — ${sc.headline}`,
   }));
 
+  const allRaidBosses = archetype === 'raid' ? extractAllRaidBosses(event, details, lang) : [];
   const factBlock = JSON.stringify({
     eventID: event.eventID,
     title,
@@ -2885,6 +3478,15 @@ export async function generateSocialCopyBundle(
     summaryMeta: summaryMeta || undefined,
     bonuses,
     featuredPokemon: sprites.map((s) => `${s.name} (${s.tag})`),
+    raidBosses:
+      allRaidBosses.length > 0
+        ? allRaidBosses.map((b) => ({
+            name: b.localizedName,
+            types: b.types,
+            hundoCpL20: b.hundoL20,
+            hundoCpL25: b.hundoL25,
+          }))
+        : undefined,
     slidePlan,
     summary: truncateAtBoundary(
       event.editorialSummary?.[lang] || details?.editorialSummary?.[lang] || '',

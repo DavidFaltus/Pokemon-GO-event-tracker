@@ -92,9 +92,10 @@ function createEmptyStore(): SocialAutomationStoreData {
   };
 }
 
-async function readStore(): Promise<SocialAutomationStoreData> {
+async function readStore(options?: { forceCloud?: boolean }): Promise<SocialAutomationStoreData> {
   const raw = await dataStore.get<SocialAutomationStoreData>(SOCIAL_STORE_KEY, {
     defaultValue: null,
+    forceCloud: options?.forceCloud ?? false,
   });
   if (!raw || typeof raw !== 'object') {
     return createEmptyStore();
@@ -960,6 +961,65 @@ export async function planPeriodicSummaryJobs(
   });
 }
 
+function normalizeRaidBossSignature(event: SocialEventInput): string {
+  const bosses = event.extraData?.raidbattles?.bosses;
+  if (Array.isArray(bosses) && bosses.length > 0) {
+    const names = bosses
+      .map((b: any) => (typeof b === 'string' ? b : b?.name || ''))
+      .map((n: string) => n.toLowerCase().replace(/\s*\([^)]+\)/g, '').trim())
+      .filter(Boolean)
+      .sort();
+    if (names.length > 0) return names.join('|');
+  }
+  return String(event.name || '')
+    .toLowerCase()
+    .replace(/\b(?:raid\s+hour|raid\s+battles?|in\s+5-star\s+raids?|in\s+mega\s+raids?|in\s+shadow\s+raids?|5-star|mega|shadow)\b/gi, '')
+    .replace(/\s*\([^)]+\)/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function isRedundantRaidHourEvent(
+  event: SocialEventInput,
+  allEvents: SocialEventInput[],
+  existingJobs: SocialPostJob[]
+): boolean {
+  const evType = (event.eventType || '').toLowerCase();
+  if (evType !== 'raid-hour' && !/raid\s+hour/i.test(event.name || '')) return false;
+
+  const sig = normalizeRaidBossSignature(event);
+  if (!sig) return false;
+  const startMs = event.start ? Date.parse(event.start) : NaN;
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+  // Check if any raid-battles / raid-rotation event covers the exact same boss(es) within ±7 days
+  const hasMatchingRotation = allEvents.some((other) => {
+    if (!other || other.eventID === event.eventID) return false;
+    const oType = (other.eventType || '').toLowerCase();
+    if (oType === 'raid-hour' || /raid\s+hour/i.test(other.name || '')) return false;
+    if (!oType.includes('raid') && !/raid\s+battles?/i.test(other.name || '')) return false;
+    if (normalizeRaidBossSignature(other) !== sig) return false;
+    if (!Number.isNaN(startMs) && other.start) {
+      const oStart = Date.parse(other.start);
+      const oEnd = other.end ? Date.parse(other.end) : oStart;
+      if (!Number.isNaN(oStart) && (startMs < oStart - SEVEN_DAYS_MS || startMs > oEnd + SEVEN_DAYS_MS)) {
+        return false;
+      }
+    }
+    return true;
+  });
+  if (hasMatchingRotation) return true;
+
+  // Also check if a raid-rotation job for the same boss(es) already exists in store.jobs
+  return existingJobs.some((j) => {
+    if (j.status === 'skipped' || j.eventID === event.eventID) return false;
+    if (j.eventType === 'raid-hour' || /raid-hour/i.test(j.eventID)) return false;
+    if (!j.eventType.includes('raid') && !/raid-rotation/i.test(j.eventID)) return false;
+    const jobSig = normalizeRaidBossSignature({ eventID: j.eventID, name: j.eventName });
+    return Boolean(jobSig && jobSig === sig);
+  });
+}
+
 /**
  * Plans Wave 1 (breaking for newEventIDs), Wave 2 (pre_event within next 72h),
  * and periodic weekly/monthly summary jobs across enabled channels.
@@ -980,7 +1040,7 @@ export async function planSocialJobsForEvents(
   const newSet = new Set(newEventIDs);
 
   return withResourceLock(SOCIAL_LOCK_KEY, async () => {
-    const store = await readStore();
+    const store = await readStore({ forceCloud: true });
     const enqueued: SocialPostJob[] = [];
     const skipped: { eventID: string; reason: string }[] = [];
 
@@ -1014,21 +1074,31 @@ export async function planSocialJobsForEvents(
       const details = detailsMap[event.eventID];
       const startMs = event.start ? Date.parse(event.start) : NaN;
 
+      // Skip auto-scheduling redundant Raid Hour posts when the Raid Rotation already covers the same boss(es)
+      if (!options?.waveOverride && isRedundantRaidHourEvent(event, events, store.jobs)) {
+        skipped.push({
+          eventID: event.eventID,
+          reason: 'Raid Hour already covered by matching Raid Rotation campaign',
+        });
+        continue;
+      }
+
       // Determine applicable waves for this event
       const waves: SocialWave[] = [];
       if (options?.waveOverride) {
         waves.push(options.waveOverride);
       } else {
-        // Only auto-enqueue Wave 1 breaking for genuinely upcoming events (never already-ongoing events)
-        if (newSet.has(event.eventID) && (Number.isNaN(startMs) || startMs > nowMs)) {
-          waves.push('breaking');
-        }
+        const hoursUntilStart = !Number.isNaN(startMs)
+          ? (startMs - nowMs) / (1000 * 60 * 60)
+          : NaN;
+        const qualifiesPreEvent = !Number.isNaN(hoursUntilStart) && hoursUntilStart >= 2 && hoursUntilStart <= 72;
+
         // Wave 2 pre-event window: starts between 2h and 72h from now
-        if (!Number.isNaN(startMs)) {
-          const hoursUntilStart = (startMs - nowMs) / (1000 * 60 * 60);
-          if (hoursUntilStart >= 2 && hoursUntilStart <= 72) {
-            waves.push('pre_event');
-          }
+        if (qualifiesPreEvent) {
+          waves.push('pre_event');
+        } else if (newSet.has(event.eventID) && (Number.isNaN(startMs) || startMs > nowMs)) {
+          // Only enqueue Wave 1 breaking when event is >72h away (prevents double-posting breaking + pre_event back-to-back!)
+          waves.push('breaking');
         }
       }
 
@@ -1058,6 +1128,18 @@ export async function planSocialJobsForEvents(
 
           const dedupeKey = `${event.eventID}:${channel}:${wave}`;
           if (existingKeys.has(dedupeKey)) continue;
+
+          // Prevent cross-wave double posting of the same event on the same channel within 36h
+          if (!options?.waveOverride) {
+            const recentSameChannelJob = store.jobs.find((j) => {
+              if (j.eventID !== event.eventID || j.channel !== channel) return false;
+              if (j.status === 'skipped' || j.status === 'failed') return false;
+              if (j.wave === wave) return true;
+              const refMs = Date.parse(j.publishedAt || j.scheduledFor || j.createdAt);
+              return !Number.isNaN(refMs) && Math.abs(nowMs - refMs) < 36 * 60 * 60 * 1000;
+            });
+            if (recentSameChannelJob) continue;
+          }
 
           const existingChannelJobs = store.jobs.filter((j) => j.channel === channel);
           const scheduledMs = computeScheduledTimeMs(
@@ -1191,7 +1273,8 @@ export async function uploadAndAttachWorkerBinary(
   jobId: string,
   buffer: Buffer,
   contentType: string,
-  filename: string
+  filename: string,
+  options?: { markReady?: boolean }
 ): Promise<{ job: SocialPostJob | null; publicUrl: string | null }> {
   const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
   const objectPath = `social-media/${jobId}/${safeName}`;
@@ -1208,18 +1291,25 @@ export async function uploadAndAttachWorkerBinary(
   const publicMediaUrl = `https://pogoevents.app/api/social-media/${encodeURIComponent(jobId)}/${encodeURIComponent(safeName)}`;
 
   const isVideo = contentType.startsWith('video/') || safeName.endsWith('.mp4');
+  const shouldMarkReady = options?.markReady !== false;
   const updated = await withResourceLock(SOCIAL_LOCK_KEY, async () => {
-    const store = await readStore();
+    const store = await readStore({ forceCloud: true });
     const job = store.jobs.find((j) => j.id === jobId);
     if (!job) return null;
+    // Never mutate or re-arm a job that is already publishing or published!
+    if (job.status === 'published' || job.status === 'publishing') {
+      return job;
+    }
     if (isVideo) {
       job.videoUrl = publicMediaUrl;
-      job.status = 'ready';
+      if (shouldMarkReady) {
+        job.status = 'ready';
+      }
     } else {
       if (!job.mediaUrls.includes(publicMediaUrl)) {
         job.mediaUrls.push(publicMediaUrl);
       }
-      if (job.mediaFormat === 'infographic_carousel') {
+      if (job.mediaFormat === 'infographic_carousel' && shouldMarkReady) {
         job.status = 'ready';
       }
     }
@@ -1235,11 +1325,21 @@ export async function uploadAndAttachWorkerBinary(
 export async function publishSingleJobNow(
   jobId: string,
   options?: { forceDryRun?: boolean }
-): Promise<{ job: SocialPostJob | null; published: boolean; error?: string }> {
+): Promise<{ job: SocialPostJob | null; published: boolean; alreadyPublished?: boolean; error?: string }> {
   return withResourceLock(SOCIAL_LOCK_KEY, async () => {
-    const store = await readStore();
+    const store = await readStore({ forceCloud: true });
     const job = store.jobs.find((j) => j.id === jobId);
     if (!job) return { job: null, published: false, error: 'Job not found' };
+
+    // Strict idempotency guard: NEVER double-publish a job already publishing or published!
+    if (job.status === 'published' || job.status === 'publishing' || Boolean(job.remotePostId)) {
+      return {
+        job,
+        published: false,
+        alreadyPublished: true,
+        error: `Job "${job.id}" is already ${job.status}${job.remotePostId ? ` (remotePostId=${job.remotePostId})` : ''}`,
+      };
+    }
 
     const isDryRun = Boolean(options?.forceDryRun || store.config.mode === 'dry_run');
     const hasRequiredMedia =
@@ -1295,49 +1395,91 @@ export async function publishSingleJobNow(
   });
 }
 
+let processDueInFlight: Promise<{ processed: number; published: number; failed: number }> | null = null;
+
 /**
  * Processes all due jobs (scheduledFor <= now).
- * In `dry_run` mode, also simulates `queued` jobs so the full pipeline can be validated end-to-end.
+ * Serialized via an in-flight singleton + fresh GCS read so overlapping cron ticks
+ * can never double-publish the same job.
  */
 export async function processDueSocialJobs(options?: {
   nowMs?: number;
 }): Promise<{ processed: number; published: number; failed: number }> {
-  const nowMs = options?.nowMs ?? Date.now();
-  const store = await readStore();
-
-  if (store.config.mode === 'paused') {
-    return { processed: 0, published: 0, failed: 0 };
+  if (processDueInFlight) {
+    return processDueInFlight;
   }
+  const run = (async () => {
+    const nowMs = options?.nowMs ?? Date.now();
+    const store = await readStore({ forceCloud: true });
 
-  const dueIds = store.jobs
-    .filter((j) => {
-      if (!store.config.enabledChannels[j.channel]) return false;
-      const schedMs = Date.parse(j.scheduledFor);
-      if (Number.isNaN(schedMs) || schedMs > nowMs) return false;
-      if (store.config.mode === 'dry_run') {
-        return j.status === 'ready' || j.status === 'queued';
-      }
-      return j.status === 'ready';
-    })
-    .sort((a, b) => Date.parse(a.scheduledFor) - Date.parse(b.scheduledFor))
-    .slice(0, 6)
-    .map((j) => j.id);
+    if (store.config.mode === 'paused') {
+      return { processed: 0, published: 0, failed: 0 };
+    }
 
-  let published = 0;
-  let failed = 0;
-  for (const id of dueIds) {
-    const r = await publishSingleJobNow(id);
-    if (r.published) published++;
-    else failed++;
-  }
+    const dueIds = store.jobs
+      .filter((j) => {
+        if (!store.config.enabledChannels[j.channel]) return false;
+        if (j.remotePostId) return false;
+        const schedMs = Date.parse(j.scheduledFor);
+        if (Number.isNaN(schedMs) || schedMs > nowMs) return false;
+        if (store.config.mode === 'dry_run') {
+          return j.status === 'ready' || j.status === 'queued';
+        }
+        return j.status === 'ready';
+      })
+      .sort((a, b) => Date.parse(a.scheduledFor) - Date.parse(b.scheduledFor))
+      .slice(0, 6)
+      .map((j) => j.id);
 
-  await withResourceLock(SOCIAL_LOCK_KEY, async () => {
-    const fresh = await readStore();
-    fresh.lastProcessedAt = new Date(nowMs).toISOString();
-    await writeStore(fresh);
+    let published = 0;
+    let failed = 0;
+    for (const id of dueIds) {
+      const r = await publishSingleJobNow(id);
+      if (r.alreadyPublished) continue;
+      if (r.published) published++;
+      else failed++;
+    }
+
+    await withResourceLock(SOCIAL_LOCK_KEY, async () => {
+      const fresh = await readStore({ forceCloud: true });
+      fresh.lastProcessedAt = new Date(nowMs).toISOString();
+      await writeStore(fresh);
+    });
+
+    return { processed: dueIds.length, published, failed };
+  })();
+
+  processDueInFlight = run.finally(() => {
+    if (processDueInFlight === run) {
+      processDueInFlight = null;
+    }
   });
+  return processDueInFlight;
+}
 
-  return { processed: dueIds.length, published, failed };
+/**
+ * Clears non-published (or all) jobs from the social queue.
+ */
+export async function clearSocialQueue(options?: {
+  includePublished?: boolean;
+  eventID?: string;
+}): Promise<{ removedCount: number; remainingCount: number }> {
+  return withResourceLock(SOCIAL_LOCK_KEY, async () => {
+    const store = await readStore({ forceCloud: true });
+    const before = store.jobs.length;
+    const includePublished = Boolean(options?.includePublished);
+    const filterEventId = options?.eventID?.trim();
+
+    store.jobs = store.jobs.filter((j) => {
+      if (filterEventId && j.eventID !== filterEventId) return true;
+      if (!includePublished && j.status === 'published') return true;
+      return false;
+    });
+
+    const removedCount = before - store.jobs.length;
+    await writeStore(store);
+    return { removedCount, remainingCount: store.jobs.length };
+  });
 }
 
 export async function retrySocialJob(jobId: string): Promise<SocialPostJob | null> {
@@ -1922,5 +2064,73 @@ export async function uploadCustomMediaToSocialJob(
     job.updatedAt = new Date().toISOString();
     await writeStore(store);
     return { job, uploadedUrls };
+  });
+}
+
+/**
+ * Regenerates copy, videoScenes, and resets rendered media for all non-published
+ * social jobs tied to `event.eventID` (used after refreshing/updating an event's details or CP).
+ */
+export async function refreshQueuedSocialJobsForEvent(
+  event: SocialEventInput,
+  details?: SocialEventDetailsInput,
+  options?: { disableGemini?: boolean; dispatchRender?: boolean }
+): Promise<{ updatedJobIds: string[]; dispatchedRender: boolean }> {
+  return withResourceLock(SOCIAL_LOCK_KEY, async () => {
+    const store = await readStore();
+    const targetJobs = store.jobs.filter(
+      (j) =>
+        j.eventID === event.eventID &&
+        j.status !== 'published' &&
+        j.status !== 'publishing' &&
+        j.status !== 'skipped'
+    );
+
+    if (targetJobs.length === 0) {
+      return { updatedJobIds: [], dispatchedRender: false };
+    }
+
+    const nowIso = new Date().toISOString();
+    const updatedJobIds: string[] = [];
+
+    for (const job of targetJobs) {
+      const bundle = await generateSocialCopyBundle(event, details, job.channel, job.wave, {
+        disableGemini: options?.disableGemini,
+        xOmitUrlInTweet: store.config.xOmitUrlInTweet,
+        summaryMeta: job.summaryMeta,
+      });
+      const meta = CHANNEL_META[job.channel];
+      job.eventName = event.localizedName?.[meta.lang] || event.name;
+      job.eventType = event.eventType || job.eventType;
+      job.eventStart = event.start ?? job.eventStart;
+      job.eventEnd = event.end ?? job.eventEnd;
+      job.copyText = bundle.text;
+      job.hashtags = bundle.hashtags;
+      job.targetUrl = bundle.targetUrl;
+      job.tiktokTitle = bundle.tiktokTitle;
+      job.videoScenes = bundle.videoScenes;
+      job.mediaUrls = [];
+      job.videoUrl = null;
+      job.status = 'queued';
+      job.attempts = 0;
+      job.lastError = null;
+      job.updatedAt = nowIso;
+      updatedJobIds.push(job.id);
+    }
+
+    let dispatchedRender = false;
+    const shouldDispatch =
+      options?.dispatchRender !== undefined
+        ? options.dispatchRender
+        : store.config.autoTriggerGitHubRender;
+    if (shouldDispatch && updatedJobIds.length > 0) {
+      dispatchedRender = await triggerGitHubRenderWorkflow(updatedJobIds);
+      if (dispatchedRender) {
+        store.lastRenderDispatchAt = nowIso;
+      }
+    }
+
+    await writeStore(store);
+    return { updatedJobIds, dispatchedRender };
   });
 }

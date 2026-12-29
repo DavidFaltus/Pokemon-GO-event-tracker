@@ -186,6 +186,7 @@ export const RenderInfographicClient: React.FC = () => {
   const [slideIndex, setSlideIndex] = useState<number>(0);
   const [resolvedSlideIndex, setResolvedSlideIndex] = useState<number>(0);
   const [dayIndex, setDayIndex] = useState<number | null>(null);
+  const [bossIndex, setBossIndex] = useState<number | null>(null);
   const [slideCount, setSlideCount] = useState<number>(1);
   const [renderScale, setRenderScale] = useState<number>(2.25);
   const [isReady, setIsReady] = useState<boolean>(false);
@@ -207,6 +208,8 @@ export const RenderInfographicClient: React.FC = () => {
     const rawSlide = parseInt(params.get('slide') || '0', 10);
     const rawDay = params.get('day');
     const parsedDay = rawDay ? parseInt(rawDay, 10) : NaN;
+    const rawBoss = params.get('boss');
+    const parsedBoss = rawBoss !== null && rawBoss !== '' ? parseInt(rawBoss, 10) : NaN;
 
     setSummaryMode(resolvedSummaryMode);
     setSummaryRefDate(rawDate || formatTodayIso());
@@ -214,6 +217,7 @@ export const RenderInfographicClient: React.FC = () => {
     setLang(resolvedLang);
     setSlideIndex(Number.isFinite(rawSlide) && rawSlide >= 0 ? rawSlide : 0);
     setDayIndex(Number.isFinite(parsedDay) && parsedDay >= 1 ? parsedDay : null);
+    setBossIndex(Number.isFinite(parsedBoss) && parsedBoss >= 0 ? parsedBoss : null);
     setIsReady(false);
     document.documentElement.lang = resolvedLang;
     document.documentElement.setAttribute('data-theme', 'dark');
@@ -331,7 +335,12 @@ export const RenderInfographicClient: React.FC = () => {
 
       let detectedSlideCount = 1;
       let activeSlideIdx = 0;
-      if (summaryMode) {
+      const isSelfPaginatedPoster =
+        Boolean(summaryMode) ||
+        (mountedPoster.classList.contains('raid-poster-container-4x5') &&
+          mountedPoster.hasAttribute('data-slide-count'));
+
+      if (isSelfPaginatedPoster) {
         const attrCount = parseInt(mountedPoster.getAttribute('data-slide-count') || '1', 10);
         detectedSlideCount = Number.isFinite(attrCount) && attrCount >= 1 ? attrCount : 1;
         const attrIndex = parseInt(mountedPoster.getAttribute('data-slide-index') || '', 10);
@@ -472,6 +481,9 @@ export const RenderInfographicClient: React.FC = () => {
             specialDetails={specialDetails}
             events={allEvents}
             showRaidTabs={true}
+            renderMode={true}
+            initialSlideIndex={slideIndex}
+            initialBossIndex={bossIndex}
             initialDayIndex={dayIndex}
             isAdmin={false}
           />

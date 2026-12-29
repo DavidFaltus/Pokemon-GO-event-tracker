@@ -4,7 +4,13 @@ import { apiFetch } from '../config';
 import { safeStorage } from '../utils/safeStorage';
 
 const DETAILS_CACHE_VERSION = 3;
+const DETAILS_CACHE_TTL_MS = 20 * 60 * 1000; // 20 min TTL so updated boss CP / bonuses propagate promptly
 const buildCacheKey = (eventID: string) => `pogo_scraped_details_v${DETAILS_CACHE_VERSION}_${eventID}`;
+
+interface CachedDetailsEnvelope {
+  details: SpecialEventDetails;
+  cachedAt: number;
+}
 
 let staticFallbackDetailsPromise: Promise<Record<string, SpecialEventDetails> | null> | null = null;
 
@@ -70,13 +76,27 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
     let cancelled = false;
     const cacheKey = buildCacheKey(eventID);
 
-    // 1. Check versioned local storage cache (reject entries below current enrichmentVersion)
+    // 1. Check versioned local storage cache with 20-min TTL (reject stale or legacy entries)
     const cached = safeStorage.getItem(cacheKey);
     if (cached) {
       try {
-        const parsed = JSON.parse(cached) as SpecialEventDetails;
-        if ((parsed?.enrichmentVersion || 0) >= DETAILS_CACHE_VERSION) {
-          setDetails(parsed);
+        const parsed = JSON.parse(cached) as CachedDetailsEnvelope | SpecialEventDetails;
+        const isEnvelope =
+          parsed &&
+          typeof parsed === 'object' &&
+          'cachedAt' in parsed &&
+          'details' in parsed &&
+          typeof (parsed as CachedDetailsEnvelope).cachedAt === 'number';
+        const ageMs = isEnvelope ? Date.now() - (parsed as CachedDetailsEnvelope).cachedAt : Number.MAX_SAFE_INTEGER;
+        const payload = isEnvelope ? (parsed as CachedDetailsEnvelope).details : (parsed as SpecialEventDetails);
+
+        if (
+          isEnvelope &&
+          ageMs >= 0 &&
+          ageMs < DETAILS_CACHE_TTL_MS &&
+          (payload?.enrichmentVersion || 0) >= DETAILS_CACHE_VERSION
+        ) {
+          setDetails(payload);
           return;
         }
         safeStorage.removeItem(cacheKey);
@@ -101,7 +121,8 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
           const data = await res.json();
           const resolved = data?.details || data;
           if (!cancelled && resolved) {
-            safeStorage.setItem(cacheKey, JSON.stringify(resolved));
+            const envelope: CachedDetailsEnvelope = { details: resolved, cachedAt: Date.now() };
+            safeStorage.setItem(cacheKey, JSON.stringify(envelope));
             setDetails(resolved);
             return;
           }
@@ -113,7 +134,8 @@ export function useDynamicEventDetails(eventID: string, link: string, isExpanded
       const fallbackEntry = await loadStaticFallbackEventDetails(eventID);
       if (!cancelled) {
         if (fallbackEntry) {
-          safeStorage.setItem(cacheKey, JSON.stringify(fallbackEntry));
+          const envelope: CachedDetailsEnvelope = { details: fallbackEntry, cachedAt: Date.now() };
+          safeStorage.setItem(cacheKey, JSON.stringify(envelope));
           setDetails(fallbackEntry);
         } else {
           setError('Failed to fetch event details');

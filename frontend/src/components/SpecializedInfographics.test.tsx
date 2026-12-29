@@ -283,4 +283,69 @@ describe('Specialized Infographic Templates', () => {
     fireEvent.click(screen.getByRole('button', { name: /Měsíční Slidy/ }));
     expect(screen.getByText(/V této kategorii zatím nejsou potvrzeny žádné události/)).toBeInTheDocument();
   });
+
+  it('RaidInfographic flattens distinct multi-boss raids (Tornadus, Thundurus, Landorus) across 6 slides in renderMode with exact auto-computed CP and accurate counters', () => {
+    const forcesOfNatureRaid: EventData = {
+      eventID: 'raid-day-forces-of-nature-2026',
+      name: 'Tornadus (Therian Forme), Thundurus (Therian Forme), Landorus (Therian Forme) Raid Day',
+      eventType: 'raid-day',
+      heading: 'Raid Day',
+      link: 'https://pokemongo.com/en/news/forces-of-nature-raid-day',
+      image: '/images/banners/raid-hour.svg',
+      start: '2026-12-30T14:00:00.000',
+      end: '2026-12-30T17:00:00.000',
+      extraData: {
+        raidbattles: {
+          bosses: [
+            { name: 'Tornadus (Therian Forme)', image: '', canBeShiny: true },
+            { name: 'Thundurus (Therian Forme)', image: '', canBeShiny: true },
+            { name: 'Landorus (Therian Forme)', image: '', canBeShiny: true },
+          ],
+        },
+      },
+    };
+
+    // Slide 0: Tornadus CP & Raid Day Info (1/3)
+    const { container, rerender } = render(
+      <RaidInfographic event={forcesOfNatureRaid} lang="en" renderMode={true} initialSlideIndex={0} />
+    );
+    const poster0 = container.querySelector('.raid-poster-container-4x5')!;
+    expect(poster0.getAttribute('data-slide-count')).toBe('6');
+    expect(poster0.getAttribute('data-slide-index')).toBe('0');
+    expect(poster0.textContent).toContain('RAID DAY • 1/3');
+    expect(poster0.textContent).toContain('Tornadus');
+    expect(poster0.textContent).toMatch(/1[,\s\u00A0]837/);
+    expect(poster0.textContent).toMatch(/2[,\s\u00A0]296/);
+
+    // Slide 2: Thundurus CP & Raid Day Info (2/3)
+    rerender(
+      <RaidInfographic event={forcesOfNatureRaid} lang="en" renderMode={true} initialSlideIndex={2} />
+    );
+    const poster2 = container.querySelector('.raid-poster-container-4x5')!;
+    expect(poster2.getAttribute('data-boss-index')).toBe('1');
+    expect(poster2.textContent).toContain('RAID DAY • 2/3');
+    expect(poster2.textContent).toContain('Thundurus');
+    expect(poster2.textContent).toMatch(/2[,\s\u00A0]091/);
+    expect(poster2.textContent).toMatch(/2[,\s\u00A0]614/);
+
+    // Slide 3: Thundurus Top Counters (NO Regieleki, NO Primal Groudon!)
+    rerender(
+      <RaidInfographic event={forcesOfNatureRaid} lang="en" renderMode={true} initialSlideIndex={3} />
+    );
+    const poster3 = container.querySelector('.raid-poster-container-4x5')!;
+    expect(poster3.textContent).toContain('TOP COUNTERS • 2/3');
+    expect(poster3.textContent?.toLowerCase()).not.toContain('regieleki');
+    expect(poster3.textContent?.toLowerCase()).not.toContain('groudon');
+
+    // Slide 4: Landorus CP & Raid Day Info (3/3)
+    rerender(
+      <RaidInfographic event={forcesOfNatureRaid} lang="en" renderMode={true} initialSlideIndex={4} />
+    );
+    const poster4 = container.querySelector('.raid-poster-container-4x5')!;
+    expect(poster4.getAttribute('data-boss-index')).toBe('2');
+    expect(poster4.textContent).toContain('RAID DAY • 3/3');
+    expect(poster4.textContent).toContain('Landorus');
+    expect(poster4.textContent).toMatch(/2[,\s\u00A0]241/);
+    expect(poster4.textContent).toMatch(/2[,\s\u00A0]801/);
+  });
 });

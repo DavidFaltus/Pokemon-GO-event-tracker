@@ -8,8 +8,11 @@ import cron from 'node-cron';
 import axios from 'axios';
 import crypto from 'crypto';
 import {
+  buildSynthesizedEventDetails,
   flushEventDetailsCache,
   isClobberedSynthesizedDetails,
+  isParentScheduleContainerUrl,
+  isSynthesizedScheduleEventId,
   scrapeEvents,
   scrapeEventDetails,
 } from './scraper';
@@ -72,8 +75,13 @@ import { createSocialRouter } from './routes/socialRoutes';
 import {
   planSocialJobsForEvents,
   processDueSocialJobs,
+  refreshQueuedSocialJobsForEvent,
 } from './services/socialQueueService';
-import { populateSpecialEventDetailsImages, resolveCleanPokemonSprite } from './ingest/pokemonStatsEngine';
+import {
+  computeEncounterStats,
+  populateSpecialEventDetailsImages,
+  resolveCleanPokemonSprite,
+} from './ingest/pokemonStatsEngine';
 import { isProhibitedAssetUrl, setCustomCostumeOverrides } from './assets/assetResolver';
 import {
   deleteCustomCostumeEntry,
@@ -81,7 +89,12 @@ import {
   upsertCustomCostumeEntry,
 } from './assets/costumeRegistry';
 import { sortRaidBossesDescending } from './ingest/enrichmentPipelines';
-import { isOfficialArticleUrl, isOfficialPokemonGoUrl, OFFICIAL_NEWS_LISTING_URL } from './ingest/officialNewsIngest';
+import {
+  ingestSingleOfficialArticle,
+  isOfficialArticleUrl,
+  isOfficialPokemonGoUrl,
+  OFFICIAL_NEWS_LISTING_URL,
+} from './ingest/officialNewsIngest';
 import {
   buildEventDetailsSnapshotMap,
   extractScheduledMaxBattles,
@@ -1387,20 +1400,28 @@ app.get('/api/events/:id/details', async (req, res) => {
     return res.status(400).json({ error: 'Invalid event ID' });
   }
 
-  // 1. Check custom overrides first
+  // 1. Check custom overrides first (deep-merge with cached/enriched base so partial overrides never wipe CP/meta!)
+  const cacheKey = `details_${eventId}`;
+  const forceNoCache = canBypassCache(req);
   let matchedCustomEvent: CustomEvent | undefined;
   try {
     const customEvents = await loadCustomEvents();
     matchedCustomEvent = customEvents.find(e => e.eventID === eventId);
     if (matchedCustomEvent && matchedCustomEvent.extraData) {
-      return res.json(matchedCustomEvent.extraData);
+      const rawBase = getFromCache<any>(cacheKey, 24 * 60 * 60 * 1000) || getStaleCache<any>(cacheKey);
+      const validBase =
+        rawBase && !isClobberedSynthesizedDetails(eventId, rawBase) ? rawBase : {};
+      const mergedDetails = {
+        ...validBase,
+        ...matchedCustomEvent.extraData,
+        eventID: eventId,
+      };
+      return res.json(normalizeSpecialEventDetailsQuality(mergedDetails, matchedCustomEvent as any));
     }
   } catch (err: any) {
     console.error('Error checking custom event details:', err.message);
   }
 
-  const cacheKey = `details_${eventId}`;
-  const forceNoCache = canBypassCache(req);
   const rawCached = forceNoCache ? null : getFromCache<any>(cacheKey, 24 * 60 * 60 * 1000);
   const cachedData = rawCached && !isClobberedSynthesizedDetails(eventId, rawCached) ? rawCached : null;
 
@@ -2432,9 +2453,44 @@ app.get('/api/admin/events', requireAuth, async (req, res) => {
   }
 });
 
-// Create or update custom event / override
+// Enrich raid boss entries with auto-computed Lv 20 / Lv 25 CP ranges when not explicitly overridden
+function enrichEventRaidBossCp(eventObj: any): any {
+  const bosses = eventObj?.extraData?.raidbattles?.bosses;
+  if (!Array.isArray(bosses) || bosses.length === 0) return eventObj;
+  const enrichedBosses = bosses.map((raw: any) => {
+    const b = typeof raw === 'string' ? { name: raw } : { ...(raw || {}) };
+    if (!b.name) return b;
+    const stats = computeEncounterStats(String(b.name));
+    if (!stats) return b;
+    return {
+      ...b,
+      dexId: b.dexId ?? stats.dex,
+      types: Array.isArray(b.types) && b.types.length > 0 ? b.types : stats.types,
+      minCp: b.minCp ?? stats.lv20MinCp,
+      maxCp: b.maxCp ?? stats.lv20MaxCp,
+      minBoostedCp: b.minBoostedCp ?? stats.lv25MinCp,
+      maxBoostedCp: b.maxBoostedCp ?? stats.lv25MaxCp,
+      weatherBoosts:
+        Array.isArray(b.weatherBoosts) && b.weatherBoosts.length > 0
+          ? b.weatherBoosts
+          : stats.weatherBoosts,
+    };
+  });
+  return {
+    ...eventObj,
+    extraData: {
+      ...(eventObj.extraData || {}),
+      raidbattles: {
+        ...(eventObj.extraData?.raidbattles || {}),
+        bosses: enrichedBosses,
+      },
+    },
+  };
+}
+
+// Create or update custom event / override (deep-merges extraData & auto-fills missing boss CP)
 app.post('/api/admin/events', requireAuth, async (req, res) => {
-  const newEvent: CustomEvent = req.body;
+  const newEvent: CustomEvent = enrichEventRaidBossCp(req.body);
   if (!newEvent?.eventID || !SAFE_EVENT_ID_RE.test(String(newEvent.eventID))) {
     return res.status(400).json({ error: 'Missing or invalid eventID' });
   }
@@ -2443,7 +2499,15 @@ app.post('/api/admin/events', requireAuth, async (req, res) => {
     const events = await loadCustomEvents();
     const index = events.findIndex(e => e.eventID === newEvent.eventID);
     if (index !== -1) {
-      events[index] = { ...events[index], ...newEvent };
+      const prev = events[index];
+      events[index] = {
+        ...prev,
+        ...newEvent,
+        extraData:
+          prev.extraData || newEvent.extraData
+            ? { ...(prev.extraData || {}), ...(newEvent.extraData || {}) }
+            : undefined,
+      };
     } else {
       events.push(newEvent);
     }
@@ -2451,9 +2515,107 @@ app.post('/api/admin/events', requireAuth, async (req, res) => {
     await saveCustomEvents(events);
     deleteFromCache('events_list');
     deleteFromCache(`details_${newEvent.eventID}`);
-    res.json({ success: true, event: newEvent });
+    res.json({ success: true, event: events[index !== -1 ? index : events.length - 1] });
   } catch (err: any) {
     res.status(500).json({ error: safeServerErrorMessage(err, 'Failed to save custom event', 'POST /api/admin/events') });
+  }
+});
+
+// Single-event live refresh & re-enrichment (re-parses official article OR re-computes CP/stats from Gamemaster)
+app.post('/api/admin/events/:id/refresh', requireAuth, async (req, res) => {
+  const eventId = req.params.id;
+  if (!SAFE_EVENT_ID_RE.test(eventId)) {
+    return res.status(400).json({ error: 'Invalid event ID' });
+  }
+  const { forceAi = false, refreshSocialJobs = false, url } = req.body || {};
+
+  try {
+    const allEvents = await getEnrichedEventsList(false).catch(() => []);
+    const targetEvent = allEvents.find((e: any) => e && e.eventID === eventId);
+    if (!targetEvent) {
+      return res.status(404).json({ error: `Event "${eventId}" not found` });
+    }
+
+    const candidateUrl =
+      typeof url === 'string' && url.trim() && isOfficialArticleUrl(url.trim())
+        ? url.trim()
+        : typeof targetEvent.link === 'string' && isOfficialArticleUrl(targetEvent.link)
+          ? targetEvent.link
+          : '';
+
+    const isSynthesized =
+      isSynthesizedScheduleEventId(eventId) ||
+      isParentScheduleContainerUrl(candidateUrl || targetEvent.link, eventId);
+
+    let updatedEvent: any = enrichEventRaidBossCp(targetEvent);
+    let updatedDetails: any = null;
+    let source: 'official_article' | 'gamemaster_reenrich' = 'gamemaster_reenrich';
+
+    if (!isSynthesized && candidateUrl) {
+      const ingested = await ingestSingleOfficialArticle(candidateUrl, eventId, {
+        force: true,
+        forceAi: Boolean(forceAi),
+        title: typeof targetEvent.name === 'string' ? targetEvent.name : undefined,
+      });
+      if (ingested?.details) {
+        updatedDetails = normalizeSpecialEventDetailsQuality(ingested.details, ingested.event || updatedEvent);
+        updatedEvent = enrichEventRaidBossCp(
+          syncEventQualityAndMaxBattles(
+            { ...updatedEvent, ...(ingested.event || {}), eventID: eventId },
+            updatedDetails
+          )
+        );
+        source = 'official_article';
+      }
+    }
+
+    if (!updatedDetails) {
+      const baseDetails = isSynthesized
+        ? buildSynthesizedEventDetails(updatedEvent)
+        : getFromCache<any>(`details_${eventId}`, 24 * 60 * 60 * 1000) ||
+          getStaleCache<any>(`details_${eventId}`) ||
+          buildSynthesizedEventDetails(updatedEvent);
+      updatedDetails = normalizeSpecialEventDetailsQuality(
+        { ...(baseDetails || {}), eventID: eventId, officialLink: updatedEvent.link },
+        updatedEvent
+      );
+      updatedEvent = enrichEventRaidBossCp(syncEventQualityAndMaxBattles(updatedEvent, updatedDetails));
+    }
+
+    // Persist refreshed details & updated event into caches
+    const DETAIL_CACHE_TTL = 24 * 60 * 60 * 1000;
+    setToCache(`details_${eventId}`, updatedDetails, DETAIL_CACHE_TTL);
+
+    const existingList = (await loadEventsListCache().catch(() => [])) || [];
+    if (Array.isArray(existingList) && existingList.length > 0) {
+      const nextList = existingList.map((ev: any) => (ev?.eventID === eventId ? updatedEvent : ev));
+      await saveEventsListCache(nextList).catch(() => {});
+      setToCache('events_list', nextList, 12 * 60 * 60 * 1000);
+    } else {
+      deleteFromCache('events_list');
+    }
+
+    const existingDetailsCache: Record<string, any> =
+      (await loadEventDetailsCache().catch(() => ({}))) || {};
+    existingDetailsCache[eventId] = { details: updatedDetails, updatedAt: Date.now() };
+    await saveEventDetailsCache(existingDetailsCache).catch(() => {});
+
+    let socialRefresh: { updatedJobIds: string[]; dispatchedRender: boolean } | undefined;
+    if (refreshSocialJobs) {
+      socialRefresh = await refreshQueuedSocialJobsForEvent(updatedEvent, updatedDetails);
+    }
+
+    return res.json({
+      success: true,
+      source,
+      event: updatedEvent,
+      details: updatedDetails,
+      ...(socialRefresh ? { socialRefresh } : {}),
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      error: safeServerErrorMessage(err, 'Failed to refresh event', 'POST /api/admin/events/:id/refresh'),
+    });
   }
 });
 
@@ -2984,7 +3146,10 @@ if (require.main === module) {
       })
       .catch(err => console.warn('[Startup] Failed to hydrate custom costumes:', err?.message || err));
 
-    const disableInProcessCron = process.env.DISABLE_IN_PROCESS_CRON === 'true';
+    // On Cloud Run (K_SERVICE), default to disabling in-process node-cron so Cloud Scheduler never double-fires social-tick at the exact same second
+    const disableInProcessCron =
+      process.env.DISABLE_IN_PROCESS_CRON === 'true' ||
+      (Boolean(process.env.K_SERVICE) && process.env.DISABLE_IN_PROCESS_CRON !== 'false');
     if (disableInProcessCron) {
       console.log('[Cron] In-process node-cron disabled via DISABLE_IN_PROCESS_CRON=true (Cloud Scheduler mode)');
     } else {

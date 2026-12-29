@@ -25,7 +25,7 @@ const getGuide = cache(async function getGuide(guideId: string): Promise<GuideAr
       if (res.ok) {
         const remote = await res.json();
         if (remote && remote.slug) {
-          return localMatch ? { ...remote, ...localMatch } : remote;
+          return localMatch ? { ...localMatch, ...remote } : remote;
         }
       }
     } catch {
@@ -52,8 +52,9 @@ export async function generateStaticParams() {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
         data.forEach((g: GuideArticle) => {
-          if (g && g.slug && !mergedMap.has(g.slug)) {
-            mergedMap.set(g.slug, g);
+          if (g && g.slug) {
+            const local = mergedMap.get(g.slug);
+            mergedMap.set(g.slug, local ? { ...local, ...g } : g);
           }
         });
       }

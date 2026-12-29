@@ -96,4 +96,27 @@ describe('GuidesView Contextual Related Live Tools & Trackers Strip', () => {
     expect(strip.querySelector(`a[href="/${lang}/rankings/max-battles"]`)).not.toBeNull();
     expect(strip.querySelector(`a[href="/${lang}/raids"]`)).not.toBeNull();
   });
+
+  it('applies live backend /api/guides updates over built-in GUIDES_DATA articles', async () => {
+    vi.spyOn(config, 'apiFetch').mockResolvedValue({
+      ok: true,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => [
+        {
+          id: 'raid-battles-counter-guide',
+          slug: 'raid-battles-counter-guide',
+          title: {
+            cs: 'AKTUALIZOVANÝ Průvodce Raidy 2027',
+            en: 'UPDATED Raid Guide 2027',
+            ja: '更新版レイドガイド2027',
+            ru: 'ОБНОВЛЁННЫЙ гайд по рейдам 2027',
+          },
+        },
+      ],
+    } as Response);
+
+    render(<GuidesView lang="cs" initialArticleSlug="raid-battles-counter-guide" />);
+
+    expect(await screen.findByText('AKTUALIZOVANÝ Průvodce Raidy 2027')).toBeInTheDocument();
+  });
 });

@@ -843,10 +843,10 @@ export function createWorkerRunState(runTempDir, { ttsManager = null } = {}) {
   };
 }
 
-async function uploadBinaryToBackend(jobId, filePath, contentType, filename) {
+async function uploadBinaryToBackend(jobId, filePath, contentType, filename, { markReady = true } = {}) {
   const buf = fs.readFileSync(filePath);
   const res = await fetch(
-    `${BACKEND_URL}/api/admin/social/jobs/${encodeURIComponent(jobId)}/upload-binary?filename=${encodeURIComponent(filename)}`,
+    `${BACKEND_URL}/api/admin/social/jobs/${encodeURIComponent(jobId)}/upload-binary?filename=${encodeURIComponent(filename)}&markReady=${markReady ? 'true' : 'false'}`,
     {
       method: 'POST',
       headers: {
@@ -876,11 +876,13 @@ async function renderInfographicJob(job, _workDir, runState) {
   const uploadedUrls = [];
 
   for (let i = 0; i < slidesToUpload.length; i++) {
+    const isLastSlide = i === slidesToUpload.length - 1;
     const publicUrl = await uploadBinaryToBackend(
       job.id,
       slidesToUpload[i],
       'image/png',
-      `${safeSlug}-${job.lang}-slide-${i + 1}.png`
+      `${safeSlug}-${job.lang}-slide-${i + 1}.png`,
+      { markReady: isLastSlide }
     );
     uploadedUrls.push(publicUrl);
   }
